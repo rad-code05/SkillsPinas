@@ -15,5 +15,10 @@
   },
   "Footer": {
     "tagline": "Bayanihan, beripikado."
+  },
+  "NotFound": {
+    "title": "Dili namo makit-an kana nga panid",
+    "body": "Basin daan na o sayop ang pagka-type sa link. Balik sa home page aron magsugod pag-usab.",
+    "back": "Adto sa home page"
   }
 }

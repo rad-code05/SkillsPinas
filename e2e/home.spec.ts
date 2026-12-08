@@ -5,9 +5,18 @@ import ceb from "../messages/ceb.json";
 
 const locales = { en, tl, ceb } as const;
 
-test("the bare address sends visitors to the English home page", async ({ page }) => {
+test("the bare address opens the English home page", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/en$/);
+});
+
+test.describe("with a Tagalog browser", () => {
+  test.use({ locale: "tl" });
+
+  test("the bare address still opens English (no language detection)", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/en$/);
+  });
 });
 
 for (const [locale, messages] of Object.entries(locales)) {
@@ -23,33 +32,66 @@ for (const [locale, messages] of Object.entries(locales)) {
       page.getByRole("link", { name: messages.Header.home }),
     ).toBeVisible();
   });
+
+  test(`unknown page shows the translated 404 in ${locale}`, async ({ page }) => {
+    const response = await page.goto(`/${locale}/no-such-page`);
+
+    expect(response?.status()).toBe(404);
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      messages.NotFound.title,
+    );
+    await page.getByRole("link", { name: messages.NotFound.back }).click();
+    await expect(page).toHaveURL(new RegExp(`/${locale}$`));
+  });
 }
 
 test("language switch changes the page language", async ({ page }) => {
   await page.goto("/en");
   const nav = page.getByRole("navigation", { name: en.Header.language });
 
-  await nav.getByRole("link", { name: "TL" }).click();
+  await nav.getByRole("link", { name: "Tagalog" }).click();
   await expect(page).toHaveURL(/\/tl$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "tl");
 
   await page
     .getByRole("navigation", { name: tl.Header.language })
-    .getByRole("link", { name: "CEB" })
+    .getByRole("link", { name: "Bisaya" })
     .click();
   await expect(page).toHaveURL(/\/ceb$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ceb");
 });
 
 test("the page fits the screen without sideways scrolling", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto("/ceb");
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test("an unknown language shows the not-found page", async ({ page }) => {
+test("the logo and language switch do not overlap", async ({ page }) => {
+  await page.goto("/ceb");
+  const logo = await page.getByRole("link", { name: ceb.Header.home }).boundingBox();
+  const nav = await page
+    .getByRole("navigation", { name: ceb.Header.language })
+    .boundingBox();
+  expect(logo && nav).toBeTruthy();
+  const sideBySide = logo!.x + logo!.width <= nav!.x;
+  const stacked = logo!.y + logo!.height <= nav!.y;
+  expect(sideBySide || stacked).toBe(true);
+});
+
+test("an unknown language shows the 404 page", async ({ page }) => {
   const response = await page.goto("/xx");
   expect(response?.status()).toBe(404);
+});
+
+test("responses carry the baseline security headers", async ({ request }) => {
+  const response = await request.get("/en");
+  const headers = response.headers();
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["x-frame-options"]).toBe("DENY");
+  expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(headers["x-powered-by"]).toBeUndefined();
 });

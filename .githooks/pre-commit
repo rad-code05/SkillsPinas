@@ -3,8 +3,13 @@
 # Uses a local gitleaks if installed, otherwise the official Docker image.
 # CI runs gitleaks too, but the repo is public: a secret must never reach GitHub.
 set -e
-GITLEAKS_IMAGE="zricethezav/gitleaks:v8.30.1"
+GITLEAKS_IMAGE="zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
 ARGS="git --pre-commit --redact --staged --verbose"
+
+if [ "${SKIP_GITLEAKS:-}" = "1" ]; then
+  echo "pre-commit: SKIP_GITLEAKS=1, secret scan skipped on purpose." >&2
+  exit 0
+fi
 
 if command -v gitleaks >/dev/null 2>&1; then
   exec gitleaks $ARGS
@@ -18,5 +23,7 @@ if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
     "$GITLEAKS_IMAGE" $ARGS /repo
 fi
 
-echo "pre-commit: gitleaks not found (install gitleaks or start Docker). Secret scan skipped locally; CI will still scan." >&2
-exit 0
+# Fail closed: the repo is public, and CI scanning after a push is too late.
+echo "pre-commit: cannot scan for secrets. Install gitleaks or start Docker, then commit again." >&2
+echo "            (To skip on purpose: SKIP_GITLEAKS=1 git commit ...)" >&2
+exit 1

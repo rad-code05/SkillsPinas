@@ -15,5 +15,10 @@
   },
   "Footer": {
     "tagline": "Bayanihan, beripikado."
+  },
+  "NotFound": {
+    "title": "Hindi namin mahanap ang pahinang iyan",
+    "body": "Maaaring luma o mali ang pagkaka-type ng link. Bumalik sa home page para magsimulang muli.",
+    "back": "Pumunta sa home page"
   }
 }

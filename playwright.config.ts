@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3000;
+// Set PORT to avoid testing a different app already running on 3000.
+const PORT = Number(process.env.PORT ?? 3000);
 const baseURL = `http://localhost:${PORT}`;
 
 // Per-PR matrix: desktop + the smallest and a large phone (CLAUDE.md).
@@ -43,7 +44,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run start",
+    command: `npx next start -p ${PORT}`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

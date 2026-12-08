@@ -143,8 +143,9 @@ Why Clerk over Supabase Auth: the design needs SMS codes, authenticator apps (re
 
 Newest first. One line each: date, decision, reason.
 
+- 2026-12-08: Build feature by feature, planned phase by phase: each phase is agreed with the user (scope, stories, acceptance criteria) before any code; one story per PR; never build several features in one go.
 - 2026-12-08: TypeScript 6.0.3, not 7: typescript-eslint (used by Next's ESLint config) supports TypeScript < 6.1 only; TS 7 also has no compiler API yet. Revisit when typescript-eslint adds TS 7.
-- 2026-12-08: Locale in the URL (`/en`, `/tl`, `/ceb`), read with `next/root-params` so pages stay static with Cache Components. `/` redirects to `/en`.
+- 2026-12-08: Locale in the URL (`/en`, `/tl`, `/ceb`), read with `next/root-params` so pages stay static with Cache Components. `/` always opens `/en` (browser-language detection off: PH phones send `fil-PH`, which doesn't match `tl`). Unknown paths show a translated 404.
 - 2026-12-08: GitHub Actions pinned to commit SHAs and Dependabot waits 7 days before new releases (supply-chain safety; flagged by Semgrep).
 - 2026-12-08: Commits use the GitHub noreply address (`rad-code05`) so no personal email is published while the repo is public.
 - 2026-12-08: Pilot starts in Surigao (Surigao City, Surigao del Norte; matches the canvas sample data).
@@ -175,7 +176,8 @@ Newest first. One line each: date, decision, reason.
 
 ## Open questions
 
-- Around 2026-12-29: make the repo private, remove the CodeQL workflow, and decide on GitHub Pro (branch protection on private repos).
+- Around 2026-12-29: make the repo private, remove the CodeQL workflow, and decide on GitHub Pro (branch protection on private repos). gitleaks-action already has `pull-requests: read` for private repos.
+- Content-Security-Policy: static (self/hash) policy with the Vercel story; a nonce CSP would undo Cache Components.
 - Tailwind CSS: used in the setup PR (recommended); user to confirm on review.
 - Vercel plan: the free Hobby plan is for non-commercial use; confirm the plan before launch.
 - Clerk's SMS price to Philippine numbers (unpublished): ask Clerk before launch.
@@ -198,8 +200,8 @@ Newest first. One line each: date, decision, reason.
 ## Commands
 
 - `npm run dev` · `npm run build` / `npm start` · `npm run lint` · `npm run typecheck` (`next typegen && tsc --noEmit`) · `npm test` (Vitest) · `npm run e2e` (Playwright; build first) · `npm run check` (lint + types + unit).
-- Local Semgrep (same as CI): `docker run --rm -v "$(pwd -W):/src" -w /src semgrep/semgrep:1.188.0 semgrep scan --error --metrics=off --config p/default --config p/typescript --config p/react --config p/nextjs --exclude design --exclude e2e` (prefix `MSYS_NO_PATHCONV=1` in Git Bash).
-- Git in this folder pushes as `rad-code05` through `gh` (repo-local credential helper), because another GitHub account is also signed in on this machine.
+- Local Semgrep (same as CI): `docker run --rm -v "$(pwd -W):/src" -w /src semgrep/semgrep:1.188.0 semgrep scan --error --metrics=off --config p/default --config p/typescript --config p/react --config p/nextjs --exclude design` (prefix `MSYS_NO_PATHCONV=1` in Git Bash).
+- If Vitest fails with "Cannot find native binding" (an npm optional-dependency bug, usually after `npm uninstall`): `rm -rf node_modules package-lock.json && npm install`.
 - Brand previews: `node design/brand/logo.js <out.html>` and `node design/brand/scene.js <src.dc.html> <dst.dc.html> <preview.html>`.
 - Build Dusk start screens: `node design/canvas-tools/build.js <ThemeDusk.dc.html> design/brand/logo.js design/canvas-tools/src <outProjectDir>`.
 - Restyle a phone frame: `python design/canvas-tools/mframe.py <in m-X.dc.html> <out> <bottomBarColour> <pillColour>`.
