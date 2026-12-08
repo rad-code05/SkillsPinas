@@ -1,7 +1,11 @@
-// Dusk theme skyline (v3):
+// Dusk theme skyline (v4):
 //   Mayon behind the city, low hills, 7 buildings in the centre with 2 bahay kubo
 //   set between them (each flanked by 2 coconut palms), palm groves on the left
 //   and right edges, water with reflections.
+// v4: palms shorter than the tallest buildings and Mayon lower, so the whole scene
+//   fits a short viewBox (0 50 1440 210). The SVG height follows the width
+//   (max(150px, 14.6cqi)), so wide screens never slice the tops off; narrow
+//   screens only trim the sides.
 // usage: node scene.js <src.dc.html> <dst.dc.html> <preview.html>
 const fs = require('fs');
 const [src, dst, prev] = process.argv.slice(2);
@@ -15,8 +19,8 @@ const PALM = '#05141A';
 const GLOW = '#FFC978';
 
 const mayon =
-  `<path d="M420 ${GROUND} C 560 214, 670 120, 712 46 Q 720 41 728 46 C 770 120, 880 214, 1020 ${GROUND} Z" fill="#17505D"></path>` +
-  `<path d="M721 36 C 732 24, 756 28, 770 18 S 806 8, 828 12" fill="none" stroke="#F3D7C6" stroke-width="7" stroke-linecap="round" opacity=".28"></path>`;
+  `<path d="M420 ${GROUND} C 560 216, 670 140, 712 82 Q 720 77 728 82 C 770 140, 880 216, 1020 ${GROUND} Z" fill="#17505D"></path>` +
+  `<path d="M721 74 C 732 66, 756 68, 770 62 S 806 56, 828 59" fill="none" stroke="#F3D7C6" stroke-width="7" stroke-linecap="round" opacity=".28"></path>`;
 
 const hills = `<path d="M0 214 C 120 196, 220 206, 320 212 C 420 218, 520 204, 620 214 C 760 226, 900 206, 1040 210 C 1180 214, 1300 200, 1440 208 L 1440 ${GROUND} L 0 ${GROUND} Z" fill="#0F3843"></path>`;
 
@@ -58,11 +62,11 @@ function palm(x, h, lean, s) {
 
 // ---- centre: B B | palm kubo palm | B B B | palm kubo palm | B B  (7 buildings, 2 huts)
 const parts = [
-  ['b', 58, 84], ['b', 66, 112],
+  ['b', 58, 70], ['b', 66, 92],
   ['hut', 56],
-  ['b', 62, 128], ['b', 72, 140], ['b', 60, 132],
+  ['b', 62, 104], ['b', 72, 114], ['b', 60, 108],
   ['hut', 52],
-  ['b', 66, 116], ['b', 56, 88],
+  ['b', 66, 96], ['b', 56, 74],
 ];
 const HUT_SLOT = 150;   // room for palm + hut + palm
 const GAP = 4;
@@ -73,26 +77,30 @@ for (const p of parts) {
   if (p[0] === 'b') { centreB += building(x, p[1], p[2]); x += p[1] + GAP; continue; }
   const w = p[1], hx = x + (HUT_SLOT - w) / 2;
   centreHut += kubo(hx, w, 1);
-  centrePalm += palm(x + 16, 128, -8, 0.95) + palm(x + HUT_SLOT - 16, 140, 9, 1);
+  centrePalm += palm(x + 16, 88, -6, 0.75) + palm(x + HUT_SLOT - 16, 96, 7, 0.8);
   x += HUT_SLOT + GAP;
 }
 
 // ---- edges: palm groves
-const edgePalms = [[24, 172, 10, 1.15], [92, 132, -10, 0.95], [164, 156, 12, 1.05], [236, 116, -8, 0.85],
-  [1204, 118, 8, 0.85], [1276, 158, -12, 1.05], [1348, 134, 10, 0.95], [1418, 174, -10, 1.15]]
+const edgePalms = [[24, 116, 8, 0.85], [92, 90, -8, 0.72], [164, 106, 9, 0.8], [236, 80, -6, 0.68],
+  [1204, 82, 6, 0.68], [1276, 108, -9, 0.8], [1348, 92, 8, 0.72], [1418, 118, -8, 0.85]]
   .map((p) => palm(...p)).join('');
 
 const water = `<rect x="0" y="${GROUND}" width="1440" height="30" fill="#0A2530"></rect><rect x="0" y="236" width="1440" height="1" fill="${GLOW}" opacity=".25"></rect><rect x="300" y="244" width="220" height="1" fill="${GLOW}" opacity=".18"></rect><rect x="860" y="250" width="300" height="1" fill="${GLOW}" opacity=".18"></rect>`;
 
 // ---- sides: 3 shorter buildings each side, behind the edge palms
-const sideB = [[150, 52, 66], [206, 60, 92], [270, 50, 74], [1112, 50, 76], [1166, 62, 96], [1232, 52, 64]].map((b) => building(...b)).join('');
+const sideB = [[150, 52, 54], [206, 60, 76], [270, 50, 60], [1112, 50, 62], [1166, 62, 78], [1232, 52, 52]].map((b) => building(...b)).join('');
 
 const inner = mayon + hills + sideB + centreB + centreHut + centrePalm + edgePalms + water;
 
 let h = fs.readFileSync(src, 'utf8');
-const re = /(<svg viewBox="0 0 1440 260"[^>]*>)[\s\S]*?(<\/svg>)/;
+const VIEWBOX = '0 50 1440 210';
+const HEIGHT = 'height: max(150px, 14.6cqi)';   // 14.6 = 210 / 1440: full scene, never sliced at the top
+const re = /(<svg viewBox="(?:0 0 1440 260|0 50 1440 210)"[^>]*>)[\s\S]*?(<\/svg>)/;
 if (!re.test(h)) throw new Error('skyline svg not found');
-h = h.replace(re, (_, open, close) => open + inner + close);
+h = h.replace(re, (_, open, close) => open
+  .replace(/viewBox="[^"]*"/, `viewBox="${VIEWBOX}"`)
+  .replace(/height: [^;]*;( min-height: [^;]*;)?( max-height: [^;]*;)?/, HEIGHT + ';') + inner + close);
 fs.writeFileSync(dst, h);
-fs.writeFileSync(prev, `<html><body style="margin:0;background:linear-gradient(180deg,#11495A,#1E6D79 40%,#D98C72 80%,#F3B489)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 260" width="1440" height="260">${inner}</svg></body></html>`);
+fs.writeFileSync(prev, `<html><body style="margin:0;background:linear-gradient(180deg,#11495A,#1E6D79 40%,#D98C72 80%,#F3B489)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 50 1440 210" width="1440" height="210">${inner}</svg></body></html>`);
 console.log('ok', h.length, 'centre width', total);
