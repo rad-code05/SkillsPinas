@@ -22,6 +22,7 @@ Claude acts as **co-CTO**: challenge decisions, correct the user when something 
    - `design-checker` ([.claude/agents/design-checker.md](.claude/agents/design-checker.md)): screenshots every touched screen on all target sizes and languages; checks icons, fit and match with the design canvas.
 5. **Git flow.** One feature branch per piece of work. Claude opens the pull request; the user reviews and merges with **squash and merge**. Claude never merges. CI on GitHub Actions must be green before merge.
 6. **Agile, with proper engineering.** Work is a backlog of small user stories (GitHub Issues), each with acceptance criteria. One story → one branch → one PR that closes it. A story is done only when the checks in 3 and 4 pass and it is documented (rule 7).
+7a. **Phase kickoff before any code.** Each phase starts with a detailed discussion with the user: (a) what we build, story by story, for which role; (b) the technologies and services used, with versions checked in Context7/npm; (c) a workflow chart (Mermaid) of the screens, data and role hand-offs. Then the stories go into GitHub Issues with acceptance criteria, the user approves them, and we build one feature at a time. The kickoff notes and chart are saved in `docs/phases/phase-N.md`.
 7. **Every PR is documented.** The PR description follows the template: what and why, linked story, how it was tested, screenshots for UI changes, both review summaries, risks and follow-ups. The same PR updates any docs it changes (CLAUDE.md, README, decisions log) and adds a line to `CHANGELOG.md`.
 8. **Session handoff only near the context limit.** Not after every PR. When the session reaches 80–85% of context, write a short handoff prompt to [HANDOFF.md](HANDOFF.md) covering what's done, what's in progress, the next step and any open questions. Start the next session by reading CLAUDE.md, then HANDOFF.md.
 9. **Secrets never go in the repo.** Use `.env.local` (git-ignored) and Vercel/GitHub encrypted settings.
@@ -96,7 +97,7 @@ Reference artboards on the canvas: `ThemeDusk` (sign-in sample, desktop), `m-The
 
 ## Roadmap (approved 2026-12-08)
 
-Phases follow the role chain: admin invites a captain → admin activates the barangay → captain sets it up → workers register there → captain clears them → residents find and hire cleared workers → reviews. Each role's sign-up comes in the phase where that role first has something to do. Before any code in a phase, its stories (with acceptance criteria) go into GitHub Issues and the user approves them. Each phase ends with a demo and the user's sign-off.
+Phases follow the role chain: admin invites a captain → admin activates the barangay → captain sets it up → workers register there → captain clears them → residents find and hire cleared workers → reviews. Each role's sign-up comes in the phase where that role first has something to do. Before any code in a phase, its stories (with acceptance criteria) go into GitHub Issues and the user approves them. Each phase ends with a demo and the user's sign-off. **Goal: showcase a complete package (all roles, including the AI features in Phase 6) before the pilot**, so the mayor stays in Phase 7.
 
 | Phase | Serves | Stories | Demo |
 |---|---|---|---|
@@ -131,7 +132,7 @@ Status: **agreed** = decided; **proposed** = waiting for sign-off. Versions = la
 |---|---|---|---|
 | Runtime | Node.js | 24 | agreed |
 | Framework | Next.js (App Router, Cache Components on), React, TypeScript | 16.5.1 / 19.3.1 / 6.0.3 | agreed; TypeScript 7 when typescript-eslint supports it |
-| Styling | Tailwind CSS (via `@tailwindcss/turbopack`); Dusk tokens in `src/app/globals.css` | 4.3.5 | used in setup PR; awaiting user OK |
+| Styling | Tailwind CSS (via `@tailwindcss/turbopack`); Dusk tokens in `src/app/globals.css` | 4.3.5 | agreed |
 | Hosting | Vercel (functions in Singapore, close to PH users) | — | agreed |
 | Database and file storage | Supabase (Postgres, Storage, PostGIS), Singapore region | supabase-js 2.120, @supabase/ssr 0.12 | agreed |
 | Sign-in | Clerk for now (pre-investor stage), connected to Supabase as a third-party sign-in provider. Sign up with **email or mobile number**. **Two-step required for every user** (Clerk "Require multi-factor authentication"): authenticator app (e.g. Google Authenticator) recommended, SMS code as fallback, backup codes always. Admin, mayor and captain: authenticator app only (accounts that approve people). Residents and workers set up 2-step as a sign-up step. MFA needs a paid Clerk plan. Planned switch to Better Auth + a PH SMS gateway after investor approval | @clerk/nextjs 7.12 | agreed |
@@ -161,7 +162,10 @@ Why Clerk over Supabase Auth: the design needs SMS codes, authenticator apps (re
 
 Newest first. One line each: date, decision, reason.
 
-- 2026-12-08: Roadmap approved (see "Roadmap"): phases ordered by the role chain admin → captain → worker → public → resident → AI → mayor → pilot, so each phase ends with something a real user can do. Mayor late because nothing depends on them (can move up if Surigao City hall wants it).
+- 2026-12-08: Branch protection on `main`: PR required, all 5 CI checks required and up to date, applies to admins, linear history, no force-push/deletion, conversations resolved. Repo allows squash merge only and deletes merged branches. Required approvals = 0 because Claude and the user push as the same account (GitHub blocks approving your own PR).
+- 2026-12-08: Every phase starts with a kickoff (scope, technologies, workflow chart) before any stories or code (rule 7a).
+- 2026-12-08: Tailwind CSS confirmed by the user.
+- 2026-12-08: Roadmap approved (see "Roadmap"): phases ordered by the role chain admin → captain → worker → public → resident → AI → mayor → pilot, so each phase ends with something a real user can do. Mayor stays in Phase 7 (user, 2026-12-08): nothing depends on the mayor, and the showcase is the complete package including AI.
 - 2026-12-08: Build feature by feature, planned phase by phase: each phase is agreed with the user (scope, stories, acceptance criteria) before any code; one story per PR; never build several features in one go.
 - 2026-12-08: TypeScript 6.0.3, not 7: typescript-eslint (used by Next's ESLint config) supports TypeScript < 6.1 only; TS 7 also has no compiler API yet. Revisit when typescript-eslint adds TS 7.
 - 2026-12-08: Locale in the URL (`/en`, `/tl`, `/ceb`), read with `next/root-params` so pages stay static with Cache Components. `/` always opens `/en` (browser-language detection off: PH phones send `fil-PH`, which doesn't match `tl`). Unknown paths show a translated 404.
@@ -195,9 +199,8 @@ Newest first. One line each: date, decision, reason.
 
 ## Open questions
 
-- Around 2026-12-29: make the repo private, remove the CodeQL workflow, and decide on GitHub Pro (branch protection on private repos). gitleaks-action already has `pull-requests: read` for private repos.
+- Around 2026-12-29: make the repo private, remove the CodeQL workflow **and remove "Analyze (JavaScript/TypeScript)" from the required checks on `main`** (or merges block), and decide on GitHub Pro (branch protection on private repos stops working on the free plan). gitleaks-action already has `pull-requests: read` for private repos.
 - Content-Security-Policy: static (self/hash) policy with the Vercel story; a nonce CSP would undo Cache Components.
-- Tailwind CSS: used in the setup PR (recommended); user to confirm on review.
 - Vercel plan: the free Hobby plan is for non-commercial use; confirm the plan before launch.
 - Clerk's SMS price to Philippine numbers (unpublished): ask Clerk before launch.
 - Map tile provider (hosted service or self-hosted tiles).
@@ -212,6 +215,7 @@ Newest first. One line each: date, decision, reason.
 - `design/canvas-tools/` — preview/screenshot (`dcpreview.js`, `shot.sh`), start-screen builder (`build.js` + `src/`), phone-frame restyler (`mframe.py` + `phone-rules.css`), old-theme → Dusk mapper (`dusk.py`). Design tooling only, not app code.
 - `.claude/agents/` — `reviewer` and `design-checker` agents.
 - `src/app/[locale]/` — pages, one route tree per language. `src/i18n/` — routing, message loading, locale-aware `Link`. `messages/` — all user-facing text (`en`, `tl`, `ceb`). `src/components/` — shared UI.
+- `docs/phases/` — one file per phase: kickoff notes (scope, technologies, workflow chart) agreed before its stories.
 - `e2e/` — Playwright tests. `scripts/` — small dev helpers (`vitest.mjs` fixes the Windows lowercase-drive bug).
 - `.github/` — CI (`ci.yml`), CodeQL (`codeql.yml`, delete when private), Dependabot, PR and user-story templates. `.githooks/pre-commit` — gitleaks secret scan.
 - Repo: https://github.com/rad-code05/SkillsPinas (public until ~2026-12-29).
