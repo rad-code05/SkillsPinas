@@ -13,7 +13,7 @@ If PR #2 isn't merged yet, remind the user first; Phase 1 branches start from `m
 
 Run the kickoff with the user, following rule 7a, and save it in `docs/phases/phase-1.md` (outline in `docs/phases/README.md`):
 1. **Scope:** Phase 1 "Admin & places" + the Phase 0 remainder (Vercel previews, static CSP, ZAP baseline). Propose the stories in build order, e.g. Vercel + Supabase projects → database baseline (migrations, RLS) → sign-in core (Clerk ↔ Supabase third-party auth, our own user ids and roles, `src/server/auth/`) → two-step + recovery + backup codes → admin sign-in (authenticator only) → Surigao province/city/barangay data → admin's barangay list. Challenge the order where needed.
-2. **Technologies:** Clerk (plan needed for MFA, cost), Supabase (Singapore, PostGIS, third-party Clerk auth), Vercel (Hobby vs Pro), Resend if any email is needed. Check every API and version in Context7 / `npm view` before discussing it.
+2. **Technologies:** Clerk (plan needed for MFA, cost), Supabase (Singapore, PostGIS, third-party Clerk auth), Vercel (Hobby vs Pro), Resend if any email is needed, local Supabase stack via the Supabase CLI + Docker Desktop for migrations, RLS tests and a throwaway test database (Docker = dev/CI tool only; app hosting stays on Vercel, no Dockerfile). Check every API and version in Context7 / `npm view` before discussing it.
 3. **Workflow chart:** Mermaid diagram of admin sign-in, 2-step setup, recovery, and how the Clerk session reaches Supabase RLS.
 4. **Data:** tables, RLS, which personal data is collected.
 5. **Accounts the user must create** (Clerk, Supabase, Vercel), and where secrets go (`.env.local`, Vercel/GitHub encrypted settings, never the repo).
