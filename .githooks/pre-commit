@@ -1,0 +1,22 @@
+#!/bin/sh
+# Blocks a commit if staged changes contain a secret (API key, token, password).
+# Uses a local gitleaks if installed, otherwise the official Docker image.
+# CI runs gitleaks too, but the repo is public: a secret must never reach GitHub.
+set -e
+GITLEAKS_IMAGE="zricethezav/gitleaks:v8.30.1"
+ARGS="git --pre-commit --redact --staged --verbose"
+
+if command -v gitleaks >/dev/null 2>&1; then
+  exec gitleaks $ARGS
+fi
+
+if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+  ROOT=$(git rev-parse --show-toplevel)
+  # MSYS_NO_PATHCONV stops Git Bash on Windows from rewriting the container path.
+  MSYS_NO_PATHCONV=1 exec docker run --rm -v "$ROOT:/repo" -w /repo \
+    -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+    "$GITLEAKS_IMAGE" $ARGS /repo
+fi
+
+echo "pre-commit: gitleaks not found (install gitleaks or start Docker). Secret scan skipped locally; CI will still scan." >&2
+exit 0

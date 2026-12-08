@@ -1,0 +1,35 @@
+## What and why
+
+<!-- One or two sentences: what this PR changes and why. -->
+
+Closes #
+
+## How it was tested
+
+- [ ] Unit tests (`npm test`)
+- [ ] End-to-end tests (`npm run e2e`) — desktop + phone 360 + phone 430
+- [ ] Lint and types (`npm run lint`, `npm run typecheck`)
+- [ ] Security: `npm audit`, gitleaks, Semgrep (CI)
+
+<!-- Anything tested by hand, and how. -->
+
+## Screenshots (UI changes)
+
+<!-- Desktop and phone, and each language if text changed. -->
+
+## Independent review
+
+**reviewer agent:**
+<!-- Summary of findings and what was fixed or why not. -->
+
+**design-checker agent:**
+<!-- Summary of findings and what was fixed or why not. -->
+
+## Risks and follow-ups
+
+<!-- What could break, what is left for later. -->
+
+## Docs
+
+- [ ] `CHANGELOG.md` has a line for this PR
+- [ ] CLAUDE.md / README / decisions log updated if a rule, command or decision changed

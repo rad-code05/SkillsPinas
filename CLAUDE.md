@@ -112,8 +112,8 @@ Status: **agreed** = decided; **proposed** = waiting for sign-off. Versions = la
 | Area | Choice | Version | Status |
 |---|---|---|---|
 | Runtime | Node.js | 24 | agreed |
-| Framework | Next.js (App Router), React, TypeScript | 16.5 / 19.3 / 7.0 | agreed |
-| Styling | Tailwind CSS | 4.3 | proposed |
+| Framework | Next.js (App Router, Cache Components on), React, TypeScript | 16.5.1 / 19.3.1 / 6.0.3 | agreed; TypeScript 7 when typescript-eslint supports it |
+| Styling | Tailwind CSS (via `@tailwindcss/turbopack`); Dusk tokens in `src/app/globals.css` | 4.3.5 | used in setup PR; awaiting user OK |
 | Hosting | Vercel (functions in Singapore, close to PH users) | — | agreed |
 | Database and file storage | Supabase (Postgres, Storage, PostGIS), Singapore region | supabase-js 2.120, @supabase/ssr 0.12 | agreed |
 | Sign-in | Clerk for now (pre-investor stage), connected to Supabase as a third-party sign-in provider. Sign up with **email or mobile number**. **Two-step required for every user** (Clerk "Require multi-factor authentication"): authenticator app (e.g. Google Authenticator) recommended, SMS code as fallback, backup codes always. Admin, mayor and captain: authenticator app only (accounts that approve people). Residents and workers set up 2-step as a sign-up step. MFA needs a paid Clerk plan. Planned switch to Better Auth + a PH SMS gateway after investor approval | @clerk/nextjs 7.12 | agreed |
@@ -143,6 +143,10 @@ Why Clerk over Supabase Auth: the design needs SMS codes, authenticator apps (re
 
 Newest first. One line each: date, decision, reason.
 
+- 2026-12-08: TypeScript 6.0.3, not 7: typescript-eslint (used by Next's ESLint config) supports TypeScript < 6.1 only; TS 7 also has no compiler API yet. Revisit when typescript-eslint adds TS 7.
+- 2026-12-08: Locale in the URL (`/en`, `/tl`, `/ceb`), read with `next/root-params` so pages stay static with Cache Components. `/` redirects to `/en`.
+- 2026-12-08: GitHub Actions pinned to commit SHAs and Dependabot waits 7 days before new releases (supply-chain safety; flagged by Semgrep).
+- 2026-12-08: Commits use the GitHub noreply address (`rad-code05`) so no personal email is published while the repo is public.
 - 2026-12-08: Pilot starts in Surigao (Surigao City, Surigao del Norte; matches the canvas sample data).
 - 2026-12-08: Repo starts **public**, switches to **private around 2026-12-29** (3 weeks). Anything pushed while public may be copied forever: no secrets (gitleaks in CI + local pre-commit), sample data only, no open-source licence (all rights reserved). Semgrep from day one; CodeQL only while public. After the switch, branch protection needs GitHub Pro.
 - 2026-12-08: Agile workflow: user stories with acceptance criteria in GitHub Issues; every PR documented (template + CHANGELOG); squash and merge.
@@ -171,9 +175,8 @@ Newest first. One line each: date, decision, reason.
 
 ## Open questions
 
-- GitHub repo URL (public for now): user will provide.
 - Around 2026-12-29: make the repo private, remove the CodeQL workflow, and decide on GitHub Pro (branch protection on private repos).
-- Tailwind CSS 4.3: still proposed; needed for the setup PR.
+- Tailwind CSS: used in the setup PR (recommended); user to confirm on review.
 - Vercel plan: the free Hobby plan is for non-commercial use; confirm the plan before launch.
 - Clerk's SMS price to Philippine numbers (unpublished): ask Clerk before launch.
 - Map tile provider (hosted service or self-hosted tiles).
@@ -187,11 +190,16 @@ Newest first. One line each: date, decision, reason.
 - `design/brand/` — scripts that generate the logo (`logo.js`) and hero skyline (`scene.js`) SVGs. Source of truth for brand art.
 - `design/canvas-tools/` — preview/screenshot (`dcpreview.js`, `shot.sh`), start-screen builder (`build.js` + `src/`), phone-frame restyler (`mframe.py` + `phone-rules.css`), old-theme → Dusk mapper (`dusk.py`). Design tooling only, not app code.
 - `.claude/agents/` — `reviewer` and `design-checker` agents.
-- App code: not created yet (waiting for the GitHub repo).
+- `src/app/[locale]/` — pages, one route tree per language. `src/i18n/` — routing, message loading, locale-aware `Link`. `messages/` — all user-facing text (`en`, `tl`, `ceb`). `src/components/` — shared UI.
+- `e2e/` — Playwright tests. `scripts/` — small dev helpers (`vitest.mjs` fixes the Windows lowercase-drive bug).
+- `.github/` — CI (`ci.yml`), CodeQL (`codeql.yml`, delete when private), Dependabot, PR and user-story templates. `.githooks/pre-commit` — gitleaks secret scan.
+- Repo: https://github.com/rad-code05/SkillsPinas (public until ~2026-12-29).
 
 ## Commands
 
-None yet. Add the dev, test, e2e and lint commands here once the project is set up.
+- `npm run dev` · `npm run build` / `npm start` · `npm run lint` · `npm run typecheck` (`next typegen && tsc --noEmit`) · `npm test` (Vitest) · `npm run e2e` (Playwright; build first) · `npm run check` (lint + types + unit).
+- Local Semgrep (same as CI): `docker run --rm -v "$(pwd -W):/src" -w /src semgrep/semgrep:1.188.0 semgrep scan --error --metrics=off --config p/default --config p/typescript --config p/react --config p/nextjs --exclude design --exclude e2e` (prefix `MSYS_NO_PATHCONV=1` in Git Bash).
+- Git in this folder pushes as `rad-code05` through `gh` (repo-local credential helper), because another GitHub account is also signed in on this machine.
 - Brand previews: `node design/brand/logo.js <out.html>` and `node design/brand/scene.js <src.dc.html> <dst.dc.html> <preview.html>`.
 - Build Dusk start screens: `node design/canvas-tools/build.js <ThemeDusk.dc.html> design/brand/logo.js design/canvas-tools/src <outProjectDir>`.
 - Restyle a phone frame: `python design/canvas-tools/mframe.py <in m-X.dc.html> <out> <bottomBarColour> <pillColour>`.
