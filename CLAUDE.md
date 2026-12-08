@@ -94,6 +94,24 @@ Reference artboards on the canvas: `ThemeDusk` (sign-in sample, desktop), `m-The
 - Phone sizes we must fit (CSS px): 360×780, 360×800, 375×667, 384×824, 393×852, 412×915, 430×932, 440×956. Plus tablet 768×1024, laptop 1280×800, desktop 1440×900 (design width).
 - Playwright screenshot tests (`toHaveScreenshot`) cover key screens at these sizes so layout regressions fail CI.
 
+## Roadmap (approved 2026-12-08)
+
+Phases follow the role chain: admin invites a captain → admin activates the barangay → captain sets it up → workers register there → captain clears them → residents find and hire cleared workers → reviews. Each role's sign-up comes in the phase where that role first has something to do. Before any code in a phase, its stories (with acceptance criteria) go into GitHub Issues and the user approves them. Each phase ends with a demo and the user's sign-off.
+
+| Phase | Serves | Stories | Demo |
+|---|---|---|---|
+| 0 Foundation | — | Setup + CI (PR #2); Vercel previews, CSP, ZAP | Live preview link |
+| 1 Admin & places | Admin | Sign-in core (Clerk + Supabase roles/RLS, 2-step, recovery); admin login (authenticator only); Surigao province/city/barangay data | Admin signs in with 2-step, sees Surigao barangays |
+| 2 Captain | Captain, admin | Admin invites captain → captain joins (code + proof of office + 2-step) → admin verifies and activates the barangay or rejects with a reason → captain sets up the barangay page | One barangay open for workers |
+| 3 Worker | Worker, captain | Sign up picking an open barangay → register skills + documents → captain approves or returns with reasons → status page → worker home → roster renew/suspend | A cleared worker exists |
+| 4 Public discovery | Anyone | Home, skills directory, Places → Province → City → Barangay, worker profile | Visitor browses cleared workers |
+| 5a Resident: find | Resident | Sign up (mobile + SMS); find by skill or map; contact | Resident contacts a worker |
+| 5b Resident: ask | Resident, worker | Post an issue → worker job board → offers | Worker answers a request |
+| 5c Resident: hire | Resident, worker | Book → done → review; messages; notifications; top workers of the month | Full job, request to review |
+| 6 AI | Resident, worker | Photo → skill, post prefill, Assistant, moderation flags, Sentry, AI rate limits | AI saves typing, safely |
+| 7 Mayor & oversight | Mayor, admin, captain | Mayor join, city desk, mayor page, admin reports/moderation, captain job watch | City-wide view |
+| 8 Pilot readiness | Everyone | Native-speaker translation review, Data Privacy Act checks, backup/restore test, cheap-phone load test, full screen-size matrix | Surigao go-live |
+
 ## Working on the design canvas (claude.ai Design artifact)
 
 - Canvas: https://claude.ai/artifact/3PjVBhkeM4azvC14mV38gW (slug `135ed2ba-0420-4d67-89bf-d5e8177b3a3f`). Use the claude-artifacts tools: `list_files` → `read_file` (`paths` saves to disk) → edit → `publish_files` (mode `patch`, `base_version` = latest version).
@@ -143,6 +161,7 @@ Why Clerk over Supabase Auth: the design needs SMS codes, authenticator apps (re
 
 Newest first. One line each: date, decision, reason.
 
+- 2026-12-08: Roadmap approved (see "Roadmap"): phases ordered by the role chain admin → captain → worker → public → resident → AI → mayor → pilot, so each phase ends with something a real user can do. Mayor late because nothing depends on them (can move up if Surigao City hall wants it).
 - 2026-12-08: Build feature by feature, planned phase by phase: each phase is agreed with the user (scope, stories, acceptance criteria) before any code; one story per PR; never build several features in one go.
 - 2026-12-08: TypeScript 6.0.3, not 7: typescript-eslint (used by Next's ESLint config) supports TypeScript < 6.1 only; TS 7 also has no compiler API yet. Revisit when typescript-eslint adds TS 7.
 - 2026-12-08: Locale in the URL (`/en`, `/tl`, `/ceb`), read with `next/root-params` so pages stay static with Cache Components. `/` always opens `/en` (browser-language detection off: PH phones send `fil-PH`, which doesn't match `tl`). Unknown paths show a translated 404.

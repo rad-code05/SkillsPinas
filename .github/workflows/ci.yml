@@ -15,9 +15,9 @@ concurrency:
 
 jobs:
   checks:
-    name: Lint, types, unit tests, build, e2e
+    name: Lint, types, unit tests, build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -31,8 +31,25 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+
+  e2e:
+    name: End-to-end tests (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Official image ships Chromium and its system packages, so CI never waits on
+    # the Ubuntu apt mirror (it hung for 20 min on 2026-12-08). Keep the tag in
+    # step with @playwright/test in package.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
       - name: End-to-end tests
         run: npm run e2e
       - name: Upload Playwright report

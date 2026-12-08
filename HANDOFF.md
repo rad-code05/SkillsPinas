@@ -1,34 +1,29 @@
-# Handoff — 2026-12-08 (session 2)
+# Handoff — 2026-12-08 (session 3)
 
-Start of next session: read CLAUDE.md, then this file, then SKILLSPINAS_NOTES.md.
+Start of next session: read CLAUDE.md (especially "Roadmap" and "How we work"), then this file. Read SKILLSPINAS_NOTES.md when writing stories.
 
-## Where we are
+## Done
+- Repo https://github.com/rad-code05/SkillsPinas (public until ~2026-12-29). `main` = docs + design tooling.
+- **PR #2 "chore: project setup and CI/CD"** (branch `chore/project-setup`, closes Issue #1): Next.js 16 + next-intl (en/tl/ceb in the URL), Tailwind Dusk tokens, placeholder home + translated 404, Vitest, Playwright (39 e2e), CI (audit, lint, types, unit, build, e2e, gitleaks, Semgrep, CodeQL), SHA-pinned actions, Dependabot, gitleaks pre-commit hook. Reviewer + design-checker run; findings fixed; summaries in the PR.
+- Roadmap approved by the user (CLAUDE.md → Roadmap).
 
-Planning and design phase. No app code or repo yet.
+## In progress
+- PR #2 CI: the first run's e2e job hung 20 min in `playwright install --with-deps` (Ubuntu apt mirror timing out). Fix pushed: e2e now runs in its own job inside the official `mcr.microsoft.com/playwright:v1.65.2-noble` image (digest-pinned). Confirm the new run is green; if the container job fails on file permissions, revisit `options: --user 1001`.
+- Follow-up: when Dependabot bumps `@playwright/test`, bump the image tag + digest in `ci.yml` in the same PR (Dependabot may not do it).
+- The user reviews and squash-merges PR #2 once CI is green. Claude never merges.
 
-**Done this session**
-- Header logo decided: icon (sun + hut tile) + `skillspinas.` wordmark in every header; full mark only on splash, sign-in hero, about and print.
-- Dusk batch 1 (start screens) approved by the user, including the EN/TL/CEB switch, hero label + full mark, invite pills and hidden hero extras on phones.
-- **Whole canvas restyled to Dusk** (canvas version `1796723223-2d5f`): 33 app screens, shared Header/AdminBar/Assistant, 32 `m-*` frames, `m-Devices`, `Mobile`. Look only; content, flows and artboard positions/heights unchanged.
-  - App pages: light surface (`#F6F8F7`, white cards, `#D7E0E2` borders) under a night header; dark panels in night; primary pill buttons coral with night text; headings Poppins with coral full stop.
-  - Helper (Tulong AI) robot recoloured coral on a night button (the old red now means "error").
-  - `JobsNear.dc.html` held two full copies of the component (newer one first); it now keeps only the newer copy.
-- `ThemeDusk` reference header switched to icon + wordmark (user decision; canvas version `1796723700-3741`).
-- `Main` home hero now has the dusk sky + skyline (canvas version `1796724265-eac6`).
-- User decisions recorded in CLAUDE.md: public repo now, private around 2026-12-29 (Semgrep from day one, CodeQL only while public), pilot = Surigao, Agile with documented PRs + CHANGELOG, handoff only at 80–85% context, rate limits, Sentry before pilot, web app now.
-- Tools: `design/canvas-tools/dusk.py` (old → Dusk mapper), `phone-rules.css` (phone layout rules for app `m-*` frames).
+## Next steps
+1. Get PR #2 green.
+2. Write the Phase 0 remainder story (Vercel previews, static CSP, ZAP baseline) and the **Phase 1** stories as GitHub Issues (label `story`, template `.github/ISSUE_TEMPLATE/user-story.md`) with acceptance criteria. The user approves them **before any code**.
+3. Build one story per branch/PR, following CLAUDE.md rules 1–7 (Context7 first, `npm view` versions, tests, both review agents).
 
-**Waiting on the user**
-- Review the full canvas.
-- GitHub repo URL (public for now; private around 2026-12-29, see CLAUDE.md decisions log).
-- Tailwind CSS 4.3 yes/no (needed for the setup PR).
+## Waiting on the user
+- Branch protection on `main` (require CI, block direct pushes): may Claude turn it on once CI is green?
+- Tailwind CSS: confirm on PR #2 review.
+- Mayor timing: keep in Phase 7, or earlier if Surigao City hall wants it.
+- Other open questions: CLAUDE.md → "Open questions".
 
-## Next steps (in order)
-
-1. Apply the user's feedback on the restyle.
-2. When the user sends the GitHub repo URL: first PR = project setup + CI/CD (see CLAUDE.md).
-3. Then the first feature slice: sign-in + roles (Clerk + Supabase).
-
-## Open questions
-
-See CLAUDE.md → "Open questions".
+## Gotchas
+- Push as rad-code05: the repo-local credential helper uses `gh` (see memory). Commit email = noreply.
+- Windows: Vitest runs through `scripts/vitest.mjs` (lowercase-drive bug). "Cannot find native binding" → `rm -rf node_modules package-lock.json && npm install`.
+- Stale `next start` on a port: stop it with PowerShell `Get-NetTCPConnection -LocalPort <p>` + `Stop-Process`.
