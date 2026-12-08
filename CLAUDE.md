@@ -1,0 +1,198 @@
+# SkillsPinas — CLAUDE.md
+
+A web app that helps residents in the Philippines find skilled workers cleared by their barangay.
+Design, roles and workflows: see [SKILLSPINAS_NOTES.md](SKILLSPINAS_NOTES.md) (89-screen design canvas, link inside).
+
+Keep this file current: update it in the same change whenever a decision, command, folder or rule changes.
+
+## Roles on this project
+
+Claude acts as **co-CTO**: challenge decisions, correct the user when something is wrong or costly, and recommend a better option with the reason. The user makes the final call; agreed changes go in the decisions log.
+
+## How we work (non-negotiable)
+
+1. **Clarify before building.** Agree the design, workflow and approach for a feature before writing code. Ask when unsure; don't guess.
+2. **Latest docs, always.** Before writing code that uses a library (Next.js, Clerk, Supabase, Resend, Playwright, etc.) or answering a question about one, look it up in Context7. Don't write library code from memory. Before adding or upgrading a package, check its latest version with `npm view <pkg> version`.
+3. **Every build is tested.** No feature is done until all of these pass:
+   - Unit tests (Vitest)
+   - Playwright end-to-end tests for the affected workflow
+   - Security checks: dependency audit, static analysis, secret scan
+4. **Independent review, two agents.** After each build, before opening the PR, run both and fix what they find (or record why not). Put both summaries in the PR description.
+   - `reviewer` ([.claude/agents/reviewer.md](.claude/agents/reviewer.md)): code, workflow, tests, security.
+   - `design-checker` ([.claude/agents/design-checker.md](.claude/agents/design-checker.md)): screenshots every touched screen on all target sizes and languages; checks icons, fit and match with the design canvas.
+5. **Git flow.** One feature branch per piece of work. Claude opens the pull request; the user reviews and merges with **squash and merge**. Claude never merges. CI on GitHub Actions must be green before merge.
+6. **Agile, with proper engineering.** Work is a backlog of small user stories (GitHub Issues), each with acceptance criteria. One story → one branch → one PR that closes it. A story is done only when the checks in 3 and 4 pass and it is documented (rule 7).
+7. **Every PR is documented.** The PR description follows the template: what and why, linked story, how it was tested, screenshots for UI changes, both review summaries, risks and follow-ups. The same PR updates any docs it changes (CLAUDE.md, README, decisions log) and adds a line to `CHANGELOG.md`.
+8. **Session handoff only near the context limit.** Not after every PR. When the session reaches 80–85% of context, write a short handoff prompt to [HANDOFF.md](HANDOFF.md) covering what's done, what's in progress, the next step and any open questions. Start the next session by reading CLAUDE.md, then HANDOFF.md.
+9. **Secrets never go in the repo.** Use `.env.local` (git-ignored) and Vercel/GitHub encrypted settings.
+
+## Engineering principles
+
+**Design and scope**
+- Small, vertical slices: each PR delivers one working piece of a workflow, end to end, behind tests.
+- Keep it simple. No abstraction until the second real use; no speculative features.
+- Make decisions explicit: every significant choice gets a line in the decisions log.
+
+**Code**
+- TypeScript strict mode; no `any` without a comment saying why.
+- Validate every input at the boundary (forms, API routes, webhooks) with a schema; trust nothing from the client.
+- One place for each rule: business logic in `src/server/` services, UI only renders.
+- Clear names over comments; comments explain *why*, not *what*.
+- Handle errors on purpose: users see a helpful message, logs get the detail, nothing fails silently.
+
+**Testing**
+- Write the test with the code, not after. A bug fix starts with a test that fails.
+- Unit tests for services and rules; Playwright for each role's workflow on desktop and a phone size.
+- Tests are deterministic: no real SMS, email or AI calls in tests; use fakes.
+
+**Security (OWASP Top 10 as the checklist)**
+- Least privilege: row-level security on every table; each role sees only its scope.
+- Admin and officials always use two-step sign-in.
+- Uploaded files (proof of office, photos) are type- and size-checked and stored privately.
+- Rate-limit sign-in, SMS, posting and AI endpoints (per user, per phone number and per IP).
+- Personal data (phone numbers, IDs, addresses) handled per the Philippine Data Privacy Act: collect only what's needed, never log it.
+- Dependencies kept current; a high or critical vulnerability blocks merge.
+
+**Delivery**
+- Trunk-based: short-lived branches, squash-merged into `main`.
+- Every PR gets a Vercel preview deploy; `main` deploys to production.
+- Database changes only through versioned migrations, never by hand in the dashboard.
+- Conventional commit titles (`feat:`, `fix:`, `chore:`, `test:`, `docs:`).
+
+**Quality bar for users**
+- Accessible: real buttons, labels, keyboard use, 4.5:1 text contrast.
+- Fast on cheap phones and slow mobile data: small pages, lazy-load maps and images.
+- Every screen works in English, Tagalog and Bisaya.
+
+**Operations**
+- Error tracking with Sentry, added in a later slice (before the Surigao pilot goes live): app errors plus failed or slow AI calls. Never send personal data (phone numbers, IDs, addresses, message text) to Sentry.
+- Back up the database; know how to restore it.
+
+## Design: "Dusk" theme (approved 2026-12-08)
+
+Reference artboards on the canvas: `ThemeDusk` (sign-in sample, desktop), `m-ThemeDusk` (phones), `Logo` (logo sheet), in row "0 · Theme sample" at the top. **Restyle progress:** whole canvas restyled to Dusk on 2026-12-08 (start screens approved by user; app screens, shared Header/AdminBar/Assistant, all `m-*` frames, `m-Devices` and `Mobile` published as version `1796723223-2d5f`; ThemeDusk header switched to icon + wordmark in `1796723700-3741`; Main hero given the dusk sky + skyline in `1796724265-eac6`). App pages = light surface (`#F6F8F7`, white cards) under a night header.
+
+- Fonts: **Poppins** 500/600/700 (headings, wordmark, buttons, small caps labels) and **Inter** 400/500/600 (body, form fields). Loaded with `next/font`.
+- Colours:
+  | Token | Hex | Use |
+  |---|---|---|
+  | night | `#0B2B36` | dark backgrounds, header, primary text on coral |
+  | teal-2 / teal-3 | `#11495A` / `#1E6D79` | sky gradient middle |
+  | sunset-1 / sunset-2 | `#D98C72` / `#F3B489` | sky gradient horizon |
+  | coral | `#FF7A59` | primary buttons (text `#0B2B36`, 5.8:1), accent dot, focus ring, active tab bar |
+  | coral-dark | `#C4492B` | link hover on white (4.8:1) |
+  | sun | `#FFC14D` (dark bg) / `#E8A21A` (light bg) | logo sun, lit windows `#FFC978` |
+  | ink | `#0E1A1F` | text on white |
+  | muted | `#4F5D63` | secondary text on white (6.8:1) |
+  | mist | `#CFE6EA` | secondary text on dark (7.6:1) |
+  | surface / field / border | `#FFFFFF` / `#F6F8F7` / `#D7E0E2` (fields `#C9D5D8`) | cards, inputs, dividers |
+  | error | `#B3261E` | error text and borders |
+- Style: wordmark `skillspinas.` lowercase Poppins 600 with a coral dot; headings end with a coral full stop; small labels in uppercase Poppins 500, letter-spacing .24–.28em; thin 1 px white line accents; pill buttons (radius 999), cards radius 20, inputs radius 12, 48–52 px tall.
+- Hero background: dusk sky gradient + drawn skyline (Mayon volcano with smoke, low hills, 7 centre buildings with 2 bahay kubo between them each flanked by 2 coconut palms, 3 shorter buildings each side, palm groves at both edges, water). Pure inline SVG, no image files. Generated by [design/brand/scene.js](design/brand/scene.js).
+- Logo: 7 neighbours (2 women, 5 men) in two rows carry a three-quarter-view bahay kubo on two bamboo poles under the eight-rayed Philippine sun. Full mark ≥ 60 px only (splash, sign-in hero, about, print); app headers use icon + wordmark; below 60 px use the icon (sun + hut on a rounded `#0B2B36` tile) for app icon / favicon. Generated by [design/brand/logo.js](design/brand/logo.js) (`mark({theme:'dark'|'light'})`, `icon()`).
+- Icons: one inline-SVG stroke icon set across the app; no emoji as icons.
+- Phone sizes we must fit (CSS px): 360×780, 360×800, 375×667, 384×824, 393×852, 412×915, 430×932, 440×956. Plus tablet 768×1024, laptop 1280×800, desktop 1440×900 (design width).
+- Playwright screenshot tests (`toHaveScreenshot`) cover key screens at these sizes so layout regressions fail CI.
+
+## Working on the design canvas (claude.ai Design artifact)
+
+- Canvas: https://claude.ai/artifact/3PjVBhkeM4azvC14mV38gW (slug `135ed2ba-0420-4d67-89bf-d5e8177b3a3f`). Use the claude-artifacts tools: `list_files` → `read_file` (`paths` saves to disk) → edit → `publish_files` (mode `patch`, `base_version` = latest version).
+- Read `SKILL.md` and `artifact-type/reference/format.md` on the canvas before editing artboards.
+- Always re-read a file (and `project/canvas.json` before layout changes) right before editing: the user edits and moves artboards by hand.
+- **Quirk:** `publish_files` only attaches files inside this project folder. Stage edited files in `.canvas-sync/project/`, publish, then delete `.canvas-sync/`.
+- All sign-in screens (desktop and `m-*` phone frames) come from two shared components: `project/Auth.dc.html` and `project/Join.dc.html`.
+- To see a drawing before publishing: `bash design/canvas-tools/shot.sh <file.dc.html> <out.png> <W> <minH> [props] [state] [containerW]` renders the artboard (holes, `sc-if`, `sc-for`, `dc-import`; not the real runtime) and screenshots it full-height with headless Edge. State for an imported child: `{"__child":{"Join":{"i":3}}}`. Use `containerW` (360/440) for phone widths: headless Edge can't make a window that narrow.
+- Dusk artboards size with container units (`cqi`/`cqh`), not `vw`/`vh`: the canvas resolves `vw`/`vh` against the artboard, not the phone. Restyled `m-*` frames make `.sp-screen` a size container named `phone`; elements marked `data-hero-extra` hide inside it. Sign-in `m-*` frames dropped the old phone rules (they match old inline styles). App-page `m-*` frames keep them, from `design/canvas-tools/phone-rules.css` (headings ≥40 px shrink to 28 px for Poppins).
+- Start screens are built from `design/canvas-tools/src/*.src.html` by `build.js` (shared head, sky, skyline, header, footer). Edit the source and rebuild rather than the published file, unless the user has hand-edited it on the canvas (then merge their edit into the source first).
+
+## Stack
+
+Status: **agreed** = decided; **proposed** = waiting for sign-off. Versions = latest on npm when checked (2026-12-07); re-check at setup.
+
+| Area | Choice | Version | Status |
+|---|---|---|---|
+| Runtime | Node.js | 24 | agreed |
+| Framework | Next.js (App Router), React, TypeScript | 16.5 / 19.3 / 7.0 | agreed |
+| Styling | Tailwind CSS | 4.3 | proposed |
+| Hosting | Vercel (functions in Singapore, close to PH users) | — | agreed |
+| Database and file storage | Supabase (Postgres, Storage, PostGIS), Singapore region | supabase-js 2.120, @supabase/ssr 0.12 | agreed |
+| Sign-in | Clerk for now (pre-investor stage), connected to Supabase as a third-party sign-in provider. Sign up with **email or mobile number**. **Two-step required for every user** (Clerk "Require multi-factor authentication"): authenticator app (e.g. Google Authenticator) recommended, SMS code as fallback, backup codes always. Admin, mayor and captain: authenticator app only (accounts that approve people). Residents and workers set up 2-step as a sign-up step. MFA needs a paid Clerk plan. Planned switch to Better Auth + a PH SMS gateway after investor approval | @clerk/nextjs 7.12 | agreed |
+| Email | Resend | 6.42 | agreed |
+| Languages | next-intl: English (`en`), Tagalog (`tl`), Bisaya/Cebuano (`ceb`) | 4.16 | agreed |
+| Maps | Leaflet + OpenStreetMap data, tiles from a tile provider — never the public tile.openstreetmap.org servers (their policy bars heavy/commercial app use). Radius search in PostGIS | leaflet 1.9, react-leaflet 5.0 | agreed; tile provider open |
+| Mobile | Web app: responsive + installable (PWA), works on all phones. Native app (React Native or wrapped PWA) decided later | — | agreed |
+| AI (photo → skill, post prefill, helper, moderation) | Claude API | @anthropic-ai/sdk 1.17 | agreed |
+| Unit tests | Vitest | 5.1 | agreed |
+| End-to-end tests | Playwright | 1.65 | agreed |
+| Lint | ESLint | 10.16 | agreed |
+| Security checks | `npm audit`, gitleaks (CI + pre-commit); OWASP ZAP baseline scan on preview deploys. Static analysis: Semgrep always; CodeQL too while the repo is public (on private repos it needs paid GitHub Code Security) | — | agreed |
+| Error tracking | Sentry (errors + AI-call issues), added before the pilot goes live | — | agreed |
+| CI/CD | GitHub Actions + Vercel previews | — | agreed |
+
+Why Clerk over Supabase Auth: the design needs SMS codes, authenticator apps (required for admin) and backup codes. Supabase Auth has no backup codes; Clerk has all three. (Checked in Context7, 2026-12-07.)
+
+## Architecture rules
+
+- **Keep a native app possible.** Business logic lives in `src/server/` services, never only inside Server Actions or page components. Server Actions (for the web) and `/api/v1/*` route handlers (for a future Android/iOS app) are thin wrappers over the same services.
+- **Database security lives in the database.** Every Supabase table has row-level security on; role checks use the Clerk user and role from the session token.
+- **Roles:** resident, worker, captain, mayor, admin. Captains see only their barangay; mayors only their city.
+- **Sign-in is swappable.** Only `src/server/auth/` imports Clerk on the server (plus the Clerk UI pieces under `src/components/auth/`). Everything else calls our own functions (`getCurrentUser()`, `requireRole()`, etc.). Roles and barangay/city assignments live in Supabase, keyed by our own user id, not Clerk's. This keeps the later move to Better Auth to one folder plus a user migration.
+- **No hard-coded text in components.** Every user-facing string comes from the `en` / `tl` / `ceb` message files.
+
+## Decisions log
+
+Newest first. One line each: date, decision, reason.
+
+- 2026-12-08: Pilot starts in Surigao (Surigao City, Surigao del Norte; matches the canvas sample data).
+- 2026-12-08: Repo starts **public**, switches to **private around 2026-12-29** (3 weeks). Anything pushed while public may be copied forever: no secrets (gitleaks in CI + local pre-commit), sample data only, no open-source licence (all rights reserved). Semgrep from day one; CodeQL only while public. After the switch, branch protection needs GitHub Pro.
+- 2026-12-08: Agile workflow: user stories with acceptance criteria in GitHub Issues; every PR documented (template + CHANGELOG); squash and merge.
+- 2026-12-08: Handoff to HANDOFF.md only at 80–85% context, not after every PR.
+- 2026-12-08: Rate limits on sign-in, SMS, posting and AI. Sentry for errors and AI issues, added before the pilot goes live.
+- 2026-12-08: Web app (PWA) for all phones now; React Native decision later. Dusk is the theme.
+- 2026-12-08: Main home hero gets the dusk sky + skyline, for a first impression consistent with sign-in.
+- 2026-12-08: Whole canvas restyled to Dusk; app pages use a light surface (`#F6F8F7`, white cards) under the night header. ThemeDusk reference header updated to icon + wordmark so the reference matches the header rule. AI helper robot is coral (red is reserved for errors).
+- 2026-12-08: App headers use icon (sun + hut tile) + `skillspinas.` wordmark; full 7-person mark only on splash, sign-in hero, about and print. Reason: the full mark is unreadable below 60 px.
+- 2026-12-08: New visual theme "Dusk" approved (user found the old theme too close to a previous project). Inspired by the mood of the Agenci ThemeForest template, but original: no template code, layouts or photos copied.
+- 2026-12-08: Logo = bayanihan mark (7 carriers, 2 women + 5 men, 3D hut, Philippine sun). Draft; professional refinement + trademark check recommended before investors.
+- 2026-12-08: Two-step sign-in required for everyone; authenticator app (Google Authenticator etc.) offered first, SMS fallback, backup codes. Admin = authenticator only.
+- 2026-12-08: Sign up with email or mobile number.
+- 2026-12-08: Keep Clerk until investor approval, then switch to Better Auth + PH SMS gateway (Semaphore ₱0.56/text vs Clerk's unpublished "market rate"). Sign-in code isolated behind `src/server/auth/` so the switch is contained.
+- 2026-12-08: Map tiles must come from a tile provider, not tile.openstreetmap.org (usage policy).
+- 2026-12-08: Added a `design-checker` agent: screenshots every touched screen on 8 phones + tablet + desktop in en/tl/ceb; checks icons, fit, and match with the canvas.
+- 2026-12-07: Added an independent `reviewer` agent that checks every build before its PR.
+- 2026-12-07: Git flow = feature branch → Claude opens PR → user squash-merges. First PR = CI/CD setup.
+- 2026-12-07: Languages = English, Tagalog, Bisaya (Cebuano) via next-intl.
+- 2026-12-07: Vitest, Claude API, and security checks (npm audit, CodeQL, gitleaks, ZAP) approved; pin latest versions.
+- 2026-12-07: First slice after setup = sign-in + roles (log in, sign up by role, two-step, recovery), since every other feature depends on it.
+- 2026-12-07: Mobile = responsive web + PWA now. Core logic behind a services layer plus `/api/v1` so a native app can reuse it later.
+- 2026-12-07: Maps = OpenStreetMap + Leaflet; free, with radius search done in PostGIS.
+- 2026-12-07: Clerk for sign-in, because Supabase Auth has no backup codes.
+- 2026-12-07: Stack direction set: Next.js, Supabase, Vercel, Resend, GitHub Actions, Playwright.
+
+## Open questions
+
+- GitHub repo URL (public for now): user will provide.
+- Around 2026-12-29: make the repo private, remove the CodeQL workflow, and decide on GitHub Pro (branch protection on private repos).
+- Tailwind CSS 4.3: still proposed; needed for the setup PR.
+- Vercel plan: the free Hobby plan is for non-commercial use; confirm the plan before launch.
+- Clerk's SMS price to Philippine numbers (unpublished): ask Clerk before launch.
+- Map tile provider (hosted service or self-hosted tiles).
+- Per-PR check matrix: recommended 2 phones (360, 430) + desktop in English per PR; full 8 phones × 3 languages nightly and before release.
+- SMS-fraud protection beyond rate limits: recommended CAPTCHA before sending SMS and +63 numbers only.
+- Data Privacy Act / NPC registration and a Data Protection Officer: check with a lawyer before collecting real IDs.
+- Who checks the Tagalog and Bisaya translations (native speakers)?
+
+## Folders
+
+- `design/brand/` — scripts that generate the logo (`logo.js`) and hero skyline (`scene.js`) SVGs. Source of truth for brand art.
+- `design/canvas-tools/` — preview/screenshot (`dcpreview.js`, `shot.sh`), start-screen builder (`build.js` + `src/`), phone-frame restyler (`mframe.py` + `phone-rules.css`), old-theme → Dusk mapper (`dusk.py`). Design tooling only, not app code.
+- `.claude/agents/` — `reviewer` and `design-checker` agents.
+- App code: not created yet (waiting for the GitHub repo).
+
+## Commands
+
+None yet. Add the dev, test, e2e and lint commands here once the project is set up.
+- Brand previews: `node design/brand/logo.js <out.html>` and `node design/brand/scene.js <src.dc.html> <dst.dc.html> <preview.html>`.
+- Build Dusk start screens: `node design/canvas-tools/build.js <ThemeDusk.dc.html> design/brand/logo.js design/canvas-tools/src <outProjectDir>`.
+- Restyle a phone frame: `python design/canvas-tools/mframe.py <in m-X.dc.html> <out> <bottomBarColour> <pillColour>`.
+- Map an old-theme screen to Dusk: `python design/canvas-tools/dusk.py <in.dc.html> <out.dc.html>` (prints `LEFT …` if old tokens remain).

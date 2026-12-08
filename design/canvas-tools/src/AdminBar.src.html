@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SkillsPinas — Admin bar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<header style="background: #0B2B36; color: #fff; border-bottom: 1px solid rgba(255,255,255,.14); font-family: Inter, system-ui, sans-serif">
+<div style="padding: 8px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px">
+<a href="Admin.dc.html" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #fff; text-decoration: none; font-family: Poppins, sans-serif; font-size: 21px; font-weight: 600; letter-spacing: -0.01em">@@ICON@@<span>skillspinas<span style="color: #FF7A59">.</span></span></a>
+<span style="color: #CFE6EA; font: 500 11px Poppins, sans-serif; letter-spacing: .24em; text-transform: uppercase; border-left: 1px solid rgba(255,255,255,.28); padding-left: 14px">Admin</span>
+<nav aria-label="Admin" style="display: flex; flex-wrap: wrap; gap: 0 18px; flex: 1; font-family: Poppins, sans-serif; font-size: 13px; font-weight: 500">
+<sc-for list="{{links}}" as="l" hint-placeholder-count="6"><a href="{{l.href}}" aria-current="{{l.cur}}" style="display: inline-flex; align-items: center; min-height: 44px; color: {{l.col}}; text-decoration: none; box-shadow: {{l.bar}}">{{l.t}}</a></sc-for>
+</nav>
+<span style="font-size: 12px; color: #CFE6EA">View as:</span>
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; height: 36px; color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 0 14px; font: 500 12px Poppins, sans-serif">Resident</a>
+<a href="WorkerHome.dc.html" style="display: inline-flex; align-items: center; height: 36px; color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 0 14px; font: 500 12px Poppins, sans-serif">Worker</a>
+<a href="Captain.dc.html" style="display: inline-flex; align-items: center; height: 36px; color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 0 14px; font: 500 12px Poppins, sans-serif">Captain</a>
+<a href="MayorDesk.dc.html" style="display: inline-flex; align-items: center; height: 36px; color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 0 14px; font: 500 12px Poppins, sans-serif">Mayor</a>
+<a href="AdminProfile.dc.html" aria-label="My admin profile" style="width: 40px; height: 40px; border-radius: 50%; background: #FFC14D; color: #0B2B36; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Poppins, sans-serif">AD</a>
+</div>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["overview","activation","officials","reports","moderation","people"],"default":"overview"},"$preview":{"width":1440,"height":64}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.active ?? 'overview';
+    const L = [['overview', 'Overview', 'Admin.dc.html'], ['activation', 'Barangay activation', 'AdminBarangays.dc.html'], ['officials', 'Officials & invites', 'AdminInvites.dc.html'], ['reports', 'Reports', 'Reports.dc.html'], ['moderation', 'Moderation', 'Moderation.dc.html'], ['people', 'People & roles', 'AdminProfile.dc.html']];
+    return { links: L.map((l) => { const on = l[0] === a; return { t: l[1], href: l[2], cur: on ? 'page' : 'false', col: on ? '#fff' : '#CFE6EA', bar: on ? 'inset 0 -2px 0 #FF7A59' : 'none' }; }) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SkillsPinas — Top bar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<header style="background: #0B2B36; color: #fff; border-bottom: 1px solid rgba(255,255,255,.14); font-family: Inter, system-ui, sans-serif">
+<div style="max-width: 1240px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px">
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #fff; text-decoration: none; font-family: Poppins, sans-serif; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">@@ICON@@<span>skillspinas<span style="color: #FF7A59">.</span></span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 0 18px; flex: 1; font-family: Poppins, sans-serif; font-size: 13px; font-weight: 500">
+<sc-for list="{{links}}" as="l" hint-placeholder-count="10">
+<a href="{{l.href}}" aria-current="{{l.cur}}" style="display: inline-flex; align-items: center; min-height: 44px; color: {{l.col}}; text-decoration: none; box-shadow: {{l.bar}}">{{l.t}}</a>
+</sc-for>
+</nav>
+<a href="Notifications.dc.html" aria-label="Notifications, 4 unread" style="position: relative; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); box-sizing: border-box; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>
+<span style="position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; border-radius: 999px; background: #FF7A59; color: #0B2B36; font: 600 11px Poppins, sans-serif; display: flex; align-items: center; justify-content: center; padding: 0 4px">4</span>
+</a>
+<a href="ResidentProfile.dc.html" aria-label="My profile" style="width: 44px; height: 44px; border-radius: 50%; background: #FFC14D; color: #0B2B36; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15px Poppins, sans-serif">{{ini}}</a>
+</div>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["home","help","post","myposts","jobs","worker","skills","barangay","places","messages"],"default":"home"},"ini":{"editor":null},"$preview":{"width":1440,"height":72}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.active ?? 'home';
+    const L = [['home', 'Home', 'Main.dc.html'], ['help', 'Get help', 'GetHelp.dc.html'], ['post', 'Post an issue', 'PostIssue.dc.html'], ['myposts', 'My posts', 'MyPosts.dc.html'], ['jobs', 'Jobs near me', 'JobsNear.dc.html'], ['worker', 'Worker home', 'WorkerHome.dc.html'], ['skills', 'Find skills', 'Skills.dc.html'], ['barangay', 'My barangay', 'Barangay.dc.html'], ['places', 'Places', 'Places.dc.html'], ['messages', 'Messages', 'Messages.dc.html']];
+    return { ini: this.props.ini ?? 'MT', links: L.map((l) => { const on = l[0] === a; return { t: l[1], href: l[2], cur: on ? 'page' : 'false', col: on ? '#fff' : '#CFE6EA', bar: on ? 'inset 0 -2px 0 #FF7A59' : 'none' }; }) };
+  }
+}
+</script>
+</body>
+</html>
