@@ -10,6 +10,18 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # typescript-eslint (used by Next's ESLint config) supports TypeScript
+      # ">=4.8.4 <6.1.0" (peerDependencies of 8.75), so a 6.1 minor or 7.x major
+      # would break lint and block the grouped minor/patch PR. Patches still come.
+      # Remove when typescript-eslint supports newer TS (typescript-eslint#10940;
+      # CLAUDE.md decisions log). A security alert on it = upgrade by hand.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # @types/node must match the Node major we run (engines "24.x"). Bump both
+      # together when moving to a new Node major.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

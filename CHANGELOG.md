@@ -4,6 +4,7 @@ One line per merged PR, newest first.
 
 ## Unreleased
 
+- chore: Dependabot ignores TypeScript minor/major updates (typescript-eslint supports TS < 6.1 only) and @types/node major updates (kept in step with the Node 24 pin).
 - chore: Vercel production config: functions in Singapore (`sin1`), Node.js pinned to 24.x, deployment notes in the README, CI reads the Node version from `package.json`; tests pin all three.
 - docs: reusable applications-setup playbook for setting up any project in shared GitHub, Vercel, Supabase and Clerk accounts (Resend, Anthropic, Sentry later); SkillsPinas account guide trimmed to its own values.
 - docs: Phase 1 kickoff (scope, 9 stories in build order, technologies, workflow charts, data and privacy rules) and account setup guide for Clerk, Supabase and Vercel kept separate from another project; Phase 1 decisions added to CLAUDE.md.
