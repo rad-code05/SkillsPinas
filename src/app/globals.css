@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* Dusk theme tokens (CLAUDE.md → "Design: Dusk theme"). */
+@theme inline {
+  --color-night: #0b2b36;
+  --color-teal-2: #11495a;
+  --color-teal-3: #1e6d79;
+  --color-sunset-1: #d98c72;
+  --color-sunset-2: #f3b489;
+  --color-coral: #ff7a59;
+  --color-coral-dark: #c4492b;
+  --color-sun: #ffc14d;
+  --color-sun-light-bg: #e8a21a;
+  --color-ink: #0e1a1f;
+  --color-muted: #4f5d63;
+  --color-mist: #cfe6ea;
+  --color-surface: #ffffff;
+  --color-field: #f6f8f7;
+  --color-border: #d7e0e2;
+  --color-field-border: #c9d5d8;
+  --color-error: #b3261e;
+
+  --font-heading: var(--font-poppins), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-field);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-coral);
+  outline-offset: 2px;
+}

@@ -1,0 +1,19 @@
+import { defineRouting } from "next-intl/routing";
+
+export const routing = defineRouting({
+  // English, Tagalog, Bisaya (Cebuano).
+  locales: ["en", "tl", "ceb"],
+  defaultLocale: "en",
+  // "/" always opens English (decisions log). Phones in the Philippines usually
+  // send "fil-PH", which would not match "tl" anyway; people pick their language.
+  localeDetection: false,
+});
+
+export type Locale = (typeof routing.locales)[number];
+
+// Each language's name in that language: the same in every locale, so not in messages.
+export const LOCALE_NAMES: Record<Locale, { code: string; name: string }> = {
+  en: { code: "EN", name: "English" },
+  tl: { code: "TL", name: "Tagalog" },
+  ceb: { code: "CEB", name: "Bisaya" },
+};

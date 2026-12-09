@@ -6,7 +6,7 @@ const [themeFile, logoFile, srcDir, outDir] = process.argv.slice(2);
 const L = require(path.resolve(logoFile));
 
 const theme = fs.readFileSync(themeFile, 'utf8');
-let skyline = theme.match(/<svg viewBox="0 0 1440 260"[\s\S]*?<\/svg>/)[0];
+let skyline = theme.match(/<svg viewBox="(?:0 0 1440 260|0 50 1440 210)"[\s\S]*?<\/svg>/)[0];
 skyline = skyline.replace('height: 30vh', 'height: 30cqh');
 
 // SVG from logo.js uses self-closing tags; the canvas format wants explicit closes.

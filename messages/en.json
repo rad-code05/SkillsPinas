@@ -1,0 +1,24 @@
+{
+  "Metadata": {
+    "title": "SkillsPinas — skilled workers cleared by your barangay",
+    "description": "Find plumbers, electricians, carpenters and more, each registered with their barangay and holding a valid barangay clearance."
+  },
+  "Header": {
+    "home": "SkillsPinas home",
+    "language": "Language"
+  },
+  "Home": {
+    "kicker": "Cleared by your barangay",
+    "title": "Skilled hands from your own barangay, ready to help",
+    "lead": "Find a plumber, carpenter, electrician or any of 70+ trades. Each one is registered with their barangay and holds a valid barangay clearance.",
+    "status": "We're building SkillsPinas. The pilot starts in Surigao City."
+  },
+  "Footer": {
+    "tagline": "Bayanihan, verified."
+  },
+  "NotFound": {
+    "title": "We can't find that page",
+    "body": "The link may be old or mistyped. Go back to the home page to start again.",
+    "back": "Go to the home page"
+  }
+}

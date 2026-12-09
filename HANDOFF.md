@@ -1,34 +1,31 @@
-# Handoff — 2026-12-08 (session 2)
+# Handoff — 2026-12-08 (session 3 → 4)
 
-Start of next session: read CLAUDE.md, then this file, then SKILLSPINAS_NOTES.md.
+Start of next session: read CLAUDE.md (especially "How we work" rule 7a and "Roadmap"), then this file, then SKILLSPINAS_NOTES.md.
 
-## Where we are
+## Done
+- Repo https://github.com/rad-code05/SkillsPinas (public until ~2026-12-29).
+- **PR #2 "chore: project setup and CI/CD"** (closes Issue #1): all 6 checks green; reviewer + design-checker summaries in the PR. Waiting for the user to squash-merge.
+- Branch protection on `main`: PR required, 5 checks required, admins included, linear history, squash merge only, merged branches deleted. Approvals = 0 (same GitHub account).
+- User decisions: roadmap approved; Tailwind confirmed; mayor stays in Phase 7; the goal is a complete showcase package including AI; every phase starts with a kickoff (rule 7a).
 
-Planning and design phase. No app code or repo yet.
+## Next step: Phase 1 kickoff (no code yet)
+If PR #2 isn't merged yet, remind the user first; Phase 1 branches start from `main` after the merge.
 
-**Done this session**
-- Header logo decided: icon (sun + hut tile) + `skillspinas.` wordmark in every header; full mark only on splash, sign-in hero, about and print.
-- Dusk batch 1 (start screens) approved by the user, including the EN/TL/CEB switch, hero label + full mark, invite pills and hidden hero extras on phones.
-- **Whole canvas restyled to Dusk** (canvas version `1796723223-2d5f`): 33 app screens, shared Header/AdminBar/Assistant, 32 `m-*` frames, `m-Devices`, `Mobile`. Look only; content, flows and artboard positions/heights unchanged.
-  - App pages: light surface (`#F6F8F7`, white cards, `#D7E0E2` borders) under a night header; dark panels in night; primary pill buttons coral with night text; headings Poppins with coral full stop.
-  - Helper (Tulong AI) robot recoloured coral on a night button (the old red now means "error").
-  - `JobsNear.dc.html` held two full copies of the component (newer one first); it now keeps only the newer copy.
-- `ThemeDusk` reference header switched to icon + wordmark (user decision; canvas version `1796723700-3741`).
-- `Main` home hero now has the dusk sky + skyline (canvas version `1796724265-eac6`).
-- User decisions recorded in CLAUDE.md: public repo now, private around 2026-12-29 (Semgrep from day one, CodeQL only while public), pilot = Surigao, Agile with documented PRs + CHANGELOG, handoff only at 80–85% context, rate limits, Sentry before pilot, web app now.
-- Tools: `design/canvas-tools/dusk.py` (old → Dusk mapper), `phone-rules.css` (phone layout rules for app `m-*` frames).
+Run the kickoff with the user, following rule 7a, and save it in `docs/phases/phase-1.md` (outline in `docs/phases/README.md`):
+1. **Scope:** Phase 1 "Admin & places" + the Phase 0 remainder (Vercel previews, static CSP, ZAP baseline). Propose the stories in build order, e.g. Vercel + Supabase projects → database baseline (migrations, RLS) → sign-in core (Clerk ↔ Supabase third-party auth, our own user ids and roles, `src/server/auth/`) → two-step + recovery + backup codes → admin sign-in (authenticator only) → Surigao province/city/barangay data → admin's barangay list. Challenge the order where needed.
+2. **Technologies:** Clerk (plan needed for MFA, cost), Supabase (Singapore, PostGIS, third-party Clerk auth), Vercel (Hobby vs Pro), Resend if any email is needed, local Supabase stack via the Supabase CLI + Docker Desktop for migrations, RLS tests and a throwaway test database (Docker = dev/CI tool only; app hosting stays on Vercel, no Dockerfile). Check every API and version in Context7 / `npm view` before discussing it.
+3. **Workflow chart:** Mermaid diagram of admin sign-in, 2-step setup, recovery, and how the Clerk session reaches Supabase RLS.
+4. **Data:** tables, RLS, which personal data is collected.
+5. **Accounts the user must create** (Clerk, Supabase, Vercel), and where secrets go (`.env.local`, Vercel/GitHub encrypted settings, never the repo).
+Then write the stories as GitHub Issues (label `story`, template), get the user's approval, and build one story per PR.
 
-**Waiting on the user**
-- Review the full canvas.
-- GitHub repo URL (public for now; private around 2026-12-29, see CLAUDE.md decisions log).
-- Tailwind CSS 4.3 yes/no (needed for the setup PR).
+## Waiting on the user
+- Merge PR #2.
+- Open questions: CLAUDE.md → "Open questions" (Vercel plan, Clerk SMS price, CSP, per-PR check matrix, translation reviewers, …).
 
-## Next steps (in order)
-
-1. Apply the user's feedback on the restyle.
-2. When the user sends the GitHub repo URL: first PR = project setup + CI/CD (see CLAUDE.md).
-3. Then the first feature slice: sign-in + roles (Clerk + Supabase).
-
-## Open questions
-
-See CLAUDE.md → "Open questions".
+## Gotchas
+- Push as rad-code05: the repo-local credential helper uses `gh` (see memory). Commit email = noreply.
+- `main` is protected: never push to it; everything goes through a PR.
+- CI e2e runs in `mcr.microsoft.com/playwright:v1.65.2-noble` (digest-pinned). When `@playwright/test` is bumped, bump the image tag + digest in `ci.yml` in the same PR.
+- Windows: Vitest runs through `scripts/vitest.mjs` (lowercase-drive bug). "Cannot find native binding" → `rm -rf node_modules package-lock.json && npm install`.
+- Stale `next start` on a port: stop it with PowerShell `Get-NetTCPConnection -LocalPort <p>` + `Stop-Process`.
