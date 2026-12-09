@@ -162,6 +162,16 @@ Why Clerk over Supabase Auth: the design needs SMS codes, authenticator apps (re
 
 Newest first. One line each: date, decision, reason.
 
+- 2026-12-09: Phase 1 kickoff signed off ([docs/phases/phase-1.md](docs/phases/phase-1.md)): 9 stories (Vercel previews, static CSP, ZAP, database baseline, Surigao del Norte places, first admin sign-in with authenticator setup, returning sign-in, admin recovery, admin barangay list). Phase 1 builds the admin sign-in path only; public log-in, sign-up and SMS move to the phase of the role that needs them.
+- 2026-12-09: Custom sign-in screens (Clerk hooks + next-intl), not Clerk's prebuilt components. Reason: Clerk has no Tagalog or Bisaya localization, and the canvas design is custom.
+- 2026-12-09: Admin = authenticator only is enforced by giving admin accounts no phone number plus a server check, and admin RLS requires a verified second factor (`fva`) and a non-pending session. Reason: Clerk tokens don't say which second factor was used.
+- 2026-12-09: Two admin accounts from day one; admins keep backup codes. Reason: "another admin resets 2-step" needs a second admin; one lost phone must not lock the platform.
+- 2026-12-09: Vercel Hobby while building, Pro before the pilot. Clerk development instance (MFA free there) until pilot readiness, then production + Pro.
+- 2026-12-09: Places = all of Surigao del Norte from the latest PSA PSGC list, loaded by migration. Map coordinates/PostGIS deferred until a map needs them.
+- 2026-12-09: Sign-in e2e tests use the real Clerk development instance in test mode (no real email/SMS); unit tests use fakes.
+- 2026-12-09: ZAP baseline is report-only at first, a required check once tuned (target end of Phase 2). Migrations apply to the hosted dev database on merge to `main`; previews share it.
+- 2026-12-09: Admin login at `/[locale]/admin/login`. "Trust this device for 30 days" decided in Phase 2, never for admins.
+- 2026-12-09: SkillsPinas gets its own Clerk application, Supabase organisation + project and Vercel project, separate from the user's other project in the same accounts ([docs/setup/accounts.md](docs/setup/accounts.md)).
 - 2026-12-08: Skyline v4 (canvas `1796748722-4879`): smaller palms, lower Mayon, height follows the width. Reason: on screens wider than 1440 px the fixed-height skyline sliced off the palm crowns and the volcano peak (user report).
 - 2026-12-08: Branch protection on `main`: PR required, all 5 CI checks required and up to date, applies to admins, linear history, no force-push/deletion, conversations resolved. Repo allows squash merge only and deletes merged branches. Required approvals = 0 because Claude and the user push as the same account (GitHub blocks approving your own PR).
 - 2026-12-08: Every phase starts with a kickoff (scope, technologies, workflow chart) before any stories or code (rule 7a).
@@ -202,7 +212,7 @@ Newest first. One line each: date, decision, reason.
 
 - Around 2026-12-29: make the repo private, remove the CodeQL workflow **and remove "Analyze (JavaScript/TypeScript)" from the required checks on `main`** (or merges block), and decide on GitHub Pro (branch protection on private repos stops working on the free plan). gitleaks-action already has `pull-requests: read` for private repos.
 - Content-Security-Policy: static (self/hash) policy with the Vercel story; a nonce CSP would undo Cache Components.
-- Vercel plan: the free Hobby plan is for non-commercial use; confirm the plan before launch.
+- Vercel Pro: switch from Hobby before the pilot (decided 2026-12-09); pick the date.
 - Clerk's SMS price to Philippine numbers (unpublished): ask Clerk before launch.
 - Map tile provider (hosted service or self-hosted tiles).
 - Per-PR check matrix: recommended 2 phones (360, 430) + desktop in English per PR; full 8 phones × 3 languages nightly and before release.
@@ -216,7 +226,7 @@ Newest first. One line each: date, decision, reason.
 - `design/canvas-tools/` — preview/screenshot (`dcpreview.js`, `shot.sh`), start-screen builder (`build.js` + `src/`), phone-frame restyler (`mframe.py` + `phone-rules.css`), old-theme → Dusk mapper (`dusk.py`). Design tooling only, not app code.
 - `.claude/agents/` — `reviewer` and `design-checker` agents.
 - `src/app/[locale]/` — pages, one route tree per language. `src/i18n/` — routing, message loading, locale-aware `Link`. `messages/` — all user-facing text (`en`, `tl`, `ceb`). `src/components/` — shared UI.
-- `docs/phases/` — one file per phase: kickoff notes (scope, technologies, workflow chart) agreed before its stories.
+- `docs/phases/` — one file per phase: kickoff notes (scope, technologies, workflow chart) agreed before its stories. `docs/setup/` — account setup guides (`accounts.md`).
 - `e2e/` — Playwright tests. `scripts/` — small dev helpers (`vitest.mjs` fixes the Windows lowercase-drive bug).
 - `.github/` — CI (`ci.yml`), CodeQL (`codeql.yml`, delete when private), Dependabot, PR and user-story templates. `.githooks/pre-commit` — gitleaks secret scan.
 - Repo: https://github.com/rad-code05/SkillsPinas (public until ~2026-12-29).
