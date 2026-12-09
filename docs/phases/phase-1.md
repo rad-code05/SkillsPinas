@@ -61,7 +61,7 @@ Versions checked on 2026-12-09 with `npm view`; APIs checked in Context7 (Clerk 
 | Database | Supabase (Postgres), Singapore region | `@supabase/supabase-js` 2.120.0, `@supabase/ssr` 0.12.7 | Our tables, RLS, Clerk tokens as third-party auth | Free plan for the dev project (confirm the plan's limits at sign-up, e.g. pausing when idle) |
 | Database tooling | Supabase CLI (`supabase` npm package) + Docker Desktop | 3.5.0 (Docker 29.8 installed) | Local stack, `supabase db reset`, migrations, `supabase test db` (pgTAP) for RLS tests, `supabase db push` to the hosted project | free |
 | CI | `supabase/setup-cli` action | v3.2.0 (pin to SHA) | Runs the local stack in CI for migration + RLS tests | free |
-| Security scan | `zaproxy/action-baseline` | v0.15.0 (latest, 2025-10-24; pin to SHA `6c5a0075…`) | Baseline scan of each preview | free |
+| Security scan | ZAP baseline (`ghcr.io/zaproxy/zaproxy` 2.17.1, pinned by digest; run directly, see story 0.3) | 2.17.1 | Baseline scan of each preview | free |
 | Input validation | `zod` | 4.6.7 | Schemas for every form and route handler (first used in 1.3) | free |
 | Text | next-intl | 4.16.4 (4.17.1 available; bump in its own Dependabot PR) | All sign-in and console text in en/tl/ceb | free |
 
@@ -98,7 +98,7 @@ Never in the repo (gitleaks blocks it in CI and pre-commit; the repo is public u
 | Supabase secret (service-role) key | only for the bootstrap script, run by hand | **no** — the app never uses it in Phase 1 | — |
 | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_ID` | — | — | ✓ (apply migrations on merge to `main`) |
 | Test admin email, password, TOTP secret (test account only) | ✓ | — | ✓ (e2e) |
-| Vercel "Protection Bypass for Automation" secret | — | (set in Vercel) | ✓ (ZAP, only if previews are protected) |
+| `VERCEL_AUTOMATION_BYPASS_SECRET` (Vercel "Protection Bypass for Automation"; previews are protected) | — | (created in Vercel) | ✓ (ZAP scan of previews) |
 
 All values are from the **development** Clerk instance and the **dev** Supabase project; no real person's data is in either.
 

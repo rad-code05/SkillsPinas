@@ -69,12 +69,13 @@ Applies to every story below; the issues list only the story-specific criteria.
 **As the** team, **I want** an automatic OWASP ZAP baseline scan of every preview deployment, **so that** common web security problems (headers, cookies, information leaks) are caught before merge.
 
 **Acceptance criteria**
-- [ ] A workflow `.github/workflows/zap.yml` runs on each successful **Preview** deployment (`deployment_status` event) and scans the preview URL with `zaproxy/action-baseline` pinned to a commit SHA.
+- [ ] A workflow `.github/workflows/zap.yml` runs on each successful **Preview** deployment and scans the preview URL with the ZAP baseline, pinned (image digest or action SHA). *Changed while building:* this project sends no `deployment_status` events, so the workflow uses Vercel's recommended `repository_dispatch` (`vercel.deployment.success`), and the ZAP image runs directly instead of `zaproxy/action-baseline` (that action can't set the 7-day retention and pulls the floating `:stable` image).
 - [ ] If previews are protected, the scan passes Vercel's protection with the automation bypass header; the secret is a GitHub secret, never in the repo.
 - [ ] The HTML report is uploaded as a workflow artifact (7-day retention); no GitHub issue is opened automatically.
 - [ ] **Report-only**: the scan never fails the PR (not a required check). Accepted findings are listed with a reason in `.zap/rules.tsv`.
 - [ ] It doesn't run for production deployments or for fork PRs.
 - [ ] README "Security checks" lists ZAP and how to read its report.
+- [ ] After merge: the first real run is checked: status on the PR commit, artifact kept 7 days, report shows app pages (not the Vercel login), no secret or `_vercel_jwt` in the reports.
 
 **Design:** none.
 **Notes:** decided at kickoff (Q6): becomes a required check once tuned, target end of Phase 2.

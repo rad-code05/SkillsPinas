@@ -46,9 +46,20 @@ Hosted on Vercel (project `skills-pinas`). Functions run in Singapore (`sin1`, s
 - **Production:** every merge to `main` deploys to production. The production domain is public; each deployment's own URL (production ones included) stays behind Vercel Authentication (Standard Protection).
 - **Environment variables:** set in Vercel → Project → Settings → Environment Variables, separately for Production, Preview and Development. Test/development keys (e.g. Clerk `pk_test_`/`sk_test_`, the `skillspinas-dev` database) go to Preview and Development; production keys only to Production. A changed variable applies to new deployments only, and `NEXT_PUBLIC_*` values are built into the page, so redeploy after changing them. Locally they go in `.env.local`, never in the repo (`vercel env pull .env.local` fills it from Vercel's Development values).
 
+- To try a **production** build on a phone, use the Vercel preview (HTTPS). `npm start` opened over a LAN IP (`http://192.168…`) loads no CSS or JS, because the production Content-Security-Policy upgrades every asset to HTTPS. `npm run dev` over a LAN IP works.
+
 Account setup: [docs/setup/accounts.md](docs/setup/accounts.md).
 
-- To try a **production** build on a phone, use the Vercel preview (HTTPS). `npm start` opened over a LAN IP (`http://192.168…`) loads no CSS or JS, because the production Content-Security-Policy upgrades every asset to HTTPS. `npm run dev` over a LAN IP works.
+## Security checks
+
+- **On every PR (required, in CI):** `npm audit` (a high or critical vulnerability fails), gitleaks secret scan (also a local pre-commit hook), Semgrep, CodeQL (while the repo is public), and the Playwright check that no page breaks the Content-Security-Policy.
+- **On every preview deployment (report-only):** an OWASP ZAP baseline scan ([.github/workflows/zap.yml](.github/workflows/zap.yml)). It visits the preview like a browser and reports weak headers, cookies and information leaks; it doesn't attack the site. It runs after Vercel says the preview is ready, so it isn't listed with the CI checks. Look for the **"ZAP baseline (report-only)"** status on the PR's commit, or in the **Actions** tab.
+  - **Read the result:** the status shows how many FAIL/WARN findings are left after [.zap/rules.tsv](.zap/rules.tsv). Open the run: the summary lists them, then the full report (which also shows the accepted ones). The HTML report is the `zap-report-<sha>` artifact (kept 7 days). While the repo is public, anyone can read run summaries and artifacts.
+  - **WARN** = look at it: fix it, or accept it in `.zap/rules.tsv` as INFO with a reason (and a decisions-log line when it's a real trade-off).
+  - **A red "error" status never blocks a merge.** It means the scan didn't run: secret missing or wrong, the commit isn't a branch head in this repo (a fork, or a newer push), or ZAP failed. The description says which.
+  - It needs the GitHub secret `VERCEL_AUTOMATION_BYPASS_SECRET` (Vercel → Settings → Deployment Protection → Protection Bypass for Automation) to get past the preview login. The workflow and rules always come from `main`, so a PR can't change its own scan. The secret goes only to previews of this repo's own branches; if you ever authorize a fork's deployment, rotate the secret afterwards anyway.
+  - **Update ZAP:** `docker buildx imagetools inspect ghcr.io/zaproxy/zaproxy:stable`, then copy the digest into `ZAP_IMAGE` in the workflow (Dependabot can't see it). Check monthly or when ZAP releases.
+  - It becomes a required check once tuned (target: end of Phase 2).
 
 ## How we work
 
