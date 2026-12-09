@@ -50,6 +50,7 @@ When to do each step: Vercel before story 0.1, Supabase before story 1.1, Clerk 
 | Sign-in identifiers | email + password (phone added in Phase 2) |
 | Multi-factor | Authenticator application **on**, Backup codes **on**, SMS **off** (Phase 2), **Require multi-factor authentication on** |
 | Sign-up mode | **Restricted** (admins come from the bootstrap script) |
+| Test mode | **on** (development instance): `+clerk_test` emails get no real email and accept code `424242`; used by e2e tests |
 | Connect with Supabase | activated; its Clerk domain added to Supabase third-party auth |
 | Keys | publishable `pk_test_…`: share or paste into `.env.local`; secret `sk_test_…`: you paste into `.env.local` only |
 | Check | Frontend API domain on the API keys page = domain in Supabase third-party auth, and **not** the other project's |

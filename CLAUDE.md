@@ -162,6 +162,7 @@ Why Clerk over Supabase Auth: the design needs SMS codes, authenticator apps (re
 
 Newest first. One line each: date, decision, reason.
 
+- 2026-12-09: Phase 1 stories approved ([docs/phases/phase-1-stories.md](docs/phases/phase-1-stories.md), issues #7–#15, milestone "Phase 1 — Admin & places"). A shared definition of done sits in the stories file; issues list only story-specific criteria.
 - 2026-12-09: Dependabot ignores `typescript` minor and major updates (typescript-eslint 8.75 supports TS `>=4.8.4 <6.1.0`; tracking typescript-eslint#10940) and `@types/node` major updates (must match the Node 24 pin). Closed Dependabot PRs #3 and #4. Patch updates (and `@types/node` minors) still arrive. Known harmless install warning: `eslint-config-next` 16.5.1 bundles `eslint-plugin-import`, whose peer range stops at ESLint 9 (we run 10); lint works, goes away when Next updates it.
 - 2026-12-09: Phase 1 kickoff signed off ([docs/phases/phase-1.md](docs/phases/phase-1.md)): 9 stories (Vercel previews, static CSP, ZAP, database baseline, Surigao del Norte places, first admin sign-in with authenticator setup, returning sign-in, admin recovery, admin barangay list). Phase 1 builds the admin sign-in path only; public log-in, sign-up and SMS move to the phase of the role that needs them.
 - 2026-12-09: Custom sign-in screens (Clerk hooks + next-intl), not Clerk's prebuilt components. Reason: Clerk has no Tagalog or Bisaya localization, and the canvas design is custom.

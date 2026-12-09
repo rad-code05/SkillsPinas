@@ -236,6 +236,6 @@ Rules (Data Privacy Act, RA 10173):
 
 ### Next steps
 1. ~~User answers Q1–Q8 and signs off this document.~~ Done 2026-12-09.
-2. Claude writes the 9 stories as GitHub Issues (label `story`, template, acceptance criteria); user approves them.
+2. ~~Write the stories as GitHub Issues and get approval.~~ Done 2026-12-09: approved in [phase-1-stories.md](phase-1-stories.md) (with the build plan) and created as GitHub Issues #7–#15, milestone "Phase 1 — Admin & places".
 3. User sets up the accounts following [docs/setup/accounts.md](../setup/accounts.md) (Vercel before 0.1, Supabase before 1.1, Clerk before 1.3).
 4. Build story 0.1 on its own branch.
