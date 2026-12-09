@@ -48,6 +48,8 @@ Hosted on Vercel (project `skills-pinas`). Functions run in Singapore (`sin1`, s
 
 Account setup: [docs/setup/accounts.md](docs/setup/accounts.md).
 
+- To try a **production** build on a phone, use the Vercel preview (HTTPS). `npm start` opened over a LAN IP (`http://192.168…`) loads no CSS or JS, because the production Content-Security-Policy upgrades every asset to HTTPS. `npm run dev` over a LAN IP works.
+
 ## How we work
 
 See [CLAUDE.md](CLAUDE.md): small user stories, one PR each, squash and merge, every PR tested (unit, e2e, security) and documented in [CHANGELOG.md](CHANGELOG.md).

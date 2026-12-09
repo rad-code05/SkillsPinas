@@ -162,6 +162,7 @@ Why Clerk over Supabase Auth: the design needs SMS codes, authenticator apps (re
 
 Newest first. One line each: date, decision, reason.
 
+- 2026-12-09: Static CSP built in `src/server/security/csp.ts` (story 0.2): no nonces, `script-src 'unsafe-inline'` for Next's inline bootstrap, `'unsafe-eval'` in development only, `upgrade-insecure-requests` in production only (LAN phone testing), third-party hosts added only by the story that uses them. Reason: a nonce CSP forces per-request rendering and undoes Cache Components. Integrity-hash spike later.
 - 2026-12-09: Phase 1 stories approved ([docs/phases/phase-1-stories.md](docs/phases/phase-1-stories.md), issues #7–#15, milestone "Phase 1 — Admin & places"). A shared definition of done sits in the stories file; issues list only story-specific criteria.
 - 2026-12-09: Dependabot ignores `typescript` minor and major updates (typescript-eslint 8.75 supports TS `>=4.8.4 <6.1.0`; tracking typescript-eslint#10940) and `@types/node` major updates (must match the Node 24 pin). Closed Dependabot PRs #3 and #4. Patch updates (and `@types/node` minors) still arrive. Known harmless install warning: `eslint-config-next` 16.5.1 bundles `eslint-plugin-import`, whose peer range stops at ESLint 9 (we run 10); lint works, goes away when Next updates it.
 - 2026-12-09: Phase 1 kickoff signed off ([docs/phases/phase-1.md](docs/phases/phase-1.md)): 9 stories (Vercel previews, static CSP, ZAP, database baseline, Surigao del Norte places, first admin sign-in with authenticator setup, returning sign-in, admin recovery, admin barangay list). Phase 1 builds the admin sign-in path only; public log-in, sign-up and SMS move to the phase of the role that needs them.
@@ -214,7 +215,6 @@ Newest first. One line each: date, decision, reason.
 
 - TypeScript 6.1+/7: remove the Dependabot `typescript` ignore rule and upgrade when typescript-eslint's peer range allows it (tracking issue typescript-eslint#10940).
 - Around 2026-12-29: make the repo private, remove the CodeQL workflow **and remove "Analyze (JavaScript/TypeScript)" from the required checks on `main`** (or merges block), and decide on GitHub Pro (branch protection on private repos stops working on the free plan). gitleaks-action already has `pull-requests: read` for private repos.
-- Content-Security-Policy: static (self/hash) policy with the Vercel story; a nonce CSP would undo Cache Components.
 - Vercel Pro: switch from Hobby before the pilot (decided 2026-12-09); pick the date.
 - Clerk's SMS price to Philippine numbers (unpublished): ask Clerk before launch.
 - Map tile provider (hosted service or self-hosted tiles).
@@ -228,7 +228,7 @@ Newest first. One line each: date, decision, reason.
 - `design/brand/` — scripts that generate the logo (`logo.js`) and hero skyline (`scene.js`) SVGs. Source of truth for brand art.
 - `design/canvas-tools/` — preview/screenshot (`dcpreview.js`, `shot.sh`), start-screen builder (`build.js` + `src/`), phone-frame restyler (`mframe.py` + `phone-rules.css`), old-theme → Dusk mapper (`dusk.py`). Design tooling only, not app code.
 - `.claude/agents/` — `reviewer` and `design-checker` agents.
-- `src/app/[locale]/` — pages, one route tree per language. `src/i18n/` — routing, message loading, locale-aware `Link`. `messages/` — all user-facing text (`en`, `tl`, `ceb`). `src/components/` — shared UI.
+- `src/app/[locale]/` — pages, one route tree per language. `src/i18n/` — routing, message loading, locale-aware `Link`. `messages/` — all user-facing text (`en`, `tl`, `ceb`). `src/components/` — shared UI. `src/server/` — services and server-only rules (`security/csp.ts` builds the Content-Security-Policy).
 - `docs/phases/` — one file per phase: kickoff notes (scope, technologies, workflow chart) agreed before its stories. `docs/setup/` — `applications-setup.md` (reusable playbook for setting up any project in shared GitHub/Vercel/Supabase/Clerk accounts) and `accounts.md` (SkillsPinas's own values).
 - `e2e/` — Playwright tests. `scripts/` — small dev helpers (`vitest.mjs` fixes the Windows lowercase-drive bug).
 - `.github/` — CI (`ci.yml`), CodeQL (`codeql.yml`, delete when private), Dependabot, PR and user-story templates. `.githooks/pre-commit` — gitleaks secret scan.
