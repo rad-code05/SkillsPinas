@@ -88,7 +88,7 @@ What separates projects: an **organisation** holds projects, members and the **b
 4. **API keys** (Project Settings → API Keys): the **publishable** key is public (it goes in `NEXT_PUBLIC_…`; row-level security protects the data). The **secret** key bypasses row-level security: keep it out of the browser, and out of Vercel unless a server feature truly needs it.
 5. For CI, create a **personal access token** (avatar → Access Tokens) named `<project>-github-ci` and store it as the GitHub secret `SUPABASE_ACCESS_TOKEN`. Store the DB password as `SUPABASE_DB_PASSWORD`.
 6. **Schema only through migrations** (Supabase CLI), never by hand in the dashboard. Local work runs in Docker (`supabase start`). `supabase link --project-ref <ref>` is saved per repo folder.
-7. If sign-in is handled by Clerk: Authentication → **Third-party Auth** → add **Clerk** with the Clerk domain from step 4.5 of the Clerk section below.
+7. If sign-in is handled by Clerk: Authentication → **Third-party Auth** → add **Clerk** with the Clerk domain from step 4.6 of the Clerk section below.
 
 ## 4. Clerk (sign-in)
 
@@ -101,8 +101,9 @@ What separates projects: each Clerk **application** has its own users, sign-in s
    1. **User & authentication → Email, phone, username:** which identifiers people sign in with, and whether passwords are on.
    2. **User & authentication → Multi-factor:** turn on the methods (authenticator app, SMS, backup codes). **Require multi-factor authentication** forces every user to set one up before their session becomes active.
    3. **Restrictions → Sign-up mode:** **Restricted** if nobody may sign up by themselves yet.
-   4. **Customization / Session token:** add custom claims only if the app needs them.
-   5. If using Supabase: **Connect with Supabase** (dashboard.clerk.com/setup/supabase) → activate for this instance. It adds the `role: authenticated` claim to session tokens. Copy the **Clerk domain** shown and add it in Supabase (step 3.7 above).
+   4. **Test mode** (development instance): turn it on if e2e tests sign in. Emails with `+clerk_test` (e.g. `jane+clerk_test@example.com`) get no real email and accept the code `424242`.
+   5. **Customization / Session token:** add custom claims only if the app needs them.
+   6. If using Supabase: **Connect with Supabase** (dashboard.clerk.com/setup/supabase) → activate for this instance. It adds the `role: authenticated` claim to session tokens. Copy the **Clerk domain** shown and add it in Supabase (step 3.7 above).
 5. **Configure → API keys:** the publishable key (`pk_test_…` in development) is public. Put the secret key (`sk_test_…`) in `.env.local`, Vercel and GitHub yourself.
 6. **Check you're in the right app before using a key:** the **Frontend API** domain on the API keys page must match the domain you gave Supabase. If it matches another project's, you're in the wrong application.
 7. **Several projects on `localhost`:** cookies on `localhost` are shared between ports, so development sessions of different Clerk apps can clash. Use one browser profile per project.
