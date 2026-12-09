@@ -226,7 +226,7 @@ Newest first. One line each: date, decision, reason.
 - `design/canvas-tools/` — preview/screenshot (`dcpreview.js`, `shot.sh`), start-screen builder (`build.js` + `src/`), phone-frame restyler (`mframe.py` + `phone-rules.css`), old-theme → Dusk mapper (`dusk.py`). Design tooling only, not app code.
 - `.claude/agents/` — `reviewer` and `design-checker` agents.
 - `src/app/[locale]/` — pages, one route tree per language. `src/i18n/` — routing, message loading, locale-aware `Link`. `messages/` — all user-facing text (`en`, `tl`, `ceb`). `src/components/` — shared UI.
-- `docs/phases/` — one file per phase: kickoff notes (scope, technologies, workflow chart) agreed before its stories. `docs/setup/` — account setup guides (`accounts.md`).
+- `docs/phases/` — one file per phase: kickoff notes (scope, technologies, workflow chart) agreed before its stories. `docs/setup/` — `applications-setup.md` (reusable playbook for setting up any project in shared GitHub/Vercel/Supabase/Clerk accounts) and `accounts.md` (SkillsPinas's own values).
 - `e2e/` — Playwright tests. `scripts/` — small dev helpers (`vitest.mjs` fixes the Windows lowercase-drive bug).
 - `.github/` — CI (`ci.yml`), CodeQL (`codeql.yml`, delete when private), Dependabot, PR and user-story templates. `.githooks/pre-commit` — gitleaks secret scan.
 - Repo: https://github.com/rad-code05/SkillsPinas (public until ~2026-12-29).
