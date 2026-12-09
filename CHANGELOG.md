@@ -4,6 +4,7 @@ One line per merged PR, newest first.
 
 ## Unreleased
 
+- docs: Vercel Deployment Protection now lives under the project's Security sidebar (paths fixed in README, setup guides and the ZAP error message); Vercel MCP added as a project connector; CLAUDE.md rule on dashboard steps.
 - chore: report-only OWASP ZAP baseline scan of every Vercel preview (`repository_dispatch`, pinned ZAP image, bypass secret only sent to `*.vercel.app`), report kept 7 days, status on the PR commit; accepted findings with reasons in `.zap/rules.tsv`; README "Security checks" section.
 - feat: static Content-Security-Policy on every route, built in one place (`src/server/security/csp.ts`, no nonces so pages stay prerendered); unit test pins the production policy, Playwright fails on any CSP violation and checks hydration still runs.
 - docs: Phase 1 stories and build plan approved (issues #7–#15, milestone "Phase 1 — Admin & places"); Clerk Test mode added to the setup guides.

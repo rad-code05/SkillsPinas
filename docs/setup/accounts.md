@@ -24,7 +24,7 @@ When to do each step: Vercel before story 0.1, Supabase before story 1.1, Clerk 
 | Function region | Singapore `sin1`, set in `vercel.json` by story 0.1 |
 | Node.js | 24: `engines` is `24.x` in `package.json` (story 0.1); CI reads the same field. Also set Project → Settings → Build and Deployment → Node.js Version to **24.x** so the dashboard matches |
 | Deployment protection | keep the default Standard Protection + Vercel Authentication |
-| Protection Bypass for Automation | create it (Deployment Protection → Protection Bypass for Automation), then store it as the GitHub secret `VERCEL_AUTOMATION_BYPASS_SECRET` with `gh secret set VERCEL_AUTOMATION_BYPASS_SECRET` (paste when asked; never in chat or the repo). Used by the ZAP scan (story 0.3) |
+| Protection Bypass for Automation | created 2026-12-09 (Vercel → project → **Security** (sidebar) → Access → **Deployment Protection** → Protection Bypass for Automation → Create, label "ZAP scan (GitHub Actions)"), then store it as the GitHub secret `VERCEL_AUTOMATION_BYPASS_SECRET` with `gh secret set VERCEL_AUTOMATION_BYPASS_SECRET` (paste when asked; never in chat or the repo). Used by the ZAP scan (story 0.3) |
 | Git fork protection | on |
 | Domain | the default `*.vercel.app` domain until launch |
 
@@ -64,7 +64,7 @@ Resend (Phase 2), Anthropic (Phase 6), Sentry (before the pilot), map tiles (Pha
 ## Checklist to hand back to Claude
 
 - [x] Vercel project `skills-pinas` imported; preview deployments work on PRs
-- [ ] Vercel Protection Bypass for Automation created and saved as GitHub secret `VERCEL_AUTOMATION_BYPASS_SECRET` (story 0.3)
+- [x] Vercel Protection Bypass for Automation created and saved as GitHub secret `VERCEL_AUTOMATION_BYPASS_SECRET` (story 0.3)
 - [ ] Vercel's GitHub app limited to the SkillsPinas repo only (check on GitHub → Settings → Applications → Vercel)
 - [ ] Supabase organisation `SkillsPinas` + project `skillspinas-dev` (Singapore); project ref shared; DB password in password manager; access token created (not shared)
 - [ ] Clerk application `SkillsPinas` (development instance) with the settings above
