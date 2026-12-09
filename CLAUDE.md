@@ -162,6 +162,7 @@ Why Clerk over Supabase Auth: the design needs SMS codes, authenticator apps (re
 
 Newest first. One line each: date, decision, reason.
 
+- 2026-12-09: Dependabot ignores `typescript` minor and major updates (typescript-eslint 8.75 supports TS `>=4.8.4 <6.1.0`; tracking typescript-eslint#10940) and `@types/node` major updates (must match the Node 24 pin). Closed Dependabot PRs #3 and #4. Patch updates (and `@types/node` minors) still arrive. Known harmless install warning: `eslint-config-next` 16.5.1 bundles `eslint-plugin-import`, whose peer range stops at ESLint 9 (we run 10); lint works, goes away when Next updates it.
 - 2026-12-09: Phase 1 kickoff signed off ([docs/phases/phase-1.md](docs/phases/phase-1.md)): 9 stories (Vercel previews, static CSP, ZAP, database baseline, Surigao del Norte places, first admin sign-in with authenticator setup, returning sign-in, admin recovery, admin barangay list). Phase 1 builds the admin sign-in path only; public log-in, sign-up and SMS move to the phase of the role that needs them.
 - 2026-12-09: Custom sign-in screens (Clerk hooks + next-intl), not Clerk's prebuilt components. Reason: Clerk has no Tagalog or Bisaya localization, and the canvas design is custom.
 - 2026-12-09: Admin = authenticator only is enforced by giving admin accounts no phone number plus a server check, and admin RLS requires a verified second factor (`fva`) and a non-pending session. Reason: Clerk tokens don't say which second factor was used.
@@ -210,6 +211,7 @@ Newest first. One line each: date, decision, reason.
 
 ## Open questions
 
+- TypeScript 6.1+/7: remove the Dependabot `typescript` ignore rule and upgrade when typescript-eslint's peer range allows it (tracking issue typescript-eslint#10940).
 - Around 2026-12-29: make the repo private, remove the CodeQL workflow **and remove "Analyze (JavaScript/TypeScript)" from the required checks on `main`** (or merges block), and decide on GitHub Pro (branch protection on private repos stops working on the free plan). gitleaks-action already has `pull-requests: read` for private repos.
 - Content-Security-Policy: static (self/hash) policy with the Vercel story; a nonce CSP would undo Cache Components.
 - Vercel Pro: switch from Hobby before the pilot (decided 2026-12-09); pick the date.
