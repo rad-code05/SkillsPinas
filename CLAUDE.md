@@ -162,6 +162,7 @@ Why Clerk over Supabase Auth: the design needs SMS codes, authenticator apps (re
 
 Newest first. One line each: date, decision, reason.
 
+- 2026-12-09: ZAP baseline runs the pinned ZAP image directly from a `repository_dispatch` (`vercel.deployment.success`) workflow, previews only, not `zaproxy/action-baseline` on `deployment_status`. Reason: this project sends no `deployment_status` events (0 GitHub Deployments) and Vercel recommends dispatch; the action can't set artifact retention and uses the floating `:stable` image; dispatch runs use `main`'s workflow, so a PR can't change its own scan. The bypass secret goes only to a `skills-pinas` preview whose commit is a branch head in this repo (never a fork). Accepted findings live in `.zap/rules.tsv` as INFO with reasons.
 - 2026-12-09: Static CSP built in `src/server/security/csp.ts` (story 0.2): no nonces, `script-src 'unsafe-inline'` for Next's inline bootstrap, `'unsafe-eval'` in development only, `upgrade-insecure-requests` in production only (LAN phone testing), third-party hosts added only by the story that uses them. Reason: a nonce CSP forces per-request rendering and undoes Cache Components. Integrity-hash spike later.
 - 2026-12-09: Phase 1 stories approved ([docs/phases/phase-1-stories.md](docs/phases/phase-1-stories.md), issues #7–#15, milestone "Phase 1 — Admin & places"). A shared definition of done sits in the stories file; issues list only story-specific criteria.
 - 2026-12-09: Dependabot ignores `typescript` minor and major updates (typescript-eslint 8.75 supports TS `>=4.8.4 <6.1.0`; tracking typescript-eslint#10940) and `@types/node` major updates (must match the Node 24 pin). Closed Dependabot PRs #3 and #4. Patch updates (and `@types/node` minors) still arrive. Known harmless install warning: `eslint-config-next` 16.5.1 bundles `eslint-plugin-import`, whose peer range stops at ESLint 9 (we run 10); lint works, goes away when Next updates it.
@@ -231,7 +232,7 @@ Newest first. One line each: date, decision, reason.
 - `src/app/[locale]/` — pages, one route tree per language. `src/i18n/` — routing, message loading, locale-aware `Link`. `messages/` — all user-facing text (`en`, `tl`, `ceb`). `src/components/` — shared UI. `src/server/` — services and server-only rules (`security/csp.ts` builds the Content-Security-Policy).
 - `docs/phases/` — one file per phase: kickoff notes (scope, technologies, workflow chart) agreed before its stories. `docs/setup/` — `applications-setup.md` (reusable playbook for setting up any project in shared GitHub/Vercel/Supabase/Clerk accounts) and `accounts.md` (SkillsPinas's own values).
 - `e2e/` — Playwright tests. `scripts/` — small dev helpers (`vitest.mjs` fixes the Windows lowercase-drive bug).
-- `.github/` — CI (`ci.yml`), CodeQL (`codeql.yml`, delete when private), Dependabot, PR and user-story templates. `.githooks/pre-commit` — gitleaks secret scan.
+- `.github/` — CI (`ci.yml`), ZAP baseline on previews (`zap.yml`; accepted findings in `.zap/rules.tsv`), CodeQL (`codeql.yml`, delete when private), Dependabot, PR and user-story templates. `.githooks/pre-commit` — gitleaks secret scan.
 - Repo: https://github.com/rad-code05/SkillsPinas (public until ~2026-12-29).
 
 ## Commands

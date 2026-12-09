@@ -1,0 +1,149 @@
+name: ZAP baseline
+
+# OWASP ZAP baseline (passive) scan of each successful Vercel *preview* deployment.
+# Report-only (decided at kickoff, Q6): never blocks a merge and is not a required
+# check; it becomes one once tuned (target: end of Phase 2).
+#
+# Trigger: Vercel's `repository_dispatch` event (Vercel recommends it over
+# `deployment_status`, which this project doesn't send). Dispatch runs always use
+# the workflow and rules file from `main`, never from the PR, so a PR can't weaken
+# its own scan. The bypass secret is only sent to a preview of this project whose
+# commit is the head of a branch in this repo, so a fork deployment never gets it.
+# The first scan runs after this file is on `main`.
+
+on:
+  repository_dispatch:
+    types: [vercel.deployment.success]
+
+permissions: {}
+
+concurrency:
+  group: zap-${{ github.event.client_payload.environment }}-${{ github.event.client_payload.git.sha }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: ZAP baseline (report-only)
+    # Previews of this project only; GitHub expression string comparison ignores case.
+    if: >-
+      github.event.client_payload.environment == 'preview' &&
+      github.event.client_payload.project.name == 'skills-pinas'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      statuses: write # report-only commit status on the deployed commit
+    env:
+      # ZAP 2.17.1. To update: `docker buildx imagetools inspect ghcr.io/zaproxy/zaproxy:stable`
+      # and copy the index digest (README → Security checks). Dependabot can't see this.
+      ZAP_IMAGE: ghcr.io/zaproxy/zaproxy@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+      TARGET_URL: ${{ github.event.client_payload.url }}
+      SHA: ${{ github.event.client_payload.git.sha }}
+      REF: ${{ github.event.client_payload.git.ref }}
+      GH_TOKEN: ${{ github.token }}
+      STATUS_CONTEXT: ZAP baseline (report-only)
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the deployment and the bypass secret
+        env:
+          BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          fail() { echo "::error::$1"; printf '%s' "$2" > "$RUNNER_TEMP/reason"; exit 1; }
+          # Whole-string matches ([[ =~ ]]), so a newline can't smuggle extra lines into $GITHUB_ENV.
+          [[ $SHA =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Bad commit SHA in the payload."; exit 1; }
+          url="$TARGET_URL"; [[ $url == https://* ]] || url="https://$url"
+          host="${url#https://}"; host="${host%%/*}"
+          [[ $host =~ ^[a-z0-9-]+\.vercel\.app$ ]] || { echo "::error::Unexpected deployment host; refusing to scan."; exit 1; }
+          echo "SCAN_HOST=$host" >> "$GITHUB_ENV"
+          echo "SCAN_URL=https://$host/en" >> "$GITHUB_ENV"
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state=pending \
+            -f context="$STATUS_CONTEXT" -f target_url="$RUN_URL" -f description="Scanning the preview" >/dev/null
+
+          # Only a commit at the head of a branch in this repo (not a fork; not superseded).
+          # `commits/$SHA` would also find fork commits (shared object network), so compare branch heads.
+          [[ $REF =~ ^[A-Za-z0-9._/-]+$ ]] || fail "Bad branch name in the payload." "Not scanned: bad branch name"
+          head=$(gh api "repos/$GITHUB_REPOSITORY/branches/$REF" --jq .commit.sha 2>/dev/null || true)
+          [ "$head" = "$SHA" ] || fail "Commit is not the head of branch '$REF' in this repo (fork or newer push); not scanned." "Not scanned: fork or superseded commit"
+
+          [ -n "$BYPASS" ] || fail "Secret VERCEL_AUTOMATION_BYPASS_SECRET is missing (Vercel → Settings → Deployment Protection → Protection Bypass for Automation)." "Not scanned: bypass secret missing"
+          # A wrong or rotated secret would make ZAP scan Vercel's login page and report a false success.
+          code=$(curl -s -o /dev/null --max-time 30 -w '%{http_code}' -H "x-vercel-protection-bypass: $BYPASS" "https://$host/en" || true)
+          [ "$code" = "200" ] || fail "Preview returned HTTP $code with the bypass header (wrong or rotated secret?)." "Not scanned: preview returned HTTP $code"
+
+      - name: Run ZAP baseline
+        timeout-minutes: 12
+        env:
+          ZAP_AUTH_HEADER: x-vercel-protection-bypass
+          ZAP_AUTH_HEADER_VALUE: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          mkdir -p zap && cp .zap/rules.tsv zap/ && chmod -R a+w zap
+          docker pull -q "$ZAP_IMAGE"
+          # -I: warnings don't fail the scan. Exit 1/2 = alerts (report-only), 3 = scan error.
+          set +e
+          docker run --rm -v "$PWD/zap:/zap/wrk:rw" \
+            -e ZAP_AUTH_HEADER -e ZAP_AUTH_HEADER_VALUE -e ZAP_AUTH_HEADER_SITE="$SCAN_HOST" \
+            "$ZAP_IMAGE" zap-baseline.py -t "$SCAN_URL" -c rules.tsv -I \
+            -r report.html -w report.md -J report.json 2>&1 | tee zap/console.txt
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "ZAP exit code: $code"
+          if [ "$code" -gt 2 ]; then
+            printf '%s' "Scan error (ZAP exit $code)" > "$RUNNER_TEMP/reason"
+            echo "::error::ZAP could not complete the scan (exit $code)."; exit 1
+          fi
+
+      - name: Make sure no report contains the bypass secret
+        env:
+          BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          if grep -rqF -- "$BYPASS" zap/; then
+            rm -rf zap; printf '%s' "Report withheld: it contained the secret" > "$RUNNER_TEMP/reason"
+            echo "::error::A ZAP report contains the bypass secret; not uploading it."; exit 1
+          fi
+
+      - name: Write the findings to the run summary
+        run: |
+          # The console summary respects .zap/rules.tsv; report.md lists every alert, accepted ones included.
+          totals=$(grep -E '^FAIL-NEW:' zap/console.txt | tail -1)
+          {
+            echo "Scanned \`$SCAN_URL\` (commit \`${SHA:0:7}\`). Report-only: never blocks a merge."
+            echo
+            echo "**To look at (after \`.zap/rules.tsv\`):** \`$totals\`"
+            echo
+            grep -E '^(FAIL-NEW|WARN-NEW):' zap/console.txt | sed 's/^/- /' || echo "- nothing"
+            echo
+            echo "Accepted findings (IGNORE/INFO in \`.zap/rules.tsv\`) still appear in the full report below."
+            echo
+            cat zap/report.md
+          } >> "$GITHUB_STEP_SUMMARY"
+          warns=$(sed -nE 's/.*WARN-NEW: ([0-9]+).*/\1/p' <<<"$totals")
+          fails=$(sed -nE 's/^FAIL-NEW: ([0-9]+).*/\1/p' <<<"$totals")
+          echo "ZAP_RESULT=${fails:-?} fail, ${warns:-?} warn to look at (report-only)" >> "$GITHUB_ENV"
+
+      - name: Upload the ZAP report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zap-report-${{ github.event.client_payload.git.shortSha }}
+          path: |
+            zap/report.html
+            zap/report.md
+            zap/report.json
+          retention-days: 7
+
+      - name: Report-only status on the commit
+        # Not after a cancel: a newer run for the same commit owns the status then.
+        if: ${{ !cancelled() && env.SCAN_HOST != '' }}
+        env:
+          OUTCOME: ${{ job.status }}
+        run: |
+          if [ "$OUTCOME" = "success" ]; then
+            state=success; desc="$ZAP_RESULT"
+          else
+            state=error; desc=$(cat "$RUNNER_TEMP/reason" 2>/dev/null || echo "Scan did not complete; see the run")
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state="$state" \
+            -f context="$STATUS_CONTEXT" -f target_url="$RUN_URL" -f description="${desc:0:140}" >/dev/null
