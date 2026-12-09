@@ -22,7 +22,7 @@ When to do each step: Vercel before story 0.1, Supabase before story 1.1, Clerk 
 | Framework / root / build | Next.js (auto) / `./` / defaults |
 | Environment variables at import | **none**: each story adds its own (list in phase-1.md → "Where secrets live") |
 | Function region | Singapore `sin1`, set in `vercel.json` by story 0.1 |
-| Node.js | 24: story 0.1 changes `engines` from `>=24` to `24.x` so Vercel can't pick a newer major |
+| Node.js | 24: `engines` is `24.x` in `package.json` (story 0.1); CI reads the same field. Also set Project → Settings → Build and Deployment → Node.js Version to **24.x** so the dashboard matches |
 | Deployment protection | keep the default Standard Protection + Vercel Authentication; story 0.3 adds an automation bypass secret for ZAP if needed |
 | Git fork protection | on |
 | Domain | the default `*.vercel.app` domain until launch |
