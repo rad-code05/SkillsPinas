@@ -38,6 +38,16 @@ npm run dev          # http://localhost:3000 (redirects to /en)
 | `e2e/` | Playwright tests |
 | `design/` | Brand art generators and design-canvas tooling (not app code) |
 
+## Deployments
+
+Hosted on Vercel (project `skills-pinas`). Functions run in Singapore (`sin1`, set in `vercel.json`) on Node.js 24 (`engines` in `package.json`).
+
+- **Pull requests:** every push to a PR branch gets a preview deployment; the Vercel bot posts the link on the PR. Previews need a Vercel login with access to the project.
+- **Production:** every merge to `main` deploys to production. The production domain is public; each deployment's own URL (production ones included) stays behind Vercel Authentication (Standard Protection).
+- **Environment variables:** set in Vercel → Project → Settings → Environment Variables, separately for Production, Preview and Development. Test/development keys (e.g. Clerk `pk_test_`/`sk_test_`, the `skillspinas-dev` database) go to Preview and Development; production keys only to Production. A changed variable applies to new deployments only, and `NEXT_PUBLIC_*` values are built into the page, so redeploy after changing them. Locally they go in `.env.local`, never in the repo (`vercel env pull .env.local` fills it from Vercel's Development values).
+
+Account setup: [docs/setup/accounts.md](docs/setup/accounts.md).
+
 ## How we work
 
 See [CLAUDE.md](CLAUDE.md): small user stories, one PR each, squash and merge, every PR tested (unit, e2e, security) and documented in [CHANGELOG.md](CHANGELOG.md).

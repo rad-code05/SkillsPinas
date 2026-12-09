@@ -59,7 +59,7 @@ What separates projects: each Vercel **project** has its own Git link, environme
 
 **Project settings to check after the first deploy** (Project → Settings)
 7. **Functions → Function region:** pick the region closest to your users. The repo's `vercel.json` `"regions": ["<id>"]` overrides this setting, so keep the region in `vercel.json` to have it version-controlled. Hobby = one region.
-8. **Build and Deployment → Node.js version:** match the project's Node major version. A specific major in `package.json` `"engines": { "node": "24.x" }` overrides this setting. Avoid open ranges like `>=24`, which let Vercel pick a newer major.
+8. **Build and Deployment → Node.js version:** match the project's Node major version. A specific major in `package.json` `"engines": { "node": "24.x" }` overrides this setting. Avoid open ranges like `>=24`, which let Vercel pick a newer major. Point CI at the same field (`actions/setup-node` with `node-version-file: package.json`) so CI and Vercel never test different majors, and set the dashboard value to match.
 9. **Deployment Protection:** new projects start with **Standard Protection + Vercel Authentication**: preview URLs need a Vercel login with access to the project, and production stays public. Keep it that way. If an automated tool (e.g. a ZAP security scan) must reach previews, create a **Protection Bypass for Automation** secret there and store it as a GitHub secret. Never turn protection off.
 10. **Git → Git fork protection:** keep it on, so PRs from forks can't use your secrets. This matters for public repos.
 11. **Domains:** add a custom domain only at launch. Until then the `<project>.vercel.app` domain is fine.
