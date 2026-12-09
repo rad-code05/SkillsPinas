@@ -1,18 +1,21 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { contentSecurityPolicy } from "./src/server/security/csp";
+
+const csp = contentSecurityPolicy({ dev: process.env.NODE_ENV === "development" });
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
-  // Baseline security headers. HSTS comes from Vercel. A Content-Security-Policy is
-  // planned with the Vercel story: a nonce CSP would force dynamic rendering and
-  // undo Cache Components, so it will be a static (self/hash) policy.
+  // Security headers. HSTS comes from Vercel. The CSP is static (no nonce), so
+  // pages stay prerendered with Cache Components; see src/server/security/csp.ts.
   headers() {
     return [
       {
         source: "/:path*",
         headers: [
+          { key: "Content-Security-Policy", value: csp },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },
