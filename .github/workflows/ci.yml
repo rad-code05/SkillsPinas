@@ -87,3 +87,33 @@ jobs:
           semgrep scan --error --metrics=off
           --config p/default --config p/typescript --config p/react --config p/nextjs
           --exclude design
+
+  database:
+    name: "Database: migrations and RLS"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: npm
+      # The Supabase CLI comes from package.json (one pinned version for local and CI).
+      - run: npm ci
+      - name: Start the local database (Docker)
+        run: npx supabase db start
+      - name: Apply every migration from scratch
+        run: npx supabase db reset
+      - name: Row-level security tests (pgTAP)
+        run: npx supabase test db
+      - name: Generated database types match the migrations
+        run: |
+          npx supabase gen types typescript > src/server/db/database.types.ts
+          # status, not diff: also fails if the file is missing from the commit (untracked).
+          if [ -n "$(git status --porcelain -- src/server/db/database.types.ts)" ]; then
+            git --no-pager diff -- src/server/db/database.types.ts
+            echo "::error::src/server/db/database.types.ts is out of date. Run in Git Bash: npx supabase gen types typescript > src/server/db/database.types.ts"
+            exit 1
+          fi

@@ -15,6 +15,10 @@ npm install          # also turns on the secret-scan pre-commit hook
 npm run dev          # http://localhost:3000 (redirects to /en)
 ```
 
+**Local database** (needs Docker Desktop running): `npx supabase db start`, then `npx supabase db reset` to build it from `supabase/migrations/`, and `npx supabase test db` for the row-level security tests. It runs on ports 553xx, so another project's Supabase stack can run at the same time. See CLAUDE.md → Commands.
+
+**Secrets:** copy `.env.example` to `.env.local` (git-ignored) and fill it in; never paste values in chat or commit them.
+
 ## Commands
 
 | Command | What it does |
@@ -44,7 +48,7 @@ Hosted on Vercel (project `skills-pinas`). Functions run in Singapore (`sin1`, s
 
 - **Pull requests:** every push to a PR branch gets a preview deployment; the Vercel bot posts the link on the PR. Previews need a Vercel login with access to the project.
 - **Production:** every merge to `main` deploys to production. The production domain is public; each deployment's own URL (production ones included) stays behind Vercel Authentication (Standard Protection).
-- **Environment variables:** set in Vercel → Project → Settings → Environment Variables, separately for Production, Preview and Development. Test/development keys (e.g. Clerk `pk_test_`/`sk_test_`, the `skillspinas-dev` database) go to Preview and Development; production keys only to Production. A changed variable applies to new deployments only, and `NEXT_PUBLIC_*` values are built into the page, so redeploy after changing them. Locally they go in `.env.local`, never in the repo (`vercel env pull .env.local` fills it from Vercel's Development values).
+- **Environment variables:** set in Vercel → Project → Settings → Environment Variables, separately for Production, Preview and Development. Test/development keys (e.g. Clerk `pk_test_`/`sk_test_`, the `skillspinas-dev` database) go to Preview and Development; production keys only to Production. A changed variable applies to new deployments only, and `NEXT_PUBLIC_*` values are built into the page, so redeploy after changing them. Locally they go in `.env.local`, never in the repo (don't run `vercel env pull .env.local`: it overwrites the whole file, including the CI values kept there; pull into another file such as `.env.vercel.local` and copy what you need).
 
 - To try a **production** build on a phone, use the Vercel preview (HTTPS). `npm start` opened over a LAN IP (`http://192.168…`) loads no CSS or JS, because the production Content-Security-Policy upgrades every asset to HTTPS. `npm run dev` over a LAN IP works.
 
@@ -52,7 +56,7 @@ Account setup: [docs/setup/accounts.md](docs/setup/accounts.md).
 
 ## Security checks
 
-- **On every PR (required, in CI):** `npm audit` (a high or critical vulnerability fails), gitleaks secret scan (also a local pre-commit hook), Semgrep, CodeQL (while the repo is public), and the Playwright check that no page breaks the Content-Security-Policy.
+- **On every PR (required, in CI):** `npm audit` (a high or critical vulnerability fails), gitleaks secret scan (also a local pre-commit hook), Semgrep, CodeQL (while the repo is public), the Playwright check that no page breaks the Content-Security-Policy, and "Database: migrations and RLS" (fresh database from the migrations, pgTAP row-level security tests, generated types up to date).
 - **On every preview deployment (report-only):** an OWASP ZAP baseline scan ([.github/workflows/zap.yml](.github/workflows/zap.yml)). It visits the preview like a browser and reports weak headers, cookies and information leaks; it doesn't attack the site. It runs after Vercel says the preview is ready, so it isn't listed with the CI checks. Look for the **"ZAP baseline (report-only)"** status on the PR's commit, or in the **Actions** tab.
   - **Read the result:** the status shows how many FAIL/WARN findings are left after [.zap/rules.tsv](.zap/rules.tsv). Open the run: the summary lists them, then the full report (which also shows the accepted ones). The HTML report is the `zap-report-<sha>` artifact (kept 7 days). While the repo is public, anyone can read run summaries and artifacts.
   - **WARN** = look at it: fix it, or accept it in `.zap/rules.tsv` as INFO with a reason (and a decisions-log line when it's a real trade-off).

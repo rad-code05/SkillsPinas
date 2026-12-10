@@ -101,7 +101,7 @@ Added 2026-12-10 after the first ZAP run (#9) showed 3 warnings. Criteria are in
 - [ ] CLAUDE.md "Commands" lists the database commands.
 
 **Design:** none.
-**Notes:** Clerk's domain in `config.toml` comes in 1.3. The app doesn't call the database yet. Supabase's secret key is not used.
+**Notes:** Clerk's domain in `supabase/config.jsonc` (CLI 3 format) comes in 1.3. The app doesn't call the database yet. Supabase's secret key is not used.
 
 ## 1.2 Surigao del Norte places (#11)
 
@@ -111,6 +111,7 @@ Added 2026-12-10 after the first ZAP run (#9) showed 3 warnings. Criteria are in
 - [ ] Tables `regions`, `provinces`, `cities` (`kind`: city / municipality), `barangays`, each with a unique `psgc_code`, `name` and parent id; RLS on; **everyone** (anon and signed in) can read; no one can write except migrations.
 - [ ] A script in `scripts/psgc/` turns the latest PSA PSGC publication into a migration for **all of Surigao del Norte** (its region, the province, every city/municipality and barangay); the source file name, publication date and row counts are written at the top of the migration and in `docs/data/places.md`.
 - [ ] Row counts in the database match the PSGC publication for Surigao del Norte (pgTAP test with the expected numbers).
+- [ ] `user_roles` gets its scope columns (moved here from 1.1): `barangay_id` and `city_id` referencing the new tables, null for admin, with a check that captains have a barangay and mayors a city; the unique key becomes (user, role, scope); pgTAP tests updated.
 - [ ] Official names are kept exactly, including `ñ` and other accents.
 - [ ] `src/server/places/` service: list provinces, cities in a province, and barangays filtered by province, city and name search (case- and accent-insensitive); unit tests with a fake data source.
 

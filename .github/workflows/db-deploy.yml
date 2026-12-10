@@ -1,0 +1,68 @@
+name: Database deploy (dev)
+
+# Applies new migrations to the hosted dev database (skillspinas-dev) after a merge
+# to main. The only way schema changes reach Supabase: never by hand in the dashboard.
+# Previews share this database (decisions log 2026-12-09).
+#
+# The secrets live in the GitHub Environment "dev-database", which only main may
+# use, so no other branch or PR workflow can read them or push its migrations.
+
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # One deploy at a time, in order; never cancel a running migration.
+  group: db-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Apply migrations to skillspinas-dev
+    # Belt and braces with the environment's branch rule: "Run workflow" on another branch does nothing.
+    if: github.ref == 'refs/heads/main'
+    environment: dev-database
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No `npm ci` here: no dependency install script ever runs next to the database secrets.
+      # Keep the version equal to "supabase" in package.json.
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.5.0
+      - name: Check the secrets are set
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        run: |
+          for name in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_ID; do
+            [ -n "${!name}" ] || { echo "::error::Secret $name is missing in environment dev-database (bash scripts/push-ci-secrets.sh)."; exit 1; }
+          done
+      # Scoped token: read-only Project settings, API keys, API key secrets (what `link` needs).
+      - name: Link the project
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
+      # CLI 3 targets the local stack unless told otherwise: --remote is required.
+      # `db push` connects with the database password, not the token.
+      - name: Show pending migrations
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase db push --remote --dry-run
+      - name: Apply pending migrations
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase db push --remote --yes
