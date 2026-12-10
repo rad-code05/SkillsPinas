@@ -1,31 +1,38 @@
-# Handoff — 2026-12-08 (session 3 → 4)
+# Handoff — 2026-12-10 (session 4 → 5)
 
-Start of next session: read CLAUDE.md (especially "How we work" rule 7a and "Roadmap"), then this file, then SKILLSPINAS_NOTES.md.
+Start of next session: read CLAUDE.md (rules, decisions log, Commands), then this file. Build plan and acceptance criteria: [docs/phases/phase-1-stories.md](docs/phases/phase-1-stories.md). Account values: [docs/setup/accounts.md](docs/setup/accounts.md).
 
-## Done
-- Repo https://github.com/rad-code05/SkillsPinas (public until ~2026-12-29).
-- **PR #2 "chore: project setup and CI/CD"** (closes Issue #1): all 6 checks green; reviewer + design-checker summaries in the PR. Waiting for the user to squash-merge.
-- Branch protection on `main`: PR required, 5 checks required, admins included, linear history, squash merge only, merged branches deleted. Approvals = 0 (same GitHub account).
-- User decisions: roadmap approved; Tailwind confirmed; mayor stays in Phase 7; the goal is a complete showcase package including AI; every phase starts with a kickoff (rule 7a).
+## Done (Phase 1 so far)
+- Merged: #16 stories, #17 Vercel config (0.1), #18 Dependabot ignores, #19 static CSP (0.2), #20 ZAP baseline (0.3, issue #9 closed after the first real run), #21 Vercel Security-menu docs + Vercel MCP, #23 no NEXT_LOCALE cookie + COOP/CORP (0.4, #22). Latest ZAP run on a preview: 0 fail, 0 warn.
+- Vercel: `repository_dispatch` Events on (Settings → Git), `deployment_status` off; bypass secret saved as GitHub secret `VERCEL_AUTOMATION_BYPASS_SECRET`.
+- Supabase: org "Skills Pinas", project `skillspinas-dev`, ref `bdeqobedyycimdyakvor`, Singapore; scoped access token (read-only Project settings, API keys, API key secrets; expires ~2027-03-10).
+- GitHub Environment `dev-database` created (deployment branch `main` only) for the Supabase deploy secrets.
+- `.env.local` exists (git-ignored) with all Phase 1 variable names; the user fills it. **Claude never reads `.env.local`.** The Supabase CLI reads it automatically.
+- Vercel MCP in `.mcp.json` (account-wide `https://mcp.vercel.com`; the per-project URL returns 410), approved in `.claude/settings.local.json`.
 
-## Next step: Phase 1 kickoff (no code yet)
-If PR #2 isn't merged yet, remind the user first; Phase 1 branches start from `main` after the merge.
+## In progress: PR #24 (story 1.1 database baseline, closes #10)
+All 10 checks green, including the new "Database: migrations and RLS" (48 pgTAP tests). Before the user merges:
+1. User runs `bash scripts/push-ci-secrets.sh` in a **Git Bash** terminal → three `✓ … set (environment dev-database)` lines. Verify with `gh secret list --env dev-database` (names only).
+2. User removes `SUPABASE_DB_PASSWORD` from `.env.local` (keeps it in the password manager).
+3. Ask the user's OK, then add "Database: migrations and RLS" to the required status checks on `main` (branch protection via `gh api`); update CLAUDE.md/README if wording changes.
+4. User squash-merges #24 → `db-deploy.yml` runs and creates the tables on skillspinas-dev. Check the run (`gh run list --workflow db-deploy.yml`).
 
-Run the kickoff with the user, following rule 7a, and save it in `docs/phases/phase-1.md` (outline in `docs/phases/README.md`):
-1. **Scope:** Phase 1 "Admin & places" + the Phase 0 remainder (Vercel previews, static CSP, ZAP baseline). Propose the stories in build order, e.g. Vercel + Supabase projects → database baseline (migrations, RLS) → sign-in core (Clerk ↔ Supabase third-party auth, our own user ids and roles, `src/server/auth/`) → two-step + recovery + backup codes → admin sign-in (authenticator only) → Surigao province/city/barangay data → admin's barangay list. Challenge the order where needed.
-2. **Technologies:** Clerk (plan needed for MFA, cost), Supabase (Singapore, PostGIS, third-party Clerk auth), Vercel (Hobby vs Pro), Resend if any email is needed, local Supabase stack via the Supabase CLI + Docker Desktop for migrations, RLS tests and a throwaway test database (Docker = dev/CI tool only; app hosting stays on Vercel, no Dockerfile). Check every API and version in Context7 / `npm view` before discussing it.
-3. **Workflow chart:** Mermaid diagram of admin sign-in, 2-step setup, recovery, and how the Clerk session reaches Supabase RLS.
-4. **Data:** tables, RLS, which personal data is collected.
-5. **Accounts the user must create** (Clerk, Supabase, Vercel), and where secrets go (`.env.local`, Vercel/GitHub encrypted settings, never the repo).
-Then write the stories as GitHub Issues (label `story`, template), get the user's approval, and build one story per PR.
+## Pending with the user
+- Vercel MCP sign-in: `/mcp` → vercel → Authenticate. Afterwards list its tools and add the write/deploy/settings tools to a `permissions.deny` list in `.claude/settings.local.json` (account-wide access also sees the user's other project).
 
-## Waiting on the user
-- Merge PR #2.
-- Open questions: CLAUDE.md → "Open questions" (Vercel plan, Clerk SMS price, CSP, per-PR check matrix, translation reviewers, …).
+## Next stories (in order)
+- **1.2 Surigao del Norte places (#11)**: PSGC tables + data migration, plus the `user_roles` scope columns moved here from 1.1 (criterion added to the stories file). Check the latest PSA PSGC publication first.
+- 1.3 first admin sign-in (#12): needs the Clerk app (dev instance, Test mode, "Connect with Supabase", keys in `.env.local`); re-check COEP and the 10098 ZAP rule there; add Clerk hosts to the CSP.
+- 1.4–1.6 (#13–#15).
 
-## Gotchas
-- Push as rad-code05: the repo-local credential helper uses `gh` (see memory). Commit email = noreply.
-- `main` is protected: never push to it; everything goes through a PR.
-- CI e2e runs in `mcr.microsoft.com/playwright:v1.65.2-noble` (digest-pinned). When `@playwright/test` is bumped, bump the image tag + digest in `ci.yml` in the same PR.
-- Windows: Vitest runs through `scripts/vitest.mjs` (lowercase-drive bug). "Cannot find native binding" → `rm -rf node_modules package-lock.json && npm install`.
-- Stale `next start` on a port: stop it with PowerShell `Get-NetTCPConnection -LocalPort <p>` + `Stop-Process`.
+## Follow-ups (small, not stories yet)
+- `persist-credentials: false` on the older CI jobs (zizmor artipacked).
+- Dependabot groups for related majors (next + eslint-config-next, react + types, tailwind pair).
+- Propose Supabase MCP (read-only, dev project only) when useful.
+
+## Working notes
+- On Windows `npm install` rewrites the lockfile and drops other platforms' packages: regenerate it in a Linux container (command in CLAUDE.md → Commands); fix a broken `node_modules` with `rm -rf node_modules && npm ci`.
+- Local Supabase stack uses ports 553xx (the user's other project uses the defaults). Never stop the other project's containers.
+- Supabase CLI 3: config is `supabase/config.jsonc`; commands target local unless `--remote`; Claude only ever runs `--remote --dry-run`.
+- For dashboard steps, verify menus with the service's MCP/current docs and trust the user's screenshots (menus moved twice this session).
+- Give the user short numbered steps; secrets are pasted only into `.env.local` or `gh secret set`, never in chat.
