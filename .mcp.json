@@ -2,7 +2,7 @@
   "mcpServers": {
     "vercel": {
       "type": "http",
-      "url": "https://mcp.vercel.com/rad-3547/skills-pinas"
+      "url": "https://mcp.vercel.com"
     }
   }
 }

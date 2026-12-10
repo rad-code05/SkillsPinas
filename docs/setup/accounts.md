@@ -17,7 +17,8 @@ When to do each step: Vercel before story 0.1, Supabase before story 1.1, Clerk 
 | Setting | Value |
 |---|---|
 | Account | personal Hobby account of `rad-code05` (Pro before the pilot) |
-| GitHub app access | **Only select repositories → `SkillsPinas`** |
+| GitHub app access | **Only select repositories**: SkillsPinas plus the user's other Vercel repos (GitHub allows one Vercel installation per account, shared by all its projects) |
+| Git → `repository_dispatch` Events | **on** (turned on 2026-12-10; the ZAP scan needs it). `deployment_status` Events: off |
 | Project name | `skills-pinas` (team slug `rad-3547`), created 2026-12-09 |
 | Framework / root / build | Next.js (auto) / `./` / defaults |
 | Environment variables at import | **none**: each story adds its own (list in phase-1.md → "Where secrets live") |
@@ -65,7 +66,8 @@ Resend (Phase 2), Anthropic (Phase 6), Sentry (before the pilot), map tiles (Pha
 
 - [x] Vercel project `skills-pinas` imported; preview deployments work on PRs
 - [x] Vercel Protection Bypass for Automation created and saved as GitHub secret `VERCEL_AUTOMATION_BYPASS_SECRET` (story 0.3)
-- [ ] Vercel's GitHub app limited to the SkillsPinas repo only (check on GitHub → Settings → Applications → Vercel)
+- [x] Vercel's GitHub app on "Only select repositories" (SkillsPinas + the user's other Vercel repos; one shared installation per account)
+- [x] Vercel → Settings → Git → `repository_dispatch` Events on
 - [ ] Supabase organisation `SkillsPinas` + project `skillspinas-dev` (Singapore); project ref shared; DB password in password manager; access token created (not shared)
 - [ ] Clerk application `SkillsPinas` (development instance) with the settings above
 - [ ] Supabase third-party auth → Clerk domain added, and it matches the SkillsPinas API keys page
