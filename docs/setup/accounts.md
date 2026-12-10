@@ -37,7 +37,7 @@ When to do each step: Vercel before story 0.1, Supabase before story 1.1, Clerk 
 | Project | `skillspinas-dev`, region **Southeast Asia (Singapore)**; Data API on, "Grant API access to new tables automatically" **off**, "Enable RLS on new tables automatically" **on**; not connected to GitHub (production project `skillspinas-prod` at pilot readiness) |
 | DB password | generated; password manager. Put it in `.env.local` only to run `bash scripts/push-ci-secrets.sh`, then remove it there. Stored as `SUPABASE_DB_PASSWORD` in the GitHub Environment `dev-database` |
 | Project ref | `bdeqobedyycimdyakvor` (not secret); `.env.local` + `SUPABASE_PROJECT_ID` in the GitHub Environment `dev-database` |
-| Access token | **scoped** token, resource access *Project → skillspinas-dev*, permissions **Read only** on Project settings, API keys, API key secrets (what `supabase link` needs; `db push` uses the DB password), 90-day expiry (renew by ~2027-03-10); `.env.local` + `SUPABASE_ACCESS_TOKEN` in the GitHub Environment `dev-database` (only `main` may use it) |
+| Access token | **scoped** token, resource access *Project → skillspinas-dev*, permissions **Read only** on Project settings, API keys, API key secrets and **Connection pooling** (under the Database group; without it `link` saves no IPv4 pooler address and the deploy fails with "IPv6 is not supported", seen 2026-12-10), everything else No access (`db push` uses the DB password); 90-day expiry (renew by ~2027-03-10); `.env.local` + `SUPABASE_ACCESS_TOKEN` in the GitHub Environment `dev-database` (only `main` may use it) |
 | Secret (service-role) key | not used by the app in Phase 1; bootstrap script only, run by hand |
 | Third-party auth | Clerk, domain of the SkillsPinas development instance |
 

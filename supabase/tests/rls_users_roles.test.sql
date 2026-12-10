@@ -54,11 +54,12 @@ select results_eq(
            string_agg(privilege_type::text, ',' order by privilege_type) collate "C"
     from information_schema.role_table_grants
     where table_schema = 'public' and grantee in ('anon', 'authenticated')
+      and table_name in ('users', 'user_identities', 'user_roles')
     group by grantee, table_name order by grantee, table_name$$,
   $$values ('authenticated' collate "C", 'user_identities' collate "C", 'SELECT' collate "C"),
            ('authenticated', 'user_roles', 'SELECT'),
            ('authenticated', 'users', 'SELECT')$$,
-  'anon has no table grants; authenticated has SELECT only');
+  'users tables: anon has no grants; authenticated has SELECT only (places: places.test.sql)');
 
 -- ── Anonymous visitors ────────────────────────────────────────────────────────
 set local role anon;
