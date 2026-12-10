@@ -55,10 +55,14 @@ select results_eq(
     from information_schema.role_table_grants
     where table_schema = 'public' and grantee in ('anon', 'authenticated')
     group by grantee, table_name order by grantee, table_name$$,
-  $$values ('authenticated' collate "C", 'user_identities' collate "C", 'SELECT' collate "C"),
+  $$values ('anon' collate "C", 'barangays' collate "C", 'SELECT' collate "C"),
+           ('anon', 'cities', 'SELECT'), ('anon', 'provinces', 'SELECT'), ('anon', 'regions', 'SELECT'),
+           ('authenticated', 'barangays', 'SELECT'), ('authenticated', 'cities', 'SELECT'),
+           ('authenticated', 'provinces', 'SELECT'), ('authenticated', 'regions', 'SELECT'),
+           ('authenticated', 'user_identities', 'SELECT'),
            ('authenticated', 'user_roles', 'SELECT'),
            ('authenticated', 'users', 'SELECT')$$,
-  'anon has no table grants; authenticated has SELECT only');
+  'every client grant in public, listed on purpose: a new table must add its row here');
 
 -- ── Anonymous visitors ────────────────────────────────────────────────────────
 set local role anon;

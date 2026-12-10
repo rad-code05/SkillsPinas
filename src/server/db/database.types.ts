@@ -23,7 +23,81 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "user_identities": {
+            "barangays": {
+                  Row: {
+                    "city_id": string,"id": string,"name": string,"psgc_code": string,"search_name": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "city_id": string,"id"?: string,"name": string,"psgc_code": string,"search_name"?: never
+                  }
+                  Update: {
+                    "city_id"?: string,"id"?: string,"name"?: string,"psgc_code"?: string,"search_name"?: never
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "barangays_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cities": {
+                  Row: {
+                    "id": string,"kind": Database["public"]['Enums']["city_kind"],"name": string,"province_id": string,"psgc_code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"kind": Database["public"]['Enums']["city_kind"],"name": string,"province_id": string,"psgc_code": string
+                  }
+                  Update: {
+                    "id"?: string,"kind"?: Database["public"]['Enums']["city_kind"],"name"?: string,"province_id"?: string,"psgc_code"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cities_province_id_fkey"
+      columns: ["province_id"]
+isOneToOne: false
+      referencedRelation: "provinces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"provinces": {
+                  Row: {
+                    "id": string,"name": string,"psgc_code": string,"region_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"name": string,"psgc_code": string,"region_id": string
+                  }
+                  Update: {
+                    "id"?: string,"name"?: string,"psgc_code"?: string,"region_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "provinces_region_id_fkey"
+      columns: ["region_id"]
+isOneToOne: false
+      referencedRelation: "regions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"regions": {
+                  Row: {
+                    "id": string,"name": string,"psgc_code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"name": string,"psgc_code": string
+                  }
+                  Update: {
+                    "id"?: string,"name"?: string,"psgc_code"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"user_identities": {
                   Row: {
                     "created_at": string,"external_id": string,"provider": string,"user_id": string
                   }
@@ -45,17 +119,29 @@ isOneToOne: false
                   ]
                 },"user_roles": {
                   Row: {
-                    "granted_at": string,"granted_by": string | null,"id": string,"role": Database["public"]['Enums']["app_role"],"user_id": string
+                    "barangay_id": string | null,"city_id": string | null,"granted_at": string,"granted_by": string | null,"id": string,"role": Database["public"]['Enums']["app_role"],"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "granted_at"?: string,"granted_by"?: string | null,"id"?: string,"role": Database["public"]['Enums']["app_role"],"user_id": string
+                    "barangay_id"?: string | null,"city_id"?: string | null,"granted_at"?: string,"granted_by"?: string | null,"id"?: string,"role": Database["public"]['Enums']["app_role"],"user_id": string
                   }
                   Update: {
-                    "granted_at"?: string,"granted_by"?: string | null,"id"?: string,"role"?: Database["public"]['Enums']["app_role"],"user_id"?: string
+                    "barangay_id"?: string | null,"city_id"?: string | null,"granted_at"?: string,"granted_by"?: string | null,"id"?: string,"role"?: Database["public"]['Enums']["app_role"],"user_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "user_roles_barangay_id_fkey"
+      columns: ["barangay_id"]
+isOneToOne: false
+      referencedRelation: "barangays"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_roles_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "user_roles_granted_by_fkey"
       columns: ["granted_by"]
 isOneToOne: false
@@ -92,7 +178,7 @@ isOneToOne: false
             [_ in never]: never
           }
           Enums: {
-            "app_role": "resident"|"worker"|"captain"|"mayor"|"admin","user_status": "active"|"disabled"
+            "app_role": "resident"|"worker"|"captain"|"mayor"|"admin","city_kind": "city"|"municipality","user_status": "active"|"disabled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -212,7 +298,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["resident", "worker", "captain", "mayor", "admin"],"user_status": ["active", "disabled"]
+            "app_role": ["resident", "worker", "captain", "mayor", "admin"],"city_kind": ["city", "municipality"],"user_status": ["active", "disabled"]
           }
         }
 } as const

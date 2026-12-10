@@ -105,7 +105,7 @@ Phases follow the role chain: admin invites a captain → admin activates the ba
 | 1 Admin & places | Admin | Sign-in core (Clerk + Supabase roles/RLS, 2-step, recovery); admin login (authenticator only); Surigao province/city/barangay data | Admin signs in with 2-step, sees Surigao barangays |
 | 2 Captain | Captain, admin | Admin invites captain → captain joins (code + proof of office + 2-step) → admin verifies and activates the barangay or rejects with a reason → captain sets up the barangay page | One barangay open for workers |
 | 3 Worker | Worker, captain | Sign up picking an open barangay → register skills + documents → captain approves or returns with reasons → status page → worker home → roster renew/suspend | A cleared worker exists |
-| 4 Public discovery | Anyone | Home, skills directory, Places → Province → City → Barangay, worker profile | Visitor browses cleared workers |
+| 4 Public discovery | Anyone | Home, skills directory, Places → Province → City → Barangay (credit PSA as the source, its terms), worker profile | Visitor browses cleared workers |
 | 5a Resident: find | Resident | Sign up (mobile + SMS); find by skill or map; contact | Resident contacts a worker |
 | 5b Resident: ask | Resident, worker | Post an issue → worker job board → offers | Worker answers a request |
 | 5c Resident: hire | Resident, worker | Book → done → review; messages; notifications; top workers of the month | Full job, request to review |
@@ -130,7 +130,7 @@ Vercel is in [.mcp.json](.mcp.json). It uses the account-wide address `https://m
 
 | Connector | Use | Status |
 |---|---|---|
-| Vercel MCP `https://mcp.vercel.com` | current Vercel docs, project settings, deployments, build and runtime logs | added 2026-12-09 |
+| Vercel MCP `https://mcp.vercel.com` | current Vercel docs, project settings, deployments, build and runtime logs | added 2026-12-09; the claude.ai Vercel connector also works; write tools denied locally for both (2026-12-10) |
 | Context7 (claude.ai connector) | library docs before writing code | in use |
 | Supabase MCP | schema, logs, advisors; **read-only and dev project only** (changes go through migrations) | propose at story 1.1 |
 
@@ -172,6 +172,9 @@ Why Clerk over Supabase Auth: the design needs SMS codes, authenticator apps (re
 
 Newest first. One line each: date, decision, reason.
 
+- 2026-12-10: Places (story 1.2) from PSA PSGC as of 30 September 2026 ([docs/data/places.md](docs/data/places.md)). The import script is standard-library Python (an .xlsx is a zip of XML: no new package); the source file is downloaded by hand (PSA's site blocks bots) and not committed, its SHA-256 is recorded. Names exact except trimmed edge spaces. Accent-insensitive search via a generated `search_name` (`lower(translate())`, no `unaccent` extension). `user_roles` scope: captain → barangay, mayor → city, others none (check constraint), unique `(user, role, barangay, city)` NULLS NOT DISTINCT. The Supabase-backed places source comes in story 1.6, its first caller. PSA's terms require crediting PSA on public pages: a Phase 4 criterion.
+- 2026-12-10: The Supabase CI token also needs **Connection pooling: Read only**. Reason: GitHub runners have no IPv6, the direct DB host is IPv6-only, and without that permission `supabase link` silently saves no IPv4 pooler address (first deploy failed; `db-deploy.yml` now names the fix).
+- 2026-12-10: Vercel connector: the claude.ai Vercel connector is signed in; its write tools (and those of the project `vercel` server) are blocked by verb globs in each person's `.claude/settings.local.json` deny list (deny beats allow; denied tools disappear from context).
 - 2026-12-10: Database baseline (story 1.1): users, user_identities, user_roles with RLS (read own / admin reads all, no client writes); admin = `admin` role + verified second factor (`fva[1] >= 0`) + non-pending session; helpers in private schema `app`; default privileges revoked so nothing is exposed until a migration grants it (matches the hosted project setting). Role scope columns move to story 1.2 with the places tables. The default-privilege revoke on functions is **global** (every schema): each new function needs an explicit `GRANT EXECUTE`. Keep extensions (e.g. PostGIS) in the `extensions` schema. `service_role` gets explicit table grants (bootstrap script only). The deploy secrets live in the GitHub Environment `dev-database` (deployment branch: `main` only); the deploy job installs the CLI with `supabase/setup-cli` (no `npm ci` next to the secrets). Local stack on ports 553xx (another project's stack uses the defaults). Migrations reach skillspinas-dev only via `db-deploy.yml` on merge.
 - 2026-12-10: Story 0.4 (#22) added to Phase 1 (user approved): next-intl `localeCookie: false`, COOP and CORP `same-origin`; COEP deferred to story 1.3. Reason: the first ZAP run flagged the unused cookie and missing isolation headers; fewer cookies also suits the Data Privacy Act.
 - 2026-12-10: Vercel `repository_dispatch` Events turned on (Project → Settings → Git); `deployment_status` Events stays off. Reason: both were off, so the ZAP workflow never started.
@@ -243,10 +246,11 @@ Newest first. One line each: date, decision, reason.
 - `design/brand/` — scripts that generate the logo (`logo.js`) and hero skyline (`scene.js`) SVGs. Source of truth for brand art.
 - `design/canvas-tools/` — preview/screenshot (`dcpreview.js`, `shot.sh`), start-screen builder (`build.js` + `src/`), phone-frame restyler (`mframe.py` + `phone-rules.css`), old-theme → Dusk mapper (`dusk.py`). Design tooling only, not app code.
 - `.claude/agents/` — `reviewer` and `design-checker` agents.
-- `src/app/[locale]/` — pages, one route tree per language. `src/i18n/` — routing, message loading, locale-aware `Link`. `messages/` — all user-facing text (`en`, `tl`, `ceb`). `src/components/` — shared UI. `src/server/` — services and server-only rules (`security/csp.ts` builds the Content-Security-Policy).
+- `src/app/[locale]/` — pages, one route tree per language. `src/i18n/` — routing, message loading, locale-aware `Link`. `messages/` — all user-facing text (`en`, `tl`, `ceb`). `src/components/` — shared UI. `src/server/` — services and server-only rules (`security/csp.ts` builds the Content-Security-Policy; `places/` lists provinces, cities and barangays).
 - `docs/phases/` — one file per phase: kickoff notes (scope, technologies, workflow chart) agreed before its stories. `docs/setup/` — `applications-setup.md` (reusable playbook for setting up any project in shared GitHub/Vercel/Supabase/Clerk accounts) and `accounts.md` (SkillsPinas's own values).
 - `supabase/` — `config.jsonc` (local stack; ports 553xx so another project's stack can run alongside), `migrations/` (the only way the schema changes), `tests/` (pgTAP RLS tests), `seed.sql` (empty on purpose). `src/server/db/database.types.ts` — generated types (CI checks they match).
-- `e2e/` — Playwright tests. `scripts/` — small dev helpers (`vitest.mjs` fixes the Windows lowercase-drive bug; `push-ci-secrets.sh` copies CI secrets from `.env.local` to GitHub without printing them).
+- `docs/data/` — data sources (`places.md`: PSA PSGC source, counts, terms, refresh steps).
+- `e2e/` — Playwright tests. `scripts/psgc/` — PSGC → migration script (`source/` is git-ignored, for the hand-downloaded PSA file). `scripts/` — small dev helpers (`vitest.mjs` fixes the Windows lowercase-drive bug; `push-ci-secrets.sh` copies CI secrets from `.env.local` to GitHub without printing them).
 - `.mcp.json` — project connectors (MCP); no secrets, sign-in is per person via `/mcp`.
 - `.github/` — CI (`ci.yml`), ZAP baseline on previews (`zap.yml`; accepted findings in `.zap/rules.tsv`), CodeQL (`codeql.yml`, delete when private), Dependabot, PR and user-story templates. `.githooks/pre-commit` — gitleaks secret scan.
 - Repo: https://github.com/rad-code05/SkillsPinas (public until ~2026-12-29).
@@ -258,6 +262,7 @@ Newest first. One line each: date, decision, reason.
 - Database (Docker running): `npx supabase db start` · `npx supabase db reset` (rebuild from migrations + seed) · `npx supabase test db` (pgTAP) · `npx supabase migration new <name>` · `npx supabase gen types typescript > src/server/db/database.types.ts` (Git Bash, not PowerShell: its `>` writes UTF-16; commit the result) · `npx supabase stop`. Hosted dev DB: never by hand; `db-deploy.yml` runs `db push --remote` on merge. Read-only check: `npx supabase db push --remote --dry-run`.
 - CI secrets: fill `.env.local`, then `bash scripts/push-ci-secrets.sh` (Git Bash; writes to the `dev-database` environment). Then remove `SUPABASE_DB_PASSWORD` from `.env.local` (keep it in the password manager): the CLI reads `.env.local`, and without the password nobody can push migrations by hand from a laptop. Claude never runs `--remote` without `--dry-run`.
 - If Vitest fails with "Cannot find native binding" (an npm optional-dependency bug, usually after `npm uninstall`): `rm -rf node_modules && npm ci` (keeps the lockfile). Don't let `npm install` rewrite the lockfile on Windows: it drops other platforms' packages; regenerate it in Linux instead: `MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/app" -w /app node:24 npm install --package-lock-only --ignore-scripts <pkg>`.
+- Places data from PSA PSGC: `python -I scripts/psgc/psgc_to_migration.py <PSGC datafile.xlsx> <10-digit province code> <supabase/migrations/new.sql>` (steps in [docs/data/places.md](docs/data/places.md)).
 - Brand previews: `node design/brand/logo.js <out.html>` and `node design/brand/scene.js <src.dc.html> <dst.dc.html> <preview.html>`.
 - Build Dusk start screens: `node design/canvas-tools/build.js <ThemeDusk.dc.html> design/brand/logo.js design/canvas-tools/src <outProjectDir>`.
 - Restyle a phone frame: `python design/canvas-tools/mframe.py <in m-X.dc.html> <out> <bottomBarColour> <pillColour>`.

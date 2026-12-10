@@ -47,7 +47,8 @@ jobs:
           for name in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_ID; do
             [ -n "${!name}" ] || { echo "::error::Secret $name is missing in environment dev-database (bash scripts/push-ci-secrets.sh)."; exit 1; }
           done
-      # Scoped token: read-only Project settings, API keys, API key secrets (what `link` needs).
+      # Scoped token, all read-only: Project settings, API keys, API key secrets, and
+      # Connection pooling (link saves the IPv4 pooler address; runners have no IPv6).
       - name: Link the project
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -60,7 +61,16 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-        run: supabase db push --remote --dry-run
+        # `link` succeeds silently when the token can't read the pooler config; the
+        # failure only shows here, so name the fix (incident 2026-12-10).
+        run: |
+          set +e
+          supabase db push --remote --dry-run 2>&1 | tee dry-run.log
+          status=${PIPESTATUS[0]}
+          if grep -q "IPv6 is not supported" dry-run.log; then
+            echo "::error::No IPv4 pooler address. Give the SUPABASE_ACCESS_TOKEN 'Connection pooling: Read only' (docs/setup/accounts.md), push it with scripts/push-ci-secrets.sh, re-run."
+          fi
+          exit "$status"
       - name: Apply pending migrations
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

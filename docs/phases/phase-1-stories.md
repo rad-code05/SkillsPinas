@@ -22,7 +22,7 @@ One story → one branch → one PR that closes its issue. Built in this order; 
 
 Sizes: S = under a day, M = 1–2 days, L = 2–4 days of build and review. 0.3 can run in parallel with 1.1; 1.2 can run in parallel with 1.3.
 
-**Branch protection:** story 1.1 adds a new required CI check ("Database: migrations and RLS"). Claude adds it to the required checks on `main` after the PR merges, and the user confirms it.
+**Branch protection:** (done 2026-12-10) story 1.1 adds a new required CI check ("Database: migrations and RLS"). Claude adds it to the required checks on `main` after the PR merges, and the user confirms it.
 
 ## Definition of done (every story)
 
