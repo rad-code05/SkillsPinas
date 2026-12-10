@@ -95,3 +95,26 @@ test("responses carry the baseline security headers", async ({ request }) => {
   expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   expect(headers["x-powered-by"]).toBeUndefined();
 });
+
+for (const path of ["/", "/en", "/en/no-such-page", "/brand-icon.svg"]) {
+  test(`${path} carries the cross-origin isolation headers`, async ({ request }) => {
+    const headers = (await request.get(path, { maxRedirects: 0 })).headers();
+    expect(headers["cross-origin-opener-policy"]).toBe("same-origin");
+    expect(headers["cross-origin-resource-policy"]).toBe("same-origin");
+  });
+}
+
+// The language lives in the URL; next-intl must not store it in a cookie.
+for (const path of ["/", "/en", "/tl", "/ceb", "/en/no-such-page"]) {
+  test(`${path} sets no cookie`, async ({ request }) => {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.headers()["set-cookie"]).toBeUndefined();
+  });
+}
+
+test("switching language leaves no cookie behind", async ({ page, context }) => {
+  await page.goto("/en");
+  await page.getByRole("link", { name: "Tagalog" }).click();
+  await expect(page).toHaveURL(/\/tl$/);
+  expect(await context.cookies()).toEqual([]);
+});

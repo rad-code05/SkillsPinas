@@ -11,6 +11,7 @@ One story → one branch → one PR that closes its issue. Built in this order; 
 | 1 | 0.1 Vercel production config | #7 | `chore/vercel-config` | S | — (Vercel project exists) |
 | 2 | 0.2 Static Content-Security-Policy | #8 | `feat/csp` | S | — |
 | 3 | 0.3 ZAP baseline scan on previews | #9 | `chore/zap-baseline` | S | maybe: create a Vercel automation bypass secret (Claude says when) |
+| 3a | 0.4 Drop the locale cookie, add COOP (from the first ZAP run) | #22 | `fix/cookie-coop` | S | — |
 | 4 | 1.1 Database baseline | #10 | `feat/db-baseline` | M | Supabase org + `skillspinas-dev` project; project ref; 3 GitHub secrets |
 | 5 | 1.2 Surigao del Norte places | #11 | `feat/places-surigao` | M | — |
 | 6 | 1.3 First admin sign-in | #12 | `feat/admin-first-sign-in` | L | Clerk app set up (accounts.md), Test mode on; keys in `.env.local`, Vercel, GitHub |
@@ -79,6 +80,10 @@ Applies to every story below; the issues list only the story-specific criteria.
 
 **Design:** none.
 **Notes:** decided at kickoff (Q6): becomes a required check once tuned, target end of Phase 2.
+
+## 0.4 Drop the locale cookie and add Cross-Origin-Opener-Policy (#22)
+
+Added 2026-12-10 after the first ZAP run (#9) showed 3 warnings. Criteria are in issue #22: no `NEXT_LOCALE` cookie on any route (`localeCookie: false`), `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy` `same-origin` on every route, COEP deferred to story 1.3 and accepted as INFO in `.zap/rules.tsv`, Playwright checks, and 0 WARN in the first ZAP run after merge (the PR's own scan uses `main`'s rules file, so 90004 still warns there; 10010/10011 must already be gone).
 
 ## 1.1 Database baseline (#10)
 

@@ -172,6 +172,7 @@ Why Clerk over Supabase Auth: the design needs SMS codes, authenticator apps (re
 
 Newest first. One line each: date, decision, reason.
 
+- 2026-12-10: Story 0.4 (#22) added to Phase 1 (user approved): next-intl `localeCookie: false`, COOP and CORP `same-origin`; COEP deferred to story 1.3. Reason: the first ZAP run flagged the unused cookie and missing isolation headers; fewer cookies also suits the Data Privacy Act.
 - 2026-12-10: Vercel `repository_dispatch` Events turned on (Project → Settings → Git); `deployment_status` Events stays off. Reason: both were off, so the ZAP workflow never started.
 - 2026-12-09: Vercel MCP added as a project connector (`.mcp.json`). Reason: Vercel moved Deployment Protection under the Security sidebar and the docs index still showed the old path; the official connector reads live docs and project settings.
 - 2026-12-09: ZAP baseline runs the pinned ZAP image directly from a `repository_dispatch` (`vercel.deployment.success`) workflow, previews only, not `zaproxy/action-baseline` on `deployment_status`. Reason: Vercel recommends dispatch over `deployment_status` (both are per-project toggles in Settings → Git); the action can't set artifact retention and uses the floating `:stable` image; dispatch runs use `main`'s workflow, so a PR can't change its own scan. The bypass secret goes only to a `skills-pinas` preview whose commit is a branch head in this repo (never a fork). Accepted findings live in `.zap/rules.tsv` as INFO with reasons.
