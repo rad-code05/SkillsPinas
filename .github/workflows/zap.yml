@@ -69,7 +69,7 @@ jobs:
           head=$(gh api "repos/$GITHUB_REPOSITORY/branches/$REF" --jq .commit.sha 2>/dev/null || true)
           [ "$head" = "$SHA" ] || fail "Commit is not the head of branch '$REF' in this repo (fork or newer push); not scanned." "Not scanned: fork or superseded commit"
 
-          [ -n "$BYPASS" ] || fail "Secret VERCEL_AUTOMATION_BYPASS_SECRET is missing (Vercel → Settings → Deployment Protection → Protection Bypass for Automation)." "Not scanned: bypass secret missing"
+          [ -n "$BYPASS" ] || fail "Secret VERCEL_AUTOMATION_BYPASS_SECRET is missing (Vercel → project → Security → Access → Deployment Protection → Protection Bypass for Automation)." "Not scanned: bypass secret missing"
           # A wrong or rotated secret would make ZAP scan Vercel's login page and report a false success.
           code=$(curl -s -o /dev/null --max-time 30 -w '%{http_code}' -H "x-vercel-protection-bypass: $BYPASS" "https://$host/en" || true)
           [ "$code" = "200" ] || fail "Preview returned HTTP $code with the bypass header (wrong or rotated secret?)." "Not scanned: preview returned HTTP $code"

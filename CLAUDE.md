@@ -12,7 +12,7 @@ Claude acts as **co-CTO**: challenge decisions, correct the user when something 
 ## How we work (non-negotiable)
 
 1. **Clarify before building.** Agree the design, workflow and approach for a feature before writing code. Ask when unsure; don't guess.
-2. **Latest docs, always.** Before writing code that uses a library (Next.js, Clerk, Supabase, Resend, Playwright, etc.) or answering a question about one, look it up in Context7. Don't write library code from memory. Before adding or upgrading a package, check its latest version with `npm view <pkg> version`.
+2. **Latest docs, always.** Before writing code that uses a library (Next.js, Clerk, Supabase, Resend, Playwright, etc.) or answering a question about one, look it up in Context7. Don't write library code from memory. Before adding or upgrading a package, check its latest version with `npm view <pkg> version`. For dashboard steps (Vercel, Supabase, Clerk, GitHub), use the service's own connector (MCP) when there is one, since docs indexes lag behind UI changes; if a screenshot from the user shows a different menu, trust the screenshot and fix our docs in the current PR (or the next one if none is open).
 3. **Every build is tested.** No feature is done until all of these pass:
    - Unit tests (Vitest)
    - Playwright end-to-end tests for the affected workflow
@@ -124,6 +124,16 @@ Phases follow the role chain: admin invites a captain → admin activates the ba
 - Dusk artboards size with container units (`cqi`/`cqh`), not `vw`/`vh`: the canvas resolves `vw`/`vh` against the artboard, not the phone. Restyled `m-*` frames make `.sp-screen` a size container named `phone`; elements marked `data-hero-extra` hide inside it. Sign-in `m-*` frames dropped the old phone rules (they match old inline styles). App-page `m-*` frames keep them, from `design/canvas-tools/phone-rules.css` (headings ≥40 px shrink to 28 px for Poppins).
 - Start screens are built from `design/canvas-tools/src/*.src.html` by `build.js` (shared head, sky, skyline, header, footer). Edit the source and rebuild rather than the published file, unless the user has hand-edited it on the canvas (then merge their edit into the source first).
 
+## Connectors (MCP)
+
+Vercel is in [.mcp.json](.mcp.json). It uses the account-wide address `https://mcp.vercel.com`: the documented project address (`/<team>/<project>`) returned HTTP 410 on 2026-12-10, so it can also see the user's other project. Never touch other projects; Vercel's write tools are blocked in each person's `.claude/settings.local.json` deny list. Context7 comes from claude.ai. Each person approves and signs in once with `/mcp` (OAuth, no keys in the repo). Connectors are for reading by default: any write action through one (deploy, settings change, data change) needs the user's explicit go-ahead.
+
+| Connector | Use | Status |
+|---|---|---|
+| Vercel MCP `https://mcp.vercel.com` | current Vercel docs, project settings, deployments, build and runtime logs | added 2026-12-09 |
+| Context7 (claude.ai connector) | library docs before writing code | in use |
+| Supabase MCP | schema, logs, advisors; **read-only and dev project only** (changes go through migrations) | propose at story 1.1 |
+
 ## Stack
 
 Status: **agreed** = decided; **proposed** = waiting for sign-off. Versions = latest on npm when checked (2026-12-07); re-check at setup.
@@ -162,7 +172,9 @@ Why Clerk over Supabase Auth: the design needs SMS codes, authenticator apps (re
 
 Newest first. One line each: date, decision, reason.
 
-- 2026-12-09: ZAP baseline runs the pinned ZAP image directly from a `repository_dispatch` (`vercel.deployment.success`) workflow, previews only, not `zaproxy/action-baseline` on `deployment_status`. Reason: this project sends no `deployment_status` events (0 GitHub Deployments) and Vercel recommends dispatch; the action can't set artifact retention and uses the floating `:stable` image; dispatch runs use `main`'s workflow, so a PR can't change its own scan. The bypass secret goes only to a `skills-pinas` preview whose commit is a branch head in this repo (never a fork). Accepted findings live in `.zap/rules.tsv` as INFO with reasons.
+- 2026-12-10: Vercel `repository_dispatch` Events turned on (Project → Settings → Git); `deployment_status` Events stays off. Reason: both were off, so the ZAP workflow never started.
+- 2026-12-09: Vercel MCP added as a project connector (`.mcp.json`). Reason: Vercel moved Deployment Protection under the Security sidebar and the docs index still showed the old path; the official connector reads live docs and project settings.
+- 2026-12-09: ZAP baseline runs the pinned ZAP image directly from a `repository_dispatch` (`vercel.deployment.success`) workflow, previews only, not `zaproxy/action-baseline` on `deployment_status`. Reason: Vercel recommends dispatch over `deployment_status` (both are per-project toggles in Settings → Git); the action can't set artifact retention and uses the floating `:stable` image; dispatch runs use `main`'s workflow, so a PR can't change its own scan. The bypass secret goes only to a `skills-pinas` preview whose commit is a branch head in this repo (never a fork). Accepted findings live in `.zap/rules.tsv` as INFO with reasons.
 - 2026-12-09: Static CSP built in `src/server/security/csp.ts` (story 0.2): no nonces, `script-src 'unsafe-inline'` for Next's inline bootstrap, `'unsafe-eval'` in development only, `upgrade-insecure-requests` in production only (LAN phone testing), third-party hosts added only by the story that uses them. Reason: a nonce CSP forces per-request rendering and undoes Cache Components. Integrity-hash spike later.
 - 2026-12-09: Phase 1 stories approved ([docs/phases/phase-1-stories.md](docs/phases/phase-1-stories.md), issues #7–#15, milestone "Phase 1 — Admin & places"). A shared definition of done sits in the stories file; issues list only story-specific criteria.
 - 2026-12-09: Dependabot ignores `typescript` minor and major updates (typescript-eslint 8.75 supports TS `>=4.8.4 <6.1.0`; tracking typescript-eslint#10940) and `@types/node` major updates (must match the Node 24 pin). Closed Dependabot PRs #3 and #4. Patch updates (and `@types/node` minors) still arrive. Known harmless install warning: `eslint-config-next` 16.5.1 bundles `eslint-plugin-import`, whose peer range stops at ESLint 9 (we run 10); lint works, goes away when Next updates it.
@@ -232,6 +244,7 @@ Newest first. One line each: date, decision, reason.
 - `src/app/[locale]/` — pages, one route tree per language. `src/i18n/` — routing, message loading, locale-aware `Link`. `messages/` — all user-facing text (`en`, `tl`, `ceb`). `src/components/` — shared UI. `src/server/` — services and server-only rules (`security/csp.ts` builds the Content-Security-Policy).
 - `docs/phases/` — one file per phase: kickoff notes (scope, technologies, workflow chart) agreed before its stories. `docs/setup/` — `applications-setup.md` (reusable playbook for setting up any project in shared GitHub/Vercel/Supabase/Clerk accounts) and `accounts.md` (SkillsPinas's own values).
 - `e2e/` — Playwright tests. `scripts/` — small dev helpers (`vitest.mjs` fixes the Windows lowercase-drive bug).
+- `.mcp.json` — project connectors (MCP); no secrets, sign-in is per person via `/mcp`.
 - `.github/` — CI (`ci.yml`), ZAP baseline on previews (`zap.yml`; accepted findings in `.zap/rules.tsv`), CodeQL (`codeql.yml`, delete when private), Dependabot, PR and user-story templates. `.githooks/pre-commit` — gitleaks secret scan.
 - Repo: https://github.com/rad-code05/SkillsPinas (public until ~2026-12-29).
 
