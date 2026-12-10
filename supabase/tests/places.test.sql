@@ -4,7 +4,7 @@
 -- a new publication that changes them must update this file in the same PR.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(34);
+select plan(32);
 
 create function pg_temp.as_owner() returns void language sql as $$
   select set_config('role', 'postgres', true);
@@ -13,14 +13,21 @@ $$;
 grant execute on function pg_temp.as_owner() to anon, authenticated;
 
 -- ── Row counts match the PSGC publication for Surigao del Norte ───────────────
-select is((select count(*)::int from public.regions), 1, 'one region');
 select is((select name from public.regions where psgc_code = '1600000000'), 'Region XIII (Caraga)', 'the region is Caraga');
-select is((select count(*)::int from public.provinces), 1, 'one province');
 select is(
   (select p.name from public.provinces p join public.regions r on r.id = p.region_id where p.psgc_code = '1606700000'),
   'Surigao del Norte', 'Surigao del Norte belongs to Caraga');
-select is((select count(*)::int from public.cities where kind = 'city'), 1, 'one city');
-select is((select count(*)::int from public.cities where kind = 'municipality'), 20, 'twenty municipalities');
+-- Counts are per province, so loading another province only adds assertions.
+create function pg_temp.sdn_cities(k public.city_kind) returns int language sql as $$
+  select count(*)::int from public.cities c join public.provinces p on p.id = c.province_id
+  where p.psgc_code = '1606700000' and c.kind = k
+$$;
+grant execute on function pg_temp.sdn_cities(public.city_kind) to anon, authenticated;
+select is(pg_temp.sdn_cities('city'), 1, 'one city in Surigao del Norte');
+select is(pg_temp.sdn_cities('municipality'), 20, 'twenty municipalities in Surigao del Norte');
+select is(
+  (select count(*)::int from public.regions r join public.provinces p on p.region_id = r.id where p.psgc_code = '1606700000'),
+  1, 'Surigao del Norte has exactly one region row');
 select is(
   (select count(*)::int from public.barangays b
    join public.cities c on c.id = b.city_id
@@ -51,22 +58,11 @@ select is(
   (select count(*)::int from pg_tables
    where schemaname = 'public' and tablename in ('regions', 'provinces', 'cities', 'barangays') and rowsecurity),
   4, 'row-level security is on for all four places tables');
-select results_eq(
-  $$select grantee::text collate "C", table_name::text collate "C",
-           string_agg(privilege_type::text, ',' order by privilege_type) collate "C"
-    from information_schema.role_table_grants
-    where table_schema = 'public' and grantee in ('anon', 'authenticated')
-      and table_name in ('regions', 'provinces', 'cities', 'barangays')
-    group by grantee, table_name order by grantee, table_name$$,
-  $$values ('anon' collate "C", 'barangays' collate "C", 'SELECT' collate "C"),
-           ('anon', 'cities', 'SELECT'), ('anon', 'provinces', 'SELECT'), ('anon', 'regions', 'SELECT'),
-           ('authenticated', 'barangays', 'SELECT'), ('authenticated', 'cities', 'SELECT'),
-           ('authenticated', 'provinces', 'SELECT'), ('authenticated', 'regions', 'SELECT')$$,
-  'anon and signed-in users have SELECT only on the places tables');
+-- Exact grants: the schema-wide grants test in rls_users_roles.test.sql.
 
 set local role anon;
-select is((select count(*)::int from public.barangays), 335, 'a visitor (anon) reads every barangay');
-select is((select count(*)::int from public.cities), 21, 'a visitor reads every city and municipality');
+select is((select count(*)::int from public.barangays where psgc_code like '16067%'), 335, 'a visitor (anon) reads every Surigao del Norte barangay');
+select is(pg_temp.sdn_cities('city') + pg_temp.sdn_cities('municipality'), 21, 'a visitor reads its cities and municipalities');
 select throws_ok($$insert into public.regions (psgc_code, name) values ('9900000000', 'Fake')$$,
   '42501', null, 'a visitor cannot add a region');
 select throws_ok($$update public.barangays set name = 'Renamed'$$,
@@ -75,7 +71,7 @@ select pg_temp.as_owner();
 
 select set_config('request.jwt.claims', '{"sub":"someone","role":"authenticated"}', true);
 set local role authenticated;
-select is((select count(*)::int from public.provinces), 1, 'a signed-in user reads provinces');
+select is((select name from public.provinces where psgc_code = '1606700000'), 'Surigao del Norte', 'a signed-in user reads provinces');
 select throws_ok($$delete from public.barangays$$, '42501', null, 'a signed-in user cannot delete barangays');
 select throws_ok($$insert into public.cities (psgc_code, name, kind, province_id)
   select '1606799000', 'Fake', 'city', id from public.provinces limit 1$$,

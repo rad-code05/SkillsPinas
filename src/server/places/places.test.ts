@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { toSearchName } from "./normalize";
 import {
@@ -69,6 +71,18 @@ describe("toSearchName", () => {
   it("trims and collapses spaces", () => {
     expect(toSearchName("  santo   NIÑO ")).toBe("santo nino");
   });
+
+  // The database builds search_name with translate(name, FROM, TO); keep both rules in step.
+  it("agrees with every letter pair in the database's translate() lists", () => {
+    const dir = join(process.cwd(), "supabase", "migrations");
+    const file = readdirSync(dir).find((name) => name.endsWith("_places_schema.sql"));
+    const sql = readFileSync(join(dir, file ?? "missing"), "utf8");
+    const match = sql.match(/translate\(name,\s*'([^']+)',\s*'([^']+)'\)/);
+    expect(match).not.toBeNull();
+    const [from, to] = [Array.from(match![1]), Array.from(match![2])];
+    expect(from).toHaveLength(to.length);
+    from.forEach((letter, i) => expect(toSearchName(letter)).toBe(to[i].toLowerCase()));
+  });
 });
 
 describe("places service", () => {
@@ -123,6 +137,15 @@ describe("places service", () => {
     await expect(service.listBarangays({ cityId: "x' or 1=1" })).rejects.toMatchObject({ field: "cityId" });
     await expect(service.listBarangays({ provinceId: "" })).rejects.toMatchObject({ field: "provinceId" });
     expect(source.lastQuery).toBeUndefined();
+  });
+
+  it("drops LIKE wildcards, so % or _ can't match every barangay", async () => {
+    const source = fakeSource();
+    const service = createPlacesService(source);
+    await service.listBarangays({ search: "%" });
+    expect(source.lastQuery?.searchName).toBeUndefined();
+    await service.listBarangays({ search: "osm_ña\\" });
+    expect(source.lastQuery?.searchName).toBe("osm na");
   });
 
   it("refuses an over-long search", async () => {

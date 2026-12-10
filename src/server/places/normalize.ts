@@ -6,7 +6,7 @@
 export function toSearchName(text: string): string {
   return text
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "") // combining accents left by NFD (ñ → n + ˜)
+    .replace(/[\u0300-\u036f]/g, "") // combining accents left by NFD (ñ → n + ˜)
     .toLowerCase()
     .replace(/\s+/g, " ")
     .trim();

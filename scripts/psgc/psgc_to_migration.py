@@ -76,7 +76,10 @@ def read_rows(root: ET.Element, strings: list[str]):
     for row in root.iter(f"{NS}row"):
         cells: dict[str, str] = {}
         for c in row.findall(f"{NS}c"):
-            col = re.match(r"[A-Z]+", c.get("r", "")).group()
+            ref = re.match(r"[A-Z]+", c.get("r", ""))
+            if ref is None:
+                raise PsgcError("a cell without a column reference; has the file layout changed?")
+            col = ref.group()
             kind = c.get("t")
             if kind == "inlineStr":
                 cells[col] = "".join(t.text or "" for t in c.iter(f"{NS}t"))
@@ -99,6 +102,10 @@ def clean_name(raw: str, code: str) -> str:
     name = unicodedata.normalize("NFC", raw).strip()
     if not name or any(unicodedata.category(ch)[0] == "C" for ch in name):
         raise PsgcError(f"{code}: empty name or control character in {raw!r}")
+    # The database search rule (lower + translate) doesn't fold inner spaces; the
+    # app's toSearchName does. Stop rather than let the two disagree.
+    if re.search(r"\s{2}|[^\S ]", name):
+        raise PsgcError(f"{code}: double or unusual space inside {raw!r}")
     return name
 
 
@@ -113,7 +120,11 @@ def province_places(rows: list[dict[str, str]], province: str) -> list[Place]:
         code = row.get("B", "").strip()
         level = row.get("E", "").strip()
         if not level:
-            continue  # blank rows and footnotes under the table
+            # Blank rows and footnotes under the table. A code of this province with
+            # no level is something new: stop.
+            if code[:5] == province[:5]:
+                raise PsgcError(f"{code}: no geographic level")
+            continue
         if not re.fullmatch(r"\d{10}", code):
             raise PsgcError(f"bad PSGC code {code!r}")
         if code == region or code[:5] == province[:5]:
@@ -141,6 +152,10 @@ def check_tree(places: list[Place], province: str) -> None:
         elif p.code not in (region, province):
             # Districts and sub-municipalities (e.g. Manila) need a decision first.
             raise PsgcError(f"{p.code}: level {p.level!r} is not handled yet")
+
+
+def chunks(items: list[Place], size: int) -> list[list[Place]]:
+    return [items[i:i + size] for i in range(0, len(items), size)]
 
 
 def sql_text(value: str) -> str:
@@ -196,6 +211,27 @@ def build_migration(places: list[Place], province: str, source: Path, sha256: st
         ") as v (psgc_code, name, city_code)",
         "join public.cities c on c.psgc_code = v.city_code",
         "on conflict (psgc_code) do update set name = excluded.name, city_id = excluded.city_id;",
+        "",
+        "-- Stop if the database has places of this province that this publication no",
+        "-- longer lists (re-coded, merged or removed): handle them by hand first,",
+        "-- checking who references them (docs/data/places.md, \"Refreshing\").",
+        "do $$",
+        "declare",
+        "  stale text;",
+        "begin",
+        "  select string_agg(psgc_code, ', ' order by psgc_code) into stale from (",
+        f"    select psgc_code from public.provinces where psgc_code like {sql_text(province[:5] + '%')}",
+        f"    union all select psgc_code from public.cities where psgc_code like {sql_text(province[:5] + '%')}",
+        f"    union all select psgc_code from public.barangays where psgc_code like {sql_text(province[:5] + '%')}",
+        "  ) existing",
+        "  where psgc_code <> all (array[",
+        ",\n".join("    " + ", ".join(sql_text(p.code) for p in chunk) for chunk in chunks([p for p in places if p.code != region], 8)),
+        "  ]::char(10)[]);",
+        "  if stale is not null then",
+        "    raise exception 'Places not in this PSGC publication: %. Handle them by hand first (docs/data/places.md).', stale;",
+        "  end if;",
+        "end",
+        "$$;",
         "",
     ]
     return "\n".join(out), counts

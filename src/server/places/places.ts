@@ -36,7 +36,12 @@ export interface BarangayFilter {
 export interface PlacesSource {
   provinces(): Promise<Province[]>;
   cities(provinceId: string): Promise<City[]>;
-  /** `searchName` is already normalized (toSearchName); match it as a substring of the barangay's search name. */
+  /**
+   * `searchName` is normalized (toSearchName) and has no LIKE wildcards (% _ \);
+   * match it as a plain substring of `search_name`, never inside a PostgREST
+   * `.or()` filter string. Order by name before applying `limit`, so a capped
+   * list is always the first names, not whatever order the database picks.
+   */
   barangays(query: { provinceId?: string; cityId?: string; searchName?: string; limit: number }): Promise<Barangay[]>;
 }
 
@@ -81,7 +86,8 @@ export function createPlacesService(source: PlacesSource) {
       if (filter.search !== undefined && filter.search.length > SEARCH_MAX_LENGTH) {
         throw new PlacesInputError("search");
       }
-      const searchName = filter.search === undefined ? "" : toSearchName(filter.search);
+      // No place name has % _ or \, and in a LIKE pattern they would match everything.
+      const searchName = filter.search === undefined ? "" : toSearchName(filter.search.replace(/[%_\\]/g, " "));
       const barangays = await source.barangays({
         provinceId: filter.provinceId,
         cityId: filter.cityId,

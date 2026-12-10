@@ -35,7 +35,7 @@ So every public screen that shows place names must credit the source, e.g. "Plac
 
 ## Rules applied
 
-- Names are kept exactly as published (accents and `ñ` included, e.g. `Osmeña`, `Santo Niño`; official forms like "City of Surigao"). The only change: leading and trailing spaces are trimmed (44 rows in this file have a stray trailing space, all marked "Pob." or "Capital").
+- Names are kept exactly as published (accents and `ñ` included, e.g. `Osmeña`, `Santo Niño`; official forms like "City of Surigao"). The only change: leading and trailing spaces are trimmed (42 of the loaded Surigao del Norte rows have a stray trailing space, all marked "Pob." or "Capital"; 2,854 across the whole file). The script stops on a double or unusual space inside a name, because the database search rule doesn't fold those.
 - `barangays.search_name` is the lowercase name without accents, for search; `src/server/places/normalize.ts` applies the same rule to the search text.
 - Only regions, provinces, cities/municipalities and barangays. Districts and sub-municipalities (Manila) make the script stop until we decide how to handle them.
 - No coordinates yet (kickoff decision): they come with the first map.
@@ -47,5 +47,5 @@ PSA's site blocks automated downloads (Cloudflare check), so the file is downloa
 1. Download the new datafile from the PSGC page into `scripts/psgc/source/` (git-ignored; the file is not committed, its SHA-256 is recorded instead).
 2. `npx supabase migration new places_<province>` and then
    `python -I scripts/psgc/psgc_to_migration.py scripts/psgc/source/<file>.xlsx <10-digit province code> supabase/migrations/<new file>.sql`
-3. The migration upserts by `psgc_code`, so renamed places update in place. A place PSA **removes or merges** is not deleted automatically: handle it by hand in the same PR (check who references it first).
+3. The migration upserts by `psgc_code`, so renamed places update in place. A place PSA **re-codes, merges or removes** is not deleted automatically: the migration ends with a check that **fails** if the database still has a place of that province the publication no longer lists. Handle those by hand in an earlier migration of the same PR (check who references them first, e.g. a captain's `user_roles` row).
 4. Update the table above, the expected counts in `supabase/tests/places.test.sql`, and the CHANGELOG.
