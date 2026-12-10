@@ -84,11 +84,13 @@ What separates projects: an **organisation** holds projects, members and the **b
    - Name: `<project>-dev` (later `<project>-prod`).
    - Database password: **Generate** and save it in the password manager.
    - Region: closest to your users and to your Vercel function region (e.g. Singapore with Vercel `sin1`).
-   - Keep the default security options; review them before the first migration.
+   - Region: the form may only offer a broad area (e.g. "Asia-Pacific"); click **Need a specific region?** to pick the exact one.
+   - **GitHub (optional):** don't connect it if migrations are applied by your own CI; two deploy paths clash.
+   - **Data access** (as of 2026-12): **Enable Data API** on (supabase-js needs it); **Grant API access to new tables automatically** **off** (Supabase recommends it: tables are reachable only after a migration grants access); **Enable RLS on new tables automatically** on.
 3. Note the **project ref** (in the dashboard URL; also Project Settings → General). It is not a secret.
 4. **API keys** (Project Settings → API Keys): the **publishable** key is public (it goes in `NEXT_PUBLIC_…`; row-level security protects the data). The **secret** key bypasses row-level security: keep it out of the browser, and out of Vercel unless a server feature truly needs it.
-5. For CI, create a **personal access token** (avatar → Access Tokens) named `<project>-github-ci` and store it as the GitHub secret `SUPABASE_ACCESS_TOKEN`. Store the DB password as `SUPABASE_DB_PASSWORD`.
-6. **Schema only through migrations** (Supabase CLI), never by hand in the dashboard. Local work runs in Docker (`supabase start`). `supabase link --project-ref <ref>` is saved per repo folder.
+5. For CI, create a **scoped personal access token** (avatar → Access Tokens, or `supabase.com/dashboard/account/tokens`; scoped is the default since 2026-10, avoid "legacy"): resource access **Project** → the dev project; permissions **Read only** on **Project settings**, **API keys** and **API key secrets** (what `supabase link` needs), everything else **No access**; set an expiry and a renewal reminder. `supabase db push` connects with the DB password, so the token needs no database permission. Put the token, DB password and project ref in `.env.local`, then copy them to GitHub secrets (`SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_ID`), e.g. with a helper like SkillsPinas's `scripts/push-ci-secrets.sh`. Put deploy secrets in a **GitHub Environment** whose deployment branch rule allows only `main` (Settings → Environments), not in repository secrets: any branch's workflow can read repository secrets. Then remove the DB password from `.env.local`, since the CLI reads that file.
+6. **Schema only through migrations** (Supabase CLI), never by hand in the dashboard. Local work runs in Docker (`supabase start`). `supabase link --project-ref <ref>` is saved per repo folder. CLI 3 notes: config is `supabase/config.jsonc`; commands target the **local** stack unless you pass `--remote`; the CLI also reads `.env.local`. If another project's local stack runs on the same machine, give this one its own ports in `config.jsonc` (SkillsPinas uses 553xx).
 7. If sign-in is handled by Clerk: Authentication → **Third-party Auth** → add **Clerk** with the Clerk domain from step 4.6 of the Clerk section below.
 
 ## 4. Clerk (sign-in)

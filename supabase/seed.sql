@@ -1,0 +1,2 @@
+-- No seed data. Development and test accounts are made by the admin bootstrap
+-- script (story 1.3), places by migrations (story 1.2). Keep real personal data out.

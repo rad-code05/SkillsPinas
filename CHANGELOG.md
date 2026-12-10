@@ -4,6 +4,7 @@ One line per merged PR, newest first.
 
 ## Unreleased
 
+- feat: database baseline: Supabase CLI and local stack, first migration (users, sign-in identities, roles, RLS helpers with 2-step and pending-session checks), 48 pgTAP RLS tests in a new CI job, generated types checked in CI, migrations applied to skillspinas-dev on merge from a `main`-only GitHub Environment, and a helper that copies CI secrets from `.env.local` to GitHub.
 - fix: no `NEXT_LOCALE` cookie any more (the language is in the URL) and `Cross-Origin-Opener-Policy` + `Cross-Origin-Resource-Policy` `same-origin` on every route; clears the first ZAP run's warnings. COEP waits for Clerk (story 1.3).
 - docs: Vercel Deployment Protection now lives under the project's Security sidebar (paths fixed in README, setup guides and the ZAP error message); Vercel MCP added as a project connector; `repository_dispatch` Events toggle documented (needed for the ZAP scan); CLAUDE.md rule on dashboard steps.
 - chore: report-only OWASP ZAP baseline scan of every Vercel preview (`repository_dispatch`, pinned ZAP image, bypass secret only sent to `*.vercel.app`), report kept 7 days, status on the PR commit; accepted findings with reasons in `.zap/rules.tsv`; README "Security checks" section.
