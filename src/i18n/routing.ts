@@ -7,6 +7,9 @@ export const routing = defineRouting({
   // "/" always opens English (decisions log). Phones in the Philippines usually
   // send "fil-PH", which would not match "tl" anyway; people pick their language.
   localeDetection: false,
+  // No NEXT_LOCALE cookie: the language lives in the URL, so a cookie would only
+  // store data we never read (Data Privacy Act: collect only what is needed).
+  localeCookie: false,
 });
 
 export type Locale = (typeof routing.locales)[number];
