@@ -117,3 +117,10 @@ export async function lockTestAccount(account: TestAccount): Promise<void> {
   const clerk = createClerkClient({ secretKey: clerkSecret() });
   await clerk.users.lockUser(account.externalId);
 }
+
+/** Ends every active session of the account, as an expired session would end (the server sees the same). */
+export async function endTestSessions(account: TestAccount): Promise<void> {
+  const clerk = createClerkClient({ secretKey: clerkSecret() });
+  const { data } = await clerk.sessions.getSessionList({ userId: account.externalId, status: "active" });
+  await Promise.all(data.map((s) => clerk.sessions.revokeSession(s.id)));
+}

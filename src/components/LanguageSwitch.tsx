@@ -1,9 +1,12 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import type { ComponentProps } from "react";
 import { Link } from "@/i18n/navigation";
 import { LOCALE_NAMES, routing } from "@/i18n/routing";
 
+export type LanguageHref = ComponentProps<typeof Link>["href"];
+
 /** `href` = the same page in the other languages (default: the home page). */
-export async function LanguageSwitch({ href = "/" }: { href?: string }) {
+export async function LanguageSwitch({ href = "/" }: { href?: LanguageHref }) {
   const locale = await getLocale();
   const t = await getTranslations("Header");
 

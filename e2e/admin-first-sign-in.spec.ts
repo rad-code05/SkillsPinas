@@ -47,7 +47,7 @@ test.describe("first admin sign-in", () => {
 
     // Signed out: the console sends you to the login page.
     await page.goto("/en/admin");
-    await expect(page).toHaveURL(/\/en\/admin\/login$/);
+    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin$/);
 
     // 1. Email and password (a wrong password first: our own message, not Clerk's).
     await expectStepFits(page, "Continue");
@@ -74,7 +74,7 @@ test.describe("first admin sign-in", () => {
 
     // A pending session (2-step not set up) can't open the console: back to setup.
     await page.goto("/en/admin");
-    await expect(page).toHaveURL(/\/en\/admin\/login$/);
+    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin$/);
     await expect(page.getByRole("heading", { name: "Set up your authenticator app." })).toBeVisible();
     const key = await readAuthenticatorKey(page);
     await expectStepFits(page, "Turn on 2-step login");
@@ -98,7 +98,7 @@ test.describe("first admin sign-in", () => {
     // Clerk ends the setup task as soon as the code is accepted; the page must not
     // jump to the console before the admin has saved the codes (bug found on 430 px).
     await page.waitForTimeout(2_000);
-    await expect(page).toHaveURL(/\/en\/admin\/login$/);
+    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin$/);
     const codeItems = backupCodeItems(page);
     await expect(codeItems).not.toHaveCount(0);
     const firstCodes = await codeItems.allTextContents();
@@ -109,7 +109,7 @@ test.describe("first admin sign-in", () => {
     page.once("dialog", (dialog) => dialog.accept());
     await page.reload();
     await expect(page.getByRole("heading", { name: "Save your backup codes." })).toBeVisible();
-    await expect(page).toHaveURL(/\/en\/admin\/login$/);
+    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin$/);
     await expect(codeItems).not.toHaveCount(0);
     expect(await codeItems.allTextContents()).not.toEqual(firstCodes);
     await page.getByRole("button", { name: "Continue" }).click();
@@ -133,7 +133,7 @@ test.describe("first admin sign-in", () => {
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/en\/admin\/login$/);
     await page.goto("/en/admin");
-    await expect(page).toHaveURL(/\/en\/admin\/login$/);
+    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin$/);
   });
 
   test("Supabase: a non-admin Clerk token reads only its own rows; a forged token is refused", async () => {

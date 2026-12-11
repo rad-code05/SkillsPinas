@@ -31,6 +31,7 @@
     "stepsLabel": "Mga lakang sa pag-sign in",
     "stepOf": "Lakang {current} sa {total}",
     "loading": "Nagkarga…",
+    "expired": "Nahuman na ang imong session. Palihug pag‑sign in pag‑usab.",
     "back": "Balik",
     "steps": {
       "signin": "Email ug password",

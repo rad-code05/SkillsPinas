@@ -35,11 +35,20 @@ const BACKUP_PENDING = "skillspinas.admin.backupPending";
 
 export function AdminSignIn({
   notAllowed,
+  expired,
+  returnPath,
   checkAdminAccount,
+  afterSignIn,
 }: {
   notAllowed: boolean;
+  /** The admin's session ended (or was ended): "Please sign in again". */
+  expired: boolean;
+  /** Where to go once signed in: the admin page asked for (checked on the server) or the console. */
+  returnPath: string;
   /** Server action: may the signed-in (pending) account be an admin? Refuses and ends it if not. */
   checkAdminAccount: () => Promise<boolean>;
+  /** Server action: remember this browser had a session (for "Please sign in again"). */
+  afterSignIn: () => Promise<void>;
 }) {
   const t = useTranslations("AdminLogin");
   const locale = useLocale();
@@ -82,8 +91,6 @@ export function AdminSignIn({
   const totpRequested = useRef(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
-  const consolePath = getPathname({ href: "/admin", locale });
-
   // Clerk sends the browser to "/" after signing out unless told where to go:
   // stay on this page, with the "can't open the admin console" message if refused.
   function signOutHere(refused = false) {
@@ -101,14 +108,19 @@ export function AdminSignIn({
   }
 
   function goToConsole(decorateUrl?: (url: string) => string) {
-    // The console renders on the server: keep the button busy until it arrives.
+    // The page renders on the server: keep the button busy until it arrives.
     setLeaving(true);
-    const url = decorateUrl ? decorateUrl(consolePath) : consolePath;
-    if (url.startsWith("http")) window.location.href = url;
-    else router.push(url);
+    const url = decorateUrl ? decorateUrl(returnPath) : returnPath;
+    // A failure only loses the "Please sign in again" message later: go on anyway.
+    void afterSignIn()
+      .catch(() => undefined)
+      .then(() => {
+        if (url.startsWith("http")) window.location.href = url;
+        else router.push(url);
+      });
   }
 
-  // Arriving already fully signed in (e.g. the back button): go to the console. A
+  // Arriving already fully signed in (e.g. the back button): go on to the page. A
   // session the server just refused ("not-allowed") is signed out instead.
   // Checked once, when Clerk first loads: mid-flow, Clerk ends the setup task as
   // soon as the authenticator code is accepted (re-rendering before our own state
@@ -121,8 +133,14 @@ export function AdminSignIn({
     if (notAllowed) void signOutHere(true);
     else if (!session.currentTask && sessionStorage.getItem(BACKUP_PENDING) === session.user.id) {
       void replaceBackupCodes();
-    } else if (!session.currentTask) router.replace(consolePath);
-    // router and consolePath are stable for this page.
+    } else if (!session.currentTask) {
+      // Still signed in (e.g. a stale token sent here): the login's request may
+      // have cleared the marker, so remember the session again, then go on.
+      void afterSignIn()
+        .catch(() => undefined)
+        .then(() => router.replace(returnPath));
+    }
+    // router and returnPath are stable for this page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clerk.loaded, session, notAllowed]);
 
@@ -466,6 +484,16 @@ export function AdminSignIn({
             <span className="text-coral">.</span>
           </h2>
           <p className="text-muted">{t(`${screen}.lead`)}</p>
+          {/* Part of the lead (small gap): keeps Continue on the first screen of mid-size phones. */}
+          {/* Only once Clerk has loaded and found no session: a live session whose
+              short-lived token ran out (background tab) also arrives here, and
+              Clerk then refreshes it and goes on to the page. */}
+          {expired && clerk.loaded && !session && step === "signin" && !error ? (
+            <p role="status" className="mt-1 flex items-start gap-1.5 text-[13px] font-semibold text-muted">
+              <InfoIcon />
+              {t("expired")}
+            </p>
+          ) : null}
         </div>
 
         {!clerk.loaded ? (

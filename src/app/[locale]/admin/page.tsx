@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { SkyShell } from "@/components/SkyShell";
 import { requireRole } from "@/server/auth";
+import { beforeAdminSignOut } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("AdminConsole");
@@ -28,7 +29,7 @@ export default async function AdminConsolePage() {
           {t("chip")}
         </span>
         <p className="text-muted">{t("next")}</p>
-        <SignOutButton />
+        <SignOutButton beforeSignOut={beforeAdminSignOut} />
       </section>
     </SkyShell>
   );

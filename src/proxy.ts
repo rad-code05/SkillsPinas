@@ -1,14 +1,40 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
-import type { NextFetchEvent, NextRequest } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
+import { ADMIN_MARKER, ADMIN_MARKER_CLEAR, decideAdminRequest } from "./server/auth/return-path";
 
 const intlMiddleware = createMiddleware(routing);
 
 // Clerk reads the session only where someone signs in (pages still decide access
 // with requireRole()). Public pages skip it: no sign-in cookies or handshake
 // redirects for visitors, which also keeps them fast on slow mobile data.
-const withClerk = clerkMiddleware((_auth, request) => intlMiddleware(request));
+// In the admin area it also sends signed-out visits to the login with the page
+// to return to, and tells an ended session apart (decideAdminRequest).
+// Pending (2-step not set up yet) counts as signed in here only to tell it apart.
+const withClerk = clerkMiddleware(async (auth, request) => {
+  const { isAuthenticated, sessionStatus } = await auth({ treatPendingAsSignedOut: false });
+  const decision = decideAdminRequest({
+    pathname: request.nextUrl.pathname,
+    search: request.nextUrl.search,
+    method: request.method,
+    session: !isAuthenticated ? "none" : sessionStatus === "pending" ? "pending" : "active",
+    hasMarker: request.cookies.has(ADMIN_MARKER),
+  });
+
+  const response = decision.redirectTo ? signInRedirect(new URL(decision.redirectTo, request.url)) : intlMiddleware(request);
+  if (decision.marker === "clear") response.cookies.set(ADMIN_MARKER, "", ADMIN_MARKER_CLEAR);
+  return response;
+});
+
+// Depends on this browser's cookies: never stored by a cache, never indexed (like
+// the admin pages themselves, next.config.ts).
+function signInRedirect(url: URL) {
+  const response = NextResponse.redirect(url);
+  response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return response;
+}
 
 const SIGN_IN_AREA = new RegExp(`^/(${routing.locales.join("|")})/admin(/|$)`);
 
