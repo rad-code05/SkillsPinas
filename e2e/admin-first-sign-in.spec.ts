@@ -20,6 +20,36 @@ function authenticatorCode(secret: string) {
   return new OTPAuth.TOTP({ secret: OTPAuth.Secret.fromBase32(secret.replace(/\s/g, "")), digits: 6, period: 30, algorithm: "SHA1" }).generate();
 }
 
+/**
+ * A code from a newer 30-second window than `used`: Clerk refuses a code that
+ * was already used, so a test that signs in twice waits for the next one.
+ */
+async function nextAuthenticatorCode(secret: string, used: string) {
+  for (;;) {
+    const code = authenticatorCode(secret);
+    if (code !== used) return code;
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+  }
+}
+
+/** The shortest first sign-in (story 1.3), for tests about what comes after it. */
+async function completeFirstSignIn(page: Page, account: TestAccount) {
+  await page.goto("/en/admin/login");
+  await page.getByLabel("Work email").fill(account.email);
+  await page.getByLabel("Password").fill(account.password);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel(/6-digit code sent to/).fill(EMAIL_TEST_CODE);
+  await page.getByRole("button", { name: "Confirm" }).click();
+  const secret = await readAuthenticatorKey(page);
+  const used = authenticatorCode(secret);
+  await page.getByLabel("6-digit code from the app").fill(used);
+  await page.getByRole("button", { name: "Turn on 2-step login" }).click();
+  await page.getByLabel("I’ve saved these backup codes").check();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/\/en\/admin$/);
+  return { secret, used };
+}
+
 async function readAuthenticatorKey(page: Page) {
   const key = page.locator("code").first();
   await expect(key).toHaveText(/^[A-Z2-7 ]{16,}$/);
@@ -159,6 +189,36 @@ test.describe("first admin sign-in", () => {
     await expect(page).toHaveURL(/\/en\/admin\/login$/);
     await page.goto("/en/admin");
     await expect(page).toHaveURL(/\/en\/admin\/login$/);
+  });
+
+  test("returning admin: password, then the authenticator code, then the console (story 1.4.0)", async ({ page }) => {
+    await setupClerkTestingToken({ page });
+    const { secret, used } = await completeFirstSignIn(page, admin!);
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/en\/admin\/login$/);
+
+    // The everyday flow has 3 steps.
+    await expect(page.getByText("Step 1 of 3")).toBeVisible();
+    await page.getByLabel("Work email").fill(admin!.email);
+    await page.getByLabel("Password").fill(admin!.password);
+    await page.getByRole("button", { name: "Continue" }).click();
+
+    // A known device and 2-step on: no emailed code, straight to the authenticator.
+    await expect(page.getByRole("heading", { name: "Enter your authenticator code." })).toBeVisible();
+    await expect(page.getByText("Step 2 of 3")).toBeVisible();
+    await expectStepFits(page, "Sign in");
+    const codeBox = page.getByLabel("Code from your authenticator app");
+    await expect(codeBox).toHaveAttribute("inputmode", "numeric");
+    await expect(codeBox).toHaveAttribute("autocomplete", "one-time-code");
+
+    await codeBox.fill("000000");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(formAlert(page)).toHaveText("That code is wrong or expired. Try again.");
+
+    await codeBox.fill(await nextAuthenticatorCode(secret, used));
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page).toHaveURL(/\/en\/admin$/);
+    await expect(page.getByText("Signed in as E2E Admin.")).toBeVisible();
   });
 
   test("Supabase: a non-admin Clerk token reads only its own rows; a forged token is refused", async () => {

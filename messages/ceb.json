@@ -37,7 +37,8 @@
       "email": "Code gikan sa imong email",
       "setup": "Authenticator app",
       "backup": "Mga backup code",
-      "done": "Admin console"
+      "done": "Admin console",
+      "totp": "Code gikan sa authenticator"
     },
     "signin": {
       "title": "Mag-sign in sa admin console",
@@ -92,9 +93,15 @@
       "tooManyAttempts": "Daghan kaayo nga pagsulay. Paghulat og pipila ka minuto, unya sulayi pag-usab.",
       "mustConfirm": "I-tick ang kahon aron makumpirma nga na-save na nimo ang imong mga backup code.",
       "notAllowed": "Dili maablihan niini nga account ang admin console.",
-      "notReady": "Naa nay 2-step login kini nga account. Moabot sa sunod nga update ang pag-sign in gamit niini; pangayo una og tabang sa laing admin.",
       "copyFailed": "Dili makopya. Pilia ang text ug kopyaha kini nimo mismo.",
       "generic": "Naay sayop nga nahitabo. Sulayi pag-usab unya."
+    },
+    "totp": {
+      "title": "Isulod ang code gikan sa authenticator",
+      "lead": "Pamatuod kini nga ikaw gyud kini.",
+      "label": "Code gikan sa imong authenticator app",
+      "note": "Nawala imong phone? Laing admin ang kinahanglang mo-reset sa imong 2-step login; dili pwede nga ang admin mo-reset sa iyang kaugalingon.",
+      "submit": "Mag-sign in"
     }
   },
   "AdminConsole": {

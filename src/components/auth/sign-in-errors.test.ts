@@ -25,7 +25,7 @@ describe("signInErrorKey", () => {
   );
 
   it("has an English message for every key it can return", () => {
-    const keys: SignInErrorKey[] = ["emailFormat", "passwordRequired", "codeFormat", "wrongCredentials", "wrongCode", "tooManyAttempts", "mustConfirm", "notAllowed", "notReady", "copyFailed", "generic"];
+    const keys: SignInErrorKey[] = ["emailFormat", "passwordRequired", "codeFormat", "wrongCredentials", "wrongCode", "tooManyAttempts", "mustConfirm", "notAllowed", "copyFailed", "generic"];
     for (const key of keys) expect(en.AdminLogin.errors[key]).toBeTruthy();
   });
 });

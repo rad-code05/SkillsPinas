@@ -37,7 +37,8 @@
       "email": "Code from your email",
       "setup": "Authenticator app",
       "backup": "Backup codes",
-      "done": "Admin console"
+      "done": "Admin console",
+      "totp": "Authenticator code"
     },
     "signin": {
       "title": "Sign in to the admin console",
@@ -92,9 +93,15 @@
       "tooManyAttempts": "Too many tries. Wait a few minutes, then try again.",
       "mustConfirm": "Tick the box to confirm you’ve saved your backup codes.",
       "notAllowed": "This account can’t open the admin console.",
-      "notReady": "This account already has 2-step login. Signing in with it arrives in the next update; ask another admin for help until then.",
       "copyFailed": "Couldn’t copy. Select the text and copy it yourself.",
       "generic": "Something went wrong. Try again in a moment."
+    },
+    "totp": {
+      "title": "Enter your authenticator code",
+      "lead": "This proves it’s really you.",
+      "label": "Code from your authenticator app",
+      "note": "Lost your phone? Another admin must reset your 2-step login; admins can’t reset their own.",
+      "submit": "Sign in"
     }
   },
   "AdminConsole": {

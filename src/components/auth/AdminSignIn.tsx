@@ -4,16 +4,23 @@ import { useClerk, useSession, useSignIn } from "@clerk/nextjs";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getPathname } from "@/i18n/navigation";
 import { EMAIL, SIX_DIGITS, signInErrorKey, type SignInErrorKey } from "./sign-in-errors";
 
-// First admin sign-in (story 1.3), as drawn on the canvas (AdminFirstLogin):
-// email + password → emailed code (Clerk Device Trust, new device) → authenticator
-// setup (Clerk "setup-mfa" session task) → backup codes → admin console.
+// Admin sign-in, as drawn on the canvas (Join, admin variant):
+// - returning (AdminLogin, story 1.4): email + password → authenticator code → console;
+// - first time (AdminFirstLogin, story 1.3): email + password → emailed code (Clerk
+//   Device Trust, new device) → authenticator setup (Clerk "setup-mfa" session task)
+//   → backup codes → console.
+// Which one only shows after the password; the hero starts with the returning
+// steps, the everyday case.
 
-type Step = "signin" | "email" | "setup" | "backup";
-const STEPS = ["signin", "email", "setup", "backup", "done"] as const;
+type Step = "signin" | "totp" | "email" | "setup" | "backup";
+const FLOWS = {
+  returning: ["signin", "totp", "done"],
+  first: ["signin", "email", "setup", "backup", "done"],
+} as const satisfies Record<string, readonly (Step | "done")[]>;
 
 type Totp = { uri: string; secret: string };
 
@@ -38,6 +45,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
   const [movedTo, setMovedTo] = useState<Step | null>(null);
   const pendingSetup = session?.currentTask?.key === "setup-mfa";
   const step: Step = movedTo === "backup" ? "backup" : pendingSetup ? "setup" : (movedTo ?? "signin");
+  const flow: readonly (Step | "done")[] = step === "signin" || step === "totp" ? FLOWS.returning : FLOWS.first;
 
   const [error, setError] = useState<SignInErrorKey | null>(notAllowed ? "notAllowed" : null);
   const [busy, setBusy] = useState(false);
@@ -81,6 +89,29 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
     // router and consolePath are stable for this page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clerk.loaded, session, notAllowed]);
+
+  // With Cache Components, Next keeps a page it navigates away from alive but hidden
+  // (React <Activity>), state included. A sign-in must start fresh when the admin
+  // comes back (e.g. after signing out of the console), so reset when hidden.
+  useLayoutEffect(
+    () => () => {
+      arrivalChecked.current = false;
+      totpRequested.current = false;
+      setMovedTo(null);
+      setError(null);
+      setBusy(false);
+      setLeaving(false);
+      setEmail("");
+      setPassword("");
+      setCode("");
+      setResent(false);
+      setTotp(null);
+      setBackupCodes([]);
+      setSaved(false);
+      setCopied(null);
+    },
+    [],
+  );
 
   // Entering the setup step: ask Clerk for a new authenticator secret, once.
   useEffect(() => {
@@ -181,8 +212,11 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
         return moveTo("email");
       }
       if (signIn.status === "complete") return finishSignIn();
-      // A returning admin (2-step already on) is story 1.4.
-      if (signIn.status === "needs_second_factor") return setError("notReady");
+      if (signIn.status === "needs_second_factor") {
+        // Admins sign in with an authenticator app only (never SMS).
+        if (!signIn.supportedSecondFactors.some((f) => f.strategy === "totp")) return setError("notAllowed");
+        return moveTo("totp");
+      }
       setError("generic");
     });
   };
@@ -192,6 +226,17 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
     if (!SIX_DIGITS.test(code)) return setError("codeFormat");
     void run(async () => {
       const { error: verifyError } = await signIn.mfa.verifyEmailCode({ code });
+      if (verifyError) return setError(signInErrorKey(verifyError));
+      if (signIn.status === "complete") return finishSignIn();
+      setError("generic");
+    });
+  };
+
+  const submitTotp = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!SIX_DIGITS.test(code)) return setError("codeFormat");
+    void run(async () => {
+      const { error: verifyError } = await signIn.mfa.verifyTOTP({ code });
       if (verifyError) return setError(signInErrorKey(verifyError));
       if (signIn.status === "complete") return finishSignIn();
       setError("generic");
@@ -277,7 +322,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
     setCopied("file");
   }
 
-  const current = STEPS.indexOf(step);
+  const current = flow.indexOf(step);
   const title = t(`${step}.title`);
 
   return (
@@ -290,7 +335,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
         </h1>
         <p className="hidden max-w-xl text-lg text-white md:block">{t("intro")}</p>
         <ol aria-label={t("stepsLabel")} className="hidden max-w-xl border-t border-white/25 md:block">
-          {STEPS.map((id, index) => {
+          {flow.map((id, index) => {
             const done = index < current;
             const now = index === current;
             return (
@@ -318,7 +363,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
 
       <section aria-labelledby="sign-in-title" className="flex flex-col gap-5 rounded-[20px] bg-surface p-6 text-ink shadow-[0_24px_60px_rgba(11,43,54,.35)] sm:p-8">
         <p className="font-heading text-[11px] font-medium uppercase tracking-[.24em] text-muted">
-          {t("stepOf", { current: current + 1, total: STEPS.length })}
+          {t("stepOf", { current: current + 1, total: flow.length })}
         </p>
         <div className="flex flex-col gap-2">
           <h2 id="sign-in-title" ref={titleRef} tabIndex={-1} className="outline-none font-heading text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] text-balance sm:text-[2rem]">
@@ -361,6 +406,20 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
             <Note>{t("signin.note")}</Note>
             <ErrorText error={error} />
             <Submit busy={busy || leaving}>{t("signin.submit")}</Submit>
+          </form>
+        ) : step === "totp" ? (
+          <form onSubmit={submitTotp} noValidate className="flex flex-col gap-4">
+            <CodeField label={t("totp.label")} value={code} onChange={setCode} invalid={!!error} />
+            <Note>{t("totp.note")}</Note>
+            <ErrorText error={error} />
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Submit busy={busy || leaving} className="flex-1">
+                {t("totp.submit")}
+              </Submit>
+              <button type="button" onClick={startOver} disabled={busy} className={secondaryButton}>
+                {t("back")}
+              </button>
+            </div>
           </form>
         ) : step === "email" ? (
           <form onSubmit={submitEmailCode} noValidate className="flex flex-col gap-4">
