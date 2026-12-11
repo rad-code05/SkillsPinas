@@ -14,6 +14,11 @@ describe("safeReturnPath", () => {
     expect(safeReturnPath(raw, "en")).toBe(expected);
   });
 
+  it("keeps encoded slashes inside the admin area (same site, never another host)", () => {
+    expect(safeReturnPath("/en/admin/%2F%2Fevil.example", "en")).toBe("/en/admin/%2F%2Fevil.example");
+    expect(safeReturnPath("/en/admin/..%2F..%2Fevil", "en")).toBe("/en/admin/..%2F..%2Fevil");
+  });
+
   it("drops the #fragment", () => {
     expect(safeReturnPath("/en/admin/x#top", "en")).toBe("/en/admin/x");
   });
@@ -34,6 +39,8 @@ describe("safeReturnPath", () => {
     "/en/admin\t/x",
     "/en/admin\n//evil.example",
     "/en/admin/../../evil",
+    "/en/admin/%2e%2e/%2e%2e/login",
+    "/en/admin/./login",
     "/en/admin/%2e%2e/%2e%2e/evil",
     "/en/administrator",
     "/en/adminx",
@@ -88,6 +95,14 @@ describe("decideAdminRequest", () => {
     expect(decideAdminRequest({ ...base, pathname: "/en/admin/login", hasMarker: true })).toEqual({ marker: "clear" });
     expect(decideAdminRequest({ ...base, pathname: "/en/admin/login/" })).toEqual({});
     expect(decideAdminRequest({ ...base, pathname: "/en/admin/login", session: "pending", hasMarker: true })).toEqual({});
+  });
+
+  it("a HEAD request is redirected like a GET", () => {
+    expect(decideAdminRequest({ ...base, method: "HEAD" })).toEqual({ redirectTo: "/en/admin/login?next=%2Fen%2Fadmin" });
+  });
+
+  it("a path too long to return to: the login without one", () => {
+    expect(decideAdminRequest({ ...base, pathname: `/en/admin/${"x".repeat(600)}` })).toEqual({ redirectTo: "/en/admin/login" });
   });
 
   it("leaves Server Actions and other non-page requests to the page's own checks", () => {

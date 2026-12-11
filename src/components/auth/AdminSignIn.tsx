@@ -133,7 +133,13 @@ export function AdminSignIn({
     if (notAllowed) void signOutHere(true);
     else if (!session.currentTask && sessionStorage.getItem(BACKUP_PENDING) === session.user.id) {
       void replaceBackupCodes();
-    } else if (!session.currentTask) router.replace(returnPath);
+    } else if (!session.currentTask) {
+      // Still signed in (e.g. a stale token sent here): the login's request may
+      // have cleared the marker, so remember the session again, then go on.
+      void afterSignIn()
+        .catch(() => undefined)
+        .then(() => router.replace(returnPath));
+    }
     // router and returnPath are stable for this page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clerk.loaded, session, notAllowed]);
@@ -478,13 +484,17 @@ export function AdminSignIn({
             <span className="text-coral">.</span>
           </h2>
           <p className="text-muted">{t(`${screen}.lead`)}</p>
+          {/* Part of the lead (small gap): keeps Continue on the first screen of mid-size phones. */}
+          {/* Only once Clerk has loaded and found no session: a live session whose
+              short-lived token ran out (background tab) also arrives here, and
+              Clerk then refreshes it and goes on to the page. */}
+          {expired && clerk.loaded && !session && step === "signin" && !error ? (
+            <p role="status" className="mt-1 flex items-start gap-1.5 text-[13px] font-semibold text-muted">
+              <InfoIcon />
+              {t("expired")}
+            </p>
+          ) : null}
         </div>
-        {expired && step === "signin" && !error ? (
-          <p role="status" className="flex items-start gap-1.5 text-[13px] font-semibold text-muted">
-            <InfoIcon />
-            {t("expired")}
-          </p>
-        ) : null}
 
         {!clerk.loaded ? (
           <p className="text-muted" role="status">

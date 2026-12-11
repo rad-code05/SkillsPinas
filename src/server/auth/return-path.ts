@@ -15,14 +15,6 @@ export const RETURN_PARAM = "next";
  * it on the login when no one is signed in).
  */
 export const ADMIN_MARKER = "sp_admin";
-export const ADMIN_MARKER_COOKIE = {
-  httpOnly: true,
-  sameSite: "lax",
-  // Plain http only for testing on a phone over the LAN (dev).
-  secure: process.env.NODE_ENV === "production",
-  path: "/",
-  maxAge: 60 * 60 * 24 * 30,
-} as const;
 /** Same path as when set, or the browser keeps the old one. */
 export const ADMIN_MARKER_CLEAR = { path: "/", maxAge: 0 } as const;
 

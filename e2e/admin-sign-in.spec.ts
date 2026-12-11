@@ -169,7 +169,8 @@ test.describe("returning admin sign-in", () => {
     // "Please sign in again" (only an ended session says that).
     await page.goto("/en/admin?probe=1");
     await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin%3Fprobe%3D1$/);
-    await expect(page.getByText("Step 1 of 3")).toBeVisible();
+    // The form shows once Clerk has loaded, when the notice would too.
+    await expect(page.getByLabel("Work email")).toBeVisible();
     await expect(expiredNotice).toHaveCount(0);
     // Switching language keeps it too, in that language.
     // The Tagalog page reads it as /tl/admin?probe=1.
@@ -204,7 +205,8 @@ test.describe("returning admin sign-in", () => {
     await signOut(page);
     await page.goto("/en/admin");
     await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin$/);
-    await expect(page.getByText("Step 1 of 3")).toBeVisible();
+    // The form shows once Clerk has loaded, when the notice would too.
+    await expect(page.getByLabel("Work email")).toBeVisible();
     await expect(expiredNotice).toHaveCount(0);
   });
 });

@@ -2,7 +2,17 @@
 // cleared on purpose by the sign-in and the Sign out button through Server Actions.
 
 import { cookies } from "next/headers";
-import { ADMIN_MARKER, ADMIN_MARKER_CLEAR, ADMIN_MARKER_COOKIE } from "./return-path";
+import { ADMIN_MARKER, ADMIN_MARKER_CLEAR } from "./return-path";
+
+const ADMIN_MARKER_COOKIE = {
+  httpOnly: true,
+  sameSite: "lax",
+  // Plain http only for testing on a phone over the LAN (dev).
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
+  // Clerk's maximum session lifetime (phase-1.md): no session outlives it.
+  maxAge: 60 * 60 * 24 * 7,
+} as const;
 
 /** The sign-in finished: if this session ends, the login will say "Please sign in again". */
 export async function rememberAdminSession(): Promise<void> {

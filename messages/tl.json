@@ -31,7 +31,7 @@
     "stepsLabel": "Mga hakbang sa pag-sign in",
     "stepOf": "Hakbang {current} sa {total}",
     "loading": "Naglo-load…",
-    "expired": "Natapos na ang iyong session. Mag-sign in ulit.",
+    "expired": "Natapos na ang iyong session. Paki‑sign in ulit.",
     "back": "Bumalik",
     "steps": {
       "signin": "Email at password",

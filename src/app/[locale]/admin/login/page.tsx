@@ -19,8 +19,9 @@ export default async function AdminLoginPage({ searchParams }: PageProps<"/[loca
   const back = safeReturnPath(next, locale);
   const returnPath = back ?? getPathname({ href: "/admin", locale });
   return (
-    // Switching language keeps the page to return to.
-    <SkyShell languageHref={back ? { pathname: "/admin/login", query: { [RETURN_PARAM]: back } } : "/admin/login"}>
+    // Switching language keeps the page to return to (each language's login reads it
+    // in its own language) and the "Please sign in again" message.
+    <SkyShell languageHref={{ pathname: "/admin/login", query: languageQuery(back, reason === "expired") }}>
       <AdminSignIn
         notAllowed={reason === "not-allowed"}
         expired={reason === "expired"}
@@ -30,4 +31,8 @@ export default async function AdminLoginPage({ searchParams }: PageProps<"/[loca
       />
     </SkyShell>
   );
+}
+
+function languageQuery(back: string | null, expired: boolean): Record<string, string> {
+  return { ...(back ? { [RETURN_PARAM]: back } : {}), ...(expired ? { reason: "expired" } : {}) };
 }
