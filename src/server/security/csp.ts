@@ -3,20 +3,40 @@
 // Static policy, no nonces: a nonce needs per-request rendering, which would undo
 // Cache Components and the prerendered pages. Without nonces, Next's inline
 // bootstrap scripts need 'unsafe-inline' (see docs/phases/phase-1.md).
-// Add third-party hosts (Clerk, Supabase) only in the story that first uses them.
+// Third-party hosts are added only where they are used: Clerk only on the pages
+// that sign people in (story 1.3), never on public pages.
 
 type Directives = Record<string, readonly string[]>;
 
-export function contentSecurityPolicy({ dev }: { dev: boolean }): string {
+export type CspOptions = {
+  dev: boolean;
+  /** Clerk's Frontend API host (from the publishable key), for sign-in pages only. */
+  clerkFrontendApi?: string;
+};
+
+export function contentSecurityPolicy({ dev, clerkFrontendApi }: CspOptions): string {
+  // Clerk's documented list (clerk.com/docs/guides/secure/best-practices/csp-headers),
+  // minus telemetry: it is turned off in ClerkProvider.
+  const clerk = clerkFrontendApi
+    ? {
+        script: [`https://${clerkFrontendApi}`, "https://challenges.cloudflare.com", "https://*.protect.clerk.com"],
+        // The fraud-protection hosts use ports other than 443, hence :*.
+        connect: [`https://${clerkFrontendApi}`, "https://*.protect.clerk.com:*"],
+        img: ["https://img.clerk.com"],
+        frame: ["https://challenges.cloudflare.com", "https://*.protect.clerk.com"],
+      }
+    : null;
+
   const directives: Directives = {
     "default-src": ["'self'"],
     // React uses eval in development only, to rebuild server error stacks.
-    "script-src": ["'self'", "'unsafe-inline'", ...(dev ? ["'unsafe-eval'"] : [])],
+    "script-src": ["'self'", "'unsafe-inline'", ...(dev ? ["'unsafe-eval'"] : []), ...(clerk?.script ?? [])],
     "style-src": ["'self'", "'unsafe-inline'"],
-    "img-src": ["'self'", "data:", "blob:"],
+    "img-src": ["'self'", "data:", "blob:", ...(clerk?.img ?? [])],
     // next/font self-hosts the fonts, so no font CDN is needed.
     "font-src": ["'self'"],
-    "connect-src": ["'self'"],
+    "connect-src": ["'self'", ...(clerk?.connect ?? [])],
+    ...(clerk ? { "frame-src": ["'self'", ...clerk.frame], "worker-src": ["'self'", "blob:"] } : {}),
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],
@@ -29,4 +49,17 @@ export function contentSecurityPolicy({ dev }: { dev: boolean }): string {
   return Object.entries(directives)
     .map(([name, sources]) => [name, ...sources].join(" "))
     .join("; ");
+}
+
+/**
+ * Clerk's Frontend API host, read from the publishable key
+ * (`pk_test_` or `pk_live_` + base64 of "<host>$"). Returns undefined for a
+ * missing or malformed key, so a bad value can't inject anything into the policy.
+ */
+export function clerkFrontendApiHost(publishableKey: string | undefined): string | undefined {
+  const match = /^pk_(?:test|live)_([A-Za-z0-9+/=_-]+)$/.exec(publishableKey ?? "");
+  if (!match) return undefined;
+  const decoded = Buffer.from(match[1], "base64").toString("utf8");
+  const host = decoded.endsWith("$") ? decoded.slice(0, -1) : "";
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) ? host : undefined;
 }

@@ -20,5 +20,91 @@
     "title": "We can't find that page",
     "body": "The link may be old or mistyped. Go back to the home page to start again.",
     "back": "Go to the home page"
+  },
+  "AdminLogin": {
+    "metaTitle": "Admin sign in",
+    "kicker": "SkillsPinas admin · sign in",
+    "titleStart": "Admin",
+    "titleEnd": "sign in",
+    "intro": "Admins can see and change everything, so sign-in always needs a password and an authenticator code.",
+    "rule": "2-step login is always on for admins. There is no public sign-up.",
+    "stepsLabel": "Sign-in steps",
+    "stepOf": "Step {current} of {total}",
+    "loading": "Loading…",
+    "back": "Back",
+    "steps": {
+      "signin": "Email and password",
+      "email": "Code from your email",
+      "setup": "Authenticator app",
+      "backup": "Backup codes",
+      "done": "Admin console"
+    },
+    "signin": {
+      "title": "Sign in to the admin console",
+      "lead": "Use the email your fellow admin added.",
+      "email": "Work email",
+      "password": "Password",
+      "note": "There is no sign-up for admins. A new admin is added by an existing admin.",
+      "submit": "Continue"
+    },
+    "email": {
+      "title": "Check your email",
+      "lead": "This is a new device, so we emailed you a 6-digit code to confirm it’s you.",
+      "label": "6-digit code sent to {email}",
+      "resend": "Send a new code",
+      "resent": "New code sent",
+      "submit": "Confirm"
+    },
+    "setup": {
+      "title": "Set up your authenticator app",
+      "lead": "You’ll enter a code from this app every time you sign in.",
+      "preparing": "Preparing your authenticator key…",
+      "qrLabel": "QR code for your authenticator app",
+      "scan": "Scan with Google Authenticator",
+      "scanMore": "Or Microsoft Authenticator. Can’t scan? Type this key in the app:",
+      "copyKey": "Copy key",
+      "copied": "Copied",
+      "adminOnly": "Admins use an authenticator app only. Text-message codes aren’t allowed for admin accounts.",
+      "label": "6-digit code from the app",
+      "submit": "Turn on 2-step login",
+      "retry": "Try again",
+      "otherAccount": "Not you? Sign out and use another account"
+    },
+    "backup": {
+      "title": "Save your backup codes",
+      "lead": "If you lose your phone, a backup code lets you sign in. Another admin can also reset your 2-step login.",
+      "heading": "Your backup codes",
+      "copy": "Copy codes",
+      "copied": "Copied",
+      "download": "Download as a file",
+      "downloaded": "Downloaded",
+      "fileHeader": "SkillsPinas admin backup codes. Each code works once. Keep this file somewhere safe.",
+      "note": "Each code works once. Keep them somewhere safe away from this phone, like a password manager or on paper. You won’t see them again.",
+      "confirm": "I’ve saved these backup codes",
+      "submit": "Continue"
+    },
+    "errors": {
+      "emailFormat": "Enter your work email.",
+      "passwordRequired": "Enter your password.",
+      "codeFormat": "Enter the 6-digit code.",
+      "wrongCredentials": "Wrong email or password.",
+      "wrongCode": "That code is wrong or expired. Try again.",
+      "tooManyAttempts": "Too many tries. Wait a few minutes, then try again.",
+      "mustConfirm": "Tick the box to confirm you’ve saved your backup codes.",
+      "notAllowed": "This account can’t open the admin console.",
+      "notReady": "This account already has 2-step login. Signing in with it arrives in the next update; ask another admin for help until then.",
+      "copyFailed": "Couldn’t copy. Select the text and copy it yourself.",
+      "generic": "Something went wrong. Try again in a moment."
+    }
+  },
+  "AdminConsole": {
+    "metaTitle": "Admin console",
+    "kicker": "SkillsPinas admin",
+    "title": "Signed in",
+    "signedInAs": "Signed in as {name}.",
+    "chip": "Admin · 2-step verified",
+    "next": "The barangay list comes next. For now you can sign out.",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…"
   }
 }

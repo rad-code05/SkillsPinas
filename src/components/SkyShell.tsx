@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 // Dusk sky page frame: header (icon + wordmark, language switch), main, footer.
 // The sunset stays in the bottom 200px and main keeps its text above it, so body
 // text never sits on the light peach (4.5:1 or better on any screen height).
-export async function SkyShell({ children }: { children: React.ReactNode }) {
+export async function SkyShell({ children, languageHref }: { children: React.ReactNode; languageHref?: string }) {
   const header = await getTranslations("Header");
   const footer = await getTranslations("Footer");
 
@@ -23,7 +23,7 @@ export async function SkyShell({ children }: { children: React.ReactNode }) {
             skillspinas<span className="text-coral">.</span>
           </span>
         </Link>
-        <LanguageSwitch />
+        <LanguageSwitch href={languageHref} />
       </header>
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-start gap-5 px-5 pt-8 pb-36 sm:px-8 sm:pt-16">

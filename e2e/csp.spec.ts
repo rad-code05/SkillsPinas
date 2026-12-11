@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { contentSecurityPolicy } from "../src/server/security/csp";
+import { clerkFrontendApiHost, contentSecurityPolicy } from "../src/server/security/csp";
 
 const locales = ["en", "tl", "ceb"] as const;
 // The served header must be exactly what the one builder produces for production.
@@ -14,7 +14,9 @@ declare global {
 // Collect every sign of a blocked resource: violation events (registered before any
 // page script runs), CSP console errors (also covers workers) and failed same-origin
 // requests (an upgraded or blocked asset raises no violation event).
-async function watchProblems(page: Page, baseURL: string | undefined) {
+// `waitFor: "network-idle"` suits static pages. Sign-in pages keep a connection to
+// Clerk open, so they never go idle: there we wait for the form, then a moment.
+async function watchProblems(page: Page, baseURL: string | undefined, waitFor: "network-idle" | "settle" = "network-idle") {
   const problems: string[] = [];
   page.on("console", (message) => {
     if (message.type() === "error" && message.text().includes("Content Security Policy")) {
@@ -36,7 +38,8 @@ async function watchProblems(page: Page, baseURL: string | undefined) {
   });
   return async () => {
     // Let late scripts (hydration, prefetch) run before reading the lists.
-    await page.waitForLoadState("networkidle");
+    if (waitFor === "network-idle") await page.waitForLoadState("networkidle");
+    else await page.waitForTimeout(1_500);
     const events = await page.evaluate(() => window.__cspViolations);
     return [...events, ...problems];
   };
@@ -74,6 +77,25 @@ test("the page is still interactive under the CSP (hydration ran)", async ({ pag
   ).toBe(true);
   expect(await problems()).toEqual([]);
 });
+
+// Sign-in pages: the same policy plus Clerk's hosts (story 1.3), and Clerk still loads.
+const signInPolicy = contentSecurityPolicy({
+  dev: false,
+  clerkFrontendApi: clerkFrontendApiHost(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY),
+});
+
+for (const locale of locales) {
+  test(`admin login in ${locale} carries the sign-in policy and runs with no CSP violations`, async ({ page, baseURL }) => {
+    expect(signInPolicy).toContain(".clerk.accounts.dev");
+    const problems = await watchProblems(page, baseURL, "settle");
+    const response = await page.goto(`/${locale}/admin/login`);
+
+    expect(response?.headers()["content-security-policy"]).toBe(signInPolicy);
+    // The form only appears once Clerk's script has loaded under this policy.
+    await expect(page.locator('input[name="email"]')).toBeVisible();
+    expect(await problems()).toEqual([]);
+  });
+}
 
 // Redirects and paths outside the locale routes (not matched by the proxy) carry it too.
 for (const path of ["/", "/foo.txt", "/_next/static/missing.js"]) {

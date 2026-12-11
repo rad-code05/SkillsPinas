@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contentSecurityPolicy } from "./csp";
+import { clerkFrontendApiHost, contentSecurityPolicy } from "./csp";
 
 describe("contentSecurityPolicy", () => {
   // Pinned on purpose: any loosening of the production policy must show up in review.
@@ -31,5 +31,44 @@ describe("contentSecurityPolicy", () => {
 
   it("leaves out upgrade-insecure-requests in development, so phones on the LAN can load assets", () => {
     expect(contentSecurityPolicy({ dev: true })).not.toContain("upgrade-insecure-requests");
+  });
+
+  // Sign-in pages only (story 1.3): exactly Clerk's documented hosts, nothing else.
+  it("builds the exact sign-in policy with Clerk's hosts", () => {
+    expect(contentSecurityPolicy({ dev: false, clerkFrontendApi: "careful-iguana-9441.clerk.accounts.dev" })).toBe(
+      "default-src 'self'; " +
+        "script-src 'self' 'unsafe-inline' https://careful-iguana-9441.clerk.accounts.dev https://challenges.cloudflare.com https://*.protect.clerk.com; " +
+        "style-src 'self' 'unsafe-inline'; " +
+        "img-src 'self' data: blob: https://img.clerk.com; " +
+        "font-src 'self'; " +
+        "connect-src 'self' https://careful-iguana-9441.clerk.accounts.dev https://*.protect.clerk.com:*; " +
+        "frame-src 'self' https://challenges.cloudflare.com https://*.protect.clerk.com; " +
+        "worker-src 'self' blob:; " +
+        "object-src 'none'; " +
+        "base-uri 'self'; " +
+        "form-action 'self'; " +
+        "frame-ancestors 'none'; " +
+        "upgrade-insecure-requests",
+    );
+  });
+});
+
+describe("clerkFrontendApiHost", () => {
+  const key = (host: string, prefix = "pk_test_") => prefix + Buffer.from(`${host}$`).toString("base64");
+
+  it("reads the Frontend API host from a development or production key", () => {
+    expect(clerkFrontendApiHost(key("careful-iguana-9441.clerk.accounts.dev"))).toBe("careful-iguana-9441.clerk.accounts.dev");
+    expect(clerkFrontendApiHost(key("clerk.skillspinas.ph", "pk_live_"))).toBe("clerk.skillspinas.ph");
+  });
+
+  it.each([
+    undefined,
+    "",
+    "sk_test_abc",
+    key("evil.example 'unsafe-eval'"),
+    key("evil.example; script-src *"),
+    "pk_test_" + Buffer.from("no-dollar.example").toString("base64"),
+  ])("returns nothing for a missing or unsafe key %j", (value) => {
+    expect(clerkFrontendApiHost(value)).toBeUndefined();
   });
 });
