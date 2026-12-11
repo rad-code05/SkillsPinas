@@ -67,8 +67,9 @@ What separates projects: each Vercel **project** has its own Git link, environme
 
 **Environment variables** (Project → Settings → Environment Variables)
 - Each variable is set for one or more environments: **Production**, **Preview**, **Development**.
-- Use **development** keys (Clerk dev instance, dev database) for **Preview** and **Development**. Use **production** keys for **Production** only, once they exist.
-- Mark secrets as **Sensitive** where offered. Names starting with `NEXT_PUBLIC_` are sent to the browser, so they must never hold a secret.
+- Use **development** keys (Clerk dev instance, dev database) for **Preview** and **Development**. Use **production** keys for **Production** only, once they exist; until then Production gets the development keys too (otherwise the production build fails).
+- The **Add Environment Variable** panel asks for a **Type** (seen 2026-12-11): **Secret** (can't be revealed after saving) for secret keys and tokens; **Config** (readable later) for non-secret values. Names starting with `NEXT_PUBLIC_` are sent to the browser, so they are always **Config** (Vercel warns if you pick Secret) and must never hold a secret.
+- The **Environments** dropdown starts at Production only: tick every environment the variable needs.
 - Changing a variable affects **new** deployments only. Redeploy to apply it.
 
 **Local link (optional, for the Vercel CLI):** `vercel link` in the repo folder links that folder to this project only (saved in `.vercel/`, which is git-ignored). Other projects' folders stay linked to their own projects.
