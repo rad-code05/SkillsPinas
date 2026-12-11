@@ -2,7 +2,7 @@
 
 import { useClerk } from "@clerk/nextjs";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { getPathname } from "@/i18n/navigation";
 
 export function SignOutButton() {
@@ -11,6 +11,11 @@ export function SignOutButton() {
   const { signOut } = useClerk();
   const [busy, setBusy] = useState(false);
 
+  // With Cache Components, Next keeps the console alive but hidden after signing
+  // out (React <Activity>). Without this, the next sign-in shows the button still
+  // "Signing out…" and disabled.
+  useLayoutEffect(() => () => setBusy(false), []);
+
   return (
     <button
       type="button"
@@ -18,7 +23,8 @@ export function SignOutButton() {
       aria-busy={busy}
       onClick={() => {
         setBusy(true);
-        void signOut({ redirectUrl: getPathname({ href: "/admin/login", locale }) });
+        // A failed sign-out (e.g. offline) leaves the admin signed in: let them retry.
+        signOut({ redirectUrl: getPathname({ href: "/admin/login", locale }) }).catch(() => setBusy(false));
       }}
       className="inline-flex h-12 items-center justify-center self-start rounded-full border border-night bg-white px-6 font-heading text-sm font-semibold text-night hover:bg-field disabled:opacity-60"
     >

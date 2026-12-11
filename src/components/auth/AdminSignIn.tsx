@@ -7,10 +7,11 @@ import { QRCodeSVG } from "qrcode.react";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getPathname } from "@/i18n/navigation";
 import { afterPassword } from "./after-password";
-import { EMAIL, SIX_DIGITS, signInErrorKey, type SignInErrorKey } from "./sign-in-errors";
+import { BACKUP_CODE, EMAIL, SIX_DIGITS, normalizeBackupCode, signInErrorKey, type SignInErrorKey } from "./sign-in-errors";
 
 // Admin sign-in, as drawn on the canvas (Join, admin variant):
-// - returning (AdminLogin, story 1.4): email + password → authenticator code → console;
+// - returning (AdminLogin, story 1.4): email + password → authenticator code (or a
+//   backup code instead, each works once) → console;
 // - first time (AdminFirstLogin, story 1.3): email + password → emailed code (Clerk
 //   Device Trust, new device) → authenticator setup (Clerk "setup-mfa" session task)
 //   → backup codes → console.
@@ -47,6 +48,9 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
   const pendingSetup = session?.currentTask?.key === "setup-mfa";
   const step: Step = movedTo === "backup" ? "backup" : pendingSetup ? "setup" : (movedTo ?? "signin");
   const flow: readonly (Step | "done")[] = step === "signin" || step === "totp" ? FLOWS.returning : FLOWS.first;
+  // The code step has two modes: authenticator code, or a backup code instead.
+  const [useBackup, setUseBackup] = useState(false);
+  const screen = step === "totp" && useBackup ? "backupCode" : step;
 
   const [error, setError] = useState<SignInErrorKey | null>(notAllowed ? "notAllowed" : null);
   // Read by the reset below, which must keep the server's "not-allowed" message
@@ -105,6 +109,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
       arrivalChecked.current = false;
       totpRequested.current = false;
       setMovedTo(null);
+      setUseBackup(false);
       setError(notAllowedRef.current ? "notAllowed" : null);
       setBusy(false);
       setLeaving(false);
@@ -135,7 +140,8 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
 
   // A new step: empty code box (the setup step can follow the email step without
   // moveTo(), when Clerk finishes the sign-in into its setup task), and focus on its
-  // title so screen readers announce it. Not on the first render.
+  // title so screen readers announce it (also when the code step changes mode).
+  // Not on the first render.
   const [shownStep, setShownStep] = useState(step);
   if (shownStep !== step) {
     setShownStep(step);
@@ -148,7 +154,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
       return;
     }
     titleRef.current?.focus();
-  }, [step]);
+  }, [screen]);
 
   // Leaving the backup step before confirming: the browser asks first.
   useEffect(() => {
@@ -175,7 +181,14 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
   function moveTo(next: Step) {
     setError(null);
     setCode("");
+    setUseBackup(false);
     setMovedTo(next);
+  }
+
+  function switchCodeMode(backup: boolean) {
+    setError(null);
+    setCode("");
+    setUseBackup(backup);
   }
 
   async function run(action: () => Promise<void>) {
@@ -249,6 +262,22 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
     void run(async () => {
       const { error: verifyError } = await signIn.mfa.verifyTOTP({ code });
       if (verifyError) return setError(signInErrorKey(verifyError));
+      if (signIn.status === "complete") return finishSignIn();
+      setError("generic");
+    });
+  };
+
+  const submitBackupCode = (e: React.FormEvent) => {
+    e.preventDefault();
+    const backupCode = normalizeBackupCode(code);
+    if (!backupCode) return setError("backupCodeFormat");
+    if (!BACKUP_CODE.test(backupCode)) return setError("wrongBackupCode");
+    void run(async () => {
+      const { error: verifyError } = await signIn.mfa.verifyBackupCode({ code: backupCode });
+      if (verifyError) {
+        const key = signInErrorKey(verifyError);
+        return setError(key === "wrongCode" ? "wrongBackupCode" : key);
+      }
       if (signIn.status === "complete") return finishSignIn();
       setError("generic");
     });
@@ -334,7 +363,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
   }
 
   const current = flow.indexOf(step);
-  const title = t(`${step}.title`);
+  const title = t(`${screen}.title`);
 
   return (
     <div className="grid w-full grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-16">
@@ -381,7 +410,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
             {title}
             <span className="text-coral">.</span>
           </h2>
-          <p className="text-muted">{t(`${step}.lead`)}</p>
+          <p className="text-muted">{t(`${screen}.lead`)}</p>
         </div>
 
         {!clerk.loaded ? (
@@ -418,16 +447,50 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
             <ErrorText error={error} />
             <Submit busy={busy || leaving}>{t("signin.submit")}</Submit>
           </form>
+        ) : screen === "backupCode" ? (
+          <form onSubmit={submitBackupCode} noValidate className="flex flex-col gap-4">
+            <Field label={t("backupCode.label")}>
+              <input
+                name="backup-code"
+                autoComplete="one-time-code"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                maxLength={40}
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                aria-invalid={!!error}
+                aria-describedby={error ? "sign-in-error" : undefined}
+                className={`h-14 w-full min-w-0 rounded-xl border bg-field px-3.5 font-mono text-xl font-semibold tracking-[.06em] text-ink ${error ? "border-2 border-error" : "border-field-border"}`}
+              />
+            </Field>
+            <button type="button" onClick={() => switchCodeMode(false)} disabled={busy || leaving} className={linkButton}>
+              {t("backupCode.useTotp")}
+            </button>
+            <Note>{t("backupCode.note")}</Note>
+            <ErrorText error={error} />
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Submit busy={busy || leaving} className="flex-1">
+                {t("backupCode.submit")}
+              </Submit>
+              <button type="button" onClick={startOver} disabled={busy || leaving} className={secondaryButton}>
+                {t("back")}
+              </button>
+            </div>
+          </form>
         ) : step === "totp" ? (
           <form onSubmit={submitTotp} noValidate className="flex flex-col gap-4">
             <CodeField label={t("totp.label")} value={code} onChange={setCode} invalid={!!error} />
+            <button type="button" onClick={() => switchCodeMode(true)} disabled={busy || leaving} className={linkButton}>
+              {t("totp.useBackup")}
+            </button>
             <Note>{t("totp.note")}</Note>
             <ErrorText error={error} />
             <div className="flex flex-wrap items-center gap-2.5">
               <Submit busy={busy || leaving} className="flex-1">
                 {t("totp.submit")}
               </Submit>
-              <button type="button" onClick={startOver} disabled={busy} className={secondaryButton}>
+              <button type="button" onClick={startOver} disabled={busy || leaving} className={secondaryButton}>
                 {t("back")}
               </button>
             </div>
@@ -445,7 +508,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
               <Submit busy={busy || leaving} className="flex-1">
                 {t("email.submit")}
               </Submit>
-              <button type="button" onClick={startOver} disabled={busy} className={secondaryButton}>
+              <button type="button" onClick={startOver} disabled={busy || leaving} className={secondaryButton}>
                 {t("back")}
               </button>
             </div>
@@ -556,6 +619,9 @@ const inputClass = (invalid: boolean) =>
 
 const secondaryButton =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-night bg-white px-4 font-heading text-[13px] font-semibold text-night hover:bg-field disabled:opacity-60";
+
+const linkButton =
+  "min-h-11 self-start text-left text-[13px] font-semibold text-night underline hover:text-coral-dark disabled:opacity-60";
 
 const smallButton =
   "inline-flex min-h-11 items-center rounded-full border border-night bg-white px-3.5 font-heading text-xs font-semibold text-night hover:bg-field";

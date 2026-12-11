@@ -94,13 +94,24 @@
       "mustConfirm": "Tick the box to confirm you’ve saved your backup codes.",
       "notAllowed": "This account can’t open the admin console.",
       "copyFailed": "Couldn’t copy. Select the text and copy it yourself.",
-      "generic": "Something went wrong. Try again in a moment."
+      "generic": "Something went wrong. Try again in a moment.",
+      "backupCodeFormat": "Enter one of your backup codes.",
+      "wrongBackupCode": "That code didn’t work. Check it, or try another backup code."
     },
     "totp": {
       "title": "Enter your authenticator code",
       "lead": "This proves it’s really you.",
       "label": "Code from your authenticator app",
-      "note": "Lost your phone? Another admin must reset your 2-step login; admins can’t reset their own.",
+      "note": "Lost your phone? Use one of your backup codes. Then ask another admin to reset your 2-step login; admins can’t reset their own.",
+      "submit": "Sign in",
+      "useBackup": "Use a backup code instead"
+    },
+    "backupCode": {
+      "title": "Enter a backup code",
+      "lead": "Use one of the codes you saved when you set up 2-step login.",
+      "label": "One of your saved backup codes",
+      "note": "Each backup code works once. After signing in, ask another admin to reset your 2-step login.",
+      "useTotp": "Use your authenticator code instead",
       "submit": "Sign in"
     }
   },
