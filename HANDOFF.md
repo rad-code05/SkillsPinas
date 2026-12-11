@@ -9,6 +9,8 @@ Stories are built in **numbered slices** (`1.4.0`, `1.4.1`, …): one slice → 
 - **Story 1.3 first admin sign-in: PR #26 merged** (`91c53ff`). Email and password → emailed code (Device Trust) → authenticator setup → backup codes (required "I've saved these", kept across reload/language switch via a `sessionStorage` flag) → console. `requireRole()` checks role, 2-step, authenticator only and no phone number. Clerk runs on `/{en,tl,ceb}/admin/*` only. `npm run admin:create` creates admins. Issue #12 closed.
 - **CI e2e** runs on the runner with the local Supabase stack and Playwright in the pinned container. Clerk **dev** keys are repository **and** Dependabot secrets (user set them). All 10 checks were green.
 - **Vercel env vars set** by the user (Production + Preview): `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (Config), `CLERK_SECRET_KEY` (Secret), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Config). Production domain: https://skills-pinas.vercel.app. A Vercel build now fails if the Clerk key is missing.
+- **Production is live** (checked 2026-12-11): https://skills-pinas.vercel.app/en/admin/login loads with Clerk; `/en/admin` sends signed-out visitors to the login. Still from `main` = story 1.3, so a returning admin can't sign in again until slice 1.4.0 is merged.
+- **Decision:** the admin login keeps its plain address (no hiding, no IP allow-list); nobody can sign up (invite-only Clerk, no sign-up code, admin role only via `admin:create`).
 - **Admin account created** by the user with `npm run admin:create` (one admin for now; a second person later, before story 1.5 / the pilot).
 - Docs: Vercel's new Secret/Config variable types documented (applications-setup.md, README).
 
