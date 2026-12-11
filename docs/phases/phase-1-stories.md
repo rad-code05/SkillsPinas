@@ -135,7 +135,7 @@ Added 2026-12-10 after the first ZAP run (#9) showed 3 warnings. Criteria are in
 - [ ] Public pages stay prerendered (static) in `next build` output.
 - [ ] e2e (`@clerk/testing`, Clerk Test mode): each run creates a throwaway `+clerk_test` admin through the Backend API, runs the first sign-in including authenticator setup (code computed from the secret), checks the console, signs out, and deletes the user.
 
-**Design:** `AdminLogin`, `Join` (admin variant: sign-in step and "Signed in" panel), `TwoFactor` / `Auth` (setup step: QR, key, backup codes), and their `m-` phone frames.
+**Design:** `AdminFirstLogin` and `m-AdminFirstLogin` (added 2026-12-11: `Join` admin variant with `first`: email and password → emailed code → authenticator setup with QR, typed key and "Copy key" → backup codes with Copy, Download and a required "I've saved these" → "Signed in"). `AdminLogin` / `m-AdminLogin` stay the returning sign-in (story 1.4).
 **Notes:** Clerk keys come from the SkillsPinas **development** instance only. Secrets: phase-1.md "Where secrets live". Check Clerk + Cache Components setup in Context7 when building (where `ClerkProvider` goes so public pages stay static).
 
 ## 1.4 Returning admin sign-in (#13)
