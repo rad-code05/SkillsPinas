@@ -172,6 +172,7 @@ Why Clerk over Supabase Auth: the design needs SMS codes, authenticator apps (re
 
 Newest first. One line each: date, decision, reason.
 
+- 2026-12-11: Clerk Device Trust stays **on** (user, story 1.3). It asks for an emailed code at a password sign-in on a new device while 2-step isn't set up, which for us means only an admin's first sign-in; the first-sign-in flow handles `needs_client_trust` with the same 6-digit code screen. Reason: otherwise a password leaked before setup would let someone register their own authenticator. Once 2-step is on, MFA takes precedence and Device Trust never fires.
 - 2026-12-10: Places (story 1.2) from PSA PSGC as of 30 September 2026 ([docs/data/places.md](docs/data/places.md)). The import script is standard-library Python (an .xlsx is a zip of XML: no new package); the source file is downloaded by hand (PSA's site blocks bots) and not committed, its SHA-256 is recorded. Names exact except trimmed edge spaces. Accent-insensitive search via a generated `search_name` (`lower(translate())`, no `unaccent` extension). `user_roles` scope: captain → barangay, mayor → city, others none (check constraint), unique `(user, role, barangay, city)` NULLS NOT DISTINCT. The Supabase-backed places source comes in story 1.6, its first caller. PSA's terms require crediting PSA on public pages: a Phase 4 criterion.
 - 2026-12-10: The Supabase CI token also needs **Connection pooling: Read only**. Reason: GitHub runners have no IPv6, the direct DB host is IPv6-only, and without that permission `supabase link` silently saves no IPv4 pooler address (first deploy failed; `db-deploy.yml` now names the fix).
 - 2026-12-10: Vercel connector: the claude.ai Vercel connector is signed in; its write tools (and those of the project `vercel` server) are blocked by verb globs in each person's `.claude/settings.local.json` deny list (deny beats allow; denied tools disappear from context).
@@ -240,6 +241,7 @@ Newest first. One line each: date, decision, reason.
 - SMS-fraud protection beyond rate limits: recommended CAPTCHA before sending SMS and +63 numbers only.
 - Data Privacy Act / NPC registration and a Data Protection Officer: check with a lawyer before collecting real IDs.
 - Who checks the Tagalog and Bisaya translations (native speakers)?
+- One captain per barangay and one mayor per city as a database rule (unique index on `user_roles` scope)? Raised in story 1.2's review; decide before captains join in Phase 2. Recommended: yes.
 
 ## Folders
 

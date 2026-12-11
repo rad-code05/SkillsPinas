@@ -51,10 +51,12 @@ When to do each step: Vercel before story 0.1, Supabase before story 1.1, Clerk 
 | Application | **new** `SkillsPinas`, **development instance only** (production + Pro at pilot readiness) |
 | Sign-in identifiers | email + password (phone added in Phase 2) |
 | Multi-factor | Authenticator application **on**, Backup codes **on**, SMS **off** (Phase 2), **Require multi-factor authentication on** |
-| Sign-up mode | **Restricted** (admins come from the bootstrap script) |
-| Test mode | **on** (development instance): `+clerk_test` emails get no real email and accept code `424242`; used by e2e tests |
-| Connect with Supabase | activated; its Clerk domain added to Supabase third-party auth |
-| Keys | publishable `pk_test_…`: share or paste into `.env.local`; secret `sk_test_…`: you paste into `.env.local` only |
+| Access mode | **Invite-only** (was "Restricted"; API value `restricted`): admins come from the bootstrap script. **Block email subaddresses** stays off (`+clerk_test` e2e emails) |
+| Device Trust | **on** (default; Protect → Sign-in security). Asks for an emailed code at a password sign-in on a new device while 2-step isn't set up yet, i.e. an admin's first sign-in (decision 2026-12-11) |
+| Test mode | **on** (instance **Settings** page, dashboard.clerk.com/~/instance-settings): `+clerk_test` emails get no real email and accept code `424242`; used by e2e tests |
+| Connect with Supabase | activated (dashboard.clerk.com/setup/supabase); Clerk domain `https://careful-iguana-9441.clerk.accounts.dev` added in Supabase → Authentication → Sign In / Providers → **Third-Party Auth** (done 2026-12-11). The domain is not a secret |
+| Application name | `SkillPinas` in the dashboard (typo; rename to `SkillsPinas` when convenient, cosmetic) |
+| Keys | on the **Clerk API keys** page: Developer → API keys shows a different feature ("Enable API keys" for your users, don't enable it); use its banner link **View Clerk API keys**. Publishable `pk_test_…`: share or paste into `.env.local`; secret `sk_test_…`: you paste into `.env.local` only |
 | Check | Frontend API domain on the API keys page = domain in Supabase third-party auth, and **not** the other project's |
 | Local testing | separate browser profile from the other project (shared `localhost` cookies) |
 
