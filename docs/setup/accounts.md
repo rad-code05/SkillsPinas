@@ -38,7 +38,7 @@ When to do each step: Vercel before story 0.1, Supabase before story 1.1, Clerk 
 | DB password | generated; password manager. Put it in `.env.local` only to run `bash scripts/push-ci-secrets.sh`, then remove it there. Stored as `SUPABASE_DB_PASSWORD` in the GitHub Environment `dev-database` |
 | Project ref | `bdeqobedyycimdyakvor` (not secret); `.env.local` + `SUPABASE_PROJECT_ID` in the GitHub Environment `dev-database` |
 | Access token | **scoped** token, resource access *Project → skillspinas-dev*, permissions **Read only** on Project settings, API keys, API key secrets and **Connection pooling** (under the Database group; without it `link` saves no IPv4 pooler address and the deploy fails with "IPv6 is not supported", seen 2026-12-10), everything else No access (`db push` uses the DB password); 90-day expiry (renew by ~2027-03-10); `.env.local` + `SUPABASE_ACCESS_TOKEN` in the GitHub Environment `dev-database` (only `main` may use it) |
-| Secret (service-role) key | not used by the app in Phase 1; bootstrap script only, run by hand |
+| Secret key (`sb_secret_…`) | never in the app or in `.env.local`; typed into the shell only for `npm run admin:create` (see "Admin accounts" below), then closed. CI's e2e job uses the local stack's well-known key, not this one |
 | Third-party auth | Clerk, domain of the SkillsPinas development instance |
 
 > Check first: if the other project already has 2 active free Supabase projects, pause one or choose a paid plan. Tell Claude before upgrading.
@@ -51,12 +51,32 @@ When to do each step: Vercel before story 0.1, Supabase before story 1.1, Clerk 
 | Application | **new** `SkillsPinas`, **development instance only** (production + Pro at pilot readiness) |
 | Sign-in identifiers | email + password (phone added in Phase 2) |
 | Multi-factor | Authenticator application **on**, Backup codes **on**, SMS **off** (Phase 2), **Require multi-factor authentication on** |
-| Sign-up mode | **Restricted** (admins come from the bootstrap script) |
-| Test mode | **on** (development instance): `+clerk_test` emails get no real email and accept code `424242`; used by e2e tests |
-| Connect with Supabase | activated; its Clerk domain added to Supabase third-party auth |
-| Keys | publishable `pk_test_…`: share or paste into `.env.local`; secret `sk_test_…`: you paste into `.env.local` only |
+| Access mode | **Invite-only** (was "Restricted"; API value `restricted`): admins come from the bootstrap script. **Block email subaddresses** stays off (`+clerk_test` e2e emails) |
+| Device Trust | **on** (default; Protect → Sign-in security). Asks for an emailed code at a password sign-in on a new device while 2-step isn't set up yet, i.e. an admin's first sign-in (decision 2026-12-11) |
+| Test mode | **on** (instance **Settings** page, dashboard.clerk.com/~/instance-settings): `+clerk_test` emails get no real email and accept code `424242`; used by e2e tests (locally and in CI, keys as repository secrets `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`) |
+| Connect with Supabase | activated (dashboard.clerk.com/setup/supabase); Clerk domain `https://careful-iguana-9441.clerk.accounts.dev` added in Supabase → Authentication → Sign In / Providers → **Third-Party Auth** (done 2026-12-11). The domain is not a secret |
+| Application name | `SkillPinas` in the dashboard (typo; rename to `SkillsPinas` when convenient, cosmetic) |
+| Keys | on the **Clerk API keys** page: Developer → API keys shows a different feature ("Enable API keys" for your users, don't enable it); use its banner link **View Clerk API keys**. Publishable `pk_test_…`: share or paste into `.env.local`; secret `sk_test_…`: you paste into `.env.local` only |
 | Check | Frontend API domain on the API keys page = domain in Supabase third-party auth, and **not** the other project's |
 | Local testing | separate browser profile from the other project (shared `localhost` cookies) |
+
+## Admin accounts (story 1.3)
+
+Two admins from day one (decision 2026-12-09). Each is created by hand with the bootstrap script, which adds the Clerk user (email only, no phone) and the `admin` role row in Supabase together. Run in PowerShell from the repo root:
+
+1. Copy the **secret key** of `skillspinas-dev`: [Supabase → Project Settings → API Keys](https://supabase.com/dashboard/project/bdeqobedyycimdyakvor/settings/api-keys) → Secret keys.
+2. Point this shell (only) at the hosted dev database:
+   ```powershell
+   $env:NEXT_PUBLIC_SUPABASE_URL = "https://bdeqobedyycimdyakvor.supabase.co"
+   $env:SUPABASE_SECRET_KEY = Read-Host -MaskInput "Supabase secret key"
+   ```
+3. Create the admin (asks for their first password twice, at least 12 characters, hidden):
+   ```powershell
+   npm run admin:create -- --email someone@example.com --name "First Last"
+   ```
+   It prints the Clerk instance and database host it used; check both. The Clerk keys come from `.env.local` (development instance; `--production` is needed for a live key).
+4. Close the PowerShell window (the secret key goes with it).
+5. Give the admin the email and password in person or by phone, never in the same message (there's no "change your password" step yet: open question in CLAUDE.md). At first sign-in (`/en/admin/login`) they enter an emailed code, set up an authenticator app and save their backup codes.
 
 ## Not needed yet
 

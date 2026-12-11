@@ -2,7 +2,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { LOCALE_NAMES, routing } from "@/i18n/routing";
 
-export async function LanguageSwitch() {
+/** `href` = the same page in the other languages (default: the home page). */
+export async function LanguageSwitch({ href = "/" }: { href?: string }) {
   const locale = await getLocale();
   const t = await getTranslations("Header");
 
@@ -11,10 +12,9 @@ export async function LanguageSwitch() {
       {routing.locales.map((l) => {
         const current = l === locale;
         return (
-          // Always links to the home page for now; keep the current path once there are more pages.
           <Link
             key={l}
-            href="/"
+            href={href}
             locale={l}
             hrefLang={l}
             lang={l}

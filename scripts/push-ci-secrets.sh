@@ -6,18 +6,21 @@
 # Usage: bash scripts/push-ci-secrets.sh [NAME ...]
 # With no names it pushes the Supabase CI secrets used by db-deploy.yml into the
 # GitHub Environment "dev-database" (only main can use it). GH_ENVIRONMENT=""
-# targets repository-level secrets instead.
+# targets repository-level secrets instead; GH_APP=dependabot (with GH_ENVIRONMENT="")
+# targets Dependabot secrets (Dependabot's PRs can't read Actions secrets).
 set -euo pipefail
 
 env_file="${ENV_FILE:-.env.local}"
 repo="${GH_REPO:-rad-code05/SkillsPinas}"
 environment="${GH_ENVIRONMENT-dev-database}"
+app="${GH_APP:-}"
 names=("$@")
 if [ ${#names[@]} -eq 0 ]; then
   names=(SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_ID)
 fi
 target=(--repo "$repo")
 [ -n "$environment" ] && target+=(--env "$environment")
+[ -n "$app" ] && target+=(--app "$app")
 
 [ -f "$env_file" ] || { echo "No $env_file here; run from the repo root." >&2; exit 1; }
 command -v gh >/dev/null || { echo "GitHub CLI (gh) is not installed." >&2; exit 1; }
@@ -39,5 +42,5 @@ for name in "${names[@]}"; do
     exit 1
   fi
   printf '%s' "$value" | gh secret set "$name" "${target[@]}" >/dev/null
-  echo "✓ $name set${environment:+ (environment $environment)}"
+  echo "✓ $name set${environment:+ (environment $environment)}${app:+ ($app)}"
 done

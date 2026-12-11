@@ -431,10 +431,12 @@
       },
 
       // Use Clerk as a third-party provider alongside Supabase Auth.
+      // SkillsPinas: the Clerk development instance (story 1.3). Its Frontend API
+      // domain is public (it is inside the publishable key). The hosted dev project
+      // trusts the same domain (Supabase dashboard → Authentication → Third-Party Auth).
       "clerk": {
-        "enabled": false,
-        // Obtain from https://clerk.com/setup/supabase
-        // "domain": "example.clerk.accounts.dev",
+        "enabled": true,
+        "domain": "careful-iguana-9441.clerk.accounts.dev",
       }
     },
 

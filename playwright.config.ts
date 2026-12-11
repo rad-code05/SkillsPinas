@@ -1,4 +1,17 @@
+import { execSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+
+// Local runs read the same settings as the app (Clerk dev keys, local Supabase).
+// Values already in the environment win (CI sets them itself).
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+
+// The local Supabase stack's secret key (a well-known local value) for the e2e
+// helpers that create throwaway accounts. Read once here: workers inherit it.
+if (!process.env.SUPABASE_SECRET_KEY && /^http:\/\/(127\.0\.0\.1|localhost):/.test(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "")) {
+  const status = JSON.parse(execSync("npx supabase status -o json", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
+  process.env.SUPABASE_SECRET_KEY = status.SECRET_KEY;
+}
 
 // Set PORT to avoid testing a different app already running on 3000.
 const PORT = Number(process.env.PORT ?? 3000);
@@ -18,12 +31,16 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [
+    // Gets a Clerk Testing Token once, before any browser test.
+    { name: "setup", testMatch: /global\.setup\.ts/ },
     {
       name: "desktop",
+      dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
     {
       name: "phone-360",
+      dependencies: ["setup"],
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 360, height: 800 },
@@ -34,6 +51,7 @@ export default defineConfig({
     },
     {
       name: "phone-430",
+      dependencies: ["setup"],
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 430, height: 932 },

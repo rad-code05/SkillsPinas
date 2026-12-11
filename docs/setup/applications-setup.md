@@ -67,8 +67,9 @@ What separates projects: each Vercel **project** has its own Git link, environme
 
 **Environment variables** (Project → Settings → Environment Variables)
 - Each variable is set for one or more environments: **Production**, **Preview**, **Development**.
-- Use **development** keys (Clerk dev instance, dev database) for **Preview** and **Development**. Use **production** keys for **Production** only, once they exist.
-- Mark secrets as **Sensitive** where offered. Names starting with `NEXT_PUBLIC_` are sent to the browser, so they must never hold a secret.
+- Use **development** keys (Clerk dev instance, dev database) for **Preview** and **Development**. Use **production** keys for **Production** only, once they exist; until then Production gets the development keys too (otherwise the production build fails).
+- The **Add Environment Variable** panel asks for a **Type** (seen 2026-12-11): **Secret** (can't be revealed after saving) for secret keys and tokens; **Config** (readable later) for non-secret values. Names starting with `NEXT_PUBLIC_` are sent to the browser, so they are always **Config** (Vercel warns if you pick Secret) and must never hold a secret.
+- The **Environments** dropdown starts at Production only: tick every environment the variable needs.
 - Changing a variable affects **new** deployments only. Redeploy to apply it.
 
 **Local link (optional, for the Vercel CLI):** `vercel link` in the repo folder links that folder to this project only (saved in `.vercel/`, which is git-ignored). Other projects' folders stay linked to their own projects.
@@ -91,7 +92,7 @@ What separates projects: an **organisation** holds projects, members and the **b
 4. **API keys** (Project Settings → API Keys): the **publishable** key is public (it goes in `NEXT_PUBLIC_…`; row-level security protects the data). The **secret** key bypasses row-level security: keep it out of the browser, and out of Vercel unless a server feature truly needs it.
 5. For CI, create a **scoped personal access token** (avatar → Access Tokens, or `supabase.com/dashboard/account/tokens`; scoped is the default since 2026-10, avoid "legacy"): resource access **Project** → the dev project; permissions **Read only** on **Project settings**, **API keys**, **API key secrets** and **Connection pooling** (in the Database group; `supabase link` needs it to save the IPv4 pooler address, because GitHub runners have no IPv6 and the direct database host is IPv6-only), everything else **No access**; set an expiry and a renewal reminder. `supabase db push` connects with the DB password, so the token needs no database permission. Put the token, DB password and project ref in `.env.local`, then copy them to GitHub secrets (`SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_ID`), e.g. with a helper like SkillsPinas's `scripts/push-ci-secrets.sh`. Put deploy secrets in a **GitHub Environment** whose deployment branch rule allows only `main` (Settings → Environments), not in repository secrets: any branch's workflow can read repository secrets. Then remove the DB password from `.env.local`, since the CLI reads that file.
 6. **Schema only through migrations** (Supabase CLI), never by hand in the dashboard. Local work runs in Docker (`supabase start`). `supabase link --project-ref <ref>` is saved per repo folder. CLI 3 notes: config is `supabase/config.jsonc`; commands target the **local** stack unless you pass `--remote`; the CLI also reads `.env.local`. If another project's local stack runs on the same machine, give this one its own ports in `config.jsonc` (SkillsPinas uses 553xx).
-7. If sign-in is handled by Clerk: Authentication → **Third-party Auth** → add **Clerk** with the Clerk domain from step 4.6 of the Clerk section below.
+7. If sign-in is handled by Clerk: Authentication → Sign In / Providers → **Third-Party Auth** tab → **Add provider** → **Clerk**, with the Clerk domain from step 4.6 of the Clerk section below.
 
 ## 4. Clerk (sign-in)
 
@@ -101,13 +102,13 @@ What separates projects: each Clerk **application** has its own users, sign-in s
 2. **Create application**: name `<Project>`. On the creation screen, tick only the sign-in options you need now; more can be added later.
 3. A new application has a **development instance** only. All paid features (e.g. multi-factor) are free there. Create the **production instance** only at launch: it needs your domain and, for paid features, the Pro plan.
 4. Configure the development instance:
-   1. **User & authentication → Email, phone, username:** which identifiers people sign in with, and whether passwords are on.
-   2. **User & authentication → Multi-factor:** turn on the methods (authenticator app, SMS, backup codes). **Require multi-factor authentication** forces every user to set one up before their session becomes active.
-   3. **Restrictions → Sign-up mode:** **Restricted** if nobody may sign up by themselves yet.
-   4. **Test mode** (development instance): turn it on if e2e tests sign in. Emails with `+clerk_test` (e.g. `jane+clerk_test@example.com`) get no real email and accept the code `424242`.
+   1. **User & authentication** page (dashboard.clerk.com/~/user-authentication/user-and-authentication): which identifiers people sign up and sign in with; the **Password** tab turns on passwords. **Device Trust** (on by default; Protect → Sign-in security) asks for an emailed code at a password sign-in on a new device while the user has no MFA: custom sign-in flows must handle the `needs_client_trust` status.
+   2. **Multi-factor** page (dashboard.clerk.com/~/user-authentication/multi-factor): turn on the methods (authenticator app, SMS, backup codes). **Require multi-factor authentication** forces every user to set one up before their session becomes active.
+   3. **Access mode** page (dashboard.clerk.com/~/user-authentication/access-mode): **Invite-only** (formerly "Restricted") if nobody may sign up by themselves yet. Keep **Block email subaddresses** off if tests use `+clerk_test` emails.
+   4. **Test mode** (development instance; instance **Settings** page, dashboard.clerk.com/~/instance-settings): turn it on if e2e tests sign in. Emails with `+clerk_test` (e.g. `jane+clerk_test@example.com`) get no real email and accept the code `424242`.
    5. **Customization / Session token:** add custom claims only if the app needs them.
-   6. If using Supabase: **Connect with Supabase** (dashboard.clerk.com/setup/supabase) → activate for this instance. It adds the `role: authenticated` claim to session tokens. Copy the **Clerk domain** shown and add it in Supabase (step 3.7 above).
-5. **Configure → API keys:** the publishable key (`pk_test_…` in development) is public. Put the secret key (`sk_test_…`) in `.env.local`, Vercel and GitHub yourself.
+   6. If using Supabase: **Connect with Supabase** (dashboard.clerk.com/setup/supabase) → pick the application and instance → activate. It adds the `role: authenticated` claim to session tokens. Copy the **Clerk domain** shown and add it in Supabase: Authentication → Sign In / Providers → **Third-Party Auth** → Add provider → Clerk (step 3.7 above).
+5. **Clerk API keys:** Developer → API keys is a different feature (keys your users create; don't enable it). Use its banner link **View Clerk API keys**. The publishable key (`pk_test_…` in development) is public. Put the secret key (`sk_test_…`) in `.env.local`, Vercel and GitHub yourself.
 6. **Check you're in the right app before using a key:** the **Frontend API** domain on the API keys page must match the domain you gave Supabase. If it matches another project's, you're in the wrong application.
 7. **Several projects on `localhost`:** cookies on `localhost` are shared between ports, so development sessions of different Clerk apps can clash. Use one browser profile per project.
 

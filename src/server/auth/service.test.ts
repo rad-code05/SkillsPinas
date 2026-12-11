@@ -1,0 +1,94 @@
+import { describe, expect, it, vi } from "vitest";
+import { createAuth, type AuthDeps, type SignedInSession } from "./service";
+import type { DirectoryUser } from "@/server/users/directory";
+
+class Redirected extends Error {
+  constructor(readonly target: string) {
+    super(target);
+  }
+}
+
+const session: SignedInSession = {
+  externalId: "user_clerk_1",
+  sessionId: "sess_1",
+  secondFactorAgeMinutes: 0,
+  getToken: async () => "token",
+};
+const adminUser: DirectoryUser = { id: "u-1", displayName: "Ana Admin", status: "active", roles: ["admin"] };
+
+function fakeDeps(overrides: Partial<AuthDeps> & { user?: DirectoryUser | null } = {}) {
+  const { user = adminUser, ...rest } = overrides;
+  const deps: AuthDeps = {
+    readSession: async () => session,
+    readAccount: async () => ({ authenticatorOn: true, hasPhoneNumber: false }),
+    endSession: vi.fn(async () => {}),
+    directoryFor: () => ({ findByExternalId: async () => user }),
+    redirectToLogin: async (role, reason) => {
+      throw new Redirected(`${role}:${reason ?? "signed-out"}`);
+    },
+    logDenied: vi.fn(),
+    ...rest,
+  };
+  return deps;
+}
+
+describe("requireRole", () => {
+  it("returns the admin by our own id", async () => {
+    const { requireRole } = createAuth(fakeDeps());
+    await expect(requireRole("admin")).resolves.toEqual({ id: "u-1", displayName: "Ana Admin", roles: ["admin"] });
+  });
+
+  it("sends a signed-out (or pending) visitor to the login page without signing anything out", async () => {
+    const deps = fakeDeps({ readSession: async () => null });
+    await expect(createAuth(deps).requireRole("admin")).rejects.toThrow("admin:signed-out");
+    expect(deps.endSession).not.toHaveBeenCalled();
+  });
+
+  it("signs out and explains when the account isn't an admin", async () => {
+    const deps = fakeDeps({ user: { ...adminUser, roles: ["resident"] } });
+    await expect(createAuth(deps).requireRole("admin")).rejects.toThrow("admin:not-allowed");
+    expect(deps.endSession).toHaveBeenCalledWith("sess_1");
+    expect(deps.logDenied).toHaveBeenCalledWith({ userId: "u-1", role: "admin", reason: "missing-role" });
+  });
+
+  it("refuses a non-admin without asking the sign-in provider about the account", async () => {
+    const readAccount = vi.fn(async () => ({ authenticatorOn: true, hasPhoneNumber: false }));
+    const deps = fakeDeps({ user: { ...adminUser, roles: ["resident"] }, readAccount });
+    await expect(createAuth(deps).requireRole("admin")).rejects.toThrow("admin:not-allowed");
+    expect(readAccount).not.toHaveBeenCalled();
+  });
+
+  it("signs out a Clerk account that has no user in our database", async () => {
+    const deps = fakeDeps({ user: null });
+    await expect(createAuth(deps).requireRole("admin")).rejects.toThrow("admin:not-allowed");
+    expect(deps.logDenied).toHaveBeenCalledWith({ userId: null, role: "admin", reason: "unknown-user" });
+  });
+
+  it("signs out an admin account with a phone number", async () => {
+    const deps = fakeDeps({ readAccount: async () => ({ authenticatorOn: true, hasPhoneNumber: true }) });
+    await expect(createAuth(deps).requireRole("admin")).rejects.toThrow("admin:not-allowed");
+    expect(deps.endSession).toHaveBeenCalledOnce();
+  });
+
+  it("never logs names, emails or provider ids", async () => {
+    const deps = fakeDeps({ user: { ...adminUser, roles: [] } });
+    await expect(createAuth(deps).requireRole("admin")).rejects.toThrow();
+    const logged = JSON.stringify(vi.mocked(deps.logDenied).mock.calls);
+    expect(logged).not.toContain("Ana");
+    expect(logged).not.toContain("user_clerk_1");
+  });
+});
+
+describe("getCurrentUser", () => {
+  it("is null when signed out", async () => {
+    await expect(createAuth(fakeDeps({ readSession: async () => null })).getCurrentUser()).resolves.toBeNull();
+  });
+
+  it("is null for a disabled user", async () => {
+    await expect(createAuth(fakeDeps({ user: { ...adminUser, status: "disabled" } })).getCurrentUser()).resolves.toBeNull();
+  });
+
+  it("returns our user and roles", async () => {
+    await expect(createAuth(fakeDeps()).getCurrentUser()).resolves.toEqual({ id: "u-1", displayName: "Ana Admin", roles: ["admin"] });
+  });
+});

@@ -1,8 +1,19 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
-import { contentSecurityPolicy } from "./src/server/security/csp";
+import { clerkFrontendApiHost, contentSecurityPolicy } from "./src/server/security/csp";
+import { routing } from "./src/i18n/routing";
 
-const csp = contentSecurityPolicy({ dev: process.env.NODE_ENV === "development" });
+const dev = process.env.NODE_ENV === "development";
+const csp = contentSecurityPolicy({ dev });
+// Sign-in pages only: the same policy plus the hosts Clerk needs (story 1.3).
+const clerkFrontendApi = clerkFrontendApiHost(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+// A Vercel deploy without the key would ship admin pages whose CSP blocks Clerk
+// (a "Loading…" that never ends): fail the build instead. CI's plain build has no key on purpose.
+if (process.env.VERCEL_ENV && !clerkFrontendApi) {
+  throw new Error("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY is missing or invalid in this Vercel environment.");
+}
+const signInCsp = contentSecurityPolicy({ dev, clerkFrontendApi });
+const signInArea = `/:locale(${routing.locales.join("|")})/admin/:path*`;
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -19,8 +30,9 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },
-          // Isolates our window from pages it opens or is opened by (no popup sign-in is planned). Not COEP yet:
-          // require-corp would block cross-origin resources Clerk needs (story 1.3).
+          // Isolates our window from pages it opens or is opened by (no popup sign-in is planned). No COEP:
+          // require-corp would make Clerk's script and bot-protection frame depend on CORP/CORS headers we
+          // don't control, and nothing here needs cross-origin isolation (decision 2026-12-11).
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           // Other sites can't embed our files (fonts are self-hosted, so nothing needs it).
           { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
@@ -28,6 +40,15 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
           },
+        ],
+      },
+      {
+        // Listed after the rule above, so its CSP replaces the public one here.
+        source: signInArea,
+        headers: [
+          { key: "Content-Security-Policy", value: signInCsp },
+          // Admin pages never appear in search results (also set as <meta robots>).
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
     ];

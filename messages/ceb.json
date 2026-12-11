@@ -20,5 +20,91 @@
     "title": "Dili namo makit-an kana nga panid",
     "body": "Basin daan na o sayop ang pagka-type sa link. Balik sa home page aron magsugod pag-usab.",
     "back": "Adto sa home page"
+  },
+  "AdminLogin": {
+    "metaTitle": "Pag-sign in sa admin",
+    "kicker": "SkillsPinas admin · sign in",
+    "titleStart": "Admin",
+    "titleEnd": "sign in",
+    "intro": "Makita ug mausab sa mga admin ang tanan, mao nga kanunay kinahanglan ang password ug code gikan sa authenticator sa pag-sign in.",
+    "rule": "Kanunay naka-on ang 2-step login para sa mga admin. Walay publikong sign-up.",
+    "stepsLabel": "Mga lakang sa pag-sign in",
+    "stepOf": "Lakang {current} sa {total}",
+    "loading": "Nagkarga…",
+    "back": "Balik",
+    "steps": {
+      "signin": "Email ug password",
+      "email": "Code gikan sa imong email",
+      "setup": "Authenticator app",
+      "backup": "Mga backup code",
+      "done": "Admin console"
+    },
+    "signin": {
+      "title": "Mag-sign in sa admin console",
+      "lead": "Gamita ang email nga gidugang sa imong kauban nga admin.",
+      "email": "Email sa trabaho",
+      "password": "Password",
+      "note": "Walay sign-up para sa mga admin. Ang bag-ong admin idugang sa usa ka admin nga naa na.",
+      "submit": "Padayon"
+    },
+    "email": {
+      "title": "Tan-awa ang imong email",
+      "lead": "Bag-ong device kini, mao nga nag-email mi og 6-digit nga code aron makumpirma nga ikaw kini.",
+      "label": "6-digit nga code nga gipadala sa {email}",
+      "resend": "Padalhi og bag-ong code",
+      "resent": "Napadala na ang bag-ong code",
+      "submit": "Kumpirmaha"
+    },
+    "setup": {
+      "title": "I-set up ang imong authenticator app",
+      "lead": "Magbutang ka og code gikan niini nga app matag sign in nimo.",
+      "preparing": "Giandam ang imong authenticator key…",
+      "qrLabel": "QR code para sa imong authenticator app",
+      "scan": "I-scan gamit ang Google Authenticator",
+      "scanMore": "O Microsoft Authenticator. Dili ma-scan? I-type kini nga key sa app:",
+      "copyKey": "Kopyaha ang key",
+      "copied": "Nakopya na",
+      "adminOnly": "Authenticator app ra ang gamit sa mga admin. Dili pwede ang mga code sa text message para sa admin account.",
+      "label": "6-digit nga code gikan sa app",
+      "submit": "I-on ang 2-step login",
+      "retry": "Sulayi pag-usab",
+      "otherAccount": "Dili ikaw? Pag-sign out ug gamita ang laing account"
+    },
+    "backup": {
+      "title": "I-save ang imong mga backup code",
+      "lead": "Kung mawala ang imong phone, makasign in ka gamit ang usa ka backup code. Pwede usab i-reset sa laing admin ang imong 2-step login.",
+      "heading": "Ang imong mga backup code",
+      "copy": "Kopyaha ang mga code",
+      "copied": "Nakopya na",
+      "download": "I-download isip file",
+      "downloaded": "Na-download na",
+      "fileHeader": "Mga backup code sa SkillsPinas admin. Kausa ra molihok ang matag code. Tipigi kini nga file sa luwas nga dapit.",
+      "note": "Kausa ra molihok ang matag code. Tipigi kini sa luwas nga dapit nga layo niini nga phone, sama sa password manager o sa papel. Dili na nimo kini makita pag-usab.",
+      "confirm": "Na-save na nako kining mga backup code",
+      "submit": "Padayon"
+    },
+    "errors": {
+      "emailFormat": "Ibutang ang imong email sa trabaho.",
+      "passwordRequired": "Ibutang ang imong password.",
+      "codeFormat": "Ibutang ang 6-digit nga code.",
+      "wrongCredentials": "Sayop ang email o password.",
+      "wrongCode": "Sayop o expired na kana nga code. Sulayi pag-usab.",
+      "tooManyAttempts": "Daghan kaayo nga pagsulay. Paghulat og pipila ka minuto, unya sulayi pag-usab.",
+      "mustConfirm": "I-tick ang kahon aron makumpirma nga na-save na nimo ang imong mga backup code.",
+      "notAllowed": "Dili maablihan niini nga account ang admin console.",
+      "notReady": "Naa nay 2-step login kini nga account. Moabot sa sunod nga update ang pag-sign in gamit niini; pangayo una og tabang sa laing admin.",
+      "copyFailed": "Dili makopya. Pilia ang text ug kopyaha kini nimo mismo.",
+      "generic": "Naay sayop nga nahitabo. Sulayi pag-usab unya."
+    }
+  },
+  "AdminConsole": {
+    "metaTitle": "Admin console",
+    "kicker": "SkillsPinas admin",
+    "title": "Naka-sign in",
+    "signedInAs": "Naka-sign in isip {name}.",
+    "chip": "Admin · beripikado ang 2-step",
+    "next": "Sunod ang listahan sa mga barangay. Karon, pwede ka mag-sign out.",
+    "signOut": "Mag-sign out",
+    "signingOut": "Nag-sign out…"
   }
 }
