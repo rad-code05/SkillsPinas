@@ -94,13 +94,24 @@
       "mustConfirm": "I-tick ang kahon aron makumpirma nga na-save na nimo ang imong mga backup code.",
       "notAllowed": "Dili maablihan niini nga account ang admin console.",
       "copyFailed": "Dili makopya. Pilia ang text ug kopyaha kini nimo mismo.",
-      "generic": "Naay sayop nga nahitabo. Sulayi pag-usab unya."
+      "generic": "Naay sayop nga nahitabo. Sulayi pag-usab unya.",
+      "backupCodeFormat": "Isulod ang usa sa imong mga backup code.",
+      "wrongBackupCode": "Wala molihok kana nga code. Susiha kini, o sulayi ang laing backup code."
     },
     "totp": {
       "title": "Isulod ang code gikan sa authenticator",
       "lead": "Pamatuod kini nga ikaw gyud kini.",
       "label": "Code gikan sa imong authenticator app",
-      "note": "Nawala imong phone? Laing admin ang kinahanglang mo-reset sa imong 2-step login; dili pwede nga ang admin mo-reset sa iyang kaugalingon.",
+      "note": "Nawala imong phone? Gamita ang usa sa imong mga backup code. Dayon, hangyoa ang laing admin nga i-reset ang imong 2-step login; dili pwede nga ang admin mo-reset sa iyang kaugalingon.",
+      "submit": "Mag-sign in",
+      "useBackup": "Gamit og backup code"
+    },
+    "backupCode": {
+      "title": "Isulod ang usa ka backup code",
+      "lead": "Gamita ang usa sa mga code nga imong gi-save sa dihang gi-set up nimo ang 2-step login.",
+      "label": "Usa sa imong na-save nga backup code",
+      "note": "Kausa ra molihok ang matag backup code. Human ka maka-sign in, hangyoa ang laing admin nga i-reset ang imong 2-step login.",
+      "useTotp": "Gamita ang code gikan sa authenticator",
       "submit": "Mag-sign in"
     }
   },

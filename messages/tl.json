@@ -94,13 +94,24 @@
       "mustConfirm": "I-tick ang kahon para kumpirmahing na-save mo na ang mga backup code mo.",
       "notAllowed": "Hindi mabubuksan ng account na ito ang admin console.",
       "copyFailed": "Hindi makopya. Piliin ang text at kopyahin ito nang mano-mano.",
-      "generic": "May nangyaring mali. Subukan ulit mamaya."
+      "generic": "May nangyaring mali. Subukan ulit mamaya.",
+      "backupCodeFormat": "Ilagay ang isa sa mga backup code mo.",
+      "wrongBackupCode": "Hindi gumana ang code na iyan. Suriin ito, o sumubok ng ibang backup code."
     },
     "totp": {
       "title": "Ilagay ang code mula sa authenticator",
       "lead": "Patunay ito na ikaw talaga ito.",
       "label": "Code mula sa iyong authenticator app",
-      "note": "Nawala ang phone mo? Ibang admin ang dapat mag-reset ng iyong 2-step login; hindi puwedeng i-reset ng admin ang sarili niya.",
+      "note": "Nawala ang phone mo? Gamitin ang isa sa mga backup code mo. Pagkatapos, hilingin sa ibang admin na i-reset ang 2-step login mo; hindi puwedeng i-reset ng admin ang sarili niya.",
+      "submit": "Mag-sign in",
+      "useBackup": "Gumamit ng backup code"
+    },
+    "backupCode": {
+      "title": "Ilagay ang isang backup code",
+      "lead": "Gamitin ang isa sa mga code na na-save mo noong sinet-up mo ang 2-step login.",
+      "label": "Isa sa mga na-save mong backup code",
+      "note": "Isang beses lang gumagana ang bawat backup code. Pagka-sign in, hilingin sa ibang admin na i-reset ang 2-step login mo.",
+      "useTotp": "Gamitin ang code mula sa authenticator",
       "submit": "Mag-sign in"
     }
   },

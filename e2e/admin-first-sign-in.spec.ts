@@ -1,6 +1,5 @@
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
-import { expect, test, type Page } from "@playwright/test";
-import * as OTPAuth from "otpauth";
+import { expect, test } from "@playwright/test";
 import {
   backendSessionToken,
   createTestAdmin,
@@ -9,65 +8,11 @@ import {
   localStack,
   type TestAccount,
 } from "./helpers/accounts";
+import { authenticatorCode, backupCodeItems, EMAIL_TEST_CODE, expectStepFits, formAlert, readAuthenticatorKey } from "./helpers/admin-sign-in";
 
 // Story 1.3 (#12): an admin's first sign-in, against the real Clerk development
-// instance (Test mode: the emailed code for "+clerk_test" addresses is 424242)
-// and the local Supabase stack.
-
-const EMAIL_TEST_CODE = "424242";
-
-function authenticatorCode(secret: string) {
-  return new OTPAuth.TOTP({ secret: OTPAuth.Secret.fromBase32(secret.replace(/\s/g, "")), digits: 6, period: 30, algorithm: "SHA1" }).generate();
-}
-
-/**
- * A code from a newer 30-second window than `used`: Clerk refuses a code that
- * was already used, so a test that signs in twice waits for the next one.
- */
-async function nextAuthenticatorCode(secret: string, used: string) {
-  for (;;) {
-    const code = authenticatorCode(secret);
-    if (code !== used) return code;
-    await new Promise((resolve) => setTimeout(resolve, 1_000));
-  }
-}
-
-/** The shortest first sign-in (story 1.3), for tests about what comes after it. */
-async function completeFirstSignIn(page: Page, account: TestAccount) {
-  await page.goto("/en/admin/login");
-  await page.getByLabel("Work email").fill(account.email);
-  await page.getByLabel("Password").fill(account.password);
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByLabel(/6-digit code sent to/).fill(EMAIL_TEST_CODE);
-  await page.getByRole("button", { name: "Confirm" }).click();
-  const secret = await readAuthenticatorKey(page);
-  const used = authenticatorCode(secret);
-  await page.getByLabel("6-digit code from the app").fill(used);
-  await page.getByRole("button", { name: "Turn on 2-step login" }).click();
-  await page.getByLabel("I’ve saved these backup codes").check();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page).toHaveURL(/\/en\/admin$/);
-  return { secret, used };
-}
-
-async function readAuthenticatorKey(page: Page) {
-  const key = page.locator("code").first();
-  await expect(key).toHaveText(/^[A-Z2-7 ]{16,}$/);
-  return (await key.textContent())!;
-}
-
-/** Each step fits the screen (no sideways scroll) and its main button is full height. */
-async function expectStepFits(page: Page, button: string) {
-  // Against the screen width set for the project: on a phone, the layout viewport
-  // (window.innerWidth) grows to fit content that is too wide.
-  const width = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(width, "page scrolls sideways").toBeLessThanOrEqual(page.viewportSize()!.width);
-  const box = await page.getByRole("button", { name: button, exact: true }).boundingBox();
-  expect(box?.height ?? 0, `"${button}" button height`).toBeGreaterThanOrEqual(48);
-}
-
-/** Our form's error line (Next.js has its own, empty, role="alert" route announcer). */
-const formAlert = (page: Page) => page.locator('form [role="alert"]');
+// instance (Test mode) and the local Supabase stack. Returning sign-in (story
+// 1.4): admin-sign-in.spec.ts.
 
 /** Rows a token may read from user_roles, straight from the local PostgREST. */
 async function rolesVisibleTo(token: string) {
@@ -154,7 +99,7 @@ test.describe("first admin sign-in", () => {
     // jump to the console before the admin has saved the codes (bug found on 430 px).
     await page.waitForTimeout(2_000);
     await expect(page).toHaveURL(/\/en\/admin\/login$/);
-    const codeItems = page.getByRole("listitem").filter({ hasText: /^[a-z0-9-]{6,}$/i });
+    const codeItems = backupCodeItems(page);
     await expect(codeItems).not.toHaveCount(0);
     const firstCodes = await codeItems.allTextContents();
     await expectStepFits(page, "Continue");
@@ -189,36 +134,6 @@ test.describe("first admin sign-in", () => {
     await expect(page).toHaveURL(/\/en\/admin\/login$/);
     await page.goto("/en/admin");
     await expect(page).toHaveURL(/\/en\/admin\/login$/);
-  });
-
-  test("returning admin: password, then the authenticator code, then the console (story 1.4.0)", async ({ page }) => {
-    await setupClerkTestingToken({ page });
-    const { secret, used } = await completeFirstSignIn(page, admin!);
-    await page.getByRole("button", { name: "Sign out" }).click();
-    await expect(page).toHaveURL(/\/en\/admin\/login$/);
-
-    // The everyday flow has 3 steps.
-    await expect(page.getByText("Step 1 of 3")).toBeVisible();
-    await page.getByLabel("Work email").fill(admin!.email);
-    await page.getByLabel("Password").fill(admin!.password);
-    await page.getByRole("button", { name: "Continue" }).click();
-
-    // A known device and 2-step on: no emailed code, straight to the authenticator.
-    await expect(page.getByRole("heading", { name: "Enter your authenticator code." })).toBeVisible();
-    await expect(page.getByText("Step 2 of 3")).toBeVisible();
-    await expectStepFits(page, "Sign in");
-    const codeBox = page.getByLabel("Code from your authenticator app");
-    await expect(codeBox).toHaveAttribute("inputmode", "numeric");
-    await expect(codeBox).toHaveAttribute("autocomplete", "one-time-code");
-
-    await codeBox.fill("000000");
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(formAlert(page)).toHaveText("That code is wrong or expired. Try again.");
-
-    await codeBox.fill(await nextAuthenticatorCode(secret, used));
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page).toHaveURL(/\/en\/admin$/);
-    await expect(page.getByText("Signed in as E2E Admin.")).toBeVisible();
   });
 
   test("Supabase: a non-admin Clerk token reads only its own rows; a forged token is refused", async () => {
