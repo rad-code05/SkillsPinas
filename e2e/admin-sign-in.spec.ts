@@ -15,7 +15,10 @@ async function signInWithPassword(page: Page, admin: TestAccount) {
 }
 
 async function signOut(page: Page) {
-  await page.getByRole("button", { name: "Sign out" }).click();
+  // Enabled, not still "Signing out…" from an earlier visit (Next keeps the hidden console).
+  const button = page.getByRole("button", { name: "Sign out" });
+  await expect(button).toBeEnabled();
+  await button.click();
   await expect(page).toHaveURL(/\/en\/admin\/login$/);
 }
 
@@ -95,8 +98,8 @@ test.describe("returning admin sign-in", () => {
     await expect(codeBox).toHaveValue("");
     await expect(formAlert(page)).toBeEmpty();
 
-    // The real code, with the spaces a copy from a file can bring.
-    await codeBox.fill(` ${backupCode} `);
+    // The real code, typed in capitals with the spaces a copy from a file can bring.
+    await codeBox.fill(` ${backupCode.toUpperCase()} `);
     await signInButton(page).click();
     await expect(page).toHaveURL(/\/en\/admin$/);
     await expect(page.getByText("Signed in as E2E Admin.")).toBeVisible();

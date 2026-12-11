@@ -31,8 +31,8 @@ describe("signInErrorKey", () => {
 });
 
 describe("backup codes", () => {
-  it("drops spaces and keeps the case", () => {
-    expect(normalizeBackupCode(" ab12 CD34\n")).toBe("ab12CD34");
+  it("drops spaces and folds capitals (Clerk's codes are lowercase)", () => {
+    expect(normalizeBackupCode(" ab12 CD34\n")).toBe("ab12cd34");
   });
   it("accepts letters, digits and dashes", () => {
     expect(BACKUP_CODE.test("4821-0937")).toBe(true);

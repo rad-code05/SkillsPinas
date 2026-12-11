@@ -457,15 +457,14 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
                 autoCorrect="off"
                 spellCheck={false}
                 maxLength={40}
-                placeholder="xxxx-xxxx"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 aria-invalid={!!error}
                 aria-describedby={error ? "sign-in-error" : undefined}
-                className={`h-14 w-full min-w-0 rounded-xl border bg-field px-3.5 font-heading text-[22px] font-semibold tracking-[.12em] text-ink ${error ? "border-2 border-error" : "border-field-border"}`}
+                className={`h-14 w-full min-w-0 rounded-xl border bg-field px-3.5 font-mono text-xl font-semibold tracking-[.06em] text-ink ${error ? "border-2 border-error" : "border-field-border"}`}
               />
             </Field>
-            <button type="button" onClick={() => switchCodeMode(false)} disabled={busy} className={linkButton}>
+            <button type="button" onClick={() => switchCodeMode(false)} disabled={busy || leaving} className={linkButton}>
               {t("backupCode.useTotp")}
             </button>
             <Note>{t("backupCode.note")}</Note>
@@ -474,7 +473,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
               <Submit busy={busy || leaving} className="flex-1">
                 {t("backupCode.submit")}
               </Submit>
-              <button type="button" onClick={startOver} disabled={busy} className={secondaryButton}>
+              <button type="button" onClick={startOver} disabled={busy || leaving} className={secondaryButton}>
                 {t("back")}
               </button>
             </div>
@@ -482,7 +481,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
         ) : step === "totp" ? (
           <form onSubmit={submitTotp} noValidate className="flex flex-col gap-4">
             <CodeField label={t("totp.label")} value={code} onChange={setCode} invalid={!!error} />
-            <button type="button" onClick={() => switchCodeMode(true)} disabled={busy} className={linkButton}>
+            <button type="button" onClick={() => switchCodeMode(true)} disabled={busy || leaving} className={linkButton}>
               {t("totp.useBackup")}
             </button>
             <Note>{t("totp.note")}</Note>
@@ -491,7 +490,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
               <Submit busy={busy || leaving} className="flex-1">
                 {t("totp.submit")}
               </Submit>
-              <button type="button" onClick={startOver} disabled={busy} className={secondaryButton}>
+              <button type="button" onClick={startOver} disabled={busy || leaving} className={secondaryButton}>
                 {t("back")}
               </button>
             </div>
@@ -509,7 +508,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
               <Submit busy={busy || leaving} className="flex-1">
                 {t("email.submit")}
               </Submit>
-              <button type="button" onClick={startOver} disabled={busy} className={secondaryButton}>
+              <button type="button" onClick={startOver} disabled={busy || leaving} className={secondaryButton}>
                 {t("back")}
               </button>
             </div>

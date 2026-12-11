@@ -43,10 +43,11 @@ export function signInErrorKey(error: unknown): SignInErrorKey {
 
 export const SIX_DIGITS = /^\d{6}$/;
 
-// Backup codes: spaces dropped (copied from a file or paper), case kept (Clerk
-// compares the code as issued). A light check only; Clerk is the real gate.
+// Backup codes: Clerk issues 8 lowercase letters and digits (checked in e2e,
+// 2026-12-11). Spaces from a file or paper are dropped and the case folded, so a
+// code typed in capitals still works. A light check only; Clerk is the real gate.
 export function normalizeBackupCode(input: string): string {
-  return input.replace(/\s+/g, "");
+  return input.replace(/\s+/g, "").toLowerCase();
 }
 export const BACKUP_CODE = /^[A-Za-z0-9-]{4,32}$/;
 // Light check before calling Clerk; Clerk and the account list are the real gate.
