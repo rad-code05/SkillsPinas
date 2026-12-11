@@ -7,8 +7,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getPathname } from "@/i18n/navigation";
 import { afterPassword } from "./after-password";
-import { checkAdminAccount } from "@/app/[locale]/admin/login/actions";
-import { BACKUP_CODE, EMAIL, SIX_DIGITS, normalizeBackupCode, signInError, type SignInError, type SignInErrorKey } from "./sign-in-errors";
+import { BACKUP_CODE, EMAIL, SIX_DIGITS, errorOnStep, normalizeBackupCode, signInError, type SignInError, type SignInErrorKey, type SignInStep } from "./sign-in-errors";
 
 // Admin sign-in, as drawn on the canvas (Join, admin variant):
 // - returning (AdminLogin, story 1.4): email + password → authenticator code (or a
@@ -19,7 +18,7 @@ import { BACKUP_CODE, EMAIL, SIX_DIGITS, normalizeBackupCode, signInError, type 
 // Which one only shows after the password; the hero starts with the returning
 // steps, the everyday case.
 
-type Step = "signin" | "totp" | "email" | "setup" | "backup";
+type Step = SignInStep;
 const FLOWS = {
   returning: ["signin", "totp", "done"],
   first: ["signin", "email", "setup", "backup", "done"],
@@ -34,7 +33,14 @@ type Totp = { uri: string; secret: string };
 // no codes: after a remount, a new set replaces the old one.
 const BACKUP_PENDING = "skillspinas.admin.backupPending";
 
-export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
+export function AdminSignIn({
+  notAllowed,
+  checkAdminAccount,
+}: {
+  notAllowed: boolean;
+  /** Server action: may the signed-in (pending) account be an admin? Refuses and ends it if not. */
+  checkAdminAccount: () => Promise<boolean>;
+}) {
   const t = useTranslations("AdminLogin");
   const locale = useLocale();
   const router = useRouter();
@@ -91,6 +97,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
   if (seenNotAllowed !== notAllowed) {
     setSeenNotAllowed(notAllowed);
     if (notAllowed) setError("notAllowed");
+    else if (error === "notAllowed") setError(null);
   }
 
   function goToConsole(decorateUrl?: (url: string) => string) {
@@ -223,18 +230,20 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
   }
 
   /**
-   * Shows the message for a Clerk error. A sign-in attempt that ran out of time
-   * starts again from the password. `wrongCodeAs` names the step's own "wrong code".
+   * Shows the message for a Clerk error on the current step; a dead sign-in attempt
+   * (expired, or locked mid-code) starts again from the password (errorOnStep).
+   * `wrongCodeAs` names the step's own "wrong code".
    */
   async function fail(err: unknown, wrongCodeAs?: SignInErrorKey) {
     const found = signInError(err);
-    if (found.key === "sessionExpired") {
+    const { key, restart } = errorOnStep(found.key, step);
+    if (restart) {
       await signIn.reset();
       setResent(false);
       moveTo("signin");
     }
     setErrorDetail(found);
-    setError(found.key === "wrongCode" && wrongCodeAs ? wrongCodeAs : found.key);
+    setError(key === "wrongCode" && wrongCodeAs ? wrongCodeAs : key);
   }
 
   async function run(action: () => Promise<void>) {
@@ -271,6 +280,9 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
       const { error: passwordError } = await signIn.password({ emailAddress: email.trim(), password });
       if (passwordError) return fail(passwordError);
       setPassword("");
+      // A new sign-in: drop an old "?reason=not-allowed", or a reload during setup
+      // would read it and sign this (allowed) admin out.
+      if (notAllowed) router.replace(getPathname({ href: "/admin/login", locale }));
       switch (afterPassword(signIn.status, signIn.supportedSecondFactors)) {
         case "email": {
           const { error: sendError } = await signIn.mfa.sendEmailCode();
@@ -723,7 +735,7 @@ function ErrorText({ error, detail }: { error: SignInErrorKey | null; detail: Si
     : "";
   const seconds = detail.key === "rateLimited" ? (detail.waitSeconds ?? 0) : 0;
   return (
-    <p id="sign-in-error" role="alert" className="empty:hidden flex items-center gap-1.5 text-[13px] font-semibold text-error">
+    <p id="sign-in-error" role="alert" className="empty:hidden flex items-start gap-1.5 text-[13px] font-semibold text-error">
       {error ? (
         <>
           <AlertIcon />
@@ -758,7 +770,7 @@ function Icon({ children, className = "" }: { children: React.ReactNode; classNa
 const CheckIcon = () => <Icon className="mt-0 size-4"><path d="M5 12.5l4.5 4.5L19 7.5" /></Icon>;
 const ShieldIcon = () => <Icon><path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z" /><path d="M9 12l2 2 4-4" /></Icon>;
 const InfoIcon = () => <Icon className="text-night"><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5v.01" /></Icon>;
-const AlertIcon = () => <Icon className="mt-0"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></Icon>;
+const AlertIcon = () => <Icon><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></Icon>;
 const PhoneIcon = () => <Icon className="text-night"><rect x="7" y="2.5" width="10" height="19" rx="2" /><path d="M11 18.5h2" /></Icon>;
 const CopyIcon = () => <Icon className="mt-0 size-4"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></Icon>;
 const DownloadIcon = () => <Icon className="mt-0 size-4"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></Icon>;

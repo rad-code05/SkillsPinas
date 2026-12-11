@@ -62,17 +62,24 @@ export function createAuth(deps: AuthDeps) {
 
   /**
    * Before a pending session sets up 2-step on a role's sign-in page: may this
-   * account have the role at all? If not, the session ends here, so nobody adds an
-   * authenticator through a page that will refuse them anyway. Not a gate for
-   * pages: requireRole() still checks everything.
+   * account have the role at all? If not, the session ends here, so the page
+   * doesn't walk a non-admin through authenticator setup. A convenience, not a
+   * security boundary (the browser decides to call it): requireRole() and RLS
+   * remain the gate.
    */
   async function mayHaveRole(role: AppRole): Promise<boolean> {
     const session = await deps.readSessionIncludingPending();
     if (!session) return false;
     const user = await deps.directoryFor(session).findByExternalId("clerk", session.externalId);
     if (user?.status === "active" && user.roles.includes(role)) return true;
-    deps.logDenied({ userId: user?.id ?? null, role, reason: user ? "missing-role" : "unknown-user" });
-    await deps.endSession(session.sessionId);
+    // Under RLS a disabled user reads as no user at all, hence "unknown-or-disabled".
+    deps.logDenied({ userId: user?.id ?? null, role, reason: user ? "missing-role" : "unknown-or-disabled-user" });
+    try {
+      await deps.endSession(session.sessionId);
+    } catch {
+      // Still refused: the browser signs out too. Logged so a Clerk problem shows up.
+      deps.logDenied({ userId: user?.id ?? null, role, reason: "end-session-failed" });
+    }
     return false;
   }
 

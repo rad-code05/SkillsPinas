@@ -127,8 +127,9 @@ test.describe("returning admin sign-in", () => {
     await page.getByLabel("Work email").fill(admin!.email);
     await page.getByLabel("Password").fill(admin!.password);
     await page.getByRole("button", { name: "Continue" }).click();
-    // The instance locks for 1 hour (Clerk dashboard, phase-1.md): an end time, in this browser's clock.
-    await expect(formAlert(page)).toHaveText(/^Too many wrong tries, so this account is locked\. Try again after \d{1,2}:\d{2}\s?[AP]M\.$/);
+    // The instance locks for 1 hour (Clerk dashboard, phase-1.md): an end time, in this browser's clock
+    // (with the day too when it ends after midnight).
+    await expect(formAlert(page)).toHaveText(/^Too many wrong tries, so this account is locked\. Try again after (.+, )?\d{1,2}:\d{2}\s?[AP]M\.$/);
     await expect(page.getByText("Step 1 of 3")).toBeVisible();
 
     // The same in Tagalog.
@@ -142,15 +143,48 @@ test.describe("returning admin sign-in", () => {
 
 test.describe("a non-admin at the admin sign-in", () => {
   let resident: TestAccount | undefined;
+  let admin: TestAccount | undefined;
   test.describe.configure({ timeout: 90_000 });
 
   test.beforeEach(async () => {
     resident = undefined;
+    admin = undefined;
     resident = await createTestResident();
   });
 
   test.afterEach(async () => {
-    await deleteTestAccount(resident);
+    await Promise.all([deleteTestAccount(resident), deleteTestAccount(admin)]);
+  });
+
+  async function refuseResident(page: Page) {
+    await page.goto("/en/admin/login");
+    await page.getByLabel("Work email").fill(resident!.email);
+    await page.getByLabel("Password").fill(resident!.password);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByLabel(/6-digit code sent to/).fill(EMAIL_TEST_CODE);
+    await page.getByRole("button", { name: "Confirm" }).click();
+    await expect(page).toHaveURL(/\/en\/admin\/login\?reason=not-allowed$/);
+    await expect(formAlert(page)).toHaveText("This account can’t open the admin console.");
+  }
+
+  test("then an admin in the same tab can reload during setup (slice 1.4.2)", async ({ page }) => {
+    await setupClerkTestingToken({ page });
+    admin = await createTestAdmin();
+    await refuseResident(page);
+
+    await page.getByLabel("Work email").fill(admin.email);
+    await page.getByLabel("Password").fill(admin.password);
+    await page.getByRole("button", { name: "Continue" }).click();
+    // The old "?reason=not-allowed" is dropped once a new password is accepted.
+    await expect(page).toHaveURL(/\/en\/admin\/login$/);
+    await page.getByLabel(/6-digit code sent to/).fill(EMAIL_TEST_CODE);
+    await page.getByRole("button", { name: "Confirm" }).click();
+    const setup = page.getByRole("heading", { name: "Set up your authenticator app." });
+    await expect(setup).toBeVisible();
+
+    await page.reload();
+    await expect(setup).toBeVisible();
+    await expect(formAlert(page)).toBeEmpty();
   });
 
   test("is refused before setting up an authenticator (slice 1.4.2)", async ({ page }) => {

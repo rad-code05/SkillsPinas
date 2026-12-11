@@ -67,6 +67,25 @@ export function signInError(error: unknown, now: number = Date.now()): SignInErr
   return { key: "generic" };
 }
 
+export type SignInStep = "signin" | "totp" | "email" | "setup" | "backup";
+
+/**
+ * What an error means on the step it happened: which message, and whether the
+ * sign-in attempt is dead so the admin starts again from the password.
+ */
+export function errorOnStep(key: SignInErrorKey, step: SignInStep): { key: SignInErrorKey; restart: boolean } {
+  if (key === "sessionExpired") {
+    // The emailed code ran out: a new one can be sent from this step.
+    if (step === "email") return { key: "wrongCode", restart: false };
+    // Signed in already (2-step setup, backup codes): no attempt to restart.
+    if (step === "setup" || step === "backup") return { key: "generic", restart: false };
+    return { key, restart: true };
+  }
+  // Locked while entering a code: that attempt can't finish, start over when unlocked.
+  if ((key === "locked" || key === "lockedNoExpiry") && (step === "totp" || step === "email")) return { key, restart: true };
+  return { key, restart: false };
+}
+
 export function signInErrorKey(error: unknown): SignInErrorKey {
   return signInError(error).key;
 }

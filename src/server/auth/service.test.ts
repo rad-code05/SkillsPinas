@@ -117,7 +117,18 @@ describe("mayHaveRole", () => {
   it("refuses an account we don't know", async () => {
     const deps = fakeDeps({ user: null });
     await expect(createAuth(deps).mayHaveRole("admin")).resolves.toBe(false);
-    expect(deps.logDenied).toHaveBeenCalledWith({ userId: null, role: "admin", reason: "unknown-user" });
+    expect(deps.logDenied).toHaveBeenCalledWith({ userId: null, role: "admin", reason: "unknown-or-disabled-user" });
+  });
+
+  it("still refuses when ending the session fails, and logs that", async () => {
+    const deps = fakeDeps({
+      user: { ...adminUser, roles: ["resident"] },
+      endSession: vi.fn(async () => {
+        throw new Error("clerk down");
+      }),
+    });
+    await expect(createAuth(deps).mayHaveRole("admin")).resolves.toBe(false);
+    expect(deps.logDenied).toHaveBeenCalledWith({ userId: "u-1", role: "admin", reason: "end-session-failed" });
   });
 
   it("says no without a session", async () => {

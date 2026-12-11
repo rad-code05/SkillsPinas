@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import en from "../../../messages/en.json";
-import { BACKUP_CODE, normalizeBackupCode, signInError, signInErrorKey, type SignInErrorKey } from "./sign-in-errors";
+import { BACKUP_CODE, errorOnStep, normalizeBackupCode, signInError, signInErrorKey, type SignInErrorKey } from "./sign-in-errors";
 
 const clerkError = (code: string) => ({ errors: [{ code, message: "Clerk's own English text" }] });
 
@@ -72,5 +72,22 @@ describe("lockout and rate limits", () => {
   it("uses the first error code it knows", () => {
     const error = { errors: [{ code: "something_new" }, { code: "form_code_incorrect" }] };
     expect(signInError(error, now)).toEqual({ key: "wrongCode" });
+  });
+});
+
+describe("errorOnStep", () => {
+  it.each([
+    ["sessionExpired", "signin", "sessionExpired", true],
+    ["sessionExpired", "totp", "sessionExpired", true],
+    ["sessionExpired", "email", "wrongCode", false],
+    ["sessionExpired", "setup", "generic", false],
+    ["sessionExpired", "backup", "generic", false],
+    ["locked", "totp", "locked", true],
+    ["lockedNoExpiry", "email", "lockedNoExpiry", true],
+    ["locked", "signin", "locked", false],
+    ["wrongCode", "totp", "wrongCode", false],
+    ["rateLimited", "totp", "rateLimited", false],
+  ] as const)("%s on %s → %s (restart: %s)", (key, step, shown, restart) => {
+    expect(errorOnStep(key, step)).toEqual({ key: shown, restart });
   });
 });
