@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getPathname } from "@/i18n/navigation";
+import { afterPassword } from "./after-password";
 import { EMAIL, SIX_DIGITS, signInErrorKey, type SignInErrorKey } from "./sign-in-errors";
 
 // Admin sign-in, as drawn on the canvas (Join, admin variant):
@@ -48,6 +49,12 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
   const flow: readonly (Step | "done")[] = step === "signin" || step === "totp" ? FLOWS.returning : FLOWS.first;
 
   const [error, setError] = useState<SignInErrorKey | null>(notAllowed ? "notAllowed" : null);
+  // Read by the reset below, which must keep the server's "not-allowed" message
+  // (React Strict Mode in dev, and a hidden page shown again, run that reset).
+  const notAllowedRef = useRef(notAllowed);
+  useLayoutEffect(() => {
+    notAllowedRef.current = notAllowed;
+  }, [notAllowed]);
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -98,7 +105,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
       arrivalChecked.current = false;
       totpRequested.current = false;
       setMovedTo(null);
-      setError(null);
+      setError(notAllowedRef.current ? "notAllowed" : null);
       setBusy(false);
       setLeaving(false);
       setEmail("");
@@ -205,19 +212,23 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
       const { error: passwordError } = await signIn.password({ emailAddress: email.trim(), password });
       if (passwordError) return setError(signInErrorKey(passwordError));
       setPassword("");
-      if (signIn.status === "needs_client_trust") {
-        if (!signIn.supportedSecondFactors.some((f) => f.strategy === "email_code")) return setError("generic");
-        const { error: sendError } = await signIn.mfa.sendEmailCode();
-        if (sendError) return setError(signInErrorKey(sendError));
-        return moveTo("email");
+      switch (afterPassword(signIn.status, signIn.supportedSecondFactors)) {
+        case "email": {
+          const { error: sendError } = await signIn.mfa.sendEmailCode();
+          if (sendError) return setError(signInErrorKey(sendError));
+          return moveTo("email");
+        }
+        case "finish":
+          return finishSignIn();
+        case "totp":
+          return moveTo("totp");
+        case "notAllowed":
+          // Leave no half-finished sign-in attempt behind.
+          await signIn.reset();
+          return setError("notAllowed");
+        case "generic":
+          return setError("generic");
       }
-      if (signIn.status === "complete") return finishSignIn();
-      if (signIn.status === "needs_second_factor") {
-        // Admins sign in with an authenticator app only (never SMS).
-        if (!signIn.supportedSecondFactors.some((f) => f.strategy === "totp")) return setError("notAllowed");
-        return moveTo("totp");
-      }
-      setError("generic");
     });
   };
 
@@ -606,7 +617,7 @@ function Submit({ busy, children, className = "" }: { busy: boolean; children: R
       type="submit"
       disabled={busy}
       aria-busy={busy}
-      className={`h-[52px] min-w-48 shrink-0 rounded-full bg-coral px-6 font-heading text-[15px] font-semibold text-night hover:brightness-95 disabled:opacity-60 ${className}`}
+      className={`h-[52px] min-w-40 shrink-0 rounded-full bg-coral px-6 font-heading text-[15px] font-semibold text-night hover:brightness-95 disabled:opacity-60 ${className}`}
     >
       {children}
     </button>

@@ -256,6 +256,7 @@ Newest first. One line each: date, decision, reason.
 - Who checks the Tagalog and Bisaya translations (native speakers)?
 - Admin first password: `admin:create` sets a password that the person who ran it also knows, and the flow has no "choose your own password" step. Add one after the backup codes (canvas change), or accept the risk? Raised in story 1.3's review.
 - Sign-in hero vs canvas (story 1.3 design check): the full logo mark, drawn skyline and first-sign-in kicker/intro aren't in the app yet, and the console is a placeholder rather than the canvas "done" step. Recommended: a small follow-up story before Phase 2's captain sign-in reuses the shell.
+- Focus ring on light surfaces: coral on white is about 2.6:1, under WCAG 2.2's 3:1 for focus indicators (design check, slice 1.4.0). Recommended: a night (`#0B2B36`) ring, or coral with a night inner ring, on light surfaces; coral stays on dark ones.
 - One captain per barangay and one mayor per city as a database rule (unique index on `user_roles` scope)? Raised in story 1.2's review; decide before captains join in Phase 2. Recommended: yes.
 
 ## Folders
