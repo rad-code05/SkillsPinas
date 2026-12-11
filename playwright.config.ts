@@ -24,7 +24,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  // Locally at most 3 at once: more parallel sign-ins against the Clerk development
+  // instance (one IP) time out at random (seen with 6 workers in slice 1.4.2).
+  workers: process.env.CI ? 1 : 3,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL,

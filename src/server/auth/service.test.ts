@@ -20,6 +20,7 @@ function fakeDeps(overrides: Partial<AuthDeps> & { user?: DirectoryUser | null }
   const { user = adminUser, ...rest } = overrides;
   const deps: AuthDeps = {
     readSession: async () => session,
+    readSessionIncludingPending: async () => session,
     readAccount: async () => ({ authenticatorOn: true, hasPhoneNumber: false }),
     endSession: vi.fn(async () => {}),
     directoryFor: () => ({ findByExternalId: async () => user }),
@@ -90,5 +91,49 @@ describe("getCurrentUser", () => {
 
   it("returns our user and roles", async () => {
     await expect(createAuth(fakeDeps()).getCurrentUser()).resolves.toEqual({ id: "u-1", displayName: "Ana Admin", roles: ["admin"] });
+  });
+});
+
+describe("mayHaveRole", () => {
+  it("says yes for an active admin and keeps the session", async () => {
+    const deps = fakeDeps();
+    await expect(createAuth(deps).mayHaveRole("admin")).resolves.toBe(true);
+    expect(deps.endSession).not.toHaveBeenCalled();
+  });
+
+  it("refuses a non-admin, ends the pending session and logs only our id", async () => {
+    const deps = fakeDeps({ user: { ...adminUser, roles: ["resident"] } });
+    await expect(createAuth(deps).mayHaveRole("admin")).resolves.toBe(false);
+    expect(deps.endSession).toHaveBeenCalledWith("sess_1");
+    expect(deps.logDenied).toHaveBeenCalledWith({ userId: "u-1", role: "admin", reason: "missing-role" });
+  });
+
+  it("refuses a disabled admin", async () => {
+    const deps = fakeDeps({ user: { ...adminUser, status: "disabled" } });
+    await expect(createAuth(deps).mayHaveRole("admin")).resolves.toBe(false);
+    expect(deps.endSession).toHaveBeenCalled();
+  });
+
+  it("refuses an account we don't know", async () => {
+    const deps = fakeDeps({ user: null });
+    await expect(createAuth(deps).mayHaveRole("admin")).resolves.toBe(false);
+    expect(deps.logDenied).toHaveBeenCalledWith({ userId: null, role: "admin", reason: "unknown-or-disabled-user" });
+  });
+
+  it("still refuses when ending the session fails, and logs that", async () => {
+    const deps = fakeDeps({
+      user: { ...adminUser, roles: ["resident"] },
+      endSession: vi.fn(async () => {
+        throw new Error("clerk down");
+      }),
+    });
+    await expect(createAuth(deps).mayHaveRole("admin")).resolves.toBe(false);
+    expect(deps.logDenied).toHaveBeenCalledWith({ userId: "u-1", role: "admin", reason: "end-session-failed" });
+  });
+
+  it("says no without a session", async () => {
+    const deps = fakeDeps({ readSessionIncludingPending: async () => null });
+    await expect(createAuth(deps).mayHaveRole("admin")).resolves.toBe(false);
+    expect(deps.endSession).not.toHaveBeenCalled();
   });
 });

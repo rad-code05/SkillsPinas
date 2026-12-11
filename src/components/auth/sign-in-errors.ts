@@ -10,10 +10,17 @@ export type SignInErrorKey =
   | "wrongCode"
   | "wrongBackupCode"
   | "tooManyAttempts"
+  | "rateLimited"
+  | "locked"
+  | "lockedNoExpiry"
+  | "sessionExpired"
   | "mustConfirm"
   | "notAllowed"
   | "copyFailed"
   | "generic";
+
+/** A message key plus what its text needs: when a lockout ends, how long to wait. */
+export type SignInError = { key: SignInErrorKey; lockedUntil?: number; waitSeconds?: number };
 
 const BY_CODE: Record<string, SignInErrorKey> = {
   // One message for "no such account" and "wrong password": don't reveal which emails exist.
@@ -23,22 +30,64 @@ const BY_CODE: Record<string, SignInErrorKey> = {
   strategy_for_user_invalid: "wrongCredentials",
   form_code_incorrect: "wrongCode",
   verification_failed: "wrongCode",
-  verification_expired: "wrongCode",
+  // The sign-in attempt itself ran out of time: start again from the password.
+  verification_expired: "sessionExpired",
   too_many_requests: "tooManyAttempts",
-  user_locked: "tooManyAttempts",
+  user_locked: "lockedNoExpiry",
   verification_attempts_exceeded: "tooManyAttempts",
 };
 
-/** Works on Clerk's error shape ({ errors: [{ code }] }) and on anything else. */
-export function signInErrorKey(error: unknown): SignInErrorKey {
+type ClerkErrorItem = { code?: unknown; meta?: { lockoutExpiresInSeconds?: unknown } };
+
+const wholeSeconds = (value: unknown) =>
+  typeof value === "number" && Number.isFinite(value) && value > 0 ? Math.ceil(value) : undefined;
+
+/**
+ * Works on Clerk's error shape ({ errors: [{ code, meta }], retryAfter }) and on
+ * anything else. `now` is the moment Clerk answered, for the lockout's end time.
+ */
+export function signInError(error: unknown, now: number = Date.now()): SignInError {
   const errors = (error as { errors?: unknown } | null | undefined)?.errors;
-  if (Array.isArray(errors)) {
-    for (const item of errors) {
-      const code = (item as { code?: unknown } | null)?.code;
-      if (typeof code === "string" && code in BY_CODE) return BY_CODE[code];
+  if (!Array.isArray(errors)) return { key: "generic" };
+  for (const item of errors as ClerkErrorItem[]) {
+    const code = item?.code;
+    if (typeof code !== "string" || !(code in BY_CODE)) continue;
+    if (code === "user_locked") {
+      // Undefined when the lockout has no end ("until unlocked" in Clerk).
+      const seconds = wholeSeconds(item.meta?.lockoutExpiresInSeconds);
+      return seconds ? { key: "locked", lockedUntil: now + seconds * 1000 } : { key: "lockedNoExpiry" };
     }
+    if (code === "too_many_requests") {
+      // From Clerk's Retry-After header; without it, the general "wait a few minutes".
+      const seconds = wholeSeconds((error as { retryAfter?: unknown }).retryAfter);
+      return seconds ? { key: "rateLimited", waitSeconds: seconds } : { key: "tooManyAttempts" };
+    }
+    return { key: BY_CODE[code] };
   }
-  return "generic";
+  return { key: "generic" };
+}
+
+export type SignInStep = "signin" | "totp" | "email" | "setup" | "backup";
+
+/**
+ * What an error means on the step it happened: which message, and whether the
+ * sign-in attempt is dead so the admin starts again from the password.
+ */
+export function errorOnStep(key: SignInErrorKey, step: SignInStep): { key: SignInErrorKey; restart: boolean } {
+  if (key === "sessionExpired") {
+    // The emailed code ran out: a new one can be sent from this step.
+    if (step === "email") return { key: "wrongCode", restart: false };
+    // Signed in already (2-step setup, backup codes): no attempt to restart.
+    if (step === "setup" || step === "backup") return { key: "generic", restart: false };
+    return { key, restart: true };
+  }
+  // Locked while entering a code: that attempt can't finish, start over when unlocked.
+  if ((key === "locked" || key === "lockedNoExpiry") && (step === "totp" || step === "email")) return { key, restart: true };
+  return { key, restart: false };
+}
+
+export function signInErrorKey(error: unknown): SignInErrorKey {
+  return signInError(error).key;
 }
 
 export const SIX_DIGITS = /^\d{6}$/;

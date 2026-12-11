@@ -1,13 +1,13 @@
 "use client";
 
 import { useClerk, useSession, useSignIn } from "@clerk/nextjs";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getPathname } from "@/i18n/navigation";
 import { afterPassword } from "./after-password";
-import { BACKUP_CODE, EMAIL, SIX_DIGITS, normalizeBackupCode, signInErrorKey, type SignInErrorKey } from "./sign-in-errors";
+import { BACKUP_CODE, EMAIL, SIX_DIGITS, errorOnStep, normalizeBackupCode, signInError, type SignInError, type SignInErrorKey, type SignInStep } from "./sign-in-errors";
 
 // Admin sign-in, as drawn on the canvas (Join, admin variant):
 // - returning (AdminLogin, story 1.4): email + password → authenticator code (or a
@@ -18,7 +18,7 @@ import { BACKUP_CODE, EMAIL, SIX_DIGITS, normalizeBackupCode, signInErrorKey, ty
 // Which one only shows after the password; the hero starts with the returning
 // steps, the everyday case.
 
-type Step = "signin" | "totp" | "email" | "setup" | "backup";
+type Step = SignInStep;
 const FLOWS = {
   returning: ["signin", "totp", "done"],
   first: ["signin", "email", "setup", "backup", "done"],
@@ -33,7 +33,14 @@ type Totp = { uri: string; secret: string };
 // no codes: after a remount, a new set replaces the old one.
 const BACKUP_PENDING = "skillspinas.admin.backupPending";
 
-export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
+export function AdminSignIn({
+  notAllowed,
+  checkAdminAccount,
+}: {
+  notAllowed: boolean;
+  /** Server action: may the signed-in (pending) account be an admin? Refuses and ends it if not. */
+  checkAdminAccount: () => Promise<boolean>;
+}) {
   const t = useTranslations("AdminLogin");
   const locale = useLocale();
   const router = useRouter();
@@ -59,6 +66,8 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
   useLayoutEffect(() => {
     notAllowedRef.current = notAllowed;
   }, [notAllowed]);
+  // What the error's text needs (lockout end, seconds to wait); read only for those keys.
+  const [errorDetail, setErrorDetail] = useState<SignInError>({ key: "generic" });
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -74,6 +83,22 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   const consolePath = getPathname({ href: "/admin", locale });
+
+  // Clerk sends the browser to "/" after signing out unless told where to go:
+  // stay on this page, with the "can't open the admin console" message if refused.
+  function signOutHere(refused = false) {
+    const href = refused ? { pathname: "/admin/login", query: { reason: "not-allowed" } } : "/admin/login";
+    return clerk.signOut({ redirectUrl: getPathname({ href, locale }) });
+  }
+
+  // The refusal can also arrive while this page stays mounted (only the query
+  // changes, e.g. after signOutHere(true)): show it then too.
+  const [seenNotAllowed, setSeenNotAllowed] = useState(notAllowed);
+  if (seenNotAllowed !== notAllowed) {
+    setSeenNotAllowed(notAllowed);
+    if (notAllowed) setError("notAllowed");
+    else if (error === "notAllowed") setError(null);
+  }
 
   function goToConsole(decorateUrl?: (url: string) => string) {
     // The console renders on the server: keep the button busy until it arrives.
@@ -93,7 +118,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
     if (!clerk.loaded || arrivalChecked.current) return;
     arrivalChecked.current = true;
     if (!session) return;
-    if (notAllowed) void clerk.signOut();
+    if (notAllowed) void signOutHere(true);
     else if (!session.currentTask && sessionStorage.getItem(BACKUP_PENDING) === session.user.id) {
       void replaceBackupCodes();
     } else if (!session.currentTask) router.replace(consolePath);
@@ -125,17 +150,30 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
     [],
   );
 
-  // Entering the setup step: ask Clerk for a new authenticator secret, once.
+  // Entering the setup step: first make sure this account may be an admin at all
+  // (a non-admin must not add an authenticator here; the server ends its session),
+  // then ask Clerk for a new authenticator secret, once.
   useEffect(() => {
     if (step !== "setup" || !session?.user || totpRequested.current) return;
     totpRequested.current = true;
-    session.user
-      .createTOTP()
-      .then((created) => setTotp({ uri: created.uri ?? "", secret: created.secret ?? "" }))
+    const user = session.user;
+    checkAdminAccount()
+      .then(async (allowed) => {
+        if (!allowed) {
+          totpRequested.current = false;
+          moveTo("signin");
+          setError("notAllowed");
+          return signOutHere(true);
+        }
+        const created = await user.createTOTP();
+        setTotp({ uri: created.uri ?? "", secret: created.secret ?? "" });
+      })
       .catch((err: unknown) => {
         totpRequested.current = false;
-        setError(signInErrorKey(err));
+        void fail(err);
       });
+    // clerk and moveTo/fail are stable for this page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, session, totpAttempt]);
 
   // A new step: empty code box (the setup step can follow the email step without
@@ -173,7 +211,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
       setError(null);
       setBackupCodes(created.codes);
     } catch (err) {
-      setError(signInErrorKey(err));
+      await fail(err);
     }
     setMovedTo("backup");
   }
@@ -191,13 +229,30 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
     setUseBackup(backup);
   }
 
+  /**
+   * Shows the message for a Clerk error on the current step; a dead sign-in attempt
+   * (expired, or locked mid-code) starts again from the password (errorOnStep).
+   * `wrongCodeAs` names the step's own "wrong code".
+   */
+  async function fail(err: unknown, wrongCodeAs?: SignInErrorKey) {
+    const found = signInError(err);
+    const { key, restart } = errorOnStep(found.key, step);
+    if (restart) {
+      await signIn.reset();
+      setResent(false);
+      moveTo("signin");
+    }
+    setErrorDetail(found);
+    setError(key === "wrongCode" && wrongCodeAs ? wrongCodeAs : key);
+  }
+
   async function run(action: () => Promise<void>) {
     setBusy(true);
     setError(null);
     try {
       await action();
     } catch (err) {
-      setError(signInErrorKey(err));
+      await fail(err);
     } finally {
       setBusy(false);
     }
@@ -214,7 +269,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
         goToConsole(decorateUrl);
       },
     });
-    if (finalizeError) setError(signInErrorKey(finalizeError));
+    if (finalizeError) await fail(finalizeError);
   }
 
   const submitPassword = (e: React.FormEvent) => {
@@ -223,12 +278,15 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
     if (!password) return setError("passwordRequired");
     void run(async () => {
       const { error: passwordError } = await signIn.password({ emailAddress: email.trim(), password });
-      if (passwordError) return setError(signInErrorKey(passwordError));
+      if (passwordError) return fail(passwordError);
       setPassword("");
+      // A new sign-in: drop an old "?reason=not-allowed", or a reload during setup
+      // would read it and sign this (allowed) admin out.
+      if (notAllowed) router.replace(getPathname({ href: "/admin/login", locale }));
       switch (afterPassword(signIn.status, signIn.supportedSecondFactors)) {
         case "email": {
           const { error: sendError } = await signIn.mfa.sendEmailCode();
-          if (sendError) return setError(signInErrorKey(sendError));
+          if (sendError) return fail(sendError);
           return moveTo("email");
         }
         case "finish":
@@ -250,7 +308,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
     if (!SIX_DIGITS.test(code)) return setError("codeFormat");
     void run(async () => {
       const { error: verifyError } = await signIn.mfa.verifyEmailCode({ code });
-      if (verifyError) return setError(signInErrorKey(verifyError));
+      if (verifyError) return fail(verifyError);
       if (signIn.status === "complete") return finishSignIn();
       setError("generic");
     });
@@ -261,7 +319,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
     if (!SIX_DIGITS.test(code)) return setError("codeFormat");
     void run(async () => {
       const { error: verifyError } = await signIn.mfa.verifyTOTP({ code });
-      if (verifyError) return setError(signInErrorKey(verifyError));
+      if (verifyError) return fail(verifyError);
       if (signIn.status === "complete") return finishSignIn();
       setError("generic");
     });
@@ -274,10 +332,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
     if (!BACKUP_CODE.test(backupCode)) return setError("wrongBackupCode");
     void run(async () => {
       const { error: verifyError } = await signIn.mfa.verifyBackupCode({ code: backupCode });
-      if (verifyError) {
-        const key = signInErrorKey(verifyError);
-        return setError(key === "wrongCode" ? "wrongBackupCode" : key);
-      }
+      if (verifyError) return fail(verifyError, "wrongBackupCode");
       if (signIn.status === "complete") return finishSignIn();
       setError("generic");
     });
@@ -286,7 +341,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
   const resendEmailCode = () =>
     run(async () => {
       const { error: sendError } = await signIn.mfa.sendEmailCode();
-      if (sendError) return setError(signInErrorKey(sendError));
+      if (sendError) return fail(sendError);
       setResent(true);
     });
 
@@ -335,7 +390,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
   // Signed in with the wrong account (or stuck): sign out and start again.
   const switchAccount = () =>
     run(async () => {
-      await clerk.signOut();
+      await signOutHere();
       totpRequested.current = false;
       setTotp(null);
       moveTo("signin");
@@ -444,7 +499,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
               />
             </Field>
             <Note>{t("signin.note")}</Note>
-            <ErrorText error={error} />
+            <ErrorText error={error} detail={errorDetail} />
             <Submit busy={busy || leaving}>{t("signin.submit")}</Submit>
           </form>
         ) : screen === "backupCode" ? (
@@ -468,7 +523,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
               {t("backupCode.useTotp")}
             </button>
             <Note>{t("backupCode.note")}</Note>
-            <ErrorText error={error} />
+            <ErrorText error={error} detail={errorDetail} />
             <div className="flex flex-wrap items-center gap-2.5">
               <Submit busy={busy || leaving} className="flex-1">
                 {t("backupCode.submit")}
@@ -485,7 +540,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
               {t("totp.useBackup")}
             </button>
             <Note>{t("totp.note")}</Note>
-            <ErrorText error={error} />
+            <ErrorText error={error} detail={errorDetail} />
             <div className="flex flex-wrap items-center gap-2.5">
               <Submit busy={busy || leaving} className="flex-1">
                 {t("totp.submit")}
@@ -503,7 +558,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
                 {resent ? t("email.resent") : t("email.resend")}
               </button>
             </p>
-            <ErrorText error={error} />
+            <ErrorText error={error} detail={errorDetail} />
             <div className="flex flex-wrap items-center gap-2.5">
               <Submit busy={busy || leaving} className="flex-1">
                 {t("email.submit")}
@@ -555,7 +610,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
               {t("setup.adminOnly")}
             </p>
             <CodeField label={t("setup.label")} value={code} onChange={setCode} invalid={!!error} />
-            <ErrorText error={error} />
+            <ErrorText error={error} detail={errorDetail} />
             <Submit busy={busy || leaving || !totp}>{t("setup.submit")}</Submit>
             <p className="text-sm text-muted">
               <button type="button" onClick={switchAccount} disabled={busy} className="min-h-11 font-semibold text-night underline hover:text-coral-dark">
@@ -601,7 +656,7 @@ export function AdminSignIn({ notAllowed }: { notAllowed: boolean }) {
               />
               {t("backup.confirm")}
             </label>
-            <ErrorText error={error} />
+            <ErrorText error={error} detail={errorDetail} />
             <Submit busy={busy || leaving}>{t("backup.submit")}</Submit>
           </form>
         )}
@@ -663,14 +718,28 @@ function Note({ children }: { children: React.ReactNode }) {
   );
 }
 
-function ErrorText({ error }: { error: SignInErrorKey | null }) {
+function ErrorText({ error, detail }: { error: SignInErrorKey | null; detail: SignInError }) {
   const t = useTranslations("AdminLogin.errors");
+  const format = useFormatter();
+  // Only shown after a failed attempt in the browser, so the browser's own time
+  // zone is safe here (no server-rendered copy to disagree with).
+  const lockedUntil = detail.key === "locked" && detail.lockedUntil ? new Date(detail.lockedUntil) : null;
+  const time = lockedUntil
+    ? format.dateTime(lockedUntil, {
+        hour: "numeric",
+        minute: "2-digit",
+        // A lockout that ends on another day says which day.
+        ...(lockedUntil.toDateString() === new Date().toDateString() ? {} : { weekday: "short", month: "short", day: "numeric" }),
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      })
+    : "";
+  const seconds = detail.key === "rateLimited" ? (detail.waitSeconds ?? 0) : 0;
   return (
-    <p id="sign-in-error" role="alert" className="empty:hidden flex items-center gap-1.5 text-[13px] font-semibold text-error">
+    <p id="sign-in-error" role="alert" className="empty:hidden flex items-start gap-1.5 text-[13px] font-semibold text-error">
       {error ? (
         <>
           <AlertIcon />
-          {t(error)}
+          {t(error, { time, seconds })}
         </>
       ) : null}
     </p>
@@ -701,7 +770,7 @@ function Icon({ children, className = "" }: { children: React.ReactNode; classNa
 const CheckIcon = () => <Icon className="mt-0 size-4"><path d="M5 12.5l4.5 4.5L19 7.5" /></Icon>;
 const ShieldIcon = () => <Icon><path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z" /><path d="M9 12l2 2 4-4" /></Icon>;
 const InfoIcon = () => <Icon className="text-night"><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5v.01" /></Icon>;
-const AlertIcon = () => <Icon className="mt-0"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></Icon>;
+const AlertIcon = () => <Icon><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></Icon>;
 const PhoneIcon = () => <Icon className="text-night"><rect x="7" y="2.5" width="10" height="19" rx="2" /><path d="M11 18.5h2" /></Icon>;
 const CopyIcon = () => <Icon className="mt-0 size-4"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></Icon>;
 const DownloadIcon = () => <Icon className="mt-0 size-4"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></Icon>;
