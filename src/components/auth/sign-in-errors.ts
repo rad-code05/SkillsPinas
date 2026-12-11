@@ -10,7 +10,6 @@ export type SignInErrorKey =
   | "tooManyAttempts"
   | "mustConfirm"
   | "notAllowed"
-  | "notReady"
   | "copyFailed"
   | "generic";
 
