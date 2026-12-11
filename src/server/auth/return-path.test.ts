@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+import { decideAdminRequest, safeReturnPath, type AdminRequest } from "./return-path";
+
+describe("safeReturnPath", () => {
+  it.each([
+    ["/en/admin", "/en/admin"],
+    ["/en/admin/", "/en/admin/"],
+    ["/en/admin/barangays?page=2", "/en/admin/barangays?page=2"],
+    ["/en/admin?probe=1", "/en/admin?probe=1"],
+    // The admin may have switched language on the login: the current one wins.
+    ["/tl/admin/barangays", "/en/admin/barangays"],
+    ["/ceb/admin", "/en/admin"],
+  ])("keeps the admin page %s as %s", (raw, expected) => {
+    expect(safeReturnPath(raw, "en")).toBe(expected);
+  });
+
+  it("drops the #fragment", () => {
+    expect(safeReturnPath("/en/admin/x#top", "en")).toBe("/en/admin/x");
+  });
+
+  it.each([
+    undefined,
+    null,
+    ["/en/admin"],
+    "",
+    "en/admin",
+    "//evil.example/en/admin",
+    "///evil.example",
+    "/\\evil.example",
+    "\\\\evil.example",
+    "https://evil.example/en/admin",
+    "http:/en/admin",
+    "javascript:alert(1)",
+    "/en/admin\t/x",
+    "/en/admin\n//evil.example",
+    "/en/admin/../../evil",
+    "/en/admin/%2e%2e/%2e%2e/evil",
+    "/en/administrator",
+    "/en/adminx",
+    "/fr/admin",
+    "/EN/admin",
+    "/admin",
+    "/en",
+    "/en/admin/login",
+    "/en/admin/login/",
+    "/tl/admin/login?next=/en/admin",
+    `/en/admin/${"x".repeat(600)}`,
+  ])("refuses %j", (raw) => {
+    expect(safeReturnPath(raw, "en")).toBeNull();
+  });
+});
+
+describe("decideAdminRequest", () => {
+  const base: AdminRequest = { pathname: "/en/admin", search: "", method: "GET", session: "none", hasMarker: false };
+
+  it("signed out on an admin page: to the login, with the page to come back to", () => {
+    expect(decideAdminRequest({ ...base, pathname: "/tl/admin/barangays", search: "?page=2" })).toEqual({
+      redirectTo: "/tl/admin/login?next=%2Ftl%2Fadmin%2Fbarangays%3Fpage%3D2",
+    });
+  });
+
+  it("a session that ended: also says 'Please sign in again' (the login then forgets the marker)", () => {
+    expect(decideAdminRequest({ ...base, hasMarker: true })).toEqual({
+      redirectTo: "/en/admin/login?next=%2Fen%2Fadmin&reason=expired",
+    });
+    expect(decideAdminRequest({ ...base, pathname: "/en/admin/login", search: "?reason=expired", hasMarker: true })).toEqual({ marker: "clear" });
+  });
+
+  it("a session with 2-step still to set up goes to the login, never 'expired'", () => {
+    expect(decideAdminRequest({ ...base, session: "pending", hasMarker: true })).toEqual({
+      redirectTo: "/en/admin/login?next=%2Fen%2Fadmin",
+    });
+  });
+
+  it("leaves Clerk's handshake parameters out of the return path", () => {
+    expect(decideAdminRequest({ ...base, search: "?__clerk_handshake=abc&__clerk_db_jwt=x&probe=1" })).toEqual({
+      redirectTo: "/en/admin/login?next=%2Fen%2Fadmin%3Fprobe%3D1",
+    });
+  });
+
+  it("signed in: nothing to do (the sign-in sets the marker, not the proxy)", () => {
+    expect(decideAdminRequest({ ...base, session: "active" })).toEqual({});
+    expect(decideAdminRequest({ ...base, session: "active", hasMarker: true })).toEqual({});
+    expect(decideAdminRequest({ ...base, pathname: "/en/admin/login", session: "active", hasMarker: true })).toEqual({});
+  });
+
+  it("the login with no one signed in forgets the marker (a sign-out lands there)", () => {
+    expect(decideAdminRequest({ ...base, pathname: "/en/admin/login", hasMarker: true })).toEqual({ marker: "clear" });
+    expect(decideAdminRequest({ ...base, pathname: "/en/admin/login/" })).toEqual({});
+    expect(decideAdminRequest({ ...base, pathname: "/en/admin/login", session: "pending", hasMarker: true })).toEqual({});
+  });
+
+  it("leaves Server Actions and other non-page requests to the page's own checks", () => {
+    expect(decideAdminRequest({ ...base, method: "POST", hasMarker: true })).toEqual({});
+  });
+
+  it("ignores paths outside the admin area", () => {
+    expect(decideAdminRequest({ ...base, pathname: "/en/workers" })).toEqual({});
+  });
+});

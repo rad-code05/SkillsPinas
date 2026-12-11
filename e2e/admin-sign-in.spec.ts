@@ -1,6 +1,6 @@
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { createTestAdmin, createTestResident, deleteTestAccount, lockTestAccount, type TestAccount } from "./helpers/accounts";
+import { createTestAdmin, createTestResident, deleteTestAccount, endTestSessions, lockTestAccount, type TestAccount } from "./helpers/accounts";
 import { completeFirstSignIn, EMAIL_TEST_CODE, expectStepFits, formAlert, nextAuthenticatorCode } from "./helpers/admin-sign-in";
 
 // Story 1.4 (#13): a returning admin signs in with password + authenticator code,
@@ -23,6 +23,13 @@ async function signOut(page: Page) {
 }
 
 const signInButton = (page: Page) => page.getByRole("button", { name: "Sign in", exact: true });
+
+async function signInWithBackupCode(page: Page, admin: TestAccount, code: string) {
+  await signInWithPassword(page, admin);
+  await page.getByRole("button", { name: "Use a backup code instead" }).click();
+  await page.getByLabel("One of your saved backup codes").fill(code);
+  await signInButton(page).click();
+}
 
 test.describe("returning admin sign-in", () => {
   let admin: TestAccount | undefined;
@@ -139,6 +146,67 @@ test.describe("returning admin sign-in", () => {
     await page.getByRole("button", { name: "Magpatuloy" }).click();
     await expect(formAlert(page)).toContainText("naka-lock ang account na ito. Subukan ulit pagkalipas ng");
   });
+
+  test("returns to the admin page asked for, never off-site; an ended session says sign in again (slice 1.4.3)", async ({ page }) => {
+    // Up to a minute waiting for the ended session's token to run out.
+    test.setTimeout(180_000);
+    await setupClerkTestingToken({ page });
+    const { secret, used, backupCodes } = await completeFirstSignIn(page, admin!);
+    await signOut(page);
+    const expiredNotice = page.getByText("Your session has ended. Please sign in again.");
+
+    // A return path to another site is ignored: the console.
+    await page.goto(`/en/admin/login?next=${encodeURIComponent("https://evil.example/en/admin")}`);
+    await signInWithBackupCode(page, admin!, backupCodes[0]);
+    await expect(page).toHaveURL(/\/en\/admin$/);
+    await signOut(page);
+    await page.goto("/en/admin/login?next=//evil.example/en/admin");
+    await signInWithBackupCode(page, admin!, backupCodes[1]);
+    await expect(page).toHaveURL(/\/en\/admin$/);
+    await signOut(page);
+
+    // Signed out on purpose, then a deep link: the login keeps the page, without
+    // "Please sign in again" (only an ended session says that).
+    await page.goto("/en/admin?probe=1");
+    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin%3Fprobe%3D1$/);
+    await expect(page.getByText("Step 1 of 3")).toBeVisible();
+    await expect(expiredNotice).toHaveCount(0);
+    // Switching language keeps it too, in that language.
+    // The Tagalog page reads it as /tl/admin?probe=1.
+    await page.getByRole("link", { name: "Tagalog" }).click();
+    await expect(page).toHaveURL(/\/tl\/admin\/login\?next=%2Fen%2Fadmin%3Fprobe%3D1$/);
+    await expect(page.getByText("Hakbang 1 sa 3")).toBeVisible();
+    // Back in English: the link carries the Tagalog page's version.
+    await page.getByRole("link", { name: "English" }).click();
+    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Ftl%2Fadmin%3Fprobe%3D1$/);
+    // A fresh page: Next keeps the Tagalog login hidden in the DOM (Cache Components).
+    await page.reload();
+
+    await signInWithPassword(page, admin!);
+    await page.getByLabel("Code from your authenticator app").fill(await nextAuthenticatorCode(secret, used));
+    await signInButton(page).click();
+    await expect(page).toHaveURL(/\/en\/admin\?probe=1$/);
+    await expect(page.getByText("Signed in as E2E Admin.")).toBeVisible();
+
+    // The session ends (Clerk ends it on its lifetime; the server sees the same)
+    // while the console is open: the page notices by itself once its short-lived
+    // session token runs out (up to a minute), and goes back to the login with the
+    // message; signing in again returns to the same page.
+    await endTestSessions(admin!);
+    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin%3Fprobe%3D1&reason=expired$/, { timeout: 120_000 });
+    await expect(expiredNotice).toBeVisible();
+    await expectStepFits(page, "Continue");
+    await signInWithBackupCode(page, admin!, backupCodes[2]);
+    await expect(page).toHaveURL(/\/en\/admin\?probe=1$/);
+    await expect(page.getByText("Signed in as E2E Admin.")).toBeVisible();
+
+    // Said once: after signing out, nothing about an ended session.
+    await signOut(page);
+    await page.goto("/en/admin");
+    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin$/);
+    await expect(page.getByText("Step 1 of 3")).toBeVisible();
+    await expect(expiredNotice).toHaveCount(0);
+  });
 });
 
 test.describe("a non-admin at the admin sign-in", () => {
@@ -205,7 +273,7 @@ test.describe("a non-admin at the admin sign-in", () => {
 
     // Signed out: the console still sends the browser to the login page.
     await page.goto("/en/admin");
-    await expect(page).toHaveURL(/\/en\/admin\/login$/);
+    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin$/);
   });
 });
 

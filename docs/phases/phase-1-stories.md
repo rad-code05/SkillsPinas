@@ -143,14 +143,14 @@ Added 2026-12-10 after the first ZAP run (#9) showed 3 warnings. Criteria are in
 **As an** admin, **I want** to sign in with my password and authenticator code, or a backup code if my phone isn't with me, **so that** I can get into the console quickly and safely.
 
 **Acceptance criteria**
-- [ ] Email + password → 6-digit authenticator code → console.
-- [ ] "Use a backup code instead" accepts one backup code; a used code is refused the second time.
-- [ ] Wrong password, wrong code, expired code and too many attempts each show a clear, translated message; after Clerk's lockout the screen says when to try again. Clerk's sign-in attempt limits and lockout are checked in the dashboard and noted in phase-1.md.
-- [ ] A signed-in user without the `admin` role sees "This account can't open the admin console" and is signed out; they never see console data.
-- [ ] After sign-in the admin returns to the page they asked for, but only to a same-site path under `/[locale]/admin` (no open redirect); otherwise the console.
-- [ ] An expired session sends the admin back to the login page with a "Please sign in again" message.
-- [ ] The code field works with phone keyboards and autofill (`inputmode="numeric"`, `autocomplete="one-time-code"`), and is labelled for screen readers.
-- [ ] e2e: returning sign-in with a computed TOTP code; backup code (works once); wrong code; non-admin blocked; deep-link redirect.
+- [x] Email + password → 6-digit authenticator code → console.
+- [x] "Use a backup code instead" accepts one backup code; a used code is refused the second time.
+- [x] Wrong password, wrong code, expired code and too many attempts each show a clear, translated message; after Clerk's lockout the screen says when to try again. Clerk's sign-in attempt limits and lockout are checked in the dashboard and noted in phase-1.md.
+- [x] A signed-in user without the `admin` role sees "This account can't open the admin console" and is signed out; they never see console data.
+- [x] After sign-in the admin returns to the page they asked for, but only to a same-site path under `/[locale]/admin` (no open redirect); otherwise the console.
+- [x] An expired session sends the admin back to the login page with a "Please sign in again" message.
+- [x] The code field works with phone keyboards and autofill (`inputmode="numeric"`, `autocomplete="one-time-code"`), and is labelled for screen readers.
+- [x] e2e: returning sign-in with a computed TOTP code; backup code (works once); wrong code; non-admin blocked; deep-link redirect.
 
 **Design:** `AdminLogin`, `Join` (admin variant: code step), `m-` phone frames.
 **Notes:** no "trust this device" for admins (kickoff Q5).

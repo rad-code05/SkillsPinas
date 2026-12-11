@@ -31,6 +31,7 @@
     "stepsLabel": "Sign-in steps",
     "stepOf": "Step {current} of {total}",
     "loading": "Loading…",
+    "expired": "Your session has ended. Please sign in again.",
     "back": "Back",
     "steps": {
       "signin": "Email and password",
