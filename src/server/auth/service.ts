@@ -16,6 +16,8 @@ export type SignedInSession = {
 
 export type AuthDeps = {
   readSession(): Promise<SignedInSession | null>;
+  /** Like readSession, but a pending session (2-step not set up yet) counts too. */
+  readSessionIncludingPending(): Promise<SignedInSession | null>;
   readAccount(externalId: string): Promise<AccountFacts>;
   endSession(sessionId: string): Promise<void>;
   directoryFor(session: SignedInSession): UserDirectory;
@@ -58,5 +60,21 @@ export function createAuth(deps: AuthDeps) {
     return { id: user!.id, displayName: user!.displayName, roles: user!.roles };
   }
 
-  return { getCurrentUser, requireRole };
+  /**
+   * Before a pending session sets up 2-step on a role's sign-in page: may this
+   * account have the role at all? If not, the session ends here, so nobody adds an
+   * authenticator through a page that will refuse them anyway. Not a gate for
+   * pages: requireRole() still checks everything.
+   */
+  async function mayHaveRole(role: AppRole): Promise<boolean> {
+    const session = await deps.readSessionIncludingPending();
+    if (!session) return false;
+    const user = await deps.directoryFor(session).findByExternalId("clerk", session.externalId);
+    if (user?.status === "active" && user.roles.includes(role)) return true;
+    deps.logDenied({ userId: user?.id ?? null, role, reason: user ? "missing-role" : "unknown-user" });
+    await deps.endSession(session.sessionId);
+    return false;
+  }
+
+  return { getCurrentUser, requireRole, mayHaveRole };
 }

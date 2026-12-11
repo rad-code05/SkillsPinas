@@ -2,7 +2,7 @@ import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { createUserDb } from "@/server/db/supabase";
 import { supabaseDirectory } from "@/server/users/directory";
-import { endClerkSession, readClerkAccount, readClerkSession } from "./clerk";
+import { endClerkSession, readClerkAccount, readClerkSession, readClerkSessionIncludingPending } from "./clerk";
 import { createAuth } from "./service";
 
 export type { CurrentUser, AppRole } from "./types";
@@ -10,8 +10,9 @@ export type { CurrentUser, AppRole } from "./types";
 // Only admins sign in so far (Phase 1); other roles get their pages in later phases.
 const LOGIN_PATH = { admin: "/admin/login" } as const;
 
-export const { getCurrentUser, requireRole } = createAuth({
+export const { getCurrentUser, requireRole, mayHaveRole } = createAuth({
   readSession: readClerkSession,
+  readSessionIncludingPending: readClerkSessionIncludingPending,
   readAccount: readClerkAccount,
   endSession: endClerkSession,
   directoryFor: (session) => supabaseDirectory(createUserDb(session.getToken)),

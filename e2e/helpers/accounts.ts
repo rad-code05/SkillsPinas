@@ -111,3 +111,9 @@ export async function backendSessionToken(externalId: string): Promise<string> {
   const token = await clerk.sessions.getToken(session.id);
   return token.jwt;
 }
+
+/** Locks the account as too many failed sign-ins would (the instance's lockout duration applies). */
+export async function lockTestAccount(account: TestAccount): Promise<void> {
+  const clerk = createClerkClient({ secretKey: clerkSecret() });
+  await clerk.users.lockUser(account.externalId);
+}

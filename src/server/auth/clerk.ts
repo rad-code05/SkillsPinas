@@ -18,6 +18,21 @@ export async function readClerkSession(): Promise<SignedInSession | null> {
   };
 }
 
+/**
+ * Also a pending session (signed in, a task such as "set up 2-step" left): only
+ * to check who it is before that task, never to open a page.
+ */
+export async function readClerkSessionIncludingPending(): Promise<SignedInSession | null> {
+  const session = await auth({ treatPendingAsSignedOut: false });
+  if (!session.isAuthenticated || !session.userId || !session.sessionId) return null;
+  return {
+    externalId: session.userId,
+    sessionId: session.sessionId,
+    secondFactorAgeMinutes: secondFactorAge(session.sessionClaims?.fva),
+    getToken: () => session.getToken(),
+  };
+}
+
 export async function readClerkAccount(externalId: string): Promise<AccountFacts> {
   const client = await clerkClient();
   const user = await client.users.getUser(externalId);
