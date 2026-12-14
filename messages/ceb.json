@@ -115,7 +115,7 @@
       "title": "Isulod ang code gikan sa authenticator",
       "lead": "Pamatuod kini nga ikaw gyud kini.",
       "label": "Code gikan sa imong authenticator app",
-      "note": "<lost>Nawala imong authenticator?</lost> Gamita ang usa sa imong mga backup code. Dayon, hangyoa ang laing admin nga i-reset ang imong 2-step login; dili pwede nga ang admin mo-reset sa iyang kaugalingon.",
+      "note": "<lost>Nawala ba ang imong authenticator?</lost> Gamita ang usa sa imong mga backup code. Dayon, hangyoa ang laing admin nga i-reset ang imong 2-step login; dili pwede nga ang admin mo-reset sa iyang kaugalingon.",
       "submit": "Mag-sign in",
       "useBackup": "Gamit og backup code"
     },
@@ -193,7 +193,7 @@
         "done": "Unsay buhaton"
       },
       "how": {
-        "title": "Nawala imong authenticator?",
+        "title": "Nawala ba ang imong authenticator?",
         "lead": "Dili pwede nga ang admin mo-reset sa iyang kaugalingong 2‑step login. Pilia ang usa:",
         "legend": "Unsaon nimo pagbalik",
         "backup": {
@@ -208,7 +208,7 @@
       },
       "backup": {
         "title": "Pag-log in gamit ang backup code",
-        "lead": "Pag-log in gamit ang imong email ug password. Sa 2‑step nga lakang, pilia ang “{button}”. Kausa ra molihok ang matag code. Dayon, hangyoa ang laing admin nga i-reset ang imong authenticator aron makag-set up ka og bag-o."
+        "lead": "Pag-log in gamit ang imong email ug password. Sa lakang sa authenticator code, pilia ang “{button}”. Kausa ra molihok ang matag code. Dayon, hangyoa ang laing admin nga i-reset ang imong authenticator aron makag-set up ka og bag-o."
       },
       "admin": {
         "title": "Pangayo og tabang sa laing admin",

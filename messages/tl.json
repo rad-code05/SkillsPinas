@@ -184,7 +184,7 @@
     "tabs": {
       "label": "Mga paraan para makabalik",
       "password": "Nakalimutan ang password",
-      "authenticator": "Nawala ang authenticator ko"
+      "authenticator": "Nawala ang authenticator"
     },
     "lost": {
       "metaTitle": "Nawala ang authenticator ng admin",
@@ -208,11 +208,11 @@
       },
       "backup": {
         "title": "Mag-log in gamit ang backup code",
-        "lead": "Mag-log in gamit ang email at password mo. Sa 2‑step na hakbang, piliin ang “{button}”. Isang beses lang gumagana ang bawat code. Pagkatapos, hilingin sa ibang admin na i-reset ang authenticator mo para makapag-set up ka ng bago."
+        "lead": "Mag-log in gamit ang email at password mo. Sa hakbang ng authenticator code, piliin ang “{button}”. Isang beses lang gumagana ang bawat code. Pagkatapos, hilingin sa ibang admin na i-reset ang authenticator mo para makapag-set up ka ng bago."
       },
       "admin": {
         "title": "Humingi ng tulong sa ibang admin",
-        "lead": "Kontakin ang ibang SkillsPinas admin. Titiyakin nila sa video call na ikaw talaga ito, saka nila ire-reset ang 2‑step login mo. Sa susunod mong pag-log in, mag-se-set up ka ulit ng authenticator at makakakuha ng mga bagong backup code.",
+        "lead": "Kontakin ang ibang SkillsPinas admin. Titiyakin nila sa video call na ikaw talaga ito, saka nila ire-reset ang 2‑step login mo. Sa susunod mong pag-log in, magse-set up ka ulit ng authenticator at makakakuha ng mga bagong backup code.",
         "chip": "Kontakin ang ibang admin"
       },
       "go": "Bumalik sa admin log in",

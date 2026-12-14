@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { createTestAdmin, deleteTestAccount, removeTestAuthenticator, type TestAccount } from "./helpers/accounts";
-import { authenticatorCode, backupCodeItems, completeFirstSignIn, EMAIL_TEST_CODE, expectStepFits, formAlert, nextAuthenticatorCode, readAuthenticatorKey } from "./helpers/admin-sign-in";
+import { authenticatorCode, backupCodeItems, completeFirstSignIn, expectStepFits, formAlert, nextAuthenticatorCode, readAuthenticatorKey } from "./helpers/admin-sign-in";
 
 // Story 1.5 (#14), slice 1.5.1: "Lost my authenticator" on the admin recovery page
 // (guidance only: no Clerk call), the link to it from the login's 2-step step, and
@@ -10,7 +10,7 @@ import { authenticatorCode, backupCodeItems, completeFirstSignIn, EMAIL_TEST_COD
 // (docs/runbooks/admin-2fa-reset.md).
 
 type Messages = {
-  AdminLogin: { totp: { useBackup: string }; errors: { chooseWay: string; notAllowed: string } };
+  AdminLogin: { authenticatorSetUp: string; totp: { useBackup: string }; errors: { chooseWay: string; notAllowed: string } };
   AdminRecover: {
     tabs: { password: string; authenticator: string };
     lost: {
@@ -144,19 +144,15 @@ test.describe("lost authenticator with a real account", () => {
     await page.goto("/en/admin");
     await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin(&reason=expired)?$/);
 
-    // Next sign-in: password, then (on a device Clerk doesn't trust yet) the emailed
-    // code, then the authenticator setup of the first sign-in, with new backup codes.
+    // Next sign-in on this browser, which Clerk already trusts (it confirmed the
+    // emailed code at the first sign-in): the password leads straight to the
+    // authenticator setup of the first sign-in, with no emailed code.
     await page.getByLabel("Work email").fill(admin!.email);
     await page.getByLabel("Password").fill(admin!.password);
     await page.getByRole("button", { name: "Continue" }).click();
     const setupTitle = page.getByRole("heading", { name: "Set up your authenticator app." });
-    const emailTitle = page.getByRole("heading", { name: "Check your email." });
-    await expect(setupTitle.or(emailTitle)).toBeVisible();
-    if (await emailTitle.isVisible()) {
-      await page.getByLabel(/6-digit code sent to/).fill(EMAIL_TEST_CODE);
-      await page.getByRole("button", { name: "Confirm" }).click();
-    }
     await expect(setupTitle).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Check your email." })).toHaveCount(0);
 
     // Still no way into the console before setup is done.
     await page.goto("/en/admin");
@@ -174,22 +170,28 @@ test.describe("lost authenticator with a real account", () => {
     await page.getByLabel("I’ve saved these backup codes").check();
     await page.getByRole("button", { name: "Continue" }).click();
 
-    // Clerk counts the setup as setting up, not as a 2-step sign-in: on a device it
-    // already trusts (no emailed code above), the admin logs in once more with a
-    // code from the new authenticator, never landing on "not allowed".
-    const consolePage = page.getByText("Signed in as E2E Admin.");
-    const setUp = page.getByText("Your authenticator is set up. Log in again with a code from it.");
-    await expect(consolePage.or(setUp)).toBeVisible();
-    if (await setUp.isVisible()) {
-      await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin&reason=authenticator-set-up$/);
-      await page.getByLabel("Work email").fill(admin!.email);
-      await page.getByLabel("Password").fill(admin!.password);
-      await page.getByRole("button", { name: "Continue" }).click();
-      await expect(page.getByRole("heading", { name: "Enter your authenticator code." })).toBeVisible();
-      await page.getByLabel("Code from your authenticator app").fill(await nextAuthenticatorCode(secret, used));
-      await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    }
-    await expect(page).toHaveURL(/\/en\/admin$/);
-    await expect(consolePage).toBeVisible();
+    // Clerk counts the setup as setting up, not as a 2-step sign-in (no emailed code
+    // above either): the admin logs in once more with a code from the new
+    // authenticator, never landing on "not allowed".
+    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin&reason=authenticator-set-up$/, { timeout: 15_000 });
+    await expect(page.getByText("Your authenticator is set up. Log in again with a code from it.")).toBeVisible();
+    await expect(formAlert(page)).toBeEmpty();
+    // The message survives a language switch.
+    await page.getByRole("link", { name: "Tagalog" }).click();
+    await expect(page.getByText(messages("tl").AdminLogin.authenticatorSetUp)).toBeVisible();
+    await page.getByRole("link", { name: "English" }).click();
+    // The return path keeps the language it was last written in; the login reads it in English.
+    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2F(en|tl)%2Fadmin&reason=authenticator-set-up$/);
+    await expect(page.getByText("Your authenticator is set up. Log in again with a code from it.")).toBeVisible();
+
+    await page.getByLabel("Work email").fill(admin!.email);
+    await page.getByLabel("Password").fill(admin!.password);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByRole("heading", { name: "Enter your authenticator code." })).toBeVisible();
+    await page.getByLabel("Code from your authenticator app").fill(await nextAuthenticatorCode(secret, used));
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    // The most Clerk round trips of any test: allow the console time to load.
+    await expect(page).toHaveURL(/\/en\/admin$/, { timeout: 15_000 });
+    await expect(page.getByText("Signed in as E2E Admin.")).toBeVisible();
   });
 });

@@ -208,7 +208,7 @@
       },
       "backup": {
         "title": "Log in with a backup code",
-        "lead": "Log in with your email and password. At the 2‑step step, choose “{button}”. Each code works once. Then ask another admin to reset your authenticator, so you can set up a new one."
+        "lead": "Log in with your email and password. At the authenticator code step, choose “{button}”. Each code works once. Then ask another admin to reset your authenticator, so you can set up a new one."
       },
       "admin": {
         "title": "Ask another admin",

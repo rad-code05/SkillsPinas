@@ -8,7 +8,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, getPathname } from "@/i18n/navigation";
 import { afterPassword } from "./after-password";
 import { afterSetup } from "./after-setup";
-import { RECOVER_TAB_PARAM } from "./RecoverTabs";
+import { RECOVER_TAB_PARAM } from "./recover-tab";
 import { SecondFactorForm } from "./SecondFactorForm";
 import { EMAIL, SIX_DIGITS, errorOnStep, signInError, type SignInError, type SignInErrorKey, type SignInStep } from "./sign-in-errors";
 import {

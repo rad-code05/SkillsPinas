@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import type { SignInErrorKey } from "./sign-in-errors";
-import { ClockIcon, ErrorText, SignInFrame, linkButton, useSignInIds } from "./sign-in-ui";
+import { ClockIcon, ErrorText, SignInFrame, useSignInIds } from "./sign-in-ui";
 
 // "Lost my authenticator" on the admin recovery page, as drawn on the canvas
 // (Recover, admin variant, second tab): choose a way back in, then what to do.
@@ -26,11 +26,15 @@ export function AdminLostAuthenticator({ tabs, loginQuery }: { tabs: React.React
   const [step, setStep] = useState<Step>("how");
   const [way, setWay] = useState<Way | null>(null);
   const [error, setError] = useState<SignInErrorKey | null>(null);
+  // A new step: focus its title so screen readers announce it. Not on the first render.
+  const firstRender = useRef(true);
 
   // With Cache Components, Next keeps a page it navigates away from alive but
   // hidden (React <Activity>), state included: start fresh when the admin comes back.
   useLayoutEffect(
     () => () => {
+      // Shown again later: don't move focus to the title then, only on a new step.
+      firstRender.current = true;
       setStep("how");
       setWay(null);
       setError(null);
@@ -38,8 +42,6 @@ export function AdminLostAuthenticator({ tabs, loginQuery }: { tabs: React.React
     [],
   );
 
-  // A new step: focus its title so screen readers announce it. Not on the first render.
-  const firstRender = useRef(true);
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
@@ -88,13 +90,14 @@ export function AdminLostAuthenticator({ tabs, loginQuery }: { tabs: React.React
             {WAYS.map((id) => (
               <label
                 key={id}
-                className={`flex cursor-pointer items-start gap-3 rounded-[14px] border bg-white px-3.5 py-3 has-[:checked]:border-2 has-[:checked]:border-night ${error ? "border-error" : "border-field-border"}`}
+                className={`flex cursor-pointer items-start gap-3 rounded-[14px] border bg-white px-3.5 py-3 has-[:checked]:border-night has-[:checked]:shadow-[inset_0_0_0_1px_var(--color-night)] ${error ? "border-error" : "border-field-border"}`}
               >
                 <input
                   type="radio"
                   name="way"
                   value={id}
                   checked={way === id}
+                  aria-describedby={error ? ids.error : undefined}
                   onChange={() => {
                     setWay(id);
                     setError(null);
@@ -135,7 +138,7 @@ export function AdminLostAuthenticator({ tabs, loginQuery }: { tabs: React.React
           >
             {tl("go")}
           </Link>
-          <button type="button" onClick={chooseAgain} className={`${linkButton} text-sm`}>
+          <button type="button" onClick={chooseAgain} className="min-h-11 self-start text-left text-sm font-semibold text-night underline hover:text-coral-dark">
             {tl("again")}
           </button>
         </div>

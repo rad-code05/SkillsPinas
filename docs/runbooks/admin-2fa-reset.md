@@ -6,7 +6,9 @@
 
 If A still has a backup code, they don't need this: they log in with email and password, choose "Use a backup code instead", and then ask for this reset so they can set up a new authenticator.
 
-> Tested on 2026-12-14 (slice 1.5.1) with a throwaway `+clerk_test` admin in the Clerk dashboard: after steps 3 and 4, Clerk reported no authenticator, no backup codes, 2-step off and no active session; the sign-in in step 5 is covered by the e2e tests. Steps 3 and 4 name the result to check rather than menu labels, which Clerk may rename.
+> Tested on 2026-12-14 (slice 1.5.1) with a throwaway `+clerk_test` admin in the Clerk dashboard: after steps 4 and 5, Clerk reported no authenticator, no backup codes, 2-step off and no active session; the sign-in in step 6 is covered by the e2e tests. Steps 4 and 5 name the result to check rather than menu labels, which Clerk may rename.
+
+**Why this order.** Whoever has A's lost phone may also have A's saved password and a browser Clerk already trusts. Once the authenticator is removed, that browser goes straight to "set up an authenticator" with the password alone. So the password changes **first**, and A sets up the new authenticator **while still on the call**, before anyone else can.
 
 ## 1. Check it's really A (video call)
 
@@ -15,19 +17,22 @@ If A still has a backup code, they don't need this: they log in with email and p
 3. **Never reset on email or chat alone,** even from A's usual address: a mailbox can be taken over, and a password reset already only needs the mailbox.
 4. If anything feels wrong, stop. A can wait; a wrong reset hands over the admin console.
 
-## 2. Find A's account in Clerk
+Stay on the call until step 7.
+
+## 2. A changes their password
+
+A does this, without the authenticator:
+
+1. On the admin log in, choose **Forgot?**, enter the work email and the emailed 6-digit code, and choose a new password (at least 15 characters, never used before).
+2. The new password is saved, and every other device is signed out. A then reaches "Enter your authenticator code" and stops there: that's expected.
+
+If A's mailbox may also be in someone else's hands (the mail app was on the lost phone), A first changes the mailbox password and signs out its other devices, then does this step.
+
+## 3. Find A's account in Clerk
 
 1. Sign in to the [Clerk dashboard](https://dashboard.clerk.com) with your own account (it must have 2-step on).
 2. Open the SkillsPinas application and the right instance: **Production** once the pilot is live (**Development** until then).
 3. **Users** → search A's work email → open A.
-
-## 3. Remove A's authenticator and backup codes
-
-On A's page, section **Two step verifications** (it lists "Authenticator app" and "Backup codes"):
-
-1. Open the **Authenticator app** row's menu and remove it.
-2. Clerk also removes the backup codes when no other 2-step method is left. If **Backup codes** is still listed, remove it the same way.
-3. The section must now show **None**.
 
 ## 4. Sign A out everywhere
 
@@ -36,26 +41,31 @@ Section **Devices** lists every browser where A is signed in.
 1. Open each device row's menu and sign it out (end its session).
 2. The section must now show **None** (no **Active** device).
 
-(Removing the authenticator already blocks the console: the next page A opens ends that session. Signing out closes it at once, including on a lost phone.)
+## 5. Remove A's authenticator and backup codes
 
-## 5. A sets up 2-step again
+On A's page, section **Two step verifications** (it lists "Authenticator app" and "Backup codes"):
 
-Tell A, on the call:
+1. Open the **Authenticator app** row's menu and remove it.
+2. Clerk also removes the backup codes when no other 2-step method is left. If **Backup codes** is still listed, remove it the same way.
+3. The section must now show **None**.
 
-1. Go to the admin log in (`/en/admin/login`, or `/tl/…`, `/ceb/…`) and log in with email and password.
-2. On a device Clerk doesn't know yet, enter the 6-digit code from the email.
-3. Set up the authenticator app (QR code), enter its code, and **save the new backup codes** somewhere safe and offline. The old ones no longer work.
-4. If the page then says "Your authenticator is set up. Log in again with a code from it.", log in once more with the password and a code from the app. (Clerk doesn't count the setup as a 2-step sign-in on a device it already trusts.)
+## 6. A sets up 2-step again, at once
+
+On the call, right away:
+
+1. A goes to the admin log in (`/en/admin/login`, or `/tl/…`, `/ceb/…`) and logs in with the **new** password.
+2. On a device Clerk doesn't know yet, A enters the 6-digit code from the email.
+3. A sets up the authenticator app (QR code), enters its code, and **saves the new backup codes** somewhere safe and offline. The old ones no longer work.
+4. If the page then says "Your authenticator is set up. Log in again with a code from it.", A logs in once more with the password and a code from the app. (Clerk doesn't count the setup as a 2-step sign-in on a device it already trusts.)
 5. A reaches the admin console.
 
-If A's phone was **stolen** (not just lost or broken), A should also change their password ("Forgot?" on the log in). The thief may have the authenticator but not the password.
+## 7. Check
 
-## 6. Check
-
-- A's user page: **Two step verifications** lists "Authenticator app" and "Backup codes" again.
+- A's user page: **Two step verifications** lists "Authenticator app" and "Backup codes" again, and **Devices** shows only the device A is using on the call.
+- **If an authenticator appears before A set one up, or a device you don't recognise: stop.** Someone else is in. Sign out every device, remove the authenticator again, and have A change the password again before trying once more.
 - A confirms they're in the console.
 
-## 7. Record it
+## 8. Record it
 
 Write one entry in the admin reset log (kept outside the code repository, with the team's other admin records):
 
@@ -71,7 +81,7 @@ Don't put names, emails, phone numbers or screenshots in the repository, tickets
 
 **Both admins lost their authenticator.**
 1. Use a saved backup code: each admin keeps theirs offline (password manager or printed, not on the same phone).
-2. With no backup code left: a member of the Clerk dashboard who is not one of the two admins resets one admin, after the video call in step 1; that admin then resets the other.
+2. With no backup code left: a member of the Clerk dashboard who is not one of the two admins resets one admin with this runbook (video call, password first); that admin then resets the other.
 3. Last resort: Clerk support, for access to the Clerk dashboard account itself. Expect identity checks and delay.
 
 **Clerk dashboard access.** The dashboard can reset anyone's 2-step login, so it is more powerful than the admin console. Keep its members few, each with 2-step on, and remove members who leave.
