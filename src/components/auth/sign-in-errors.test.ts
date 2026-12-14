@@ -9,9 +9,20 @@ describe("signInErrorKey", () => {
     ["form_password_incorrect", "wrongCredentials"],
     // Same message as a wrong password, so the form doesn't reveal which emails exist.
     ["form_identifier_not_found", "wrongCredentials"],
+    // What Clerk sends instead under "Strict" user enumeration protection.
+    ["form_password_or_identifier_incorrect", "wrongCredentials"],
     ["form_code_incorrect", "wrongCode"],
     ["verification_expired", "sessionExpired"],
     ["verification_attempts_exceeded", "tooManyAttempts"],
+    ["form_password_length_too_short", "passwordTooShort"],
+    ["form_password_size_in_bytes_exceeded", "passwordTooLong"],
+    ["form_password_pwned", "passwordCompromised"],
+    ["form_password_compromised", "passwordCompromised"],
+    ["form_password_not_strong_enough", "passwordRejected"],
+    ["form_password_validation_failed", "passwordRejected"],
+    ["form_password_matches_identifier", "passwordRejected"],
+    ["form_password_pwned__sign_in", "passwordLeaked"],
+    ["form_password_compromised__sign_in", "passwordLeaked"],
   ])("maps %s to %s", (code, key) => {
     expect(signInErrorKey(clerkError(code))).toBe(key);
   });
@@ -24,7 +35,7 @@ describe("signInErrorKey", () => {
   );
 
   it("has an English message for every key it can return", () => {
-    const keys: SignInErrorKey[] = ["emailFormat", "passwordRequired", "codeFormat", "backupCodeFormat", "wrongCredentials", "wrongCode", "wrongBackupCode", "tooManyAttempts", "rateLimited", "locked", "lockedNoExpiry", "sessionExpired", "mustConfirm", "notAllowed", "copyFailed", "generic"];
+    const keys: SignInErrorKey[] = ["emailFormat", "passwordRequired", "codeFormat", "backupCodeFormat", "wrongCredentials", "wrongCode", "wrongBackupCode", "tooManyAttempts", "rateLimited", "locked", "lockedNoExpiry", "sessionExpired", "mustConfirm", "notAllowed", "copyFailed", "passwordTooShort", "passwordTooLong", "passwordCompromised", "passwordRejected", "passwordLeaked", "resetExpired", "generic"];
     for (const key of keys) expect(en.AdminLogin.errors[key]).toBeTruthy();
   });
 });
@@ -87,6 +98,12 @@ describe("errorOnStep", () => {
     ["locked", "signin", "locked", false],
     ["wrongCode", "totp", "wrongCode", false],
     ["rateLimited", "totp", "rateLimited", false],
+    // Password reset: an expired code can be sent again; an expired attempt starts over.
+    ["sessionExpired", "resetCode", "wrongCode", false],
+    ["sessionExpired", "find", "resetExpired", true],
+    ["sessionExpired", "newPassword", "resetExpired", true],
+    ["locked", "resetCode", "locked", true],
+    ["passwordTooShort", "newPassword", "passwordTooShort", false],
   ] as const)("%s on %s → %s (restart: %s)", (key, step, shown, restart) => {
     expect(errorOnStep(key, step)).toEqual({ key: shown, restart });
   });

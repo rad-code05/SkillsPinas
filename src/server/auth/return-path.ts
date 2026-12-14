@@ -21,13 +21,15 @@ export const ADMIN_MARKER_CLEAR = { path: "/", maxAge: 0 } as const;
 const BASE = "https://return-path.invalid";
 const ADMIN_AREA = new RegExp(`^/(${routing.locales.join("|")})/admin(?=/|$)`);
 const LOGIN = /^\/login\/?$/;
+// The admin password reset: open to signed-out visitors, like the login.
+const RECOVER = /^\/recover\/?$/;
 // Rejected before parsing: the URL parser would quietly drop or rewrite these.
 const UNSAFE = /[\\\u0000-\u001f\u007f]/;
 
 /**
  * The admin page to return to after signing in, in the current language, or null
  * (then the console). Only a same-site path under /{locale}/admin, never the login
- * page itself: anything else (other sites, "//host", "\", schemes, odd encodings
+ * page or the password reset: anything else (other sites, "//host", "\", schemes, odd encodings
  * that normalise outside the admin area) is refused. No open redirect.
  */
 export function safeReturnPath(raw: unknown, locale: Locale): string | null {
@@ -43,7 +45,7 @@ export function safeReturnPath(raw: unknown, locale: Locale): string | null {
   const match = ADMIN_AREA.exec(url.pathname);
   if (!match) return null;
   const rest = url.pathname.slice(match[0].length);
-  if (LOGIN.test(rest)) return null;
+  if (LOGIN.test(rest) || RECOVER.test(rest)) return null;
   return `/${locale}/admin${rest}${url.search}`;
 }
 
@@ -70,14 +72,17 @@ export type AdminRequestDecision = {
  * - Not signed in on an admin page: to the login, with the page to come back to,
  *   and "Please sign in again" if this browser had a session (it expired or was ended).
  * - Not signed in on the login: forget the marker (also how a sign-out clears it).
+ * - The password reset is for signed-out admins: always let it through (it sends a
+ *   signed-in one on to the console itself).
  */
 export function decideAdminRequest(req: AdminRequest): AdminRequestDecision {
   const match = ADMIN_AREA.exec(req.pathname);
   if (!match) return {};
   const locale = match[1] as Locale;
-  const onLogin = LOGIN.test(req.pathname.slice(match[0].length));
+  const rest = req.pathname.slice(match[0].length);
+  const onLogin = LOGIN.test(rest);
 
-  if (req.session === "active") return {};
+  if (req.session === "active" || RECOVER.test(rest)) return {};
   if (onLogin) return req.session === "none" && req.hasMarker ? { marker: "clear" } : {};
   // Server Actions and other non-page requests: the page's own checks answer them.
   if (req.method !== "GET" && req.method !== "HEAD") return {};

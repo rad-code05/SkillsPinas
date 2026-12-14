@@ -160,7 +160,7 @@ Added 2026-12-10 after the first ZAP run (#9) showed 3 warnings. Criteria are in
 **As an** admin, **I want** to reset a forgotten password, and to know what to do if I lose my authenticator, **so that** I'm never stuck, without 2-step ever being skipped.
 
 **Acceptance criteria**
-- [ ] "Forgot password?" on the admin login: enter email → 6-digit email code → new password (Clerk's password rules, at least 8 characters, strength shown as on the canvas) → then the authenticator code (or a backup code) is still required → console.
+- [ ] "Forgot password?" on the admin login: enter email → 6-digit email code → new password (Clerk's password rules: at least 15 characters and not found in a data breach; no strength meter, the canvas has none, decided 2026-12-14) → then the authenticator code (or a backup code) is still required → console.
 - [ ] After a password reset, the admin's other sessions are signed out ("You'll be signed out on every other device").
 - [ ] The reset screen never reveals whether an email has an account (same message either way).
 - [ ] "Lost my authenticator" explains: use a backup code, or ask another admin to reset your 2-step sign-in. Admins can't reset their own.

@@ -1,13 +1,30 @@
 "use client";
 
 import { useClerk, useSession, useSignIn } from "@clerk/nextjs";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { getPathname } from "@/i18n/navigation";
+import { Link, getPathname } from "@/i18n/navigation";
 import { afterPassword } from "./after-password";
-import { BACKUP_CODE, EMAIL, SIX_DIGITS, errorOnStep, normalizeBackupCode, signInError, type SignInError, type SignInErrorKey, type SignInStep } from "./sign-in-errors";
+import { SecondFactorForm } from "./SecondFactorForm";
+import { EMAIL, SIX_DIGITS, errorOnStep, signInError, type SignInError, type SignInErrorKey, type SignInStep } from "./sign-in-errors";
+import {
+  CodeField,
+  CopyIcon,
+  DownloadIcon,
+  ErrorText,
+  Field,
+  Note,
+  Notice,
+  PhoneIcon,
+  SignInFrame,
+  Submit,
+  inputClass,
+  secondaryButton,
+  smallButton,
+  useSignInIds,
+} from "./sign-in-ui";
 
 // Admin sign-in, as drawn on the canvas (Join, admin variant):
 // - returning (AdminLogin, story 1.4): email + password → authenticator code (or a
@@ -16,7 +33,7 @@ import { BACKUP_CODE, EMAIL, SIX_DIGITS, errorOnStep, normalizeBackupCode, signI
 //   Device Trust, new device) → authenticator setup (Clerk "setup-mfa" session task)
 //   → backup codes → console.
 // Which one only shows after the password; the hero starts with the returning
-// steps, the everyday case.
+// steps, the everyday case. "Forgot?" opens the password reset (AdminRecover).
 
 type Step = SignInStep;
 const FLOWS = {
@@ -33,9 +50,13 @@ type Totp = { uri: string; secret: string };
 // no codes: after a remount, a new set replaces the old one.
 const BACKUP_PENDING = "skillspinas.admin.backupPending";
 
+export type RecoverHref = { pathname: "/admin/recover"; query: Record<string, string> };
+
 export function AdminSignIn({
   notAllowed,
   expired,
+  passwordChanged,
+  recoverHref,
   returnPath,
   checkAdminAccount,
   afterSignIn,
@@ -43,6 +64,10 @@ export function AdminSignIn({
   notAllowed: boolean;
   /** The admin's session ended (or was ended): "Please sign in again". */
   expired: boolean;
+  /** Sent here by the password reset to finish signing in with the new password. */
+  passwordChanged: boolean;
+  /** "Forgot?": the password reset, keeping the page to return to. */
+  recoverHref: RecoverHref;
   /** Where to go once signed in: the admin page asked for (checked on the server) or the console. */
   returnPath: string;
   /** Server action: may the signed-in (pending) account be an admin? Refuses and ends it if not. */
@@ -90,6 +115,7 @@ export function AdminSignIn({
   const [leaving, setLeaving] = useState(false);
   const totpRequested = useRef(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const ids = useSignInIds();
 
   // Clerk sends the browser to "/" after signing out unless told where to go:
   // stay on this page, with the "can't open the admin console" message if refused.
@@ -332,30 +358,6 @@ export function AdminSignIn({
     });
   };
 
-  const submitTotp = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!SIX_DIGITS.test(code)) return setError("codeFormat");
-    void run(async () => {
-      const { error: verifyError } = await signIn.mfa.verifyTOTP({ code });
-      if (verifyError) return fail(verifyError);
-      if (signIn.status === "complete") return finishSignIn();
-      setError("generic");
-    });
-  };
-
-  const submitBackupCode = (e: React.FormEvent) => {
-    e.preventDefault();
-    const backupCode = normalizeBackupCode(code);
-    if (!backupCode) return setError("backupCodeFormat");
-    if (!BACKUP_CODE.test(backupCode)) return setError("wrongBackupCode");
-    void run(async () => {
-      const { error: verifyError } = await signIn.mfa.verifyBackupCode({ code: backupCode });
-      if (verifyError) return fail(verifyError, "wrongBackupCode");
-      if (signIn.status === "complete") return finishSignIn();
-      setError("generic");
-    });
-  };
-
   const resendEmailCode = () =>
     run(async () => {
       const { error: sendError } = await signIn.mfa.sendEmailCode();
@@ -437,65 +439,29 @@ export function AdminSignIn({
 
   const current = flow.indexOf(step);
   const title = t(`${screen}.title`);
+  // Only once Clerk has loaded and found no session: a live session whose
+  // short-lived token ran out (background tab) also arrives here, and Clerk then
+  // refreshes it and goes on to the page.
+  const showExpired = expired && clerk.loaded && !session && step === "signin" && !error;
+  const showPasswordChanged = passwordChanged && clerk.loaded && (step === "signin" || step === "setup") && !error;
 
   return (
-    <div className="grid w-full grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-16">
-      <section className="flex flex-col gap-4 lg:pt-6">
-        <p className="font-heading text-xs font-medium uppercase tracking-[.28em] text-mist">{t("kicker")}</p>
-        <h1 className="font-heading text-[2rem] font-bold leading-[1.02] tracking-[-0.03em] sm:text-6xl">
-          <span className="text-mist/80">{t("titleStart")}</span> {t("titleEnd")}
-          <span className="text-coral">.</span>
-        </h1>
-        <p className="hidden max-w-xl text-lg text-white md:block">{t("intro")}</p>
-        <ol aria-label={t("stepsLabel")} className="hidden max-w-xl border-t border-white/25 md:block">
-          {flow.map((id, index) => {
-            const done = index < current;
-            const now = index === current;
-            return (
-              <li
-                key={id}
-                aria-current={now ? "step" : undefined}
-                className={`flex items-center gap-4 border-b border-white/25 py-3 font-heading text-base ${now ? "font-semibold text-white" : done ? "font-medium text-white" : "font-medium text-mist"}`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`flex size-8 shrink-0 items-center justify-center rounded-full border-2 text-sm ${done ? "border-coral bg-coral text-night" : now ? "border-white" : "border-mist/60"}`}
-                >
-                  {done ? <CheckIcon /> : index + 1}
-                </span>
-                {t(`steps.${id}`)}
-              </li>
-            );
-          })}
-        </ol>
-        <p className="flex max-w-xl items-start gap-2.5 text-sm text-mist">
-          <ShieldIcon />
-          {t("rule")}
-        </p>
-      </section>
-
-      <section aria-labelledby="sign-in-title" className="flex flex-col gap-5 rounded-[20px] bg-surface p-6 text-ink shadow-[0_24px_60px_rgba(11,43,54,.35)] sm:p-8">
-        <p className="font-heading text-[11px] font-medium uppercase tracking-[.24em] text-muted">
-          {t("stepOf", { current: current + 1, total: flow.length })}
-        </p>
-        <div className="flex flex-col gap-2">
-          <h2 id="sign-in-title" ref={titleRef} tabIndex={-1} className="outline-none font-heading text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] text-balance sm:text-[2rem]">
-            {title}
-            <span className="text-coral">.</span>
-          </h2>
-          <p className="text-muted">{t(`${screen}.lead`)}</p>
-          {/* Part of the lead (small gap): keeps Continue on the first screen of mid-size phones. */}
-          {/* Only once Clerk has loaded and found no session: a live session whose
-              short-lived token ran out (background tab) also arrives here, and
-              Clerk then refreshes it and goes on to the page. */}
-          {expired && clerk.loaded && !session && step === "signin" && !error ? (
-            <p role="status" className="mt-1 flex items-start gap-1.5 text-[13px] font-semibold text-muted">
-              <InfoIcon />
-              {t("expired")}
-            </p>
-          ) : null}
-        </div>
-
+    <SignInFrame
+      ids={ids}
+      kicker={t("kicker")}
+      titleStart={t("titleStart")}
+      titleEnd={t("titleEnd")}
+      intro={t("intro")}
+      stepsLabel={t("stepsLabel")}
+      steps={flow.map((id) => ({ id, label: t(`steps.${id}`) }))}
+      current={current}
+      rule={t("rule")}
+      stepOf={t("stepOf", { current: current + 1, total: flow.length })}
+      title={title}
+      titleRef={titleRef}
+      lead={t(`${screen}.lead`)}
+      notice={showExpired ? <Notice>{t("expired")}</Notice> : showPasswordChanged ? <Notice>{t("passwordChanged")}</Notice> : null}
+    >
         {!clerk.loaded ? (
           <p className="text-muted" role="status">
             {t("loading")}
@@ -510,74 +476,48 @@ export function AdminSignIn({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 aria-invalid={error === "emailFormat" || error === "wrongCredentials"}
-                aria-describedby={error ? "sign-in-error" : undefined}
+                aria-describedby={error ? ids.error : undefined}
                 className={inputClass(error === "emailFormat" || error === "wrongCredentials")}
               />
             </Field>
-            <Field label={t("signin.password")}>
+            {/* "Forgot?" sits beside the label but after the field in the page, so the
+                keyboard goes from the password straight on, not through the link. */}
+            <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 [grid-template-areas:'label_link'_'field_field']">
+              <label htmlFor="admin-password" className="[grid-area:label] text-[13px] font-semibold">
+                {t("signin.password")}
+              </label>
               <input
+                id="admin-password"
                 type="password"
                 name="password"
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                aria-invalid={error === "passwordRequired" || error === "wrongCredentials"}
-                aria-describedby={error ? "sign-in-error" : undefined}
-                className={inputClass(error === "passwordRequired" || error === "wrongCredentials")}
+                aria-invalid={error === "passwordRequired" || error === "wrongCredentials" || error === "passwordLeaked"}
+                aria-describedby={error ? ids.error : undefined}
+                className={`[grid-area:field] ${inputClass(error === "passwordRequired" || error === "wrongCredentials" || error === "passwordLeaked")}`}
               />
-            </Field>
+              <Link href={recoverHref} className="[grid-area:link] -my-3 inline-flex min-h-11 items-center text-[13px] font-semibold text-night underline hover:text-coral-dark">
+                {t("signin.forgot")}
+              </Link>
+            </div>
             <Note>{t("signin.note")}</Note>
             <ErrorText error={error} detail={errorDetail} />
             <Submit busy={busy || leaving}>{t("signin.submit")}</Submit>
           </form>
-        ) : screen === "backupCode" ? (
-          <form onSubmit={submitBackupCode} noValidate className="flex flex-col gap-4">
-            <Field label={t("backupCode.label")}>
-              <input
-                name="backup-code"
-                autoComplete="one-time-code"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                maxLength={40}
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                aria-invalid={!!error}
-                aria-describedby={error ? "sign-in-error" : undefined}
-                className={`h-14 w-full min-w-0 rounded-xl border bg-field px-3.5 font-mono text-xl font-semibold tracking-[.06em] text-ink ${error ? "border-2 border-error" : "border-field-border"}`}
-              />
-            </Field>
-            <button type="button" onClick={() => switchCodeMode(false)} disabled={busy || leaving} className={linkButton}>
-              {t("backupCode.useTotp")}
-            </button>
-            <Note>{t("backupCode.note")}</Note>
-            <ErrorText error={error} detail={errorDetail} />
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Submit busy={busy || leaving} className="flex-1">
-                {t("backupCode.submit")}
-              </Submit>
-              <button type="button" onClick={startOver} disabled={busy || leaving} className={secondaryButton}>
-                {t("back")}
-              </button>
-            </div>
-          </form>
         ) : step === "totp" ? (
-          <form onSubmit={submitTotp} noValidate className="flex flex-col gap-4">
-            <CodeField label={t("totp.label")} value={code} onChange={setCode} invalid={!!error} />
-            <button type="button" onClick={() => switchCodeMode(true)} disabled={busy || leaving} className={linkButton}>
-              {t("totp.useBackup")}
-            </button>
-            <Note>{t("totp.note")}</Note>
-            <ErrorText error={error} detail={errorDetail} />
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Submit busy={busy || leaving} className="flex-1">
-                {t("totp.submit")}
-              </Submit>
-              <button type="button" onClick={startOver} disabled={busy || leaving} className={secondaryButton}>
-                {t("back")}
-              </button>
-            </div>
-          </form>
+          <SecondFactorForm
+            useBackup={useBackup}
+            onSwitchMode={switchCodeMode}
+            busy={busy || leaving}
+            error={error}
+            errorDetail={errorDetail}
+            setError={setError}
+            run={run}
+            fail={fail}
+            onComplete={finishSignIn}
+            onBack={startOver}
+          />
         ) : step === "email" ? (
           <form onSubmit={submitEmailCode} noValidate className="flex flex-col gap-4">
             <CodeField label={t("email.label", { email: email.trim() })} value={code} onChange={setCode} invalid={!!error} />
@@ -679,7 +619,7 @@ export function AdminSignIn({
                 checked={saved}
                 onChange={(e) => setSaved(e.target.checked)}
                 aria-invalid={error === "mustConfirm"}
-                aria-describedby={error ? "sign-in-error" : undefined}
+                aria-describedby={error ? ids.error : undefined}
                 className="size-5 shrink-0 accent-night"
               />
               {t("backup.confirm")}
@@ -688,117 +628,10 @@ export function AdminSignIn({
             <Submit busy={busy || leaving}>{t("backup.submit")}</Submit>
           </form>
         )}
-      </section>
-    </div>
+    </SignInFrame>
   );
 }
 
 function groupsOfFour(secret: string) {
   return secret.match(/.{1,4}/g) ?? [];
 }
-
-const inputClass = (invalid: boolean) =>
-  `h-12 rounded-xl border bg-field px-3.5 text-base text-ink ${invalid ? "border-2 border-error" : "border-field-border"}`;
-
-const secondaryButton =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-night bg-white px-4 font-heading text-[13px] font-semibold text-night hover:bg-field disabled:opacity-60";
-
-const linkButton =
-  "min-h-11 self-start text-left text-[13px] font-semibold text-night underline hover:text-coral-dark disabled:opacity-60";
-
-const smallButton =
-  "inline-flex min-h-11 items-center rounded-full border border-night bg-white px-3.5 font-heading text-xs font-semibold text-night hover:bg-field";
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
-      {label}
-      {children}
-    </label>
-  );
-}
-
-function CodeField({ label, value, onChange, invalid }: { label: string; value: string; onChange: (v: string) => void; invalid: boolean }) {
-  return (
-    <Field label={label}>
-      <input
-        name="code"
-        inputMode="numeric"
-        placeholder="••••••"
-        autoComplete="one-time-code"
-        maxLength={6}
-        value={value}
-        onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 6))}
-        aria-invalid={invalid}
-        aria-describedby={invalid ? "sign-in-error" : undefined}
-        className={`h-14 w-full min-w-0 rounded-xl border bg-field px-3.5 font-heading text-[26px] font-semibold tracking-[.4em] text-ink ${invalid ? "border-2 border-error" : "border-field-border"}`}
-      />
-    </Field>
-  );
-}
-
-function Note({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="flex items-start gap-2.5 rounded-xl bg-field px-3 py-2.5 text-sm text-muted">
-      <InfoIcon />
-      {children}
-    </p>
-  );
-}
-
-function ErrorText({ error, detail }: { error: SignInErrorKey | null; detail: SignInError }) {
-  const t = useTranslations("AdminLogin.errors");
-  const format = useFormatter();
-  // Only shown after a failed attempt in the browser, so the browser's own time
-  // zone is safe here (no server-rendered copy to disagree with).
-  const lockedUntil = detail.key === "locked" && detail.lockedUntil ? new Date(detail.lockedUntil) : null;
-  const time = lockedUntil
-    ? format.dateTime(lockedUntil, {
-        hour: "numeric",
-        minute: "2-digit",
-        // A lockout that ends on another day says which day.
-        ...(lockedUntil.toDateString() === new Date().toDateString() ? {} : { weekday: "short", month: "short", day: "numeric" }),
-        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      })
-    : "";
-  const seconds = detail.key === "rateLimited" ? (detail.waitSeconds ?? 0) : 0;
-  return (
-    <p id="sign-in-error" role="alert" className="empty:hidden flex items-start gap-1.5 text-[13px] font-semibold text-error">
-      {error ? (
-        <>
-          <AlertIcon />
-          {t(error, { time, seconds })}
-        </>
-      ) : null}
-    </p>
-  );
-}
-
-function Submit({ busy, children, className = "" }: { busy: boolean; children: React.ReactNode; className?: string }) {
-  return (
-    <button
-      type="submit"
-      disabled={busy}
-      aria-busy={busy}
-      className={`h-[52px] min-w-40 shrink-0 rounded-full bg-coral px-6 font-heading text-[15px] font-semibold text-night hover:brightness-95 disabled:opacity-60 ${className}`}
-    >
-      {children}
-    </button>
-  );
-}
-
-// One stroke icon set (CLAUDE.md): 24px grid, currentColor, decorative.
-function Icon({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`mt-px shrink-0 ${className}`}>
-      {children}
-    </svg>
-  );
-}
-const CheckIcon = () => <Icon className="mt-0 size-4"><path d="M5 12.5l4.5 4.5L19 7.5" /></Icon>;
-const ShieldIcon = () => <Icon><path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z" /><path d="M9 12l2 2 4-4" /></Icon>;
-const InfoIcon = () => <Icon className="text-night"><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5v.01" /></Icon>;
-const AlertIcon = () => <Icon><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></Icon>;
-const PhoneIcon = () => <Icon className="text-night"><rect x="7" y="2.5" width="10" height="19" rx="2" /><path d="M11 18.5h2" /></Icon>;
-const CopyIcon = () => <Icon className="mt-0 size-4"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></Icon>;
-const DownloadIcon = () => <Icon className="mt-0 size-4"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></Icon>;

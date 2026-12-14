@@ -66,7 +66,7 @@ async function main() {
   }
   console.log(`Clerk instance: ${instance}. Database: ${new URL(supabaseUrl).host}.`);
 
-  const password = await promptHidden("Admin password (12+ characters, not shown): ");
+  const password = await promptHidden("Admin password (15+ characters, not shown): ");
   const again = await promptHidden("Type it again: ");
   if (password !== again) throw new BootstrapError("The two passwords don't match. Nothing was changed.");
 

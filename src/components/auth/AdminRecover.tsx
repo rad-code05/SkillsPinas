@@ -1,0 +1,376 @@
+"use client";
+
+import { useClerk, useSession, useSignIn } from "@clerk/nextjs";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, getPathname } from "@/i18n/navigation";
+import { PASSWORD_MIN_LENGTH, passwordLongEnough, passwordTooLong } from "@/lib/password-policy";
+import { afterPassword } from "./after-password";
+import { SecondFactorForm } from "./SecondFactorForm";
+import { EMAIL, SIX_DIGITS, errorOnStep, signInError, type SignInError, type SignInErrorKey } from "./sign-in-errors";
+import { afterSecondFactorEnded, recoverStart } from "./recover-start";
+import { CheckIcon, CodeField, ErrorText, Field, Note, SignInFrame, Submit, inputClass, useSignInIds } from "./sign-in-ui";
+
+// Admin password reset, as drawn on the canvas (Recover, admin variant, "Forgot
+// password"): work email → emailed code → new password (signs out every other
+// device) → 2-step code (authenticator, or a backup code instead) → back in.
+// A new password alone never opens the console: Clerk still asks for the second
+// factor, and the code step is the sign-in's own (SecondFactorForm).
+//
+// Never reveals which emails have an admin account: an unknown email moves on to
+// the code step like a real one ("If … has an admin account, we sent it a code"),
+// and every code is then "wrong or expired". Clerk's "Strict" user enumeration
+// protection keeps its own answers just as quiet.
+
+const FLOW = ["find", "resetCode", "newPassword", "totp", "done"] as const;
+type Step = (typeof FLOW)[number];
+
+export function AdminRecover({
+  back,
+  returnPath,
+  afterSignIn,
+}: {
+  /** The admin page to return to afterwards (checked on the server), or null. */
+  back: string | null;
+  /** Where "Go to the admin console" leads: `back`, or the console. */
+  returnPath: string;
+  /** Server action: remember this browser had a session (for "Please sign in again"). */
+  afterSignIn: () => Promise<void>;
+}) {
+  const t = useTranslations("AdminRecover");
+  const locale = useLocale();
+  const router = useRouter();
+  const clerk = useClerk();
+  const { signIn } = useSignIn();
+  const { session } = useSession();
+
+  const [step, setStep] = useState<Step>("find");
+  const [useBackup, setUseBackup] = useState(false);
+  const [error, setError] = useState<SignInErrorKey | null>(null);
+  const [errorDetail, setErrorDetail] = useState<SignInError>({ key: "generic" });
+  const [busy, setBusy] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [resent, setResent] = useState(false);
+  // No reset attempt behind the code step (Clerk refused the email): the screens
+  // carry on the same, and every code is "wrong or expired".
+  const [noAttempt, setNoAttempt] = useState(false);
+  const [consoleUrl, setConsoleUrl] = useState<string | null>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const ids = useSignInIds();
+
+  const query: Record<string, string> = back ? { next: back } : {};
+  const loginHref = { pathname: "/admin/login" as const, query };
+
+  // The new password is saved but the sign-in can't finish here (first sign-in not
+  // finished: Clerk's emailed code or the authenticator setup): the login does
+  // that, and says the new password is saved.
+  function finishOnLogin() {
+    setLeaving(true);
+    router.push(getPathname({ href: { pathname: "/admin/login", query: { ...query, reason: "password-changed" } }, locale }));
+  }
+
+  // Arriving signed in (e.g. the back button after finishing): nothing to reset.
+  // Checked once, when Clerk first loads: finishing the reset signs in on this page.
+  const arrivalChecked = useRef(false);
+  useEffect(() => {
+    if (!clerk.loaded || arrivalChecked.current) return;
+    arrivalChecked.current = true;
+    if (!session) return;
+    // A session still setting up 2-step: the login shows that step.
+    router.replace(session.currentTask ? getPathname({ href: loginHref, locale }) : returnPath);
+    // router, locale and the paths are stable for this page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clerk.loaded, session]);
+
+  // With Cache Components, Next keeps a page it navigates away from alive but hidden
+  // (React <Activity>), state included: start fresh when the admin comes back.
+  useLayoutEffect(
+    () => () => {
+      arrivalChecked.current = false;
+      setStep("find");
+      setUseBackup(false);
+      setError(null);
+      setBusy(false);
+      setLeaving(false);
+      setEmail("");
+      setCode("");
+      setPassword("");
+      setResent(false);
+      setNoAttempt(false);
+      setConsoleUrl(null);
+    },
+    [],
+  );
+
+  // A new step (or code mode): focus its title so screen readers announce it. Not
+  // on the first render.
+  const screen = step === "totp" && useBackup ? "backupCode" : step;
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    titleRef.current?.focus();
+  }, [screen]);
+
+  function moveTo(next: Step) {
+    setError(null);
+    setCode("");
+    setUseBackup(false);
+    setStep(next);
+  }
+
+  function switchCodeMode(backup: boolean) {
+    setError(null);
+    setUseBackup(backup);
+  }
+
+  /** Shows the message for a Clerk error on this step; a dead attempt starts over. */
+  async function fail(err: unknown, wrongCodeAs?: SignInErrorKey) {
+    const found = signInError(err);
+    const { key, restart } = errorOnStep(found.key, step === "done" ? "totp" : step);
+    if (restart && step === "totp") {
+      await signIn.reset();
+      // The new password is already saved: sign in with it on the login, unless the
+      // account is locked (say so here, with the time it ends).
+      if (afterSecondFactorEnded(key) === "login") return finishOnLogin();
+      setErrorDetail(found);
+      return setError(key);
+    }
+    if (restart) {
+      await signIn.reset();
+      setResent(false);
+      setNoAttempt(false);
+      moveTo("find");
+    }
+    setErrorDetail(found);
+    setError(key === "wrongCode" && wrongCodeAs ? wrongCodeAs : key);
+  }
+
+  async function run(action: () => Promise<void>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await action();
+    } catch (err) {
+      await fail(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const submitEmail = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!EMAIL.test(email.trim())) return setError("emailFormat");
+    void run(async () => {
+      const { error: createError } = await signIn.create({ identifier: email.trim() });
+      const sendError = createError ? null : (await signIn.resetPasswordEmailCode.sendCode()).error;
+      const start = recoverStart(createError ?? sendError);
+      if (start.kind === "stop") {
+        setErrorDetail(start.error);
+        return setError(start.error.key);
+      }
+      setNoAttempt(start.kind === "noAttempt");
+      setResent(false);
+      moveTo("resetCode");
+    });
+  };
+
+  const submitCode = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!SIX_DIGITS.test(code)) return setError("codeFormat");
+    if (noAttempt) return setError("wrongCode");
+    void run(async () => {
+      const { error: verifyError } = await signIn.resetPasswordEmailCode.verifyCode({ code });
+      if (verifyError) return fail(verifyError);
+      if (signIn.status === "needs_new_password") return moveTo("newPassword");
+      setError("generic");
+    });
+  };
+
+  const resendCode = () =>
+    run(async () => {
+      if (!noAttempt) {
+        const { error: sendError } = await signIn.resetPasswordEmailCode.sendCode();
+        if (sendError) return fail(sendError);
+      }
+      setResent(true);
+    });
+
+  const submitPassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!passwordLongEnough(password)) return setError("passwordTooShort");
+    if (passwordTooLong(password)) return setError("passwordTooLong");
+    void run(async () => {
+      // Signs out every other session of this account (other devices, other admins' browsers).
+      const { error: submitError } = await signIn.resetPasswordEmailCode.submitPassword({ password, signOutOfOtherSessions: true });
+      if (submitError) return fail(submitError);
+      setPassword("");
+      switch (afterPassword(signIn.status, signIn.supportedSecondFactors)) {
+        case "totp":
+          return moveTo("totp");
+        case "finish":
+          return finishSignIn();
+        case "email":
+          // Clerk asks to confirm this device first (no 2-step yet): the login does it.
+          await signIn.reset();
+          return finishOnLogin();
+        case "notAllowed":
+          // Not an admin account (no authenticator): leave no attempt behind.
+          await signIn.reset();
+          moveTo("find");
+          return setError("notAllowed");
+        case "generic":
+          return setError("generic");
+      }
+    });
+  };
+
+  async function finishSignIn() {
+    const { error: finalizeError } = await signIn.finalize({
+      navigate: ({ session: finished, decorateUrl }) => {
+        // 2-step not set up yet (first sign-in not finished): the login sets it up.
+        if (finished?.currentTask) return finishOnLogin();
+        setConsoleUrl(decorateUrl(returnPath));
+        // A failure only loses the "Please sign in again" message later.
+        void afterSignIn().catch(() => undefined);
+        moveTo("done");
+      },
+    });
+    if (finalizeError) await fail(finalizeError);
+  }
+
+  function goToConsole() {
+    const url = consoleUrl ?? returnPath;
+    setLeaving(true);
+    if (url.startsWith("http")) window.location.href = url;
+    else router.push(url);
+  }
+
+  const current = FLOW.indexOf(step);
+  const title = t(`${screen}.title`);
+  const lead =
+    screen === "resetCode" ? t("resetCode.lead", { email: email.trim() }) : screen === "newPassword" ? t("newPassword.lead", { min: PASSWORD_MIN_LENGTH }) : t(`${screen}.lead`);
+  const tLogin = useTranslations("AdminLogin");
+
+  return (
+    <SignInFrame
+      ids={ids}
+      kicker={t("kicker")}
+      titleStart={t("titleStart")}
+      titleEnd={t("titleEnd")}
+      intro={t("intro")}
+      stepsLabel={t("stepsLabel")}
+      steps={FLOW.map((id) => ({ id, label: t(`steps.${id}`) }))}
+      current={current}
+      rule={t("rule")}
+      stepOf={tLogin("stepOf", { current: current + 1, total: FLOW.length })}
+      title={title}
+      titleRef={titleRef}
+      lead={lead}
+    >
+      {!clerk.loaded ? (
+        <p className="text-muted" role="status">
+          {tLogin("loading")}
+        </p>
+      ) : step === "find" ? (
+        <form onSubmit={submitEmail} noValidate className="flex flex-col gap-4">
+          <Field label={t("find.email")}>
+            <input
+              type="email"
+              name="email"
+              autoComplete="username"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              aria-invalid={error === "emailFormat"}
+              aria-describedby={error ? ids.error : undefined}
+              className={inputClass(error === "emailFormat")}
+            />
+          </Field>
+          <ErrorText error={error} detail={errorDetail} />
+          <Submit busy={busy || leaving}>{t("find.submit")}</Submit>
+          <BackToLogin href={loginHref} label={t("backToLogin")} />
+        </form>
+      ) : step === "resetCode" ? (
+        <form onSubmit={submitCode} noValidate className="flex flex-col gap-4">
+          <CodeField label={t("resetCode.label")} value={code} onChange={setCode} invalid={!!error} />
+          <p className="text-sm text-muted">
+            <button type="button" onClick={resendCode} disabled={busy} className="min-h-11 font-semibold text-night underline hover:text-coral-dark">
+              {resent ? t("resetCode.resent") : t("resetCode.resend")}
+            </button>
+          </p>
+          <ErrorText error={error} detail={errorDetail} />
+          <Submit busy={busy || leaving}>{t("resetCode.submit")}</Submit>
+          <BackToLogin href={loginHref} label={t("backToLogin")} />
+        </form>
+      ) : step === "newPassword" ? (
+        <form onSubmit={submitPassword} noValidate className="flex flex-col gap-4">
+          {/* A hidden username field lets password managers save the new password for the right account. */}
+          <input type="email" name="email" autoComplete="username" value={email.trim()} readOnly hidden />
+          <Field label={t("newPassword.label", { min: PASSWORD_MIN_LENGTH })}>
+            <input
+              type="password"
+              name="new-password"
+              autoComplete="new-password"
+              minLength={PASSWORD_MIN_LENGTH}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={!!error}
+              aria-describedby={error ? ids.error : undefined}
+              className={inputClass(!!error)}
+            />
+          </Field>
+          <Note>{t("newPassword.note")}</Note>
+          <ErrorText error={error} detail={errorDetail} />
+          <Submit busy={busy || leaving}>{t("newPassword.submit")}</Submit>
+          <BackToLogin href={loginHref} label={t("backToLogin")} />
+        </form>
+      ) : step === "totp" ? (
+        <SecondFactorForm
+          useBackup={useBackup}
+          onSwitchMode={switchCodeMode}
+          busy={busy || leaving}
+          error={error}
+          errorDetail={errorDetail}
+          setError={setError}
+          run={run}
+          fail={fail}
+          onComplete={finishSignIn}
+        />
+      ) : null}
+      {clerk.loaded && step === "totp" ? <BackToLogin href={loginHref} label={t("backToLogin")} /> : null}
+      {clerk.loaded && step === "done" ? (
+        <div className="flex flex-col gap-4">
+          <p className="inline-flex items-center gap-2 self-start rounded-full bg-night px-3.5 py-2 font-heading text-[13px] font-semibold text-white">
+            <CheckIcon />
+            {t("done.chip")}
+          </p>
+          <button
+            type="button"
+            onClick={goToConsole}
+            disabled={leaving}
+            aria-busy={leaving}
+            className="h-[52px] rounded-full bg-coral px-6 font-heading text-[15px] font-semibold text-night hover:brightness-95 disabled:opacity-60"
+          >
+            {t("done.go")}
+          </button>
+        </div>
+      ) : null}
+    </SignInFrame>
+  );
+}
+
+function BackToLogin({ href, label }: { href: { pathname: "/admin/login"; query: Record<string, string> }; label: string }) {
+  return (
+    <p className="text-sm">
+      <Link href={href} className="inline-flex min-h-11 items-center font-semibold text-night underline hover:text-coral-dark">
+        {label}
+      </Link>
+    </p>
+  );
+}

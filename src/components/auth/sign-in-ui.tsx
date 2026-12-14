@@ -1,0 +1,232 @@
+"use client";
+
+import { useFormatter, useTranslations } from "next-intl";
+import { createContext, useContext, useId, type Ref } from "react";
+import { PASSWORD_MAX_BYTES, PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
+import type { SignInError, SignInErrorKey } from "./sign-in-errors";
+
+// Building blocks shared by the admin sign-in and the admin password reset
+// (canvas: Join admin variant, Recover admin variant): the two-column frame, form
+// fields, the error line, buttons and the one stroke icon set.
+
+/** Element ids of one sign-in card. Made per page with useId(): Next keeps a page it
+ * leaves alive but hidden, so fixed ids would appear twice (login and reset) and
+ * aria-labelledby / aria-describedby could point at the hidden page. */
+export type SignInIds = { title: string; error: string };
+
+export function useSignInIds(): SignInIds {
+  const title = useId();
+  const error = useId();
+  return { title, error };
+}
+
+export const SignInIdsContext = createContext<SignInIds>({ title: "sign-in-title", error: "sign-in-error" });
+
+/**
+ * The hero on the left (kicker, title, intro, numbered steps, rule) and the white
+ * card on the right (step x of y, title, lead, then the step's form).
+ */
+export function SignInFrame({
+  kicker,
+  titleStart,
+  titleEnd,
+  intro,
+  stepsLabel,
+  steps,
+  current,
+  rule,
+  stepOf,
+  title,
+  titleRef,
+  lead,
+  notice,
+  ids,
+  children,
+}: {
+  ids: SignInIds;
+  kicker: string;
+  titleStart: string;
+  titleEnd: string;
+  intro: string;
+  stepsLabel: string;
+  /** Step names in order; `current` is the index of the one on screen. */
+  steps: { id: string; label: string }[];
+  current: number;
+  rule: string;
+  stepOf: string;
+  title: string;
+  titleRef: Ref<HTMLHeadingElement>;
+  lead: string;
+  /** A status line under the lead (e.g. "Please sign in again"). */
+  notice?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="grid w-full grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-16">
+      <section className="flex flex-col gap-4 lg:pt-6">
+        <p className="font-heading text-xs font-medium uppercase tracking-[.28em] text-mist">{kicker}</p>
+        <h1 className="font-heading text-[2rem] font-bold leading-[1.02] tracking-[-0.03em] sm:text-6xl">
+          <span className="text-mist/80">{titleStart}</span> {titleEnd}
+          <span className="text-coral">.</span>
+        </h1>
+        <p className="hidden max-w-xl text-lg text-white md:block">{intro}</p>
+        <ol aria-label={stepsLabel} className="hidden max-w-xl border-t border-white/25 md:block">
+          {steps.map(({ id, label }, index) => {
+            const done = index < current;
+            const now = index === current;
+            return (
+              <li
+                key={id}
+                aria-current={now ? "step" : undefined}
+                className={`flex items-center gap-4 border-b border-white/25 py-3 font-heading text-base ${now ? "font-semibold text-white" : done ? "font-medium text-white" : "font-medium text-mist"}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`flex size-8 shrink-0 items-center justify-center rounded-full border-2 text-sm ${done ? "border-coral bg-coral text-night" : now ? "border-white" : "border-mist/60"}`}
+                >
+                  {done ? <CheckIcon /> : index + 1}
+                </span>
+                {label}
+              </li>
+            );
+          })}
+        </ol>
+        <p className="flex max-w-xl items-start gap-2.5 text-sm text-mist">
+          <ShieldIcon />
+          {rule}
+        </p>
+      </section>
+
+      <section aria-labelledby={ids.title} className="flex flex-col gap-5 rounded-[20px] bg-surface p-6 text-ink shadow-[0_24px_60px_rgba(11,43,54,.35)] sm:p-8">
+        <p className="font-heading text-[11px] font-medium uppercase tracking-[.24em] text-muted">{stepOf}</p>
+        <div className="flex flex-col gap-2">
+          <h2 id={ids.title} ref={titleRef} tabIndex={-1} className="outline-none font-heading text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] text-balance sm:text-[2rem]">
+            {title}
+            <span className="text-coral">.</span>
+          </h2>
+          <p className="text-muted">{lead}</p>
+          {notice}
+        </div>
+        <SignInIdsContext value={ids}>{children}</SignInIdsContext>
+      </section>
+    </div>
+  );
+}
+
+/** Status line under a step's lead (part of the lead: small gap, no box). */
+export function Notice({ children }: { children: React.ReactNode }) {
+  return (
+    <p role="status" className="mt-1 flex items-start gap-1.5 text-[13px] font-semibold text-muted">
+      <InfoIcon />
+      {children}
+    </p>
+  );
+}
+
+export const inputClass = (invalid: boolean) =>
+  `h-12 rounded-xl border bg-field px-3.5 text-base text-ink ${invalid ? "border-2 border-error" : "border-field-border"}`;
+
+export const secondaryButton =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-night bg-white px-4 font-heading text-[13px] font-semibold text-night hover:bg-field disabled:opacity-60";
+
+export const linkButton =
+  "min-h-11 self-start text-left text-[13px] font-semibold text-night underline hover:text-coral-dark disabled:opacity-60";
+
+export const smallButton =
+  "inline-flex min-h-11 items-center rounded-full border border-night bg-white px-3.5 font-heading text-xs font-semibold text-night hover:bg-field";
+
+export function Field({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
+      {label}
+      {children}
+    </label>
+  );
+}
+
+export function CodeField({ label, value, onChange, invalid }: { label: string; value: string; onChange: (v: string) => void; invalid: boolean }) {
+  const ids = useContext(SignInIdsContext);
+  return (
+    <Field label={label}>
+      <input
+        name="code"
+        inputMode="numeric"
+        placeholder="••••••"
+        autoComplete="one-time-code"
+        maxLength={6}
+        value={value}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 6))}
+        aria-invalid={invalid}
+        aria-describedby={invalid ? ids.error : undefined}
+        className={`h-14 w-full min-w-0 rounded-xl border bg-field px-3.5 font-heading text-[26px] font-semibold tracking-[.4em] text-ink ${invalid ? "border-2 border-error" : "border-field-border"}`}
+      />
+    </Field>
+  );
+}
+
+export function Note({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="flex items-start gap-2.5 rounded-xl bg-field px-3 py-2.5 text-sm text-muted">
+      <InfoIcon />
+      {children}
+    </p>
+  );
+}
+
+export function ErrorText({ error, detail }: { error: SignInErrorKey | null; detail: SignInError }) {
+  const t = useTranslations("AdminLogin.errors");
+  const ids = useContext(SignInIdsContext);
+  const format = useFormatter();
+  // Only shown after a failed attempt in the browser, so the browser's own time
+  // zone is safe here (no server-rendered copy to disagree with).
+  const lockedUntil = detail.key === "locked" && detail.lockedUntil ? new Date(detail.lockedUntil) : null;
+  const time = lockedUntil
+    ? format.dateTime(lockedUntil, {
+        hour: "numeric",
+        minute: "2-digit",
+        // A lockout that ends on another day says which day.
+        ...(lockedUntil.toDateString() === new Date().toDateString() ? {} : { weekday: "short", month: "short", day: "numeric" }),
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      })
+    : "";
+  const seconds = detail.key === "rateLimited" ? (detail.waitSeconds ?? 0) : 0;
+  return (
+    <p id={ids.error} role="alert" className="empty:hidden flex items-start gap-1.5 text-[13px] font-semibold text-error">
+      {error ? (
+        <>
+          <AlertIcon />
+          {t(error, { time, seconds, min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_BYTES })}
+        </>
+      ) : null}
+    </p>
+  );
+}
+
+export function Submit({ busy, children, className = "" }: { busy: boolean; children: React.ReactNode; className?: string }) {
+  return (
+    <button
+      type="submit"
+      disabled={busy}
+      aria-busy={busy}
+      className={`h-[52px] min-w-40 shrink-0 rounded-full bg-coral px-6 font-heading text-[15px] font-semibold text-night hover:brightness-95 disabled:opacity-60 ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+// One stroke icon set (CLAUDE.md): 24px grid, currentColor, decorative.
+function Icon({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`mt-px shrink-0 ${className}`}>
+      {children}
+    </svg>
+  );
+}
+export const CheckIcon = () => <Icon className="mt-0 size-4"><path d="M5 12.5l4.5 4.5L19 7.5" /></Icon>;
+export const ShieldIcon = () => <Icon><path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z" /><path d="M9 12l2 2 4-4" /></Icon>;
+export const InfoIcon = () => <Icon className="text-night"><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5v.01" /></Icon>;
+export const AlertIcon = () => <Icon><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></Icon>;
+export const PhoneIcon = () => <Icon className="text-night"><rect x="7" y="2.5" width="10" height="19" rx="2" /><path d="M11 18.5h2" /></Icon>;
+export const CopyIcon = () => <Icon className="mt-0 size-4"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></Icon>;
+export const DownloadIcon = () => <Icon className="mt-0 size-4"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></Icon>;
