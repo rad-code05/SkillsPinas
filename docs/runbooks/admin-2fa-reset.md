@@ -6,7 +6,7 @@
 
 If A still has a backup code, they don't need this: they log in with email and password, choose "Use a backup code instead", and then ask for this reset so they can set up a new authenticator.
 
-> Status: the Clerk dashboard clicks in steps 3 and 4 still need one check against the live dashboard (marked **To confirm**). The rest was tested end to end with a throwaway `+clerk_test` admin (slice 1.5.1).
+> Tested on 2026-12-14 (slice 1.5.1) with a throwaway `+clerk_test` admin in the Clerk dashboard: after steps 3 and 4, Clerk reported no authenticator, no backup codes, 2-step off and no active session; the sign-in in step 5 is covered by the e2e tests. Steps 3 and 4 name the result to check rather than menu labels, which Clerk may rename.
 
 ## 1. Check it's really A (video call)
 
@@ -25,16 +25,16 @@ If A still has a backup code, they don't need this: they log in with email and p
 
 On A's page, section **Two step verifications** (it lists "Authenticator app" and "Backup codes"):
 
-1. Remove **Authenticator app**. **To confirm:** the exact menu (on the row's hover or "⋯" menu).
-2. Clerk normally removes the backup codes too when no other 2-step method is left. If **Backup codes** is still listed, remove it as well.
+1. Open the **Authenticator app** row's menu and remove it.
+2. Clerk also removes the backup codes when no other 2-step method is left. If **Backup codes** is still listed, remove it the same way.
 3. The section must now show **None**.
 
 ## 4. Sign A out everywhere
 
 Section **Devices** lists every browser where A is signed in.
 
-1. Sign out each one. **To confirm:** the exact menu on a device row.
-2. The section must show no **Active** device.
+1. Open each device row's menu and sign it out (end its session).
+2. The section must now show **None** (no **Active** device).
 
 (Removing the authenticator already blocks the console: the next page A opens ends that session. Signing out closes it at once, including on a lost phone.)
 
