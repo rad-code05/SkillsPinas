@@ -1,28 +1,42 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { AdminLostAuthenticator } from "@/components/auth/AdminLostAuthenticator";
 import { AdminRecover } from "@/components/auth/AdminRecover";
+import { RECOVER_TAB_PARAM, RecoverTabs, recoverTabFrom } from "@/components/auth/RecoverTabs";
 import { SkyShell } from "@/components/SkyShell";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { RETURN_PARAM, safeReturnPath } from "@/server/auth/return-path";
 import { afterAdminSignIn } from "../login/actions";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ searchParams }: PageProps<"/[locale]/admin/recover">): Promise<Metadata> {
   const t = await getTranslations("AdminRecover");
-  return { title: t("metaTitle") };
+  const tab = recoverTabFrom((await searchParams)[RECOVER_TAB_PARAM]);
+  return { title: tab === "authenticator" ? t("lost.metaTitle") : t("metaTitle") };
 }
 
-// Admin password reset ("Forgot?" on the admin login). Open to signed-out visitors
-// (the proxy lets it through); finishing it signs the admin in.
+// Admin recovery: "Forgot password" (the reset, from "Forgot?" on the admin login)
+// and "Lost my authenticator" (guidance, `?tab=authenticator`, from the login's
+// 2-step step). Open to signed-out visitors (the proxy lets it through); finishing
+// the reset signs the admin in.
 export default async function AdminRecoverPage({ searchParams }: PageProps<"/[locale]/admin/recover">) {
-  const { [RETURN_PARAM]: next } = await searchParams;
+  const { [RETURN_PARAM]: next, [RECOVER_TAB_PARAM]: tabParam } = await searchParams;
   const locale = (await getLocale()) as Locale;
+  const tab = recoverTabFrom(tabParam);
   // The page the admin first asked for, checked here (no open redirect); else the console.
   const back = safeReturnPath(next, locale);
   const returnPath = back ?? getPathname({ href: "/admin", locale });
+  const backQuery: Record<string, string> = back ? { [RETURN_PARAM]: back } : {};
+  const tabs = <RecoverTabs current={tab} query={backQuery} />;
   return (
-    <SkyShell languageHref={{ pathname: "/admin/recover", query: back ? { [RETURN_PARAM]: back } : {} }}>
-      <AdminRecover back={back} returnPath={returnPath} afterSignIn={afterAdminSignIn} />
+    <SkyShell
+      languageHref={{ pathname: "/admin/recover", query: tab === "authenticator" ? { ...backQuery, [RECOVER_TAB_PARAM]: tab } : backQuery }}
+    >
+      {tab === "authenticator" ? (
+        <AdminLostAuthenticator tabs={tabs} loginQuery={backQuery} />
+      ) : (
+        <AdminRecover back={back} returnPath={returnPath} afterSignIn={afterAdminSignIn} tabs={tabs} />
+      )}
     </SkyShell>
   );
 }

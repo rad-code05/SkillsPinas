@@ -2,6 +2,7 @@
 
 import { useSignIn } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { useContext, useState } from "react";
 import { BACKUP_CODE, SIX_DIGITS, normalizeBackupCode, type SignInError, type SignInErrorKey } from "./sign-in-errors";
 import { CodeField, ErrorText, Field, Note, SignInIdsContext, Submit, linkButton, secondaryButton } from "./sign-in-ui";
@@ -24,6 +25,7 @@ export function SecondFactorForm({
   fail,
   onComplete,
   onBack,
+  lostHref,
 }: {
   useBackup: boolean;
   onSwitchMode: (backup: boolean) => void;
@@ -39,6 +41,8 @@ export function SecondFactorForm({
   onComplete: () => Promise<void>;
   /** A Back button (the sign-in starts over); none on the reset (the password is already changed). */
   onBack?: () => void;
+  /** "Lost your authenticator?" links here (the login); plain text on the reset, which is that page. */
+  lostHref?: { pathname: "/admin/recover"; query: Record<string, string> };
 }) {
   const t = useTranslations("AdminLogin");
   const ids = useContext(SignInIdsContext);
@@ -116,7 +120,20 @@ export function SecondFactorForm({
       <button type="button" onClick={() => onSwitchMode(true)} disabled={busy} className={linkButton}>
         {t("totp.useBackup")}
       </button>
-      <Note>{t("totp.note")}</Note>
+      <Note>
+        <span>
+          {t.rich("totp.note", {
+            lost: (chunks) =>
+              lostHref ? (
+                <Link href={lostHref} className="font-semibold text-night underline hover:text-coral-dark">
+                  {chunks}
+                </Link>
+              ) : (
+                chunks
+              ),
+          })}
+        </span>
+      </Note>
       <ErrorText error={error} detail={errorDetail} />
       <div className="flex flex-wrap items-center gap-2.5">
         <Submit busy={busy} className="flex-1">

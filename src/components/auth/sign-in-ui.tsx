@@ -40,6 +40,7 @@ export function SignInFrame({
   titleRef,
   lead,
   notice,
+  tabs,
   ids,
   children,
 }: {
@@ -59,8 +60,12 @@ export function SignInFrame({
   lead: string;
   /** A status line under the lead (e.g. "Please sign in again"). */
   notice?: React.ReactNode;
+  /** Tabs at the top of the card (the recovery page's two ways back in). */
+  tabs?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  // A title ends with a coral full stop, or its own question mark in coral.
+  const question = title.endsWith("?");
   return (
     <div className="grid w-full grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-16">
       <section className="flex flex-col gap-4 lg:pt-6">
@@ -98,11 +103,12 @@ export function SignInFrame({
       </section>
 
       <section aria-labelledby={ids.title} className="flex flex-col gap-5 rounded-[20px] bg-surface p-6 text-ink shadow-[0_24px_60px_rgba(11,43,54,.35)] sm:p-8">
+        {tabs}
         <p className="font-heading text-[11px] font-medium uppercase tracking-[.24em] text-muted">{stepOf}</p>
         <div className="flex flex-col gap-2">
           <h2 id={ids.title} ref={titleRef} tabIndex={-1} className="outline-none font-heading text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] text-balance sm:text-[2rem]">
-            {title}
-            <span className="text-coral">.</span>
+            {question ? title.slice(0, -1) : title}
+            <span className="text-coral">{question ? "?" : "."}</span>
           </h2>
           <p className="text-muted">{lead}</p>
           {notice}
@@ -224,6 +230,7 @@ function Icon({ children, className = "" }: { children: React.ReactNode; classNa
   );
 }
 export const CheckIcon = () => <Icon className="mt-0 size-4"><path d="M5 12.5l4.5 4.5L19 7.5" /></Icon>;
+export const ClockIcon = () => <Icon className="mt-0 size-4"><circle cx="12" cy="12" r="9" /><path d="M12 7.5V12l3 2" /></Icon>;
 export const ShieldIcon = () => <Icon><path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z" /><path d="M9 12l2 2 4-4" /></Icon>;
 export const InfoIcon = () => <Icon className="text-night"><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5v.01" /></Icon>;
 export const AlertIcon = () => <Icon><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></Icon>;

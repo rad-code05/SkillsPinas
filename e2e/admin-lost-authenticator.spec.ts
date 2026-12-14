@@ -1,0 +1,179 @@
+import { readFileSync } from "node:fs";
+import { setupClerkTestingToken } from "@clerk/testing/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { createTestAdmin, deleteTestAccount, removeTestAuthenticator, type TestAccount } from "./helpers/accounts";
+import { authenticatorCode, backupCodeItems, completeFirstSignIn, EMAIL_TEST_CODE, expectStepFits, formAlert, nextAuthenticatorCode, readAuthenticatorKey } from "./helpers/admin-sign-in";
+
+// Story 1.5 (#14), slice 1.5.1: "Lost my authenticator" on the admin recovery page
+// (guidance only: no Clerk call), the link to it from the login's 2-step step, and
+// what happens after another admin removes an admin's authenticator
+// (docs/runbooks/admin-2fa-reset.md).
+
+type Messages = {
+  AdminLogin: { totp: { useBackup: string }; errors: { chooseWay: string; notAllowed: string } };
+  AdminRecover: {
+    tabs: { password: string; authenticator: string };
+    lost: {
+      how: { title: string; lead: string; backup: { label: string }; admin: { label: string }; submit: string };
+      backup: { title: string; lead: string };
+      admin: { title: string; lead: string; chip: string };
+      go: string;
+      again: string;
+    };
+  };
+};
+const messages = (locale: string) => JSON.parse(readFileSync(`messages/${locale}.json`, "utf8")) as Messages;
+// The page adds a coral full stop to a title that has no punctuation of its own.
+const heading = (page: Page, title: string) => page.getByRole("heading", { name: /[?.!]$/.test(title) ? title : `${title}.`, exact: true });
+
+for (const locale of ["en", "tl", "ceb"]) {
+  test(`lost authenticator: both ways back in, in ${locale} (slice 1.5.1)`, async ({ page }) => {
+    const m = messages(locale);
+    const lost = m.AdminRecover.lost;
+    await page.goto(`/${locale}/admin/recover?tab=authenticator`);
+
+    // The second tab is the current one; the first leads to the password reset.
+    const tabs = page.getByRole("navigation").filter({ has: page.getByRole("link", { name: m.AdminRecover.tabs.password }) });
+    await expect(tabs.getByRole("link", { name: m.AdminRecover.tabs.authenticator })).toHaveAttribute("aria-current", "page");
+    await expect(tabs.getByRole("link", { name: m.AdminRecover.tabs.password })).toHaveAttribute("href", `/${locale}/admin/recover`);
+
+    // 1. Choose a way: nothing chosen yet says so.
+    await expect(heading(page, lost.how.title)).toBeVisible();
+    await expect(page.getByText(lost.how.lead)).toBeVisible();
+    await expectStepFits(page, lost.how.submit);
+    await page.getByRole("button", { name: lost.how.submit }).click();
+    await expect(formAlert(page)).toHaveText(m.AdminLogin.errors.chooseWay);
+
+    // 2a. A backup code: how to log in with one, then back to the login.
+    await page.getByRole("radio", { name: new RegExp(`^${lost.how.backup.label}`) }).check();
+    await expect(formAlert(page)).toBeEmpty();
+    await page.getByRole("button", { name: lost.how.submit }).click();
+    await expect(heading(page, lost.backup.title)).toBeFocused();
+    await expect(page.getByText(lost.backup.lead.replace("{button}", m.AdminLogin.totp.useBackup))).toBeVisible();
+    await expect(page.getByText(lost.admin.chip)).toHaveCount(0);
+    await expect(page.getByRole("link", { name: lost.go })).toHaveAttribute("href", `/${locale}/admin/login`);
+
+    // 2b. Choose another way → ask another admin: the video-call check, and the chip.
+    await page.getByRole("button", { name: lost.again }).click();
+    await expect(heading(page, lost.how.title)).toBeFocused();
+    await expect(page.getByRole("radio", { name: new RegExp(`^${lost.how.backup.label}`) })).not.toBeChecked();
+    await page.getByRole("radio", { name: new RegExp(`^${lost.how.admin.label}`) }).check();
+    await page.getByRole("button", { name: lost.how.submit }).click();
+    await expect(heading(page, lost.admin.title)).toBeFocused();
+    await expect(page.getByText(lost.admin.lead)).toBeVisible();
+    await expect(page.getByText(lost.admin.chip, { exact: true })).toBeVisible();
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width, "page scrolls sideways").toBeLessThanOrEqual(page.viewportSize()!.width);
+
+    await page.getByRole("link", { name: lost.go }).click();
+    await expect(page).toHaveURL(new RegExp(`/${locale}/admin/login$`));
+  });
+}
+
+test("lost authenticator: a language switch keeps the tab and the page to return to (slice 1.5.1)", async ({ page }) => {
+  await page.goto("/en/admin/recover?next=%2Fen%2Fadmin%3Fprobe%3D1&tab=authenticator");
+  await page.getByRole("link", { name: "Tagalog" }).click();
+  // The return path in the address stays as it was; the page reads it in the new language.
+  await expect(page).toHaveURL(/\/tl\/admin\/recover\?next=%2F(en|tl)%2Fadmin%3Fprobe%3D1&tab=authenticator$/);
+  await expect(page.getByRole("heading", { name: messages("tl").AdminRecover.lost.how.title })).toBeVisible();
+  // "Back to log in" keeps the return path.
+  await expect(page.getByRole("link", { name: "Bumalik sa log in" })).toHaveAttribute("href", "/tl/admin/login?next=%2Ftl%2Fadmin%3Fprobe%3D1");
+});
+
+test.describe("lost authenticator with a real account", () => {
+  let admin: TestAccount | undefined;
+
+  // The first sign-in runs first, and the Clerk Backend API can be slow.
+  test.describe.configure({ timeout: 120_000 });
+
+  test.beforeEach(async () => {
+    admin = undefined;
+    admin = await createTestAdmin();
+  });
+
+  test.afterEach(async () => {
+    await deleteTestAccount(admin);
+  });
+
+  test("the login's 2-step step links to the tab (slice 1.5.1)", async ({ page }) => {
+    await setupClerkTestingToken({ page });
+    await completeFirstSignIn(page, admin!);
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/en\/admin\/login$/);
+
+    await page.getByLabel("Work email").fill(admin!.email);
+    await page.getByLabel("Password").fill(admin!.password);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByRole("heading", { name: "Enter your authenticator code." })).toBeVisible();
+    await page.getByRole("link", { name: "Lost your authenticator?" }).click();
+    await expect(page).toHaveURL(/\/en\/admin\/recover\?tab=authenticator$/);
+    await expect(page.getByRole("heading", { name: "Lost your authenticator?" })).toBeVisible();
+  });
+
+  test("after another admin removes the authenticator: the open session ends, and the next sign-in sets it up again (slice 1.5.1)", async ({ page }) => {
+    await setupClerkTestingToken({ page });
+    const first = await completeFirstSignIn(page, admin!);
+    await expect(page.getByText("Signed in as E2E Admin.")).toBeVisible();
+
+    // Another admin removes A's authenticator (the runbook's dashboard step).
+    await removeTestAuthenticator(admin!);
+
+    // The session opened before still has a verified second factor, but requireRole()
+    // sees no authenticator on the account: it ends the session and explains.
+    await page.reload();
+    await expect(page).toHaveURL(/\/en\/admin\/login\?reason=not-allowed$/);
+    await expect(formAlert(page)).toHaveText("This account can’t open the admin console.");
+    // Signed out: the console sends you to the login ("Please sign in again" too, since
+    // this browser had a session).
+    await page.goto("/en/admin");
+    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin(&reason=expired)?$/);
+
+    // Next sign-in: password, then (on a device Clerk doesn't trust yet) the emailed
+    // code, then the authenticator setup of the first sign-in, with new backup codes.
+    await page.getByLabel("Work email").fill(admin!.email);
+    await page.getByLabel("Password").fill(admin!.password);
+    await page.getByRole("button", { name: "Continue" }).click();
+    const setupTitle = page.getByRole("heading", { name: "Set up your authenticator app." });
+    const emailTitle = page.getByRole("heading", { name: "Check your email." });
+    await expect(setupTitle.or(emailTitle)).toBeVisible();
+    if (await emailTitle.isVisible()) {
+      await page.getByLabel(/6-digit code sent to/).fill(EMAIL_TEST_CODE);
+      await page.getByRole("button", { name: "Confirm" }).click();
+    }
+    await expect(setupTitle).toBeVisible();
+
+    // Still no way into the console before setup is done.
+    await page.goto("/en/admin");
+    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin(&reason=expired)?$/);
+    await expect(setupTitle).toBeVisible();
+
+    const secret = await readAuthenticatorKey(page);
+    expect(secret).not.toBe(first.secret);
+    const used = authenticatorCode(secret);
+    await page.getByLabel("6-digit code from the app").fill(used);
+    await page.getByRole("button", { name: "Turn on 2-step login" }).click();
+    await expect(backupCodeItems(page)).not.toHaveCount(0);
+    const codes = await backupCodeItems(page).allTextContents();
+    expect(codes.some((c) => first.backupCodes.includes(c))).toBe(false);
+    await page.getByLabel("I’ve saved these backup codes").check();
+    await page.getByRole("button", { name: "Continue" }).click();
+
+    // Clerk counts the setup as setting up, not as a 2-step sign-in: on a device it
+    // already trusts (no emailed code above), the admin logs in once more with a
+    // code from the new authenticator, never landing on "not allowed".
+    const consolePage = page.getByText("Signed in as E2E Admin.");
+    const setUp = page.getByText("Your authenticator is set up. Log in again with a code from it.");
+    await expect(consolePage.or(setUp)).toBeVisible();
+    if (await setUp.isVisible()) {
+      await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin&reason=authenticator-set-up$/);
+      await page.getByLabel("Work email").fill(admin!.email);
+      await page.getByLabel("Password").fill(admin!.password);
+      await page.getByRole("button", { name: "Continue" }).click();
+      await expect(page.getByRole("heading", { name: "Enter your authenticator code." })).toBeVisible();
+      await page.getByLabel("Code from your authenticator app").fill(await nextAuthenticatorCode(secret, used));
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    }
+    await expect(page).toHaveURL(/\/en\/admin$/);
+    await expect(consolePage).toBeVisible();
+  });
+});

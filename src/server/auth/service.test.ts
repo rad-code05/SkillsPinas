@@ -71,6 +71,16 @@ describe("requireRole", () => {
     expect(deps.endSession).toHaveBeenCalledOnce();
   });
 
+  // Another admin removed the authenticator (runbook admin-2fa-reset): a session
+  // opened before that, still with a verified second factor, is ended at the next
+  // page, and the admin sets up an authenticator again at the next sign-in.
+  it("signs out an admin whose authenticator was removed, even with a verified second factor", async () => {
+    const deps = fakeDeps({ readAccount: async () => ({ authenticatorOn: false, hasPhoneNumber: false }) });
+    await expect(createAuth(deps).requireRole("admin")).rejects.toThrow("admin:not-allowed");
+    expect(deps.endSession).toHaveBeenCalledWith("sess_1");
+    expect(deps.logDenied).toHaveBeenCalledWith({ userId: "u-1", role: "admin", reason: "no-authenticator" });
+  });
+
   it("never logs names, emails or provider ids", async () => {
     const deps = fakeDeps({ user: { ...adminUser, roles: [] } });
     await expect(createAuth(deps).requireRole("admin")).rejects.toThrow();

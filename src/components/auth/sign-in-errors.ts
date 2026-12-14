@@ -18,6 +18,7 @@ export type SignInErrorKey =
   | "mustConfirm"
   | "notAllowed"
   | "copyFailed"
+  | "chooseWay"
   | "passwordTooShort"
   | "passwordTooLong"
   | "passwordCompromised"

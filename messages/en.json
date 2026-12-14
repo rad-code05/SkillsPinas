@@ -108,13 +108,14 @@
       "passwordCompromised": "That password has appeared in a data leak on another site. Choose a different one.",
       "passwordRejected": "That password can’t be used. Choose a different one.",
       "passwordLeaked": "Your password has appeared in a data leak on another site. Use “Forgot?” to choose a new one.",
-      "resetExpired": "This took too long. Enter your work email again."
+      "resetExpired": "This took too long. Enter your work email again.",
+      "chooseWay": "Choose how to get back in."
     },
     "totp": {
       "title": "Enter your authenticator code",
       "lead": "This proves it’s really you.",
       "label": "Code from your authenticator app",
-      "note": "Lost your phone? Use one of your backup codes. Then ask another admin to reset your 2-step login; admins can’t reset their own.",
+      "note": "<lost>Lost your authenticator?</lost> Use one of your backup codes. Then ask another admin to reset your 2-step login; admins can’t reset their own.",
       "submit": "Sign in",
       "useBackup": "Use a backup code instead"
     },
@@ -126,7 +127,8 @@
       "useTotp": "Use your authenticator code instead",
       "submit": "Sign in"
     },
-    "passwordChanged": "Your new password is saved. Sign in with it to finish."
+    "passwordChanged": "Your new password is saved. Sign in with it to finish.",
+    "authenticatorSetUp": "Your authenticator is set up. Log in again with a code from it."
   },
   "AdminRecover": {
     "metaTitle": "Reset admin password",
@@ -178,7 +180,44 @@
       "chip": "Signed in · 2-step verified",
       "go": "Go to the admin console"
     },
-    "backToLogin": "Back to log in"
+    "backToLogin": "Back to log in",
+    "tabs": {
+      "label": "Ways back in",
+      "password": "Forgot password",
+      "authenticator": "Lost my authenticator"
+    },
+    "lost": {
+      "metaTitle": "Lost admin authenticator",
+      "steps": {
+        "how": "Choose a way",
+        "done": "What to do"
+      },
+      "how": {
+        "title": "Lost your authenticator?",
+        "lead": "Admins can’t reset their own 2‑step login. Choose one:",
+        "legend": "How to get back in",
+        "backup": {
+          "label": "Use a backup code",
+          "hint": "You saved them when you set up 2‑step login. Each code works once."
+        },
+        "admin": {
+          "label": "Ask another admin",
+          "hint": "They check it’s really you, then reset your 2‑step login. You can’t reset your own."
+        },
+        "submit": "Continue"
+      },
+      "backup": {
+        "title": "Log in with a backup code",
+        "lead": "Log in with your email and password. At the 2‑step step, choose “{button}”. Each code works once. Then ask another admin to reset your authenticator, so you can set up a new one."
+      },
+      "admin": {
+        "title": "Ask another admin",
+        "lead": "Contact another SkillsPinas admin. They confirm it’s you on a video call, then reset your 2‑step login. At your next log-in you set up an authenticator again and get new backup codes.",
+        "chip": "Contact another admin"
+      },
+      "go": "Back to admin log in",
+      "again": "Choose another way"
+    }
   },
   "AdminConsole": {
     "metaTitle": "Admin console",
