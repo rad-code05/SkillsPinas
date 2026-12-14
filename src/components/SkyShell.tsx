@@ -11,7 +11,7 @@ export async function SkyShell({ children, languageHref }: { children: React.Rea
   const footer = await getTranslations("Footer");
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[linear-gradient(180deg,var(--color-night)_0%,var(--color-teal-2)_35%,var(--color-teal-3)_calc(100%-200px),var(--color-sunset-1)_calc(100%-90px),var(--color-sunset-2)_100%)] text-white">
+    <div className="on-dark flex min-h-dvh flex-col bg-[linear-gradient(180deg,var(--color-night)_0%,var(--color-teal-2)_35%,var(--color-teal-3)_calc(100%-200px),var(--color-sunset-1)_calc(100%-90px),var(--color-sunset-2)_100%)] text-white">
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-5 sm:px-8">
         <Link
           href="/"
@@ -30,7 +30,7 @@ export async function SkyShell({ children, languageHref }: { children: React.Rea
         {children}
       </main>
 
-      <footer className="mx-auto w-full max-w-6xl px-5 py-6 font-heading text-xs uppercase tracking-[.24em] text-night sm:px-8">
+      <footer className="on-light mx-auto w-full max-w-6xl px-5 py-6 font-heading text-xs uppercase tracking-[.24em] text-night sm:px-8">
         {footer("tagline")}
       </footer>
     </div>

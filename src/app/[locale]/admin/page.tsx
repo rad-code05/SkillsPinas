@@ -18,7 +18,7 @@ export default async function AdminConsolePage() {
 
   return (
     <SkyShell languageHref="/admin">
-      <section aria-labelledby="console-title" className="flex max-w-xl flex-col gap-5 rounded-[20px] bg-surface p-6 text-ink shadow-[0_24px_60px_rgba(11,43,54,.35)] sm:p-8">
+      <section aria-labelledby="console-title" className="on-light flex max-w-xl flex-col gap-5 rounded-[20px] bg-surface p-6 text-ink shadow-[0_24px_60px_rgba(11,43,54,.35)] sm:p-8">
         <p className="font-heading text-[11px] font-medium uppercase tracking-[.24em] text-muted">{t("kicker")}</p>
         <h1 id="console-title" className="font-heading text-[2rem] font-semibold leading-tight tracking-[-0.02em]">
           {t("title")}

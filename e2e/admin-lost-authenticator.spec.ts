@@ -80,6 +80,22 @@ test("lost authenticator: a language switch keeps the tab and the page to return
   await expect(page.getByRole("link", { name: "Bumalik sa log in" })).toHaveAttribute("href", "/tl/admin/login?next=%2Ftl%2Fadmin%3Fprobe%3D1");
 });
 
+test("the focus ring is night on the white card and white on the sky (WCAG 2.2, 3:1)", async ({ page }) => {
+  await page.goto("/en/admin/recover?tab=authenticator");
+  const outline = (selector: string) =>
+    page.locator(selector).first().evaluate((el) => {
+      const style = getComputedStyle(el);
+      return `${style.outlineStyle} ${style.outlineColor}`;
+    });
+  await page.getByRole("radio").first().focus();
+  // Keyboard focus, so :focus-visible applies.
+  await page.keyboard.press("ArrowDown");
+  expect(await outline("input[type=radio]:focus-visible")).toBe("solid rgb(11, 43, 54)");
+  await page.getByRole("link", { name: "Tagalog" }).focus();
+  await page.keyboard.press("Shift+Tab");
+  expect(await outline("header a:focus-visible")).toBe("solid rgb(255, 255, 255)");
+});
+
 test.describe("lost authenticator with a real account", () => {
   let admin: TestAccount | undefined;
 

@@ -102,7 +102,7 @@ export function SignInFrame({
         </p>
       </section>
 
-      <section aria-labelledby={ids.title} className="flex flex-col gap-5 rounded-[20px] bg-surface p-6 text-ink shadow-[0_24px_60px_rgba(11,43,54,.35)] sm:p-8">
+      <section aria-labelledby={ids.title} className="on-light flex flex-col gap-5 rounded-[20px] bg-surface p-6 text-ink shadow-[0_24px_60px_rgba(11,43,54,.35)] sm:p-8">
         {tabs}
         <p className="font-heading text-[11px] font-medium uppercase tracking-[.24em] text-muted">{stepOf}</p>
         <div className="flex flex-col gap-2">

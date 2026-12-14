@@ -31,6 +31,18 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-coral);
+  outline: 2px solid var(--color-night);
   outline-offset: 2px;
+}
+
+/* Focus ring at least 3:1 against what is behind it (WCAG 2.2): night on light
+   surfaces (14.9:1 on white), white on the dusk sky (6:1 even on its lighter
+   teal). Coral fails both (2.6:1 on white, 2.3:1 on teal-3). Mark a dark area
+   with .on-dark and a light card inside it with .on-light. */
+.on-dark :focus-visible {
+  outline-color: #fff;
+}
+
+.on-dark .on-light :focus-visible {
+  outline-color: var(--color-night);
 }
