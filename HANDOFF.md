@@ -1,51 +1,112 @@
-# Handoff — 2026-12-14 (session 8 → 9)
+# Handoff — 2026-12-14 (session 9 → 10)
 
-Start of next session: read CLAUDE.md (rules, decisions log, open questions, Commands), then this file. Branch for the next slice already exists: `feat/admin-recovery-1.5.0` (from `main` at `2bb2211`, this file is its only commit). Story 1.5 criteria: `gh issue view 14` and [docs/phases/phase-1-stories.md](docs/phases/phase-1-stories.md) §1.5. Account values: [docs/setup/accounts.md](docs/setup/accounts.md).
+Start of next session: read CLAUDE.md (rules, decisions log, open questions, Commands), then this file. Story 1.5 criteria: `gh issue view 14` and [docs/phases/phase-1-stories.md](docs/phases/phase-1-stories.md) §1.5. Account values: [docs/setup/accounts.md](docs/setup/accounts.md).
 
-## Done this session
-- **#30 slice 1.4.3** merged by the user (squash, `2bb2211`); it closed story 1.4 (#13 closed, all its boxes ticked).
-  - Return path: the proxy sends a signed-out visit to an admin page to `/{locale}/admin/login?next=<path>`; `safeReturnPath()` in `src/server/auth/return-path.ts` (only `/{en,tl,ceb}/admin/*`, never the login, rewritten to the current language). Language switch keeps `next` and `reason=expired`.
-  - Ended session: marker cookie `sp_admin` (no data, 7 days) **set by the sign-in and cleared by Sign out through Server Actions** (`src/server/auth/admin-marker.ts`), never by the proxy (Clerk refreshes the page during sign-out and a proxy-set marker came back: race). The proxy only reads it → `?reason=expired`; the login clears it when no one is signed in. Notice "Your session has ended. Please sign in again." shows only once Clerk has loaded with no session (a stale token in a background tab would otherwise flash it).
-  - Clerk checks its short-lived token without a network call: an ended session is noticed within about a minute; an open console then moves to the login by itself (e2e waits up to 120 s).
-- **Clerk session settings** (user, recorded in phase-1.md and the decisions log): maximum lifetime 7 days, **inactivity timeout 120 minutes** (instance-wide; revisit in Phase 3), reverification 10 min, multi-session off. Ask the user to confirm the inactivity toggle is saved if unsure.
-- **Second admin exists** (user, 2026-12-13). Not yet written in `docs/setup/accounts.md` or CLAUDE.md: do it in 1.5.0's PR (no names or emails in the repo, just "two admins exist").
-- **Story 1.5 slices approved** (user): **1.5.0** forgot password, **1.5.1** lost authenticator screen + runbook `docs/runbooks/admin-2fa-reset.md` (its PR closes #14). Add to the decisions log in 1.5.0's PR.
-- **Canvas drawn** (version `1797155311-fd44`): `AdminRecover` (row 7, x 12160) and `m-AdminRecover` (mobile admin row, x 8640) = `Recover` with a new `admin` prop (like the `Join` admin variant). The admin `Join` "Forgot?" link now opens `AdminRecover`. Resident `Recover` unchanged.
-  - Forgot password: work email → emailed code ("If {email} has an admin account, we sent it a code", same either way) → new password ("At least 8 characters. Don't reuse a password from another site." + "You'll be signed out on every other device") → 2-step code (authenticator, or "Use a backup code instead") → "You're back in" + chip "Signed in · 2-step verified" + "Go to the admin console". Left column: 5 steps (Find your account, Confirm with a code, New password, 2-step code, Back in) + rule "Admins can't recover their own 2-step login. Another admin must reset it."
-  - Lost my authenticator (1.5.1): "Lost your authenticator?" → choose "Use a backup code" (how-to, back to admin log in) or "Ask another admin" (video-call check, reset, set up again at next log-in; chip "Waiting for another admin").
+## State at the end of this session
+- **PR #31 "feat: admin password reset (slice 1.5.0)"** is open on `feat/admin-recovery-1.5.0`, **CI all green** (lint/types/unit/build, e2e, database, gitleaks, Semgrep, CodeQL, Vercel preview, ZAP 0 warnings). Waiting for the user to **squash and merge**. Its body says "Part of #14" only (checked: `closingIssuesReferences` is empty). This handoff and the canvas-restyle docs are a second commit on the same branch.
+- If the user asks for changes to #31 first: work on the same branch, rerun `npm run check` and the admin e2e (`npx playwright test e2e/admin-recover.spec.ts e2e/admin-sign-in.spec.ts e2e/admin-first-sign-in.spec.ts`, after `npm run build`), push, keep the body's review sections current.
+- **Canvas** is at version `1797240506-7dde`. This session published two versions:
+  - `1797237028-dd1c`: the admin `Recover` variant set to 15 characters;
+  - `1797240506-7dde`: the admin "Forgot password" drawing redrawn to match the built app (decision logged 2026-12-14).
+  The "Lost my authenticator" tab and the resident `Recover` still have the old buttons (outline "Back to log in" pill beside the main button, night final button, "Start over"); restyle each when it's built.
+- **Clerk dashboard (dev instance), set by the user and recorded in docs/phases/phase-1.md:**
+  - password minimum length 15
+  - "Reject compromised passwords" on
+  - strength rules and character rules off
+  - user enumeration protection set to **Strict**
 
-## Next: slice 1.5.0 (rule 1: still waiting for the user's OK)
-Proposed design (told to the user, **not yet approved**; they asked for the canvas first, then this handoff):
-1. New page `/[locale]/admin/recover`, opened from a "Forgot?" link beside the Password label on the admin login (carries `next`). Steps as on the canvas.
-2. Clerk API (checked in Context7, SignInFuture, same API our sign-in uses): `signIn.create({ identifier })` → `signIn.resetPasswordEmailCode.sendCode()` → `.verifyCode({ code })` (status `needs_new_password`) → `.submitPassword({ password, signOutOfOtherSessions: true })` → status `needs_second_factor` → our existing code step → `signIn.finalize`.
-3. Reuse the login's code step: plan is to hand over to `/admin/login` (Clerk keeps the half-finished sign-in in its client) and have `AdminSignIn` resume at the code step when `signIn.status === "needs_second_factor"`; if that proves flaky, extract the code step into a shared component instead.
-4. No account enumeration in our UI: an unknown email still moves to the code step; every code is then "wrong or expired". Lockout / rate-limit messages reuse `sign-in-errors.ts`. Clerk's own network replies may still differ → user to check Clerk's **User enumeration protection** setting.
-5. Password rules: Clerk enforces (min 8, leaked-password check); show its refusals as our translated messages. **No strength meter** (canvas has none; would need zxcvbn ≈400 kB); correct the story's "strength shown as on the canvas" wording in phase-1-stories.md.
-6. e2e: `+clerk_test` email + code `424242` → new password → authenticator → console; a second browser signed in as the same admin goes to "Please sign in again"; unknown email shows the same screens. Unit tests for step/error logic.
+  The user confirmed they clicked Update.
+- **Side work done this session (not in the repo, outside the project folder):**
+  - `C:\Users\admdxblocal\Documents\SkillsPinas-presentation.pptx`: a 19-slide pitch deck for city officials. It names no pilot city and doesn't mention Surigao.
+  - `C:\Users\admdxblocal\Documents\SkillsPinas-talking-points.docx`: the talking points.
+  - Monetisation as stated by the user: ₱10/month resident membership, 10% of each agreed job price to the barangay, local vendor ads; the TESDA partnership is not monetised.
+  - The pitch angle is "no platform puts the barangay at the centre". Don't claim nothing similar exists: Lodi Prohire, GoodWork.ph, Kaodim, ServisHero and Urban Company exist, and a Barangay Skilled Workers Registry bill is pending.
+  - Treat all of this as product direction for later phases, not current scope.
 
-**Waiting on the user:**
-- OK on the design above and on the canvas drawing.
-- Clerk screenshots: **User enumeration protection** (find the exact menu with the user; Attack protection area) and **password settings** (minimum length, reject compromised passwords, strength). Record both in phase-1.md like the lockout.
+## What slice 1.5.0 built (for context when touching it)
+- **Flow.** `/{locale}/admin/recover` ([page](src/app/[locale]/admin/recover/page.tsx), [AdminRecover.tsx](src/components/auth/AdminRecover.tsx)) runs work email → emailed code → new password → 2-step code → done → return path.
+  - Clerk SignInFuture calls: `signIn.create({identifier})`, then `resetPasswordEmailCode.sendCode()`, `.verifyCode({code})` (`needs_new_password`), `.submitPassword({password, signOutOfOtherSessions: true})` (`needs_second_factor`), then `mfa.verifyTOTP` / `verifyBackupCode`, then `finalize`.
+- **Shared pieces.**
+  - The 2-step form is [SecondFactorForm.tsx](src/components/auth/SecondFactorForm.tsx), used by both the login and the reset.
+  - Frame, fields, error line and icons are in [sign-in-ui.tsx](src/components/auth/sign-in-ui.tsx).
+  - Each page gets its own element ids through `useSignInIds()` (`useId`), passed to `SignInFrame` and shared by context. Reason: with Cache Components the hidden login stays in the DOM, so fixed ids appeared twice.
+- **No account enumeration.** [recover-start.ts](src/components/auth/recover-start.ts) lists the Clerk codes that depend on the account: `form_identifier_not_found`, `form_password_or_identifier_incorrect` (Strict), `user_locked`, `strategy_for_user_invalid`, `not_allowed_access`.
+  - Those carry on to the code step with no reset behind it (`noAttempt`: every code is "wrong", resend just says "sent").
+  - Every other answer stops with its message: rate limit, bot protection, unknown codes, offline.
+  - If a new Clerk code turns out to reveal an account, add it to that list (with a unit test).
+- **After the new password.** `afterPassword()` decides the next step: totp → 2-step step; first sign-in not finished → login with `?reason=password-changed` ("Your new password is saved…"); no authenticator → "not allowed".
+  - A lockout on the 2-step step stays there with its end time (`afterSecondFactorEnded`).
+  - Any other error that ends the attempt there hands over to the login.
+- **Password rule.** [src/lib/password-policy.ts](src/lib/password-policy.ts) (new folder `src/lib/` = pure rules used by browser and server) holds `PASSWORD_MIN_LENGTH = 15` and `PASSWORD_MAX_BYTES = 72` (bytes, as Clerk counts).
+  - Used by the reset form, the error line (`{min}`, `{max}`) and `admin-bootstrap` (zod).
+  - Change it only together with the Clerk dashboard.
+- **Proxy.** In [return-path.ts](src/server/auth/return-path.ts), `decideAdminRequest` lets `/admin/recover` through for any session state, and `safeReturnPath` refuses the login and recover pages as `next`.
+- **Login changes.** "Forgot?" sits beside the Password label but after the field in DOM and keyboard order (CSS grid areas, `-my-3` keeps the 44 px tap area without pushing the row).
+  - The login keeps `reason=password-changed` across a language switch.
+- **Messages.** New `AdminRecover` namespace in en/tl/ceb, plus new error keys under `AdminLogin.errors`. Leads and the Bisaya title use non-breaking hyphens (U+2011) in "2‑step", "6‑digit" and "pag‑usab"; e2e text matches must use U+2011 there too.
+- **Accepted risk (decisions log).** The new password is saved before the 2-step code (Clerk's order). Someone in an admin's mailbox can change the password and sign out their sessions, but can't get in without the authenticator.
 
-Then: build, reviewer + design-checker agents in parallel, fix, Semgrep, PR "feat: … (slice 1.5.0)" saying **"Part of #14"** only (never "closes"; check `closingIssuesReferences`), CHANGELOG line, decisions log.
+## Next: after the user merges #31
+1. `git checkout main && git pull`, delete the local `feat/admin-recovery-1.5.0`, then create **`feat/admin-lost-authenticator-1.5.1`**.
+2. **Slice 1.5.1 = lost authenticator + runbook; its PR closes #14** (the only slice PR that may say "Closes #14"). Rule 1: agree the design with the user before code. Proposal to bring:
+   - **Screen:** the "Lost my authenticator" tab on `/admin/recover`, as drawn on the canvas (`AdminRecover`, second tab). "Lost your authenticator?" offers a choice:
+     - **Use a backup code:** a how-to (log in with email + password, then "Use a backup code instead"), then "Back to admin log in".
+     - **Ask another admin:** a video-call identity check, the other admin resets the authenticator, and it is set up again at the next log-in. Chip "Waiting for another admin".
+     - No Clerk calls on this tab: it is guidance only. Restyle that tab on the canvas to the app style (decision 2026-12-14) and add the tabs to the app page (1.5.0 has no tabs).
+   - **Runbook `docs/runbooks/admin-2fa-reset.md`:** how admin B resets admin A's authenticator.
+     - Verify identity by video call, never by email or chat alone.
+     - In the Clerk dashboard → Users → A: remove the TOTP and backup codes, and end A's sessions.
+     - A signs in with their password; Clerk's setup-MFA task opens our first-sign-in authenticator setup (story 1.3 flow), with new backup codes.
+     - Log who did it and when, without personal data in the repo.
+     - **Check the exact Clerk dashboard steps live** (memory "Verify dashboard steps": ask the user for screenshots, since there's no Clerk MCP) and test the reset end to end with a throwaway `+clerk_test` admin.
+     - Also cover the case of only one admin left, and what to do if both admins lose their phones (backup codes kept offline; Clerk support as the last resort).
+   - **e2e:**
+     - the tab and both choices in en/tl/ceb;
+     - after a Backend-API reset of the TOTP (`@clerk/backend`, as in `e2e/helpers/accounts.ts`), the admin's next sign-in goes through authenticator setup again and `requireRole()` refuses until it's done.
+   - Check whether `requireRole()` / RLS need anything for an admin with the authenticator removed (it should fail the "authenticator on the account" check and revoke the session: write a test).
+3. Then **story 1.6 Admin barangay list (#15)**: propose slices first. Also add the deep-link e2e to `/admin/barangays` promised in #30 (it replaces the `?probe=1` deep-link test). Then the Phase 1 demo and sign-off.
 
-## After 1.5
-- **1.5.1** lost-authenticator screen (canvas tab drawn) + runbook; its PR closes #14.
-- **1.6 Admin barangay list (#15)**: propose slices first; add the deep-link e2e to `/admin/barangays` promised in #30. Then the Phase 1 demo and sign-off.
+## Follow-ups from 1.5.0's reviews (not done; pick up when relevant)
+- **Ask the user:** is Clerk's "password changed" notification email on? (It tells an admin their password was changed, given the accepted risk above.) Find the exact dashboard place with the user.
+- e2e gaps:
+  - the `password-changed` hand-over (first sign-in not finished → reset → login finishes setup);
+  - a backup code inside the reset;
+  - a lockout on the reset's 2-step step;
+  - coming back to the reset page after leaving it (hidden-page state reset).
+- `openForgot` in `e2e/admin-recover.spec.ts` still reloads after the client navigation: Playwright strict mode also counts the hidden login page's fields. Scope locators to the visible card if a test must cover the soft navigation.
+- Timing nit: on the `noAttempt` path, code submit and resend answer instantly (no network call). Low risk under Strict; accepted for now.
+- Design nits:
+  - at 360 px a long email in the step-2 lead breaks at its own hyphens;
+  - the Bisaya done chip "Naka-sign in · 2-step nga beripikado" wraps to two lines at 360 px.
 
 ## Gotchas (read before touching the sign-in)
-- **Cache Components / React `<Activity>`:** Next keeps visited pages hidden with their state (and their DOM: Playwright `getByLabel` can find a hidden page's field twice; reload in tests after switching language). Flow components reset in a `useLayoutEffect` cleanup.
-- **Every `clerk.signOut()` needs `redirectUrl`.** A server action that sets a cookie must not race Clerk's sign-out refresh (see the marker story above).
-- **Local http + production CSP:** `upgrade-insecure-requests` makes the browser follow a proxy redirect of an RSC fetch to `https://localhost` and fail, then Next does a full reload. Don't rely on a redirect response's Set-Cookie locally.
-- **Clerk dev instance** is shared by local e2e, previews and production; tests create/delete throwaway `+clerk_test` accounts (`e2e/helpers/accounts.ts`: `endTestSessions()` ends a user's sessions via the Backend API). Emailed test code `424242`.
-- Stale `next start` on port 3100 (or the 3000 Playwright uses locally): check `netstat -ano | grep :3000` / `:3100` before `npm run e2e`.
-- Canvas: `publish_files` only attaches files inside the project folder → stage in `.canvas-sync/project/`, publish, delete it. Canvas files have **mixed CRLF/LF** line endings: normalise before string edits. `shot.sh` renders an artboard to check it first. The editor re-saves after a publish: re-read before editing.
+- **Cache Components / React `<Activity>`:** Next keeps visited pages hidden, with their state and DOM.
+  - Flow components reset in a `useLayoutEffect` cleanup.
+  - Element ids must come from `useId` (see `useSignInIds`).
+  - In Playwright, reload after a client navigation, or a hidden page's fields are found twice.
+- **No inline `style` attributes in app code:** use Tailwind arbitrary classes (e.g. `[grid-area:label]`). Don't loosen the CSP for this.
+- **Every `clerk.signOut()` needs `redirectUrl`.** A server action that sets a cookie must not race Clerk's sign-out refresh.
+- **Local http + production CSP:** `upgrade-insecure-requests` makes a proxy redirect of an RSC fetch go to `https://localhost` and fail; Next then does a full reload.
+- **Clerk dev instance** is shared by local e2e, previews and production.
+  - Tests create and delete throwaway `+clerk_test` accounts; the emailed test code is `424242`.
+  - Clerk lockout is 5 tries / 1 hour, so tests that lock accounts use their own account.
+- **Local stack:** start Docker Desktop (`C:\Users\admdxblocal\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe`), then `npx supabase start -x studio,imgproxy,storage-api,realtime,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta`.
+  - Run `npm run build` before e2e.
+  - The full suite takes about 7 minutes locally (146 tests); CI takes about 17.
+- A stray `C:\Users\admdxblocal\package-lock.json` (from April 2025, not ours) makes Next warn about the workspace root. Harmless; leave it unless the user wants it removed.
+- **Canvas:**
+  - `publish_files` only attaches files inside the project folder: stage in `.canvas-sync/project/`, publish, then delete it.
+  - Read with `read_file` `paths` (saves to the scratchpad), copy into `.canvas-sync/`, edit with Python and `newline=''` (mixed CRLF/LF), check with `shot.sh` (admin: props `'{"admin":true}'`, state `'{"i":N}'`, phone: last arg `360`).
+  - The canvas is open to guests outside the organization: auto mode asks once before a publish; retry the same call.
 - Vitest on Windows: use `npm test` (the wrapper), not `npx vitest`.
+- **PR bodies:** never write "closes #N" anywhere in a slice PR body, even in prose, or GitHub links the issue. Check `gh pr view N --json closingIssuesReferences`.
 
 ## Open questions with the user (also in CLAUDE.md)
-- Focus-ring contrast on light surfaces (coral on white ≈ 2.6:1): recommended night ring.
-- Pending sessions and "read own" RLS before Phase 3 (recommended: require `app.session_active()` on personal-data tables).
-- Admin first password: add a "choose your own password" step, or accept the risk? (1.5.0's reset flow is a partial answer: an admin can set their own password through "Forgot?".)
-- Sign-in hero vs canvas (full mark, skyline, first-sign-in kicker, console "done" step): small follow-up story before Phase 2.
-- Tagalog and Bisaya review by native speakers (new this session: "Paki‑sign in ulit" / "Palihug pag‑sign in pag‑usab" with non-breaking hyphens).
-- Lockout at 5 attempts and the 120-minute inactivity timeout: revisit when residents and workers sign in (Phase 3).
+- Clerk "password changed" email on? (new, see follow-ups)
+- Focus-ring contrast on light surfaces (coral on white ≈ 2.6:1): recommended night ring. The design check flagged it again on the reset page.
+- Pending sessions and "read own" RLS before Phase 3: recommended to require `app.session_active()` on personal-data tables.
+- Admin first password: the reset now lets an admin choose their own password. Still open: make that a required step after the first sign-in, or accept the risk?
+- Clerk's 15-character minimum is instance-wide: revisit with the lockout and inactivity settings when residents and workers sign in (Phase 3).
+- Sign-in hero vs canvas (full mark, skyline, first-sign-in kicker, console "done" step): a small follow-up story before Phase 2.
+- Tagalog and Bisaya review by native speakers.
+- One captain per barangay / one mayor per city as a database rule: decide before Phase 2 (recommended yes).
