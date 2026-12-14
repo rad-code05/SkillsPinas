@@ -51,6 +51,8 @@ describe("safeReturnPath", () => {
     "/en/admin/login",
     "/en/admin/login/",
     "/tl/admin/login?next=/en/admin",
+    "/en/admin/recover",
+    "/en/admin/recover/?next=/en/admin",
     `/en/admin/${"x".repeat(600)}`,
   ])("refuses %j", (raw) => {
     expect(safeReturnPath(raw, "en")).toBeNull();
@@ -95,6 +97,13 @@ describe("decideAdminRequest", () => {
     expect(decideAdminRequest({ ...base, pathname: "/en/admin/login", hasMarker: true })).toEqual({ marker: "clear" });
     expect(decideAdminRequest({ ...base, pathname: "/en/admin/login/" })).toEqual({});
     expect(decideAdminRequest({ ...base, pathname: "/en/admin/login", session: "pending", hasMarker: true })).toEqual({});
+  });
+
+  it("the password reset opens signed out, pending or signed in, and keeps the marker", () => {
+    for (const session of ["none", "pending", "active"] as const) {
+      expect(decideAdminRequest({ ...base, pathname: "/en/admin/recover", session, hasMarker: true })).toEqual({});
+      expect(decideAdminRequest({ ...base, pathname: "/tl/admin/recover/", search: "?next=%2Ftl%2Fadmin", session })).toEqual({});
+    }
   });
 
   it("a HEAD request is redirected like a GET", () => {

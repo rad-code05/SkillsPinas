@@ -1,0 +1,164 @@
+import { randomBytes } from "node:crypto";
+import { setupClerkTestingToken } from "@clerk/testing/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { createTestAdmin, deleteTestAccount, type TestAccount } from "./helpers/accounts";
+import { completeFirstSignIn, EMAIL_TEST_CODE, expectStepFits, formAlert, nextAuthenticatorCode } from "./helpers/admin-sign-in";
+
+// Story 1.5 (#14), slice 1.5.0: "Forgot?" on the admin login. Work email → emailed
+// code (424242 for "+clerk_test" addresses in Clerk's Test mode) → new password
+// (signs out every other device) → the authenticator code is still required →
+// "You're back in" → console. An unknown email sees the same screens.
+
+const title = (page: Page, name: string) => page.getByRole("heading", { name });
+const newPassword = () => `New-${randomBytes(12).toString("base64url")}`;
+
+async function openForgot(page: Page, from = "/en/admin/login") {
+  await page.goto(from);
+  // "Forgot?" sits beside the Password label but after the field for the keyboard.
+  await page.getByLabel("Password", { exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Forgot?" })).toBeFocused();
+  await page.getByRole("link", { name: "Forgot?" }).click();
+  await expect(title(page, "Reset your password.")).toBeVisible();
+  // A fresh page: Next keeps the login hidden in the DOM (Cache Components), so
+  // its fields would be found twice.
+  await page.reload();
+}
+
+test.describe("admin password reset", () => {
+  let admin: TestAccount | undefined;
+
+  test.beforeEach(async () => {
+    admin = undefined;
+    admin = await createTestAdmin();
+  });
+
+  test.afterEach(async () => {
+    await deleteTestAccount(admin);
+  });
+
+  test("email code, new password, then the authenticator code; other devices are signed out (slice 1.5.0)", async ({ page, browser }, testInfo) => {
+    // Up to a minute for the other device to notice its session ended.
+    test.setTimeout(240_000);
+
+    // Another device: the admin's first sign-in, left open on the console.
+    const otherDevice = await browser.newContext({ baseURL: testInfo.project.use.baseURL });
+    const other = await otherDevice.newPage();
+    try {
+      await setupClerkTestingToken({ page: other });
+      const { secret, used } = await completeFirstSignIn(other, admin!);
+      await expect(other.getByText("Signed in as E2E Admin.")).toBeVisible();
+
+      // This device: "Forgot?" on the login keeps the page to return to.
+      await setupClerkTestingToken({ page });
+      await openForgot(page, "/en/admin/login?next=%2Fen%2Fadmin%3Fprobe%3D1");
+      await expect(page).toHaveURL(/\/en\/admin\/recover\?next=%2Fen%2Fadmin%3Fprobe%3D1$/);
+      await expect(page.getByText("Step 1 of 5")).toBeVisible();
+      await expectStepFits(page, "Send code");
+
+      // 1. Work email.
+      await page.getByRole("button", { name: "Send code" }).click();
+      await expect(formAlert(page)).toHaveText("Enter your work email.");
+      await page.getByLabel("Work email").fill(admin!.email);
+      await page.getByRole("button", { name: "Send code" }).click();
+
+      // 2. Emailed code: the same words whether or not the account exists.
+      await expect(title(page, "Enter the code.")).toBeFocused();
+      await expect(page.getByText(`If ${admin!.email} has an admin account, we sent it a code. Check your inbox.`)).toBeVisible();
+      await expect(page.getByText("Step 2 of 5")).toBeVisible();
+      await expectStepFits(page, "Confirm");
+      const codeBox = page.getByLabel("6-digit code");
+      await codeBox.fill("000000");
+      await page.getByRole("button", { name: "Confirm" }).click();
+      await expect(formAlert(page)).toHaveText("That code is wrong or expired. Try again.");
+      await codeBox.fill(EMAIL_TEST_CODE);
+      await page.getByRole("button", { name: "Confirm" }).click();
+
+      // 3. New password: 15 characters at least (Clerk's setting).
+      await expect(title(page, "Choose a new password.")).toBeVisible();
+      await expect(page.getByText("At least 15 characters. Don’t reuse a password from another site.")).toBeVisible();
+      await expect(page.getByText("You’ll be signed out on every other device.")).toBeVisible();
+      await expectStepFits(page, "Save password");
+      const passwordBox = page.getByLabel("New password (15 or more characters)");
+      await expect(passwordBox).toHaveAttribute("autocomplete", "new-password");
+      await passwordBox.fill("fourteen-chars");
+      await page.getByRole("button", { name: "Save password" }).click();
+      await expect(formAlert(page)).toHaveText("Use at least 15 characters.");
+      const password = newPassword();
+      await passwordBox.fill(password);
+      await page.getByRole("button", { name: "Save password" }).click();
+
+      // 4. The authenticator code is still required: a new password alone never opens the console.
+      await expect(title(page, "Enter your authenticator code.")).toBeVisible();
+      await expect(page.getByText("Your new password is saved. 2‑step login stays on: a new password alone never opens the console.")).toBeVisible();
+      await expect(page.getByText("Step 4 of 5")).toBeVisible();
+      // A way out for an admin without their phone (the password is already saved).
+      await expect(page.getByRole("link", { name: "Back to log in" })).toBeVisible();
+      await expectStepFits(page, "Sign in");
+      await page.getByLabel("Code from your authenticator app").fill(await nextAuthenticatorCode(secret, used));
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+
+      // 5. Back in, then on to the page first asked for.
+      await expect(title(page, "You’re back in.")).toBeVisible();
+      await expect(page.getByText("Signed in · 2-step verified")).toBeVisible();
+      await expect(page.getByText("Step 5 of 5")).toBeVisible();
+      await page.getByRole("button", { name: "Go to the admin console" }).click();
+      await expect(page).toHaveURL(/\/en\/admin\?probe=1$/);
+      await expect(page.getByText("Signed in as E2E Admin.")).toBeVisible();
+
+      // The other device was signed out: its open console notices once its
+      // short-lived session token runs out, and asks to sign in again.
+      await expect(other).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin&reason=expired$/, { timeout: 120_000 });
+      await expect(other.getByText("Your session has ended. Please sign in again.")).toBeVisible();
+
+      // The old password no longer works there; the new one does (then the code).
+      await other.getByLabel("Work email").fill(admin!.email);
+      await other.getByLabel("Password").fill(admin!.password);
+      await other.getByRole("button", { name: "Continue" }).click();
+      await expect(formAlert(other)).toHaveText("Wrong email or password.");
+      await other.getByLabel("Password").fill(password);
+      await other.getByRole("button", { name: "Continue" }).click();
+      await expect(title(other, "Enter your authenticator code.")).toBeVisible();
+    } finally {
+      await otherDevice.close();
+    }
+  });
+});
+
+test("an unknown email sees the same screens, and every code is wrong (slice 1.5.0)", async ({ page }) => {
+  await setupClerkTestingToken({ page });
+  await openForgot(page);
+  const email = `e2e-nobody-${randomBytes(4).toString("hex")}+clerk_test@example.com`;
+  await page.getByLabel("Work email").fill(email);
+  await page.getByRole("button", { name: "Send code" }).click();
+
+  await expect(title(page, "Enter the code.")).toBeVisible();
+  await expect(page.getByText(`If ${email} has an admin account, we sent it a code. Check your inbox.`)).toBeVisible();
+  await page.getByRole("button", { name: "Send a new code" }).click();
+  await expect(page.getByRole("button", { name: "New code sent" })).toBeVisible();
+  // Even the code Test mode accepts for real accounts.
+  await page.getByLabel("6-digit code").fill(EMAIL_TEST_CODE);
+  await page.getByRole("button", { name: "Confirm" }).click();
+  await expect(formAlert(page)).toHaveText("That code is wrong or expired. Try again.");
+
+  // Back to the login at any step.
+  await page.getByRole("link", { name: "Back to log in" }).click();
+  await expect(page).toHaveURL(/\/en\/admin\/login$/);
+  await expect(title(page, "Sign in to the admin console.")).toBeVisible();
+});
+
+test("the reset page works in Tagalog and Bisaya too (slice 1.5.0)", async ({ page }) => {
+  await setupClerkTestingToken({ page });
+  await page.goto("/tl/admin/login");
+  await page.getByRole("link", { name: "Nakalimutan?" }).click();
+  await expect(title(page, "I-reset ang password mo.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Hakbang 1 sa 5")).toBeVisible();
+  await expectStepFits(page, "Ipadala ang code");
+  await page.getByRole("link", { name: "Bisaya" }).click();
+  await expect(page).toHaveURL(/\/ceb\/admin\/recover$/);
+  // A fresh page: Next keeps the Tagalog page hidden in the DOM (Cache Components).
+  await page.reload();
+  await expect(title(page, "I-reset ang imong password.")).toBeVisible();
+  await expectStepFits(page, "Ipadala ang code");
+});

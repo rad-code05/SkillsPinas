@@ -47,7 +47,8 @@
       "email": "Email sa trabaho",
       "password": "Password",
       "note": "Walang sign-up para sa mga admin. Ang bagong admin ay idinadagdag ng isang kasalukuyang admin.",
-      "submit": "Magpatuloy"
+      "submit": "Magpatuloy",
+      "forgot": "Nakalimutan?"
     },
     "email": {
       "title": "Tingnan ang email mo",
@@ -101,7 +102,13 @@
       "copyFailed": "Hindi makopya. Piliin ang text at kopyahin ito nang mano-mano.",
       "generic": "May nangyaring mali. Subukan ulit mamaya.",
       "backupCodeFormat": "Ilagay ang isa sa mga backup code mo.",
-      "wrongBackupCode": "Hindi gumana ang code na iyan. Suriin ito, o sumubok ng ibang backup code."
+      "wrongBackupCode": "Hindi gumana ang code na iyan. Suriin ito, o sumubok ng ibang backup code.",
+      "passwordTooShort": "Gumamit ng hindi bababa sa {min} na character.",
+      "passwordTooLong": "Masyadong mahaba ang password na iyan. Gumamit ng {max} character o mas kaunti.",
+      "passwordCompromised": "Lumabas na ang password na iyan sa isang data leak sa ibang site. Pumili ng iba.",
+      "passwordRejected": "Hindi puwedeng gamitin ang password na iyan. Pumili ng iba.",
+      "passwordLeaked": "Lumabas na ang password mo sa isang data leak sa ibang site. Pindutin ang “Nakalimutan?” para pumili ng bago.",
+      "resetExpired": "Masyadong natagalan ito. Ilagay ulit ang email mo sa trabaho."
     },
     "totp": {
       "title": "Ilagay ang code mula sa authenticator",
@@ -118,7 +125,60 @@
       "note": "Isang beses lang gumagana ang bawat backup code. Pagka-sign in, hilingin sa ibang admin na i-reset ang 2-step login mo.",
       "useTotp": "Gamitin ang code mula sa authenticator",
       "submit": "Mag-sign in"
-    }
+    },
+    "passwordChanged": "Na-save na ang bago mong password. Mag-sign in gamit ito para matapos."
+  },
+  "AdminRecover": {
+    "metaTitle": "I-reset ang password ng admin",
+    "kicker": "SkillsPinas admin · pagbawi",
+    "titleStart": "Makabalik",
+    "titleEnd": "muli",
+    "intro": "Nakalimutan ang password o nawala ang authenticator? Laging naka-on ang 2‑step login: hindi ito nilalaktawan ng pagbawi.",
+    "rule": "Hindi mababawi ng admin ang sarili niyang 2-step login. Ibang admin ang dapat mag-reset nito.",
+    "stepsLabel": "Mga hakbang sa pagbawi",
+    "steps": {
+      "find": "Hanapin ang account mo",
+      "resetCode": "Kumpirmahin gamit ang code",
+      "newPassword": "Bagong password",
+      "totp": "2-step na code",
+      "done": "Nakabalik na"
+    },
+    "find": {
+      "title": "I-reset ang password mo",
+      "lead": "Ilagay ang email mo sa trabaho. Mag-e-email kami ng 6‑digit na code.",
+      "email": "Email sa trabaho",
+      "submit": "Ipadala ang code"
+    },
+    "resetCode": {
+      "title": "Ilagay ang code",
+      "lead": "Kung may admin account ang {email}, nagpadala kami roon ng code. Tingnan ang inbox mo.",
+      "label": "6-digit na code",
+      "resend": "Magpadala ng bagong code",
+      "resent": "Naipadala na ang bagong code",
+      "submit": "Kumpirmahin"
+    },
+    "newPassword": {
+      "title": "Pumili ng bagong password",
+      "lead": "Hindi bababa sa {min} na character. Huwag gamitin ulit ang password mula sa ibang site.",
+      "label": "Bagong password ({min} o higit pang character)",
+      "note": "Masa-sign out ka sa lahat ng iba pang device.",
+      "submit": "I-save ang password"
+    },
+    "totp": {
+      "title": "Ilagay ang code mula sa authenticator",
+      "lead": "Na-save na ang bago mong password. Naka-on pa rin ang 2‑step login: hindi kailanman nabubuksan ang console gamit lang ang bagong password."
+    },
+    "backupCode": {
+      "title": "Ilagay ang isang backup code",
+      "lead": "Na-save na ang bago mong password. Naka-on pa rin ang 2‑step login: gamitin ang isa sa mga na-save mong backup code."
+    },
+    "done": {
+      "title": "Nakabalik ka na",
+      "lead": "Napalitan na ang password mo, at na-sign out ka na sa lahat ng iba pang device.",
+      "chip": "Naka-sign in · 2-step na beripikado",
+      "go": "Pumunta sa admin console"
+    },
+    "backToLogin": "Bumalik sa log in"
   },
   "AdminConsole": {
     "metaTitle": "Admin console",

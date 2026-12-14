@@ -18,13 +18,18 @@ export default async function AdminLoginPage({ searchParams }: PageProps<"/[loca
   // The page the admin asked for, checked here (no open redirect); else the console.
   const back = safeReturnPath(next, locale);
   const returnPath = back ?? getPathname({ href: "/admin", locale });
+  // Messages that survive a language switch: "Please sign in again" and the
+  // password reset's "Your new password is saved".
+  const keptReason = reason === "expired" || reason === "password-changed" ? reason : null;
   return (
     // Switching language keeps the page to return to (each language's login reads it
-    // in its own language) and the "Please sign in again" message.
-    <SkyShell languageHref={{ pathname: "/admin/login", query: languageQuery(back, reason === "expired") }}>
+    // in its own language) and the message.
+    <SkyShell languageHref={{ pathname: "/admin/login", query: languageQuery(back, keptReason) }}>
       <AdminSignIn
         notAllowed={reason === "not-allowed"}
         expired={reason === "expired"}
+        passwordChanged={reason === "password-changed"}
+        recoverHref={{ pathname: "/admin/recover", query: languageQuery(back, null) }}
         returnPath={returnPath}
         checkAdminAccount={checkAdminAccount}
         afterSignIn={afterAdminSignIn}
@@ -33,6 +38,6 @@ export default async function AdminLoginPage({ searchParams }: PageProps<"/[loca
   );
 }
 
-function languageQuery(back: string | null, expired: boolean): Record<string, string> {
-  return { ...(back ? { [RETURN_PARAM]: back } : {}), ...(expired ? { reason: "expired" } : {}) };
+function languageQuery(back: string | null, reason: string | null): Record<string, string> {
+  return { ...(back ? { [RETURN_PARAM]: back } : {}), ...(reason ? { reason } : {}) };
 }

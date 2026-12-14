@@ -46,11 +46,16 @@ describe("createAdmin", () => {
     expect(ports.clerk.deleteUser).toHaveBeenCalledWith("user_new");
   });
 
-  it("asks for at least 12 characters, and never echoes the password", async () => {
-    const error = await createAdmin({ ...input, password: "short-pw" }, fakes()).catch((e: Error) => e);
+  it("asks for at least 15 characters (Clerk's setting), and never echoes the password", async () => {
+    const error = await createAdmin({ ...input, password: "fourteen-chars" }, fakes()).catch((e: Error) => e);
     expect(error).toBeInstanceOf(BootstrapError);
-    expect((error as Error).message).toMatch(/12 characters/);
-    expect((error as Error).message).not.toContain("short-pw");
+    expect((error as Error).message).toMatch(/15 characters/);
+    expect((error as Error).message).not.toContain("fourteen-chars");
+  });
+
+  it("accepts exactly 15 characters, refuses more than 72", async () => {
+    await expect(createAdmin({ ...input, password: "a".repeat(15) }, fakes())).resolves.toBeTruthy();
+    await expect(createAdmin({ ...input, password: "a".repeat(73) }, fakes())).rejects.toBeInstanceOf(BootstrapError);
   });
 
   it.each([{ email: "not-an-email" }, { name: "  " }])("validates the input %j", async (bad) => {

@@ -62,7 +62,7 @@ When to do each step: Vercel before story 0.1, Supabase before story 1.1, Clerk 
 
 ## Admin accounts (story 1.3)
 
-Two admins from day one (decision 2026-12-09). Each is created by hand with the bootstrap script, which adds the Clerk user (email only, no phone) and the `admin` role row in Supabase together. Run in PowerShell from the repo root:
+Two admins from day one (decision 2026-12-09); both exist since 2026-12-13. Each is created by hand with the bootstrap script, which adds the Clerk user (email only, no phone) and the `admin` role row in Supabase together. Run in PowerShell from the repo root:
 
 1. Copy the **secret key** of `skillspinas-dev`: [Supabase → Project Settings → API Keys](https://supabase.com/dashboard/project/bdeqobedyycimdyakvor/settings/api-keys) → Secret keys.
 2. Point this shell (only) at the hosted dev database:
@@ -70,13 +70,13 @@ Two admins from day one (decision 2026-12-09). Each is created by hand with the 
    $env:NEXT_PUBLIC_SUPABASE_URL = "https://bdeqobedyycimdyakvor.supabase.co"
    $env:SUPABASE_SECRET_KEY = Read-Host -MaskInput "Supabase secret key"
    ```
-3. Create the admin (asks for their first password twice, at least 12 characters, hidden):
+3. Create the admin (asks for their first password twice, at least 15 characters, hidden; same minimum as the Clerk dashboard):
    ```powershell
    npm run admin:create -- --email someone@example.com --name "First Last"
    ```
    It prints the Clerk instance and database host it used; check both. The Clerk keys come from `.env.local` (development instance; `--production` is needed for a live key).
 4. Close the PowerShell window (the secret key goes with it).
-5. Give the admin the email and password in person or by phone, never in the same message (there's no "change your password" step yet: open question in CLAUDE.md). At first sign-in (`/en/admin/login`) they enter an emailed code, set up an authenticator app and save their backup codes.
+5. Give the admin the email and password in person or by phone, never in the same message (then they can choose their own with "Forgot?" on the admin login, slice 1.5.0). At first sign-in (`/en/admin/login`) they enter an emailed code, set up an authenticator app and save their backup codes.
 
 ## Not needed yet
 

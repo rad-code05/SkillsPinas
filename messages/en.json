@@ -47,7 +47,8 @@
       "email": "Work email",
       "password": "Password",
       "note": "There is no sign-up for admins. A new admin is added by an existing admin.",
-      "submit": "Continue"
+      "submit": "Continue",
+      "forgot": "Forgot?"
     },
     "email": {
       "title": "Check your email",
@@ -101,7 +102,13 @@
       "copyFailed": "Couldn’t copy. Select the text and copy it yourself.",
       "generic": "Something went wrong. Try again in a moment.",
       "backupCodeFormat": "Enter one of your backup codes.",
-      "wrongBackupCode": "That code didn’t work. Check it, or try another backup code."
+      "wrongBackupCode": "That code didn’t work. Check it, or try another backup code.",
+      "passwordTooShort": "Use at least {min} characters.",
+      "passwordTooLong": "That password is too long. Use {max} characters or fewer.",
+      "passwordCompromised": "That password has appeared in a data leak on another site. Choose a different one.",
+      "passwordRejected": "That password can’t be used. Choose a different one.",
+      "passwordLeaked": "Your password has appeared in a data leak on another site. Use “Forgot?” to choose a new one.",
+      "resetExpired": "This took too long. Enter your work email again."
     },
     "totp": {
       "title": "Enter your authenticator code",
@@ -118,7 +125,60 @@
       "note": "Each backup code works once. After signing in, ask another admin to reset your 2-step login.",
       "useTotp": "Use your authenticator code instead",
       "submit": "Sign in"
-    }
+    },
+    "passwordChanged": "Your new password is saved. Sign in with it to finish."
+  },
+  "AdminRecover": {
+    "metaTitle": "Reset admin password",
+    "kicker": "SkillsPinas admin · recovery",
+    "titleStart": "Get back",
+    "titleEnd": "in",
+    "intro": "Forgot your password or lost your authenticator? 2‑step login always stays on: recovery never skips it.",
+    "rule": "Admins can’t recover their own 2-step login. Another admin must reset it.",
+    "stepsLabel": "Recovery steps",
+    "steps": {
+      "find": "Find your account",
+      "resetCode": "Confirm with a code",
+      "newPassword": "New password",
+      "totp": "2-step code",
+      "done": "Back in"
+    },
+    "find": {
+      "title": "Reset your password",
+      "lead": "Enter your work email. We’ll email you a 6‑digit code.",
+      "email": "Work email",
+      "submit": "Send code"
+    },
+    "resetCode": {
+      "title": "Enter the code",
+      "lead": "If {email} has an admin account, we sent it a code. Check your inbox.",
+      "label": "6-digit code",
+      "resend": "Send a new code",
+      "resent": "New code sent",
+      "submit": "Confirm"
+    },
+    "newPassword": {
+      "title": "Choose a new password",
+      "lead": "At least {min} characters. Don’t reuse a password from another site.",
+      "label": "New password ({min} or more characters)",
+      "note": "You’ll be signed out on every other device.",
+      "submit": "Save password"
+    },
+    "totp": {
+      "title": "Enter your authenticator code",
+      "lead": "Your new password is saved. 2‑step login stays on: a new password alone never opens the console."
+    },
+    "backupCode": {
+      "title": "Enter a backup code",
+      "lead": "Your new password is saved. 2‑step login stays on: use one of the backup codes you saved."
+    },
+    "done": {
+      "title": "You’re back in",
+      "lead": "Your password is changed, and you’re signed out on every other device.",
+      "chip": "Signed in · 2-step verified",
+      "go": "Go to the admin console"
+    },
+    "backToLogin": "Back to log in"
   },
   "AdminConsole": {
     "metaTitle": "Admin console",

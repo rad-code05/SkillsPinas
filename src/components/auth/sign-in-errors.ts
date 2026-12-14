@@ -1,5 +1,6 @@
-// Clerk error codes → our own message keys (AdminLogin.errors.*). Raw Clerk text
-// is never shown: it is English only and can say more than we want to.
+// Clerk error codes → our own message keys (AdminLogin.errors.*), for the admin
+// sign-in and the admin password reset. Raw Clerk text is never shown: it is
+// English only and can say more than we want to.
 
 export type SignInErrorKey =
   | "emailFormat"
@@ -17,6 +18,12 @@ export type SignInErrorKey =
   | "mustConfirm"
   | "notAllowed"
   | "copyFailed"
+  | "passwordTooShort"
+  | "passwordTooLong"
+  | "passwordCompromised"
+  | "passwordRejected"
+  | "passwordLeaked"
+  | "resetExpired"
   | "generic";
 
 /** A message key plus what its text needs: when a lockout ends, how long to wait. */
@@ -24,6 +31,8 @@ export type SignInError = { key: SignInErrorKey; lockedUntil?: number; waitSecon
 
 const BY_CODE: Record<string, SignInErrorKey> = {
   // One message for "no such account" and "wrong password": don't reveal which emails exist.
+  // Under Clerk's "Strict" user enumeration protection (on since 2026-12-14) Clerk
+  // itself only sends form_password_or_identifier_incorrect.
   form_identifier_not_found: "wrongCredentials",
   form_password_incorrect: "wrongCredentials",
   form_password_or_identifier_incorrect: "wrongCredentials",
@@ -35,6 +44,18 @@ const BY_CODE: Record<string, SignInErrorKey> = {
   too_many_requests: "tooManyAttempts",
   user_locked: "lockedNoExpiry",
   verification_attempts_exceeded: "tooManyAttempts",
+  // Choosing a new password (password reset).
+  form_password_length_too_short: "passwordTooShort",
+  form_password_size_in_bytes_exceeded: "passwordTooLong",
+  form_password_pwned: "passwordCompromised",
+  form_password_compromised: "passwordCompromised",
+  form_password_not_strong_enough: "passwordRejected",
+  form_password_validation_failed: "passwordRejected",
+  form_password_matches_identifier: "passwordRejected",
+  // Signing in with a correct password that has since appeared in a data breach:
+  // Clerk wants it replaced, so point the admin to "Forgot?".
+  form_password_pwned__sign_in: "passwordLeaked",
+  form_password_compromised__sign_in: "passwordLeaked",
 };
 
 type ClerkErrorItem = { code?: unknown; meta?: { lockoutExpiresInSeconds?: unknown } };
@@ -67,7 +88,8 @@ export function signInError(error: unknown, now: number = Date.now()): SignInErr
   return { key: "generic" };
 }
 
-export type SignInStep = "signin" | "totp" | "email" | "setup" | "backup";
+/** Sign-in steps, then the password reset's own: find the account, emailed code, new password. */
+export type SignInStep = "signin" | "totp" | "email" | "setup" | "backup" | "find" | "resetCode" | "newPassword";
 
 /**
  * What an error means on the step it happened: which message, and whether the
@@ -76,13 +98,15 @@ export type SignInStep = "signin" | "totp" | "email" | "setup" | "backup";
 export function errorOnStep(key: SignInErrorKey, step: SignInStep): { key: SignInErrorKey; restart: boolean } {
   if (key === "sessionExpired") {
     // The emailed code ran out: a new one can be sent from this step.
-    if (step === "email") return { key: "wrongCode", restart: false };
+    if (step === "email" || step === "resetCode") return { key: "wrongCode", restart: false };
+    // The reset attempt itself ran out of time: start again from the email.
+    if (step === "find" || step === "newPassword") return { key: "resetExpired", restart: true };
     // Signed in already (2-step setup, backup codes): no attempt to restart.
     if (step === "setup" || step === "backup") return { key: "generic", restart: false };
     return { key, restart: true };
   }
   // Locked while entering a code: that attempt can't finish, start over when unlocked.
-  if ((key === "locked" || key === "lockedNoExpiry") && (step === "totp" || step === "email")) return { key, restart: true };
+  if ((key === "locked" || key === "lockedNoExpiry") && (step === "totp" || step === "email" || step === "resetCode")) return { key, restart: true };
   return { key, restart: false };
 }
 

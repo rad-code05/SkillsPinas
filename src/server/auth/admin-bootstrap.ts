@@ -8,12 +8,17 @@ import { createClerkClient } from "@clerk/backend";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "../db/database.types";
+import { PASSWORD_MAX_BYTES, PASSWORD_MIN_LENGTH, passwordTooLong } from "../../lib/password-policy.ts";
 
 export const adminInput = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email()),
   name: z.string().trim().min(1).max(80),
-  // Admins can change everything: ask for more than Clerk's 8-character minimum.
-  password: z.string().min(12, "Use at least 12 characters for an admin password."),
+  // Same rule as Clerk's dashboard setting (password-policy.ts): checked here first
+  // so the script explains it instead of failing at Clerk.
+  password: z
+    .string()
+    .min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters for an admin password.`)
+    .refine((p) => !passwordTooLong(p), `Use at most ${PASSWORD_MAX_BYTES} bytes (plain letters and digits: ${PASSWORD_MAX_BYTES} characters) for an admin password.`),
 });
 export type AdminInput = z.input<typeof adminInput>;
 
