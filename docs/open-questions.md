@@ -11,14 +11,16 @@ Questions waiting for the user, most blocking first where it matters. Remove a q
 - **Urgent (real use starts late January):** Data Privacy Act / NPC registration and a Data Protection Officer: the user checks with a lawyer in December, before any real captain or worker data is collected (captains upload proof of office, workers documents). Not contacted yet (2026-12-16).
   - **Who to look for:** a Philippine lawyer or firm doing data privacy work (search "data privacy compliance Philippines" or "DPO services Philippines"); some offer "DPO as a service" for startups, often cheaper than a retainer. National Privacy Commission: https://privacy.gov.ph
   - **What to ask, in one meeting:**
-    1. Must we **register with the NPC** before late January? We collect government IDs with selfies (captains), later workers' documents and residents' phone numbers. The thresholds (number of people, sensitive information) are for the lawyer to confirm.
+    1. Must we **register with the NPC** before late January? We collect government IDs (captains; no selfie, oath and proclamation optional), later workers' documents and residents' phone numbers. The thresholds (number of people, sensitive information) are for the lawyer to confirm.
     2. Who can be our **Data Protection Officer** as a small startup: the founder, or an outside service?
     3. What must the **Privacy Notice and Terms** say? They go live before the first public sign-up.
     4. Is recorded **consent** (who, when, uploaded by whom) enough to show **officials' photos** on public pages?
     5. How long may we **keep proof of office** (oath, proclamation, ID) after checking it? Our proposal: delete 30 days after activation or return.
     6. What do the **friendly captains** need to sign for the late-January real use?
     7. Do we need **processing agreements** with Vercel, Supabase (Singapore), Clerk and Resend? Data leaves the Philippines.
-  - Claude can write a one-page brief for the lawyer (what data, where stored, who sees it, how long kept) on request.
+  - One-page brief for the lawyer: written 2026-12-16 as a private page (link in the Phase 2 kickoff PR); no real captain documents are collected before the answer, except the consented real-use test (decided 2026-12-16).
+- **Phase 2, raised by the kickoff review (2026-12-16), to confirm with the user:** (1) the captain's join order: account (password, authenticator, backup codes) before the documents, so uploads run under the captain's own 2-step session; (2) a **Reject** action next to Return, which ends an application for good and lets the barangay be invited again; (3) recommended cut next if we slip: 5a without the map (find by skill and barangay, contact by phone).
+- **Representative approvers (Phase 3 kickoff):** role name, and the proposed rules (authenticator-only, no page editing, no inviting, access ends with the captain's term).
 - Who checks the Tagalog and Bisaya translations (native speakers)?
 - Admin first password: `admin:create` sets a password that the person who ran it also knows. Since slice 1.5.0 the new admin can replace it with "Forgot?"; still open: make that a required step after the first sign-in (canvas change), or accept the risk? Raised in story 1.3's review.
 - Clerk's password minimum (15) is instance-wide: residents and workers get it too. Revisit in Phase 3 with the lockout and inactivity settings.

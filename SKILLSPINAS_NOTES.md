@@ -1,6 +1,6 @@
 # SkillsPinas — project notes
 
-SkillsPinas helps residents find skilled workers near them. Workers belong to a home barangay and are cleared by that barangay's captain.
+SkillsPinas helps residents find skilled workers near them. Workers belong to a home barangay and are cleared by that barangay's captain (or one of up to two representative approvers).
 
 ## Where the design lives
 
@@ -24,6 +24,7 @@ A new "Dusk" theme was approved on 3 new artboards at the top of the canvas (row
 | Resident | Signs up with a mobile number and SMS code | Public pages, their own posts, messages |
 | Skilled worker | Signs up and picks an open home barangay, then registers | Job board for their barangay, nearby, or within a radius |
 | Barangay captain | Invite code, proof of office, two-step login | Their own barangay only |
+| Representative approver (up to 2 per barangay; Phase 3) | Invite from the admin (captain notified), two-step login | Approves or returns workers in their barangay only |
 | Mayor | Invite code, proof of office, two-step login | Every barangay, captain, worker and skill in their city |
 | Admin | Log in only (no sign-up), authenticator app required | Everything; invites officials, activates barangays |
 
@@ -74,7 +75,7 @@ Home (`Main`) → Skills directory (`Skills`) or Browse by place (`Places`) → 
 7. Admin profile: roles, permissions and people (`AdminProfile`).
 
 ### How the roles connect
-Admin invites a captain → Admin activates the barangay → the captain sets it up → workers pick that barangay and register → the captain clears them → residents post issues → workers send offers → the resident books one, marks it done and leaves a review → the review shows on the worker profile and counts toward the barangay's "top workers of the month".
+Admin invites a captain → the admin checks the documents and activates the barangay (one gate) → the captain sets it up → workers pick that barangay and register → the captain clears them → residents post issues → workers send offers → the resident books one, marks it done and leaves a review → the review shows on the worker profile and counts toward the barangay's "top workers of the month".
 
 ## Shared parts
 - `Header`: top bar on public and resident screens
