@@ -35,6 +35,10 @@ async function expectAdminBarRows(page: Page) {
   }
 }
 
+// Count lines are matched with visible=true: with Cache Components, Next keeps the
+// previous page alive but hidden (React <Activity>), so an old count can still be in
+// the DOM for a moment (strict-mode clash seen in CI, 2026-12-16).
+
 /** No sideways scroll at this screen width. */
 async function expectFits(page: Page) {
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -72,7 +76,7 @@ test.describe("admin barangay list", () => {
     await expect(page).toHaveURL(/\/en\/admin\/barangays$/);
     await expect(page.getByRole("heading", { name: "Barangays.", level: 1 })).toBeVisible();
     await expect(adminNav.getByRole("link", { name: "Barangays" })).toHaveAttribute("aria-current", "page");
-    await expect(page.getByText("Showing 1–50 of 335 barangays")).toBeVisible();
+    await expect(page.getByText("Showing 1–50 of 335 barangays").locator("visible=true")).toBeVisible();
     await expect(page.getByText("Source: Philippine Statistics Authority, PSGC as of 30 September 2026.")).toBeVisible();
     const pages = page.getByRole("navigation", { name: "Pages" });
     if (isPhone(page)) {
@@ -93,26 +97,26 @@ test.describe("admin barangay list", () => {
     // Next → page 2, in the address.
     await pages.getByRole("link", { name: "Next" }).click();
     await expect(page).toHaveURL(/\/en\/admin\/barangays\?page=2$/);
-    await expect(page.getByText("Showing 51–100 of 335 barangays")).toBeVisible();
+    await expect(page.getByText("Showing 51–100 of 335 barangays").locator("visible=true")).toBeVisible();
 
     // The language switch keeps the page.
     await page.getByRole("link", { name: "Tagalog" }).click();
     await expect(page).toHaveURL(/\/tl\/admin\/barangays\?page=2$/);
-    await expect(page.getByText("Ipinapakita ang 51–100 sa 335 na barangay")).toBeVisible();
+    await expect(page.getByText("Ipinapakita ang 51–100 sa 335 na barangay").locator("visible=true")).toBeVisible();
     await expectAdminBarRows(page); // the longer Tagalog "Mag-sign out" keeps the rows
     await expectFits(page);
 
     // The last page has 35.
     await page.goto("/en/admin/barangays?page=7");
-    await expect(page.getByText("Showing 301–335 of 335 barangays")).toBeVisible();
+    await expect(page.getByText("Showing 301–335 of 335 barangays").locator("visible=true")).toBeVisible();
     await expect(pages.getByText("Next")).toHaveAttribute("aria-disabled", "true");
 
     // A page number that isn't one shows page 1; a page past the end goes back to page 1.
     await page.goto("/en/admin/barangays?page=abc");
-    await expect(page.getByText("Showing 1–50 of 335 barangays")).toBeVisible();
+    await expect(page.getByText("Showing 1–50 of 335 barangays").locator("visible=true")).toBeVisible();
     await page.goto("/en/admin/barangays?page=99");
     await expect(page).toHaveURL(/\/en\/admin\/barangays$/);
-    await expect(page.getByText("Showing 1–50 of 335 barangays")).toBeVisible();
+    await expect(page.getByText("Showing 1–50 of 335 barangays").locator("visible=true")).toBeVisible();
 
     // Home from the bar.
     await page.getByRole("link", { name: "Admin console" }).click();
@@ -139,7 +143,7 @@ test.describe("admin barangay list", () => {
     await search.fill("osmena");
     await filters.getByRole("button", { name: "Search" }).click();
     await expect(page).toHaveURL(/\/en\/admin\/barangays\?q=osmena$/);
-    await expect(page.getByText("Showing 1–1 of 1 barangays")).toBeVisible();
+    await expect(page.getByText("Showing 1–1 of 1 barangays").locator("visible=true")).toBeVisible();
     await expect(page.getByText("Osmeña", { exact: true }).locator("visible=true")).toHaveCount(1);
 
     // Clear filters → the whole list.
@@ -153,7 +157,7 @@ test.describe("admin barangay list", () => {
     await expect(city).toBeEnabled();
     await city.selectOption({ label: "City of Surigao" });
     await expect(page).toHaveURL(new RegExp(`\\?province=${SDN}&city=${SURIGAO}$`));
-    await expect(page.getByText("Showing 1–50 of 54 barangays in City of Surigao")).toBeVisible();
+    await expect(page.getByText("Showing 1–50 of 54 barangays in City of Surigao").locator("visible=true")).toBeVisible();
     await expectFits(page);
 
     // Keyboard: the arrow keys step through a dropdown that applies at once, and focus
@@ -166,7 +170,7 @@ test.describe("admin barangay list", () => {
       const firstCity = new URL(page.url()).searchParams.get("city");
       await expect(city).toBeFocused();
       await page.keyboard.press("ArrowDown");
-      await expect(page).not.toHaveURL(new RegExp(`city=${firstCity}$`));
+      await expect.poll(() => new URL(page.url()).searchParams.get("city")).not.toBe(firstCity);
       await expect(city).toBeFocused();
       await expect(page.getByRole("status").filter({ hasText: "Showing" })).toContainText("barangays in");
       await page.goto(`/en/admin/barangays?province=${SDN}&city=${SURIGAO}`);
@@ -175,17 +179,17 @@ test.describe("admin barangay list", () => {
     // Paging and the language switch keep the filters.
     await page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Next" }).click();
     await expect(page).toHaveURL(new RegExp(`\\?province=${SDN}&city=${SURIGAO}&page=2$`));
-    await expect(page.getByText("Showing 51–54 of 54 barangays in City of Surigao")).toBeVisible();
+    await expect(page.getByText("Showing 51–54 of 54 barangays in City of Surigao").locator("visible=true")).toBeVisible();
     await page.getByRole("link", { name: "Bisaya" }).click();
     await expect(page).toHaveURL(new RegExp(`/ceb/admin/barangays\\?province=${SDN}&city=${SURIGAO}&page=2$`));
-    await expect(page.getByText("Gipakita ang 51–54 sa 54 ka barangay sa City of Surigao")).toBeVisible();
+    await expect(page.getByText("Gipakita ang 51–54 sa 54 ka barangay sa City of Surigao").locator("visible=true")).toBeVisible();
 
     // Enter searches within the city; the dropdowns stay.
     await page.goto(`/en/admin/barangays?province=${SDN}&city=${SURIGAO}`);
     await search.fill("san");
     await search.press("Enter");
     await expect(page).toHaveURL(new RegExp(`\\?q=san&province=${SDN}&city=${SURIGAO}$`));
-    await expect(page.getByText("Showing 1–7 of 7 barangays in City of Surigao")).toBeVisible();
+    await expect(page.getByText("Showing 1–7 of 7 barangays in City of Surigao").locator("visible=true")).toBeVisible();
 
     // Nothing matches: say so, offer the whole list.
     await search.fill("Lahug");
@@ -193,16 +197,16 @@ test.describe("admin barangay list", () => {
     await expect(page.getByRole("heading", { name: "No barangays match “Lahug”." })).toBeVisible();
     await expect(page.getByText("Check the spelling, or clear the filters to see all 335.")).toBeVisible();
     await page.getByRole("main").getByRole("link", { name: "Clear filters" }).last().click();
-    await expect(page.getByText("Showing 1–50 of 335 barangays")).toBeVisible();
+    await expect(page.getByText("Showing 1–50 of 335 barangays").locator("visible=true")).toBeVisible();
 
     // Bad values are dropped quietly; a city alone gets its province; a city outside the province is dropped.
     await page.goto(`/en/admin/barangays?q=%20%20&province=abc&city=${SURIGAO}`);
     await expect(province).toHaveValue(SDN);
     await expect(city).toHaveValue(SURIGAO);
-    await expect(page.getByText("Showing 1–50 of 54 barangays in City of Surigao")).toBeVisible();
+    await expect(page.getByText("Showing 1–50 of 54 barangays in City of Surigao").locator("visible=true")).toBeVisible();
     await page.goto(`/en/admin/barangays?province=${SDN}&city=0102800000`);
     await expect(city).toHaveValue("");
-    await expect(page.getByText("Showing 1–50 of 335 barangays")).toBeVisible();
+    await expect(page.getByText("Showing 1–50 of 335 barangays").locator("visible=true")).toBeVisible();
 
     // A page past the end keeps the filters.
     await page.goto(`/en/admin/barangays?city=${SURIGAO}&page=5`);
