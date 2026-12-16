@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { clerkFrontendApiHost, contentSecurityPolicy } from "./src/server/security/csp";
 import { routing } from "./src/i18n/routing";
+import { deploySupabaseEnvProblem } from "./src/server/db/deploy-env";
 
 const dev = process.env.NODE_ENV === "development";
 const csp = contentSecurityPolicy({ dev });
@@ -12,6 +13,17 @@ const clerkFrontendApi = clerkFrontendApiHost(process.env.NEXT_PUBLIC_CLERK_PUBL
 if (process.env.VERCEL_ENV && !clerkFrontendApi) {
   throw new Error("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY is missing or invalid in this Vercel environment.");
 }
+// Same for Supabase: a Vercel deploy built with .env.local's local-stack values can't
+// reach any database. CI's plain build uses the local stack on purpose (no VERCEL_ENV).
+// Preview and production builds only (`vercel dev` sets "development" and may use the local stack).
+const vercelBuild = process.env.VERCEL_ENV === "preview" || process.env.VERCEL_ENV === "production";
+const supabaseProblem = vercelBuild
+  ? deploySupabaseEnvProblem({
+      url: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      key: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    })
+  : null;
+if (supabaseProblem) throw new Error(supabaseProblem);
 const signInCsp = contentSecurityPolicy({ dev, clerkFrontendApi });
 const signInArea = `/:locale(${routing.locales.join("|")})/admin/:path*`;
 
