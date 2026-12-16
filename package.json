@@ -16,18 +16,18 @@
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
-    "@clerk/nextjs": "7.11.0",
+    "@clerk/nextjs": "7.12.4",
     "@supabase/supabase-js": "2.120.0",
     "next": "16.5.1",
-    "next-intl": "4.16.4",
+    "next-intl": "4.17.1",
     "qrcode.react": "4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@clerk/backend": "3.36.0",
-    "@clerk/testing": "2.3.13",
+    "@clerk/backend": "3.37.0",
+    "@clerk/testing": "2.3.16",
     "@playwright/test": "1.65.2",
     "@tailwindcss/turbopack": "4.3.5",
     "@types/node": "24.19.4",
