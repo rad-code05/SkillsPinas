@@ -1,13 +1,13 @@
 # Roadmap to the MVP (approved 2026-12-16)
 
-The plan the user approved in session 11. The phase table in [CLAUDE.md](../CLAUDE.md#roadmap-approved-2026-12-08) is the short version; this file holds the scope changes and the dates. Dates are a forecast, not a promise: about 1.5 slices per working day, before the user's days off are subtracted (dates to be confirmed).
+The plan the user approved in session 11. The phase table in [CLAUDE.md](../CLAUDE.md#roadmap-approved-2026-12-08-mvp-plan-2026-12-16) is the short version; this file holds the scope changes and the dates. Dates are a forecast, not a promise: about 1.5 slices per working day, before the user's days off are subtracted (dates to be confirmed).
 
 **MVP / presentation: 29 January 2027** (earlier if possible). The complete package (all roles, AI included) follows around mid-March 2027, before the Surigao pilot.
 
 ## Scope changes
 
 ### Officials
-- After an election (every 3 years) the **admin replaces a captain or mayor at once**: one action removes the old official and adds the new one in one transaction (Phase 2, story 2.4). The old official is **never deleted**: their row gets an end date, for the audit trail (decided 2026-12-16).
+- After an election (every 3 years) the **admin replaces a captain or mayor at once**: one action ends the old official's term and adds the new one in one transaction (Phase 2, story 2.4). The old official is **never deleted**: their row gets an end date, for the audit trail (decided 2026-12-16).
 - The admin edits the **kagawads** on a barangay page, and the **vice mayor and councilors** on the mayor page.
 - Kagawads, the vice mayor and councilors are **page content, not accounts**: they don't sign in and approve nothing.
 - The **captain** approves or returns workers and updates the barangay's projects.
