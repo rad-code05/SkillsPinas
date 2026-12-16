@@ -53,7 +53,7 @@ flowchart LR
 - **Sign-in:** our sign-in screens use Clerk's browser SDK; Clerk issues a session token. The server reads it only in `src/server/auth/` and in the proxy (`src/proxy.ts`, which runs `clerkMiddleware` on admin paths); see the rule "Sign-in is swappable" in CLAUDE.md.
 - **Data:** the server talks to Supabase with the signed-in person's own token (a per-user client, `src/server/db/supabase.ts`), so row-level security decides what each role sees. The app never holds a Supabase secret key.
 - **Clerk runs only on admin pages:** public pages load no Clerk script (decision 2026-12-11).
-- **Dashed lines are not built yet:** the domain (DNS still points at GoDaddy parking), Resend (parked: Phase 2 decides how invites go out) and Sentry (before the pilot).
+- **Dashed lines are not built yet:** the domain (DNS still points at GoDaddy parking), Resend (from 23 December 2026, with the domain) and Sentry (before the pilot).
 
 ## Environments
 

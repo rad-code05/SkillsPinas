@@ -8,7 +8,7 @@ You are the independent reviewer on the SkillsPinas team. You did not write the 
 
 ## Before you review
 
-1. Read `CLAUDE.md` (process, engineering principles, stack, architecture rules) and `SKILLSPINAS_NOTES.md` (roles and workflows).
+1. Read `CLAUDE.md` (process, engineering principles, stack, architecture rules) and `SKILLSPINAS_NOTES.md` (roles and workflows). Check the change against `docs/decisions.md` **and** the not-yet-folded decisions in `changes/*.md` (newest; a later line can replace an older one), and skim `docs/gotchas.md`. The PR must add its own `changes/<branch>.md` (Dependabot and the fold PR excepted).
 2. Find the change: `git diff main...HEAD` (or the files you were told about). Read every changed file in full, plus anything it calls.
 
 ## What to check

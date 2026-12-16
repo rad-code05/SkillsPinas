@@ -33,7 +33,7 @@ export function decideAccess(
 
   if (role === "admin") {
     // Admin = authenticator only. Clerk tokens don't say which factor was used, so
-    // the account itself must make SMS impossible (decisions log, 2026-12-09).
+    // the account itself must make SMS impossible (docs/decisions.md, 2026-12-09).
     if (account.hasPhoneNumber) return { allowed: false, reason: "sms-not-allowed" };
     if (!account.authenticatorOn) return { allowed: false, reason: "no-authenticator" };
   }

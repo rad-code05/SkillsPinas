@@ -30,6 +30,21 @@ describe("prependEntries", () => {
     expect(prependEntries("## Unreleased\n", "## Unreleased", ["- new"])).toBe("## Unreleased\n- new\n");
   });
 
+  it("adds to an empty section, not to the release below it", () => {
+    const doc = "# C\n\n## Unreleased\n\n## 0.1.0\n\n- shipped\n";
+    expect(prependEntries(doc, "## Unreleased", ["- new"])).toBe("# C\n\n## Unreleased\n\n- new\n\n## 0.1.0\n\n- shipped\n");
+  });
+
+  it("adds to an empty section that has no blank line before the next heading", () => {
+    expect(prependEntries("## Unreleased\n## 0.1.0\n- shipped\n", "## Unreleased", ["- new"])).toBe(
+      "## Unreleased\n- new\n\n## 0.1.0\n- shipped\n",
+    );
+  });
+
+  it("works when the anchor is the last line without a newline", () => {
+    expect(prependEntries("## Unreleased", "## Unreleased", ["- new"])).toBe("## Unreleased\n- new\n");
+  });
+
   it("changes nothing without lines", () => {
     expect(prependEntries("x", "missing", [])).toBe("x");
   });

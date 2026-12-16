@@ -4,7 +4,7 @@ export const routing = defineRouting({
   // English, Tagalog, Bisaya (Cebuano).
   locales: ["en", "tl", "ceb"],
   defaultLocale: "en",
-  // "/" always opens English (decisions log). Phones in the Philippines usually
+  // "/" always opens English (docs/decisions.md, 2026-12-08). Phones in the Philippines usually
   // send "fil-PH", which would not match "tl" anyway; people pick their language.
   localeDetection: false,
   // No NEXT_LOCALE cookie: the language lives in the URL, so a cookie would only

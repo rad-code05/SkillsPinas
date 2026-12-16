@@ -29,15 +29,28 @@ export function parseFragment(name: string, text: string): Fragment {
   return fragment;
 }
 
-/** Puts `lines` right before the first "- " entry after `anchor` (newest first). */
+/**
+ * Puts `lines` right before the first "- " entry in the section that `anchor` opens
+ * (newest first). The section ends at the next heading: an empty "## Unreleased"
+ * followed by "## 0.1.0" gets the lines, not 0.1.0.
+ */
 export function prependEntries(doc: string, anchor: string, lines: string[]): string {
   if (lines.length === 0) return doc;
   const at = doc.indexOf(anchor);
   if (at < 0) throw new Error(`anchor not found: ${anchor}`);
-  const firstEntry = doc.indexOf("\n- ", at);
-  const insertAt = firstEntry < 0 ? doc.length : firstEntry + 1;
-  const head = doc.slice(0, insertAt);
-  return head + (head.endsWith("\n") ? "" : "\n") + lines.join("\n") + "\n" + doc.slice(insertAt);
+  const anchorEnd = doc.indexOf("\n", at);
+  if (anchorEnd < 0) return doc + "\n" + lines.join("\n") + "\n";
+  const nextHeading = doc.indexOf("\n#", anchorEnd);
+  const sectionEnd = nextHeading < 0 ? doc.length : nextHeading;
+  const firstEntry = doc.indexOf("\n- ", anchorEnd - 1);
+  if (firstEntry >= 0 && firstEntry < sectionEnd) {
+    const insertAt = firstEntry + 1;
+    return doc.slice(0, insertAt) + lines.join("\n") + "\n" + doc.slice(insertAt);
+  }
+  // No entries in the section yet: add them at its end, keeping a blank line before the next heading.
+  const head = doc.slice(0, nextHeading < 0 ? sectionEnd : nextHeading + 1);
+  const tail = nextHeading < 0 ? "" : "\n" + doc.slice(nextHeading + 1);
+  return head + (head.endsWith("\n") ? "" : "\n") + lines.join("\n") + "\n" + tail;
 }
 
 /**

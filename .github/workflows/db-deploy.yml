@@ -2,7 +2,7 @@ name: Database deploy (dev)
 
 # Applies new migrations to the hosted dev database (skillspinas-dev) after a merge
 # to main. The only way schema changes reach Supabase: never by hand in the dashboard.
-# Previews share this database (decisions log 2026-12-09).
+# Previews share this database (docs/decisions.md, 2026-12-09).
 #
 # The secrets live in the GitHub Environment "dev-database", which only main may
 # use, so no other branch or PR workflow can read them or push its migrations.
