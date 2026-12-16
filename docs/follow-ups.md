@@ -2,6 +2,12 @@
 
 Small unfinished work that isn't a story yet. Take an item into the story it fits, or ask the user to make it an issue; remove it here when it is done or dropped. (CLAUDE.md rule 8: never keep these only in HANDOFF.md.)
 
+## Phase 1 criteria check (2026-12-16): gaps to close
+All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded change) and ticked, each change with a "Changed:" line in its issue; main CI for `80eb00e` green. These gaps were found on the way (four more were closed in the Phase 2 kickoff PR: expired-code and `app` helper decisions, ZAP 10098 reason, runbook step). Every session handoff asks the next session to check this list until it is empty (user, 2026-12-16: leave no gaps).
+- [ ] Weak e2e: `e2e/admin-first-sign-in.spec.ts` (~l.88) wraps the pending-token check in `if (pendingToken)`, so it can pass without asserting. Assert the token is not null, then the check. Planned: slice 2.1.0.
+- [ ] `src/server/places/` has a service and a fake source but no real data source; the admin list calls `admin_list_barangays` directly. Phase 4 (public places pages) either uses it with a real Supabase source or removes it.
+- [ ] The gitleaks pre-commit hook fails open in a `git worktree` (Docker mounts only the worktree; gitleaks scans 0 commits and exits 0). Make it fail closed: mount the common git dir (`git rev-parse --git-common-dir`) too, or check gitleaks' output for "0 commits scanned". Found 2026-12-16; planned: slice 2.1.0 (code change).
+
 ## Bugs
 - `AdminSignIn` and `AdminRecover` don't reset `firstRender` in their `useLayoutEffect` cleanup, so focus is wrong on a page shown again (Cache Components keeps hidden pages). Only `AdminLostAuthenticator` is fixed.
 
@@ -13,6 +19,7 @@ Small unfinished work that isn't a story yet. Take an item into the story it fit
 - e2e: coming back to the reset page after leaving it.
 
 ## Design nits (from slice 1.5.0)
+- Admin login (sign-in shell, story 1.3): the language switch sits on row 1 at 430 px but on row 2 at 360 px (seen in the 1.6.1 screenshot baselines). Decide one rule, like the admin bar's.
 - At 360 px a long email in the reset's step-2 lead breaks at its hyphens.
 - The Bisaya "done" chip wraps at 360 px.
 

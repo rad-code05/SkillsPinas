@@ -89,5 +89,5 @@ Don't put names, emails, phone numbers or screenshots in the repository, tickets
 ## For developers
 
 - The app refuses an admin with no authenticator (`requireRole()`, reason `no-authenticator`) and ends that session; the next sign-in runs the first-sign-in setup (story 1.3) because Clerk requires 2-step for every user.
-- e2e: `e2e/admin-lost-authenticator.spec.ts` removes the authenticator through the Clerk Backend API (`users.deleteUserTOTP`, the same as step 3) and checks all of the above.
+- e2e: `e2e/admin-lost-authenticator.spec.ts` removes the authenticator through the Clerk Backend API (`users.deleteUserTOTP`, the same as step 5) and checks all of the above.
 - Guidance shown to admins: "Lost my authenticator" on `/{locale}/admin/recover?tab=authenticator`.

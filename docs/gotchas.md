@@ -14,6 +14,7 @@ Traps we already fell into, so the next session doesn't. Read the section that m
 - **Git in the sandbox:** `checkout`, `commit` and `push` may fail with "Permission denied" on `.git/config`; rerun them outside the sandbox.
 - **gitleaks pre-commit** flags high-entropy test strings: use low-entropy fakes, or one documented `gitleaks:allow` for a truly public value.
 - **Agents' temporary files:** the design checker writes `e2e/zz-design-check.spec.ts`; one got committed once (`git add -A`). Stage files by name, and `npm run session:check` warns about tracked temporary files.
+- **The gitleaks pre-commit hook scans nothing in a `git worktree`** (seen 2026-12-16, fold PR #41): the Docker run mounts only the worktree, whose `.git` file points at the main checkout, so gitleaks logs "not a git repository … 0 commits scanned" and still lets the commit through. Commit from the main checkout, or install gitleaks locally; fix tracked in docs/follow-ups.md.
 
 ## Vercel
 - **A merge can get no production deploy** (seen for `21d1c1f` on 2026-12-16: Vercel never got the push). `npm run session:check` shows the "Vercel" status of `main`; if there is none, redeploy in the dashboard or let the next merge deploy.
@@ -37,6 +38,8 @@ Traps we already fell into, so the next session doesn't. Read the section that m
 
 ## Tests and tools
 - **e2e:** the local stack must run and `npm run build` must come first; the full suite takes about 8 minutes.
+- **Run Semgrep after the last code change**, not before the review fixes: a fix commit in #40 added a `new RegExp(...)` built from a URL value in a test and CI's Semgrep blocked it (rule `detect-non-literal-regexp`, test code too). Use a plain value check instead.
+- **Cache Components keep the previous page hidden in the DOM** (React `<Activity>`): `getByText` can match a hidden old copy (strict-mode clash, flaky). Match text that changes per navigation with `.locator("visible=true")` or by role.
 - **Vitest on Windows:** use `npm test` (the wrapper fixes the lowercase-drive bug).
 - **A short network outage** shows up as `ClerkAPIResponseError: fetch failed` in e2e; check with `curl https://api.github.com` and rerun.
 - **Screenshot baselines are Linux-only** (`e2e/screenshots.spec.ts`, skipped on Windows). A new or changed screen fails CI's e2e on purpose; Playwright's default mode writes a missing baseline, fails that test and doesn't retry it; CI uploads the folder. Get it with `gh run download <run id> -n screenshots -D <scratch dir>`, look at every image, copy them into `e2e/__screenshots__/` (same names and folders), commit. (`updateSnapshots: "none"` writes nothing at all for a missing baseline: found in review, 2026-12-16.) A changed screen shows its diff in the playwright-report artifact.
