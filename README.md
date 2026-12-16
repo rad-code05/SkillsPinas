@@ -67,6 +67,6 @@ Account setup: [docs/setup/accounts.md](docs/setup/accounts.md). How the service
 
 ## How we work
 
-See [CLAUDE.md](CLAUDE.md): small user stories, one PR each, squash and merge, every PR tested (unit, e2e, security) and documented in [CHANGELOG.md](CHANGELOG.md).
+See [CLAUDE.md](CLAUDE.md): small user stories, one PR each, squash and merge, every PR tested (unit, e2e, security) and documented: each PR adds one file to [changes/](changes/README.md), folded into [CHANGELOG.md](CHANGELOG.md) at the end of each phase. Start a session with `npm run session:check`.
 
 Secrets never go in the repo. Copy `.env.example` to `.env.local` for local settings.

@@ -1,6 +1,6 @@
 # Changelog
 
-One line per merged PR, newest first.
+One line per merged PR, newest first. Since 2026-12-17 each PR writes its line in `changes/<branch>.md`; `npm run changes:fold` moves them here at the end of each phase (see [changes/README.md](changes/README.md)).
 
 ## Unreleased
 

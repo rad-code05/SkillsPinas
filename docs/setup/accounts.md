@@ -9,7 +9,7 @@ When to do each step: Vercel before story 0.1, Supabase before story 1.1, Clerk 
 | Setting | Value |
 |---|---|
 | Repo | `rad-code05/SkillsPinas` (public until ~2026-12-29, then private) |
-| Merge | squash only, merged branches deleted, `main` protected (see CLAUDE.md decisions log) |
+| Merge | squash only, merged branches deleted, `main` protected (see [docs/decisions.md](../decisions.md)) |
 | Commit email | GitHub noreply address |
 
 ## Vercel — playbook section 2

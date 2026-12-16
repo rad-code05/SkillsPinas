@@ -37,9 +37,12 @@ The **mayor page and its editor move from Phase 7 to before the MVP**. The mayor
 |---|---|---|
 | Dec 17–21 | Finish Phase 1: PR #34, slices 1.6.0 and 1.6.1, demo and sign-off | 2 |
 | Dec 21 | Phase 2 kickoff (CLAUDE.md rule 7a) | — |
+| Dec 23 | Connect skillspinas.com (GoDaddy DNS → Vercel) and set up Resend with the domain verified for sending; the site stays on the Clerk development instance and `skillspinas-dev` | — |
 | Dec 22 – Jan 6 | Phase 2: captain and officials | ~11 |
 | Jan 7–14 | Phase 3: worker | ~9 |
 | Jan 15–20 | Phase 4: public discovery | ~5 |
+| Mid-January, once about 80% of the MVP works | **Go-live readiness** story (about a day): Clerk production instance and its DNS records, production Supabase project with the migrations, Supabase trusts the production Clerk domain, admins created again, Vercel production variables | 1 |
+| Around Jan 22 | Paid plans: Vercel Pro and Clerk's paid plan (2-step on the production instance), if everything works | — |
 | Jan 20–22 | Mayor page and mayor's office editor | ~4 |
 | Jan 25–27 | 5a: resident finds and contacts a worker | ~5 |
 | Jan 28–29 | Demo readiness. **MVP / presentation: Jan 29, 2027** | — |

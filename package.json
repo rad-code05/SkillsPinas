@@ -12,6 +12,9 @@
     "test:watch": "node scripts/vitest.mjs",
     "e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm run test",
+    "session:check": "bash scripts/session-check.sh",
+    "changes:check": "node scripts/changes/fold.mts --check",
+    "changes:fold": "node scripts/changes/fold.mts",
     "admin:create": "node --env-file-if-exists=.env.local scripts/admin-create.ts",
     "prepare": "git config core.hooksPath .githooks || true"
   },

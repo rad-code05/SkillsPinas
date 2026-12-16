@@ -1,0 +1,10 @@
+# Working on the design canvas (claude.ai Design artifact)
+
+- Canvas: https://claude.ai/artifact/3PjVBhkeM4azvC14mV38gW (slug `135ed2ba-0420-4d67-89bf-d5e8177b3a3f`). Use the claude-artifacts tools: `list_files` → `read_file` (`paths` saves to disk) → edit → `publish_files` (mode `patch`, `base_version` = latest version).
+- Read `SKILL.md` and `artifact-type/reference/format.md` on the canvas before editing artboards.
+- Always re-read a file (and `project/canvas.json` before layout changes) right before editing: the user edits and moves artboards by hand.
+- **Quirk:** `publish_files` only attaches files inside this project folder. Stage edited files in `.canvas-sync/project/`, publish, then delete `.canvas-sync/`.
+- All sign-in screens (desktop and `m-*` phone frames) come from two shared components: `project/Auth.dc.html` and `project/Join.dc.html`.
+- To see a drawing before publishing: `bash design/canvas-tools/shot.sh <file.dc.html> <out.png> <W> <minH> [props] [state] [containerW]` renders the artboard (holes, `sc-if`, `sc-for`, `dc-import`; not the real runtime) and screenshots it full-height with headless Edge. State for an imported child: `{"__child":{"Join":{"i":3}}}`. Use `containerW` (360/440) for phone widths: headless Edge can't make a window that narrow.
+- Dusk artboards size with container units (`cqi`/`cqh`), not `vw`/`vh`: the canvas resolves `vw`/`vh` against the artboard, not the phone. Restyled `m-*` frames make `.sp-screen` a size container named `phone`; elements marked `data-hero-extra` hide inside it. Sign-in `m-*` frames dropped the old phone rules (they match old inline styles). App-page `m-*` frames keep them, from `design/canvas-tools/phone-rules.css` (headings ≥40 px shrink to 28 px for Poppins).
+- Start screens are built from `design/canvas-tools/src/*.src.html` by `build.js` (shared head, sky, skyline, header, footer). Edit the source and rebuild rather than the published file, unless the user has hand-edited it on the canvas (then merge their edit into the source first).

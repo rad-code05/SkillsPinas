@@ -34,3 +34,6 @@ Thumbs.db
 
 # PSA PSGC source files (downloaded by hand; name + SHA-256 recorded in docs/data/places.md)
 /scripts/psgc/source/
+
+# Session handoff: local only (CLAUDE.md rule 8)
+HANDOFF.md
