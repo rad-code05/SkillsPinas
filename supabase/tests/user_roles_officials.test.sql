@@ -1,8 +1,9 @@
--- One captain per barangay, one mayor per city (decision 2026-12-14).
+-- One captain per barangay, one mayor per city (decision 2026-12-14); a person is
+-- captain of one barangay only and mayor of one city only (2026-12-16).
 -- Run with `npx supabase test db`. One transaction, rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(16);
 
 insert into public.users (id, display_name) values
   ('00000000-0000-0000-0000-0000000000e1', 'Captain One'),
@@ -12,7 +13,8 @@ insert into public.users (id, display_name) values
   ('00000000-0000-0000-0000-0000000000e5', 'Admin One'),
   ('00000000-0000-0000-0000-0000000000e6', 'Admin Two');
 
--- Fixed places from the Surigao del Norte data: two barangays, two cities.
+-- Fixed places from the Surigao del Norte data (a missing code makes the scope check
+-- fail loudly): barangays Taft, Washington, Alang-alang; Surigao City, Alegria, Bacuag.
 create function pg_temp.barangay(code text) returns uuid language sql as $$
   select id from public.barangays where psgc_code = code
 $$;
@@ -23,6 +25,8 @@ $$;
 -- ── Structure ─────────────────────────────────────────────────────────────────
 select has_index('public', 'user_roles', 'user_roles_one_captain_per_barangay', 'the one-captain index exists');
 select has_index('public', 'user_roles', 'user_roles_one_mayor_per_city', 'the one-mayor index exists');
+select has_index('public', 'user_roles', 'user_roles_captain_of_one_barangay', 'the one-barangay-per-captain index exists');
+select has_index('public', 'user_roles', 'user_roles_mayor_of_one_city', 'the one-city-per-mayor index exists');
 
 -- ── Captains ──────────────────────────────────────────────────────────────────
 select lives_ok(
@@ -32,11 +36,15 @@ select lives_ok(
 select throws_ok(
   $$insert into public.user_roles (user_id, role, barangay_id)
     values ('00000000-0000-0000-0000-0000000000e2', 'captain', pg_temp.barangay('1606724048'))$$,
-  '23505', null, 'a second captain for the same barangay is refused');
+  '23505', 'duplicate key value violates unique constraint "user_roles_one_captain_per_barangay"', 'a second captain for the same barangay is refused');
 select lives_ok(
   $$insert into public.user_roles (user_id, role, barangay_id)
     values ('00000000-0000-0000-0000-0000000000e2', 'captain', pg_temp.barangay('1606724068'))$$,
   'another barangay gets its own captain');
+select throws_ok(
+  $$insert into public.user_roles (user_id, role, barangay_id)
+    values ('00000000-0000-0000-0000-0000000000e1', 'captain', pg_temp.barangay('1606724001'))$$,
+  '23505', 'duplicate key value violates unique constraint "user_roles_captain_of_one_barangay"', 'a captain cannot also be captain of a second barangay');
 
 -- Election hand-over, inside one transaction (as this whole file is): remove the
 -- old captain's row, then add the new captain.
@@ -57,12 +65,15 @@ select lives_ok(
 select throws_ok(
   $$insert into public.user_roles (user_id, role, city_id)
     values ('00000000-0000-0000-0000-0000000000e4', 'mayor', pg_temp.city('1606724000'))$$,
-  '23505', null, 'a second mayor for the same city is refused');
+  '23505', 'duplicate key value violates unique constraint "user_roles_one_mayor_per_city"', 'a second mayor for the same city is refused');
 select lives_ok(
   $$insert into public.user_roles (user_id, role, city_id)
-    select '00000000-0000-0000-0000-0000000000e4', 'mayor', id from public.cities
-    where psgc_code like '16067%' and psgc_code <> '1606724000' order by psgc_code limit 1$$,
+    values ('00000000-0000-0000-0000-0000000000e4', 'mayor', pg_temp.city('1606701000'))$$,
   'another city gets its own mayor');
+select throws_ok(
+  $$insert into public.user_roles (user_id, role, city_id)
+    values ('00000000-0000-0000-0000-0000000000e3', 'mayor', pg_temp.city('1606702000'))$$,
+  '23505', 'duplicate key value violates unique constraint "user_roles_mayor_of_one_city"', 'a mayor cannot also be mayor of a second city');
 
 -- ── Other roles are unaffected ────────────────────────────────────────────────
 select lives_ok(
