@@ -9,7 +9,7 @@ Questions waiting for the user, most blocking first where it matters. Remove a q
 - Map tile provider (hosted service or self-hosted tiles).
 - Per-PR check matrix: recommended 2 phones (360, 430) + desktop in English per PR; full 8 phones × 3 languages nightly and before release.
 - SMS-fraud protection beyond rate limits: recommended CAPTCHA before sending SMS and +63 numbers only.
-- Data Privacy Act / NPC registration and a Data Protection Officer: check with a lawyer before collecting real IDs.
+- **Urgent (real use starts late January):** Data Privacy Act / NPC registration and a Data Protection Officer: the user checks with a lawyer in December, before any real captain or worker data is collected (captains upload proof of office, workers documents).
 - Who checks the Tagalog and Bisaya translations (native speakers)?
 - Admin first password: `admin:create` sets a password that the person who ran it also knows. Since slice 1.5.0 the new admin can replace it with "Forgot?"; still open: make that a required step after the first sign-in (canvas change), or accept the risk? Raised in story 1.3's review.
 - Clerk's password minimum (15) is instance-wide: residents and workers get it too. Revisit in Phase 3 with the lockout and inactivity settings.

@@ -39,6 +39,8 @@ Traps we already fell into, so the next session doesn't. Read the section that m
 - **e2e:** the local stack must run and `npm run build` must come first; the full suite takes about 8 minutes.
 - **Vitest on Windows:** use `npm test` (the wrapper fixes the lowercase-drive bug).
 - **A short network outage** shows up as `ClerkAPIResponseError: fetch failed` in e2e; check with `curl https://api.github.com` and rerun.
+- **Screenshot baselines are Linux-only** (`e2e/screenshots.spec.ts`, skipped on Windows). A new or changed screen fails CI's e2e on purpose; Playwright's default mode writes a missing baseline, fails that test and doesn't retry it; CI uploads the folder. Get it with `gh run download <run id> -n screenshots -D <scratch dir>`, look at every image, copy them into `e2e/__screenshots__/` (same names and folders), commit. (`updateSnapshots: "none"` writes nothing at all for a missing baseline: found in review, 2026-12-16.) A changed screen shows its diff in the playwright-report artifact.
+- **The `db-errors` project** (`e2e/db-errors/`) revokes grants in the local database, so it runs only after desktop and both phones pass. `--no-deps` also skips the Clerk token setup (it then runs in parallel): run it with its dependencies. A crashed run can leave a grant revoked; the next run's setup project repairs it first (or `npx supabase db reset`). A failing screenshot test also skips db-errors for that run.
 
 ## Design canvas
 - Stage files in `.canvas-sync/project/`, `publish_files` (mode patch, `base_version` = latest), then delete `.canvas-sync/` (run `rm` from the repo root). For a one-line change, `edit_version` needs no staging.

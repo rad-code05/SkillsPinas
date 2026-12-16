@@ -39,6 +39,7 @@
     "eslint": "10.16.0",
     "eslint-config-next": "16.5.1",
     "otpauth": "9.6.0",
+    "postgres": "4.3.0",
     "supabase": "3.5.0",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",

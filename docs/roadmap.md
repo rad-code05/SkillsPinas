@@ -35,7 +35,7 @@ The **mayor page and its editor move from Phase 7 to before the MVP**. The mayor
 
 | Dates | Work | Slices (approx.) |
 |---|---|---|
-| Dec 17–21 | Finish Phase 1: PR #34, slices 1.6.0 and 1.6.1, demo and sign-off | 2 |
+| Dec 17–21 | Finish Phase 1: slices 1.6.0 (done, #39) and 1.6.1, demo and sign-off | 2 |
 | Dec 21 | Phase 2 kickoff (CLAUDE.md rule 7a) | — |
 | Dec 23 | Connect skillspinas.com (GoDaddy DNS → Vercel) and set up Resend with the domain verified for sending; the site stays on the Clerk development instance and `skillspinas-dev` | — |
 | Dec 22 – Jan 6 | Phase 2: captain and officials | ~11 |
@@ -60,4 +60,4 @@ The **mayor page and its editor move from Phase 7 to before the MVP**. The mayor
 Every MVP flow works for real on skillspinas.com (decided 2026-12-16). Screens not built yet are shown from the clickable canvas **Tour**, never as demo shells in the app (no throwaway pages, no sample data posing as real).
 
 ### If the date moves earlier
-Cut in this order: first 5a (resident find and contact), then the mayor's office editor role.
+Cut in this order (2026-12-16): first the mayor's office editor (4m), then 5a's find and contact. Never cut: captain and worker registration, resident sign-up, the home page. Real use with 1 city and 2 barangays starts in the last week of January, so go-live readiness and the paid Clerk plan are due by about 22 January.

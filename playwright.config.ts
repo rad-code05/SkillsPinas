@@ -17,6 +17,9 @@ if (!process.env.SUPABASE_SECRET_KEY && /^http:\/\/(127\.0\.0\.1|localhost):/.te
 const PORT = Number(process.env.PORT ?? 3000);
 const baseURL = `http://localhost:${PORT}`;
 
+// Error tests that change local database grants: their own project, run last.
+const DB_ERRORS = /db-errors[\\/].*\.spec\.ts/;
+
 // Per-PR matrix: desktop + the smallest and a large phone (CLAUDE.md).
 // The full 8-phone x 3-language matrix runs nightly (added with the first real screens).
 export default defineConfig({
@@ -28,6 +31,10 @@ export default defineConfig({
   // instance (one IP) time out at random (seen with 6 workers in slice 1.4.2).
   workers: process.env.CI ? 1 : 3,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  // One folder per spec, one file per screen and project (baselines are Linux-only: no platform in the name).
+  expect: { toHaveScreenshot: { pathTemplate: "{testDir}/__screenshots__/{testFilePath}/{arg}-{projectName}{ext}" } },
+  // updateSnapshots stays Playwright's "default": a missing baseline is written, its test
+  // fails and is not retried (so a retry can't pass against it). CI uploads the new images.
   use: {
     baseURL,
     trace: "on-first-retry",
@@ -38,11 +45,13 @@ export default defineConfig({
     {
       name: "desktop",
       dependencies: ["setup"],
+      testIgnore: DB_ERRORS,
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
     {
       name: "phone-360",
       dependencies: ["setup"],
+      testIgnore: DB_ERRORS,
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 360, height: 800 },
@@ -54,6 +63,7 @@ export default defineConfig({
     {
       name: "phone-430",
       dependencies: ["setup"],
+      testIgnore: DB_ERRORS,
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 430, height: 932 },
@@ -61,6 +71,16 @@ export default defineConfig({
         hasTouch: true,
         deviceScaleFactor: 3,
       },
+    },
+    // Last, alone: these tests revoke grants in the local database (e2e/helpers/local-db.ts),
+    // which would break any test running beside them. Skipped if an earlier project fails.
+    {
+      name: "db-errors",
+      dependencies: ["desktop", "phone-360", "phone-430"],
+      testMatch: DB_ERRORS,
+      fullyParallel: false,
+      workers: 1, // two files changing grants at once would break each other
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
   ],
   webServer: {

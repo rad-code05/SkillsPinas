@@ -5,9 +5,20 @@ import { pagerWindow } from "./pager-window";
 // Canvas AdminBarangayList pager: links (every page has its own address), numbers
 // with "…" on wider screens, "Page X of Y" up to 560 px: Previous + 5 numbers + 2 "…" + Next
 // need about 480 px and wrapped to two lines just above the 480 px phone breakpoint.
-export async function Pager({ pathname, page, pageCount }: { pathname: "/admin/barangays"; page: number; pageCount: number }) {
+export async function Pager({
+  pathname,
+  page,
+  pageCount,
+  query = {},
+}: {
+  pathname: "/admin/barangays";
+  page: number;
+  pageCount: number;
+  /** Filters to keep on every page link (without `page`). */
+  query?: Record<string, string>;
+}) {
   const t = await getTranslations("AdminBarangays");
-  const href = (p: number) => ({ pathname, query: p > 1 ? { page: String(p) } : {} });
+  const href = (p: number) => ({ pathname, query: p > 1 ? { ...query, page: String(p) } : query });
   const pill = "inline-flex h-11 items-center justify-center rounded-full border font-heading text-[13px] font-semibold";
 
   const step = (target: number, label: string, off: boolean) =>
