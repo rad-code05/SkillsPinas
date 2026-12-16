@@ -27,7 +27,7 @@ When to do each step: Vercel before story 0.1, Supabase before story 1.1, Clerk 
 | Deployment protection | keep the default Standard Protection + Vercel Authentication |
 | Protection Bypass for Automation | created 2026-12-09 (Vercel → project → **Security** (sidebar) → Access → **Deployment Protection** → Protection Bypass for Automation → Create, label "ZAP scan (GitHub Actions)"), then store it as the GitHub secret `VERCEL_AUTOMATION_BYPASS_SECRET` with `gh secret set VERCEL_AUTOMATION_BYPASS_SECRET` (paste when asked; never in chat or the repo). Used by the ZAP scan (story 0.3) |
 | Git fork protection | on |
-| Domain | the default `*.vercel.app` domain until launch |
+| Domain | **skillspinas.com** (the user's, bought 2026-12-16 at **GoDaddy**, DNS on GoDaddy's nameservers; not on Vercel's domain list). Not connected yet: production still serves at `skills-pinas.vercel.app`. Connecting it (Vercel domain + Resend sending subdomain DNS) is a separate step |
 
 ## Supabase — playbook section 3
 
