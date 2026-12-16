@@ -15,6 +15,7 @@ Traps we already fell into, so the next session doesn't. Read the section that m
 - **gitleaks pre-commit** flags high-entropy test strings: use low-entropy fakes, or one documented `gitleaks:allow` for a truly public value.
 - **Agents' temporary files:** the design checker writes `e2e/zz-design-check.spec.ts`; one got committed once (`git add -A`). Stage files by name, and `npm run session:check` warns about tracked temporary files.
 - **The gitleaks pre-commit hook scans nothing in a `git worktree`** (seen 2026-12-16, fold PR #41): the Docker run mounts only the worktree, whose `.git` file points at the main checkout, so gitleaks logs "not a git repository … 0 commits scanned" and still lets the commit through. Commit from the main checkout, or install gitleaks locally; fix tracked in docs/follow-ups.md.
+- **Force-push after a rebase is blocked in auto mode** (2026-12-16). To bring a PR branch up to date, merge `origin/main` into it (`git merge origin/main`); squash-merge gives the same history.
 
 ## Vercel
 - **A merge can get no production deploy** (seen for `21d1c1f` on 2026-12-16: Vercel never got the push). `npm run session:check` shows the "Vercel" status of `main`; if there is none, redeploy in the dashboard or let the next merge deploy.
@@ -51,3 +52,4 @@ Traps we already fell into, so the next session doesn't. Read the section that m
 - `shot.sh` can't draw `<sc-for>` inside `<tbody>` (preview limitation; the canvas draws it).
 - Don't name a hole like an existing prop or object (`members` drew "[object Object]").
 - In Python on Windows, set `PYTHONIOENCODING=utf-8` before printing canvas text.
+- **Python on Windows writes CRLF in text mode**: open files with `newline=''` when editing repo files (seen 2026-12-16). `SKILLSPINAS_NOTES.md` is CRLF in the working copy: match its endings.
