@@ -7,7 +7,7 @@ import { Suspense } from "react";
 // address for the language switch. The fallback is the static shell.
 export default function ConsoleLayout({ children }: LayoutProps<"/[locale]/admin">) {
   return (
-    <div className="on-light min-h-dvh bg-field text-ink">
+    <div className="on-light min-h-dvh bg-field text-sm leading-[1.5] text-ink">
       <Suspense fallback={<ConsoleLoading />}>{children}</Suspense>
     </div>
   );
