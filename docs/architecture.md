@@ -16,8 +16,8 @@ flowchart LR
   dns["skillspinas.com<br/>GoDaddy DNS<br/>(not connected yet)"]
 
   subgraph vercel["Vercel · project skills-pinas · functions in sin1"]
-    proxy["proxy.ts<br/>language routing, CSP;<br/>Clerk on /{locale}/admin/* only"]
-    app["Next.js app<br/>pages, Server Actions,<br/>src/server services"]
+    proxy["proxy.ts<br/>language routing;<br/>Clerk on /{locale}/admin/* only"]
+    app["Next.js app<br/>pages, Server Actions,<br/>src/server services;<br/>CSP and security headers<br/>from next.config.ts"]
   end
 
   clerk["Clerk<br/>sign-in, 2-step,<br/>session token"]
@@ -35,7 +35,7 @@ flowchart LR
   resend["Resend · email<br/>(later)"]
   sentry["Sentry · errors<br/>(later)"]
 
-  user -- HTTPS --> dns -.-> proxy
+  user -. HTTPS .-> dns -.-> proxy
   user -- "HTTPS (*.vercel.app)" --> proxy
   proxy --> app
   user -- "sign-in screens<br/>call Clerk directly" --> clerk
@@ -50,10 +50,10 @@ flowchart LR
   app -.-> sentry
 ```
 
-- **Sign-in:** our sign-in screens use Clerk's browser SDK; Clerk issues a session token. The server reads it only in `src/server/auth/` (rule "Sign-in is swappable" in CLAUDE.md).
-- **Data:** the server talks to Supabase with the signed-in person's own token (`currentUserDb()`), so row-level security decides what each role sees. The app never holds a Supabase secret key.
+- **Sign-in:** our sign-in screens use Clerk's browser SDK; Clerk issues a session token. The server reads it only in `src/server/auth/` and in the proxy (`src/proxy.ts`, which runs `clerkMiddleware` on admin paths); see the rule "Sign-in is swappable" in CLAUDE.md.
+- **Data:** the server talks to Supabase with the signed-in person's own token (a per-user client, `src/server/db/supabase.ts`), so row-level security decides what each role sees. The app never holds a Supabase secret key.
 - **Clerk runs only on admin pages:** public pages load no Clerk script (decision 2026-12-11).
-- **Dashed lines are not built yet:** the domain (DNS still points at GoDaddy parking), Resend (parked) and Sentry (before the pilot).
+- **Dashed lines are not built yet:** the domain (DNS still points at GoDaddy parking), Resend (parked: Phase 2 decides how invites go out) and Sentry (before the pilot).
 
 ## Environments
 
@@ -63,14 +63,16 @@ flowchart LR
 | **URL** | `http://localhost:3000` | none (tests run against the build on the runner) | `skills-pinas-<hash>-rad-3547.vercel.app`, link posted by the Vercel bot on the PR; behind Vercel Authentication | `https://skills-pinas.vercel.app` (public); `skillspinas.com` once DNS is connected |
 | **Supabase** | local stack in Docker (ports 553xx) | local stack started on the runner | `skillspinas-dev` (shared with production) | `skillspinas-dev` |
 | **Clerk** | development instance | development instance, test mode (`+clerk_test` accounts) | development instance | development instance (production instance at pilot readiness) |
-| **How migrations get there** | `npx supabase db reset` (all migrations + seed) | rebuilt from scratch in each run ("Database: migrations and RLS" job, and the e2e job's `supabase start`) | they don't: previews use whatever `main` has already applied | `db-deploy.yml` runs `supabase db push` after a merge that touches `supabase/migrations/` |
-| **Build check on Supabase values** | none | none (it uses the local stack on purpose) | refuses local-stack, http or secret values (`src/server/db/deploy-env.ts`) | same |
+| **How migrations get there** | `npx supabase db reset` (all migrations + seed) | rebuilt from scratch in each run ("Database: migrations and RLS" job, and the e2e job's `supabase start`) | they don't: previews use whatever `main` has already applied | `db-deploy.yml` runs `supabase db push` after a merge that touches `supabase/migrations/` (or run by hand from the Actions tab, on `main` only) |
+| **Build check on Supabase values** | none | none (it uses the local stack on purpose) | fails on missing, local-stack, http, non-`supabase.co`, secret or legacy JWT Supabase values (`src/server/db/deploy-env.ts`); any Vercel build also fails without a valid Clerk key (`next.config.ts`) | same |
 
-**Watch out:** a PR that adds a migration has a preview running against the **old** schema, because the hosted database only gets the migration after the merge. Test a migration locally and in CI, not on the preview.
+**Watch out:** previews and production share one database, and migrations reach it only after a merge.
+- A PR that adds a migration has a preview running against the **old** schema. Test a migration locally and in CI, not on the preview.
+- After a merge, the production deploy and `db-deploy` run side by side: new code can go live a little before its migration (or after a failed one), and a merged migration changes the schema under every open preview. Keep migrations backward-compatible with the code already running (add first, remove in a later PR), and check the db-deploy run after each merge.
 
 ## Where secrets live
 
-Names only. Public-by-design values (publishable keys, the Supabase URL, the Clerk domain) are listed with them because they live in the same places.
+Names only. Public-by-design values (publishable keys, the Supabase URL, the Clerk domain) are listed too, because they live in the same places.
 
 | Name | `.env.local` | Vercel (Preview + Production) | GitHub repo secrets | GitHub Dependabot secrets | GitHub Environment `dev-database` | Password manager |
 |---|---|---|---|---|---|---|
@@ -81,8 +83,9 @@ Names only. Public-by-design values (publishable keys, the Supabase URL, the Cle
 | `SUPABASE_ACCESS_TOKEN` | ✓ (to run `push-ci-secrets.sh`) | | | | ✓ | |
 | `SUPABASE_PROJECT_ID` | ✓ | | | | ✓ | |
 | `SUPABASE_DB_PASSWORD` | only while running `push-ci-secrets.sh`, then removed | | | | ✓ | ✓ |
-| `SUPABASE_SECRET_KEY` (hosted) | **never** | **never** | | | | typed into the shell for `npm run admin:create` only |
-| `VERCEL_AUTOMATION_BYPASS_SECRET` | | (created in Vercel → Deployment Protection) | ✓ (ZAP scan) | | | |
+| `SUPABASE_SECRET_KEY` (hosted) | **never** | **never** | | | | typed into the shell for `npm run admin:create` only, with the hosted `NEXT_PUBLIC_SUPABASE_URL` set in that shell ([accounts.md](setup/accounts.md#admin-accounts-story-13)) |
+| Clerk domain (public) | in `supabase/config.jsonc` (local stack and CI) | | | | | Supabase dashboard → Authentication → Third-Party Auth (hosted) |
+| `VERCEL_AUTOMATION_BYPASS_SECRET` | | (created in Vercel → project → Security → Access → Deployment Protection → Protection Bypass for Automation) | ✓ (ZAP scan) | | | |
 
 - `dev-database` may be used by `main` only, so no PR workflow can read the database password or push migrations.
 - The local stack's own keys are well-known defaults; CI and Playwright read them from `npx supabase status`, never from a secret.
@@ -97,9 +100,9 @@ Names only. Public-by-design values (publishable keys, the Supabase URL, the Cle
    - gitleaks secret scan;
    - Semgrep;
    - "Database: migrations and RLS": migrations from scratch, pgTAP tests, generated types up to date.
-2. **CodeQL** (`codeql.yml`), required while the repo is public.
+2. **CodeQL** (`codeql.yml`), required while the repo is public. It also runs weekly on `main`.
 3. **Vercel preview:** Vercel's GitHub app builds the branch and posts the link on the PR.
-4. **ZAP baseline** (`zap.yml`), report-only: when the preview is ready, Vercel sends a `repository_dispatch` and the scan runs with `main`'s workflow and rules. Its status appears on the PR's commit, not with the CI checks.
+4. **ZAP baseline** (`zap.yml`), report-only: when the preview is ready, Vercel sends a `repository_dispatch` and the scan runs with `main`'s workflow and rules. It shows in the PR's checks as "ZAP baseline (report-only)", never required.
 5. The user reviews and **squash-merges**. Claude never merges.
 
 ## On a merge to `main`

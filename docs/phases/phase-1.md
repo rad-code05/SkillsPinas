@@ -57,7 +57,7 @@ Versions checked on 2026-12-09 with `npm view`; APIs checked in Context7 (Clerk 
 | Hosting | Vercel | — | Previews per PR, production from `main`, functions in `sin1` | Hobby (free) while building (confirm, Q1) |
 | Sign-in | `@clerk/nextjs` | 7.12.4 | Custom sign-in flow with Clerk's hooks (`signIn.password`, `signIn.mfa.verifyTOTP`, `signIn.mfa.verifyBackupCode`, the `setup-mfa` session task) | **Free**: Clerk says all paid features (MFA included) work in a development instance; Pro is needed only for the production instance (pilot) |
 | Sign-in testing | `@clerk/testing` | 2.3.16 | Playwright helpers and testing tokens, so e2e tests don't trip Clerk's bot protection | free |
-| TOTP in tests | small TOTP library (picked and checked in story 1.3) | — | e2e tests compute the authenticator code from the test admin's secret | free |
+| TOTP in tests | small TOTP library (picked and checked in story 1.3) | — | e2e tests compute the authenticator code from the test admin's secret (now a throwaway account per test, decision 2026-12-11) | free |
 | Database | Supabase (Postgres), Singapore region | `@supabase/supabase-js` 2.120.0, `@supabase/ssr` 0.12.7 | Our tables, RLS, Clerk tokens as third-party auth | Free plan for the dev project (confirm the plan's limits at sign-up, e.g. pausing when idle) |
 | Database tooling | Supabase CLI (`supabase` npm package) + Docker Desktop | 3.5.0 (Docker 29.8 installed) | Local stack, `supabase db reset`, migrations, `supabase test db` (pgTAP) for RLS tests, `supabase db push` to the hosted project | free |
 | CI | `supabase/setup-cli` action | v3.2.0 (pin to SHA) | Runs the local stack in CI for migration + RLS tests | free |
