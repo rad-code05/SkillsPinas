@@ -60,12 +60,13 @@ export default async function AdminBarangaysPage({ searchParams }: PageProps<"/[
         </div>
 
         {places && (
-          <BarangayFilters key={JSON.stringify(filters)} filters={filters} provinces={places.provinces} cities={places.cities} />
+          <BarangayFilters filters={filters} provinces={places.provinces} cities={places.cities} />
         )}
 
         {result.kind === "ok" ? (
           <>
-            <p className="text-[13px] text-muted">
+            {/* A live region that stays mounted: the new count is read out after each filter change. */}
+            <p role="status" className="text-[13px] text-muted">
               {t.rich(cityName ? "showingIn" : "showing", {
                 from: result.from,
                 to: result.to,
@@ -79,7 +80,7 @@ export default async function AdminBarangaysPage({ searchParams }: PageProps<"/[
           </>
         ) : result.kind === "no-match" ? (
           <section aria-live="polite" className="flex flex-col items-start gap-2.5 rounded-[20px] border border-border bg-surface px-6 py-8">
-            <h2 className="font-heading text-[22px] font-semibold">
+            <h2 className="font-heading text-[22px] font-semibold [overflow-wrap:anywhere]">
               {t("noMatchTitle", { term: filters.q ?? cityName ?? provinceName ?? "" })}
               <span className="text-coral">.</span>
             </h2>

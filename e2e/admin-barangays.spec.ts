@@ -156,6 +156,22 @@ test.describe("admin barangay list", () => {
     await expect(page.getByText("Showing 1–50 of 54 barangays in City of Surigao")).toBeVisible();
     await expectFits(page);
 
+    // Keyboard: the arrow keys step through a dropdown that applies at once, and focus
+    // stays on it after each apply (WCAG 3.2.2). Phones use the native picker instead.
+    if (!isPhone(page)) {
+      await page.goto(`/en/admin/barangays?province=${SDN}`);
+      await city.focus();
+      await page.keyboard.press("ArrowDown");
+      await expect(page).toHaveURL(new RegExp(`\\?province=${SDN}&city=\\d{10}$`));
+      const firstCity = new URL(page.url()).searchParams.get("city");
+      await expect(city).toBeFocused();
+      await page.keyboard.press("ArrowDown");
+      await expect(page).not.toHaveURL(new RegExp(`city=${firstCity}$`));
+      await expect(city).toBeFocused();
+      await expect(page.getByRole("status").filter({ hasText: "Showing" })).toContainText("barangays in");
+      await page.goto(`/en/admin/barangays?province=${SDN}&city=${SURIGAO}`);
+    }
+
     // Paging and the language switch keep the filters.
     await page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Next" }).click();
     await expect(page).toHaveURL(new RegExp(`\\?province=${SDN}&city=${SURIGAO}&page=2$`));

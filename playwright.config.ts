@@ -33,9 +33,8 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   // One folder per spec, one file per screen and project (baselines are Linux-only: no platform in the name).
   expect: { toHaveScreenshot: { pathTemplate: "{testDir}/__screenshots__/{testFilePath}/{arg}-{projectName}{ext}" } },
-  // CI never writes baselines: with retries, a baseline written by the first attempt
-  // would make the retry pass. New images land in test-results/ as *-actual.png (uploaded).
-  updateSnapshots: process.env.CI ? "none" : "missing",
+  // updateSnapshots stays Playwright's "default": a missing baseline is written, its test
+  // fails and is not retried (so a retry can't pass against it). CI uploads the new images.
   use: {
     baseURL,
     trace: "on-first-retry",
@@ -80,6 +79,7 @@ export default defineConfig({
       dependencies: ["desktop", "phone-360", "phone-430"],
       testMatch: DB_ERRORS,
       fullyParallel: false,
+      workers: 1, // two files changing grants at once would break each other
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
   ],

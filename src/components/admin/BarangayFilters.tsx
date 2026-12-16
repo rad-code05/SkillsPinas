@@ -13,8 +13,9 @@ const FIELD = "h-12 rounded-xl border border-field-border px-3 text-[15px]";
 // Canvas AdminBarangayList (slice 1.6.1): a GET form, so the filters live in the URL
 // (`?q=&province=&city=`) and the server checks them. The dropdowns apply at once; the
 // search applies on the Search button, Enter or the phone's search key.
-// The page gives this a `key` from the filters, so it starts again from the URL after
-// every navigation (Clear filters, back button, language switch).
+// Not remounted after a navigation (that would drop keyboard focus, e.g. while stepping
+// through a dropdown with the arrow keys): the fields follow the URL instead (Clear
+// filters, back button, language switch).
 export function BarangayFilters({
   filters,
   provinces,
@@ -27,6 +28,17 @@ export function BarangayFilters({
   const t = useTranslations("AdminBarangays");
   const [province, setProvince] = useState(filters.province ?? "");
   const [city, setCity] = useState(filters.city ?? "");
+  const [q, setQ] = useState(filters.q ?? "");
+  // New filters from the server (any navigation): take them over, during render
+  // (React's "adjusting state when a prop changes"), so no stale value is ever shown.
+  const urlKey = `${filters.q ?? ""}|${filters.province ?? ""}|${filters.city ?? ""}`;
+  const [seenUrlKey, setSeenUrlKey] = useState(urlKey);
+  if (urlKey !== seenUrlKey) {
+    setSeenUrlKey(urlKey);
+    setProvince(filters.province ?? "");
+    setCity(filters.city ?? "");
+    setQ(filters.q ?? "");
+  }
   const shownCities = province ? cities.filter((c) => c.provinceCode === province) : [];
 
   const submitNow = (form: HTMLFormElement | null) => form?.requestSubmit();
@@ -79,7 +91,8 @@ export function BarangayFilters({
           <input
             type="search"
             name="q"
-            defaultValue={filters.q ?? ""}
+            value={q}
+            onChange={(e) => setQ(e.currentTarget.value)}
             maxLength={100}
             enterKeyHint="search"
             placeholder={t("searchPlaceholder")}

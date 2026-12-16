@@ -128,6 +128,7 @@ describe("filtersFromParams", () => {
 
   it.each([
     ["an empty search", { q: "   " }],
+    ["a search of accent marks only (folds to nothing)", { q: "́̃" }],
     ["a search over 100 characters", { q: "a".repeat(101) }],
     ["a province that isn't a 10-digit code", { province: "16067" }],
     ["a city with letters", { city: "16067240ab" }],

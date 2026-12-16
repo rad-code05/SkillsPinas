@@ -28,7 +28,9 @@ const psgcCode = z.string().regex(/^\d{10}$/);
 const searchText = z
   .string()
   .transform((s) => s.trim().replace(/\s+/g, " "))
-  .pipe(z.string().min(1).max(SEARCH_MAX));
+  .pipe(z.string().min(1).max(SEARCH_MAX))
+  // Only accents or marks fold to nothing: no search at all, not a filter that matches everything.
+  .refine((s) => toSearchName(s) !== "");
 
 /** The filters as they are in the URL: `?q=&province=<PSGC>&city=<PSGC>`. */
 export type BarangayFilters = { q?: string; province?: string; city?: string };
