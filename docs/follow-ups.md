@@ -6,6 +6,7 @@ Small unfinished work that isn't a story yet. Take an item into the story it fit
 - `AdminSignIn` and `AdminRecover` don't reset `firstRender` in their `useLayoutEffect` cleanup, so focus is wrong on a page shown again (Cache Components keeps hidden pages). Only `AdminLostAuthenticator` is fixed.
 
 ## Tests missing (from slice 1.5.0's review)
+- Flaky under a slow Clerk dev instance: the e2e checks right after a sign-in (`toHaveURL` with the default 5 s) failed once each in two full runs on 2026-12-16 (`admin-first-sign-in` backup codes; `admin-sign-in` 1.4.3 on desktop), with "FAPI request failed after 4 attempts" in the log; both passed on rerun. Give the post-sign-in URL checks a longer timeout (e.g. 15 s), in one place in the helpers.
 - e2e: the `password-changed` hand-over from the reset to the login.
 - e2e: a backup code inside the reset's 2-step step.
 - e2e: a lockout on the reset's 2-step step.
