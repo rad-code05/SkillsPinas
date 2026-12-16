@@ -9,6 +9,7 @@ Traps we already fell into, so the next session doesn't. Read the section that m
 - **A slice PR never says "Closes #N"**; only the story's last slice does. Check with `gh pr view N --json closingIssuesReferences` (empty for a slice).
 - **A main checkout that's in use** (tests or a design check running): do other work in a `git worktree` (`git worktree add ../sp-x -b <branch> origin/main`; for npm, link `node_modules` with `cmd //c "mklink /J node_modules ..\SkillsPinas\node_modules"`), then `git worktree remove`.
 - **Local Supabase from a worktree:** the CLI names the local stack after the folder, so `npx supabase status` in `../sp-x` reports "stopped" while the main checkout's stack runs. Use `--workdir <main checkout>` (session-check does).
+- **The gitleaks pre-commit hook scans nothing in a worktree** ("not a git repository", "0 commits scanned"): its container can't follow the worktree's `.git` file. CI's gitleaks still scans the PR; for local cover commit from the main checkout.
 - **Git in the sandbox:** `checkout`, `commit` and `push` may fail with "Permission denied" on `.git/config`; rerun them outside the sandbox.
 - **gitleaks pre-commit** flags high-entropy test strings: use low-entropy fakes, or one documented `gitleaks:allow` for a truly public value.
 - **Agents' temporary files:** the design checker writes `e2e/zz-design-check.spec.ts`; one got committed once (`git add -A`). Stage files by name, and `npm run session:check` warns about tracked temporary files.
