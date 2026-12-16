@@ -1,0 +1,71 @@
+import { setupClerkTestingToken } from "@clerk/testing/playwright";
+import { expect, test } from "@playwright/test";
+import { createTestAdmin, deleteTestAccount, type TestAccount } from "../helpers/accounts";
+import { completeFirstSignIn } from "../helpers/admin-sign-in";
+import { breakGrant, repairAllGrants, repairGrant } from "../helpers/local-db";
+
+// Slice 1.6.1 (story 1.6, #15): what an admin sees when the database refuses.
+// These tests change grants in the LOCAL database, which would break every other
+// test running at the same time, so they live in their own Playwright project
+// ("db-errors") that runs after all the others, one test at a time.
+
+test.describe.configure({ mode: "serial", timeout: 90_000 });
+
+let admin: TestAccount | undefined;
+
+// A run that crashed half-way may have left a grant revoked.
+test.beforeAll(repairAllGrants);
+test.afterAll(repairAllGrants);
+
+test.beforeEach(async () => {
+  admin = undefined;
+  admin = await createTestAdmin();
+});
+
+test.afterEach(async () => {
+  await deleteTestAccount(admin);
+});
+
+test("the barangay list can't load: error card, then Try again works", async ({ page }) => {
+  await setupClerkTestingToken({ page });
+  await completeFirstSignIn(page, admin!);
+
+  await breakGrant("barangayList");
+  try {
+    await page.goto("/en/admin/barangays?page=2");
+    const card = page.getByRole("alert").filter({ hasText: "We couldn’t load the barangays" });
+    await expect(card).toBeVisible();
+    await expect(card.getByText("Try again in a moment. If it keeps happening, tell another admin.")).toBeVisible();
+    await expect(page.getByText("Showing")).toHaveCount(0);
+    // The admin bar and the filters still work.
+    await expect(page.getByRole("navigation", { name: "Admin" })).toBeVisible();
+    await expect(page.getByRole("searchbox", { name: "Search barangay" })).toBeVisible();
+  } finally {
+    await repairGrant("barangayList");
+  }
+
+  // Try again keeps the page the admin was on.
+  await page.getByRole("link", { name: "Try again" }).click();
+  await expect(page).toHaveURL(/\/en\/admin\/barangays\?page=2$/);
+  await expect(page.getByText("Showing 51–100 of 335 barangays")).toBeVisible();
+});
+
+test("the console can't look the admin up: console error page, then Try again works", async ({ page }) => {
+  await setupClerkTestingToken({ page });
+  await completeFirstSignIn(page, admin!);
+
+  const card = page.getByRole("alert");
+  await breakGrant("userLookup");
+  try {
+    await page.goto("/tl/admin/barangays");
+    // In the visitor's language, not Next's own English error page.
+    await expect(card.getByRole("heading", { name: "Hindi namin mabuksan ang admin console.", level: 1 })).toBeVisible();
+    await expect(card.getByText("Subukan ulit mamaya.", { exact: false })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Mga barangay." })).toHaveCount(0);
+  } finally {
+    await repairGrant("userLookup");
+  }
+
+  await card.getByRole("button", { name: "Subukan ulit" }).click();
+  await expect(page.getByRole("heading", { name: "Mga barangay.", level: 1 })).toBeVisible();
+});

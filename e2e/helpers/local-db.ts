@@ -1,0 +1,45 @@
+import postgres from "postgres";
+
+// Breaks and repairs database grants for the error tests (e2e/db-errors/), on the
+// LOCAL Supabase stack only. It connects as the local superuser, so it refuses any
+// host but this machine: never point it at the hosted database.
+// The SQL is fixed text (no input reaches it).
+
+const LOCAL_DB_URL = process.env.LOCAL_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:55322/postgres";
+
+const BREAKS = {
+  /** The barangay list's database call: the page shows its inline error card. */
+  barangayList: {
+    revoke: "revoke execute on function public.admin_list_barangays(integer, text, text, text) from authenticated",
+    grant: "grant execute on function public.admin_list_barangays(integer, text, text, text) to authenticated",
+  },
+  /** requireRole()'s user lookup: every console page shows the console error page. */
+  userLookup: {
+    revoke: "revoke select on public.user_identities from authenticated",
+    grant: "grant select on public.user_identities to authenticated",
+  },
+} as const;
+
+export type DbBreak = keyof typeof BREAKS;
+
+function connect() {
+  const host = new URL(LOCAL_DB_URL).hostname;
+  if (host !== "127.0.0.1" && host !== "localhost") {
+    throw new Error(`local-db: refusing to change grants on ${host}; the error tests run on the local stack only`);
+  }
+  return postgres(LOCAL_DB_URL, { max: 1, onnotice: () => undefined });
+}
+
+async function run(statements: string[]) {
+  const sql = connect();
+  try {
+    await sql.unsafe(statements.join(";\n"));
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}
+
+export const breakGrant = (which: DbBreak) => run([BREAKS[which].revoke]);
+export const repairGrant = (which: DbBreak) => run([BREAKS[which].grant]);
+/** Every grant back as the migrations set it (also repairs a run that crashed half-way). */
+export const repairAllGrants = () => run(Object.values(BREAKS).map((b) => b.grant));

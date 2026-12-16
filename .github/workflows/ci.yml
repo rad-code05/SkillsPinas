@@ -120,6 +120,16 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+      # Screenshots that are new or don't match their baseline (e2e/screenshots.spec.ts).
+      # Look at them; if right, copy into e2e/__screenshots__/ without "-actual" and commit.
+      - name: Upload new screenshots
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: test-results/**/*-actual.png
+          if-no-files-found: ignore
+          retention-days: 7
 
   secrets:
     name: Secret scan (gitleaks)
