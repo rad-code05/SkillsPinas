@@ -88,10 +88,10 @@ select lives_ok(
   $$insert into public.user_roles (user_id, role, barangay_id)
     select '00000000-0000-0000-0000-0000000000d1', 'captain', id from public.barangays where psgc_code = '1606724048'$$,
   'a captain holds the role for one barangay');
-select lives_ok(
+select throws_ok(
   $$insert into public.user_roles (user_id, role, barangay_id)
     select '00000000-0000-0000-0000-0000000000d1', 'captain', id from public.barangays where psgc_code = '1606724068'$$,
-  'the same person can be captain of another barangay (one row each)');
+  '23505', null, 'the same person cannot be captain of a second barangay (decision 2026-12-16)');
 select throws_ok(
   $$insert into public.user_roles (user_id, role, barangay_id)
     select '00000000-0000-0000-0000-0000000000d1', 'captain', id from public.barangays where psgc_code = '1606724048'$$,
