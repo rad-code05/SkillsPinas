@@ -4,7 +4,7 @@ Start of next session: read CLAUDE.md (rules, decisions log, open questions, Com
 
 ## State at the end of this session
 - **Story 1.5 is done.** PR #31 (slice 1.5.0, password reset) and PR #32 (slice 1.5.1, lost authenticator + runbook) are squash-merged; issue #14 is closed.
-- **Current branch:** `chore/one-captain-per-barangay`, made from `main` after #32. Its only commit is this handoff. Not pushed, no PR yet.
+- **Current branch:** `chore/one-captain-per-barangay`, made from `main` after #32. Its only commit is this handoff (pushed, no PR yet: the migration PR opens from it).
 - **Canvas** is at version `1797256727-ad29`. This session published two versions:
   - `1797250623-878a`: the admin "Lost my authenticator" tab in the app style, chip "Contact another admin", and a "Lost your authenticator?" link on the admin login's 2-step step;
   - `1797256727-ad29`: a `setUp` option on `Join` (admin) that shows "Your authenticator is set up. Log in again with a code from it." on the login.
