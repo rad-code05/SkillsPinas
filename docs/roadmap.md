@@ -15,7 +15,7 @@ The plan the user approved in session 11. The phase table in [CLAUDE.md](../CLAU
 ### New roles
 | Role | Scope | Does | When |
 |---|---|---|---|
-| Mayor's office editor (name to agree, e.g. `city_editor`) | one city | updates the mayor page; the admin can do it on their behalf | before the MVP (after Phase 4) |
+| Mayor's office editor (`city_editor`) | one city | updates the mayor page; the admin can do it on their behalf | before the MVP (after Phase 4) |
 | Helpdesk | all cities | edits barangay and mayor pages | last phase, after the pilot |
 
 The **mayor page and its editor move from Phase 7 to before the MVP**. The mayor's own sign-in, city desk and oversight stay in Phase 7.
