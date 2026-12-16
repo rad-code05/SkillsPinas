@@ -8,6 +8,6 @@ export default defineConfig({
   test: {
     // Switch to jsdom (and add React Testing Library) with the first component test.
     environment: "node",
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.mts"],
   },
 });

@@ -31,5 +31,5 @@ Closes #
 
 ## Docs
 
-- [ ] `CHANGELOG.md` has a line for this PR
-- [ ] CLAUDE.md / README / decisions log updated if a rule, command or decision changed
+- [ ] `changes/<branch>.md` added: changelog line, plus decisions if any (never edit `CHANGELOG.md` or `docs/decisions.md` directly)
+- [ ] CLAUDE.md / README / `docs/open-questions.md` updated if a rule, command or question changed

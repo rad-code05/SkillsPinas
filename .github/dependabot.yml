@@ -15,7 +15,7 @@ updates:
       # ">=4.8.4 <6.1.0" (peerDependencies of 8.75), so a 6.1 minor or 7.x major
       # would break lint and block the grouped minor/patch PR. Patches still come.
       # Remove when typescript-eslint supports newer TS (typescript-eslint#10940;
-      # CLAUDE.md decisions log). A security alert on it = upgrade by hand.
+      # docs/decisions.md). A security alert on it = upgrade by hand.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       # @types/node must match the Node major we run (engines "24.x"). Bump both

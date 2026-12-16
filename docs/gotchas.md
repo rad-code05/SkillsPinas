@@ -1,0 +1,47 @@
+# Gotchas
+
+Traps we already fell into, so the next session doesn't. Read the section that matches the problem in front of you; this file is not loaded every session. Add a line when something cost more than a few minutes to figure out.
+
+## Git and pull requests
+- **Two open PRs that touch the same lines conflict.** PRs no longer edit `CHANGELOG.md` or `docs/decisions.md` (they write `changes/<branch>.md`), and only one PR is open at a time. If a conflict still happens, rebase and keep both sides.
+- **After a squash-merge**, a branch built on the merged one must move with `git rebase --onto origin/main <old base sha> <branch>`: the old base commits don't exist on `main`. Better: don't build on an unmerged branch.
+- **"Blocked" PR:** branch protection wants the branch up to date with `main`. Ours: `gh pr update-branch <N>`; Dependabot's: comment `@dependabot rebase`. CI then runs again (~15 min).
+- **A slice PR never says "Closes #N"**; only the story's last slice does. Check with `gh pr view N --json closingIssuesReferences` (empty for a slice).
+- **A main checkout that's in use** (tests or a design check running): do other work in a `git worktree` (`git worktree add ../sp-x -b <branch> origin/main`; for npm, link `node_modules` with `cmd //c "mklink /J node_modules ..\SkillsPinas\node_modules"`), then `git worktree remove`.
+- **Local Supabase from a worktree:** the CLI names the local stack after the folder, so `npx supabase status` in `../sp-x` reports "stopped" while the main checkout's stack runs. Use `--workdir <main checkout>` (session-check does).
+- **The gitleaks pre-commit hook scans nothing in a worktree** ("not a git repository", "0 commits scanned"): its container can't follow the worktree's `.git` file. CI's gitleaks still scans the PR; for local cover commit from the main checkout.
+- **Git in the sandbox:** `checkout`, `commit` and `push` may fail with "Permission denied" on `.git/config`; rerun them outside the sandbox.
+- **gitleaks pre-commit** flags high-entropy test strings: use low-entropy fakes, or one documented `gitleaks:allow` for a truly public value.
+- **Agents' temporary files:** the design checker writes `e2e/zz-design-check.spec.ts`; one got committed once (`git add -A`). Stage files by name, and `npm run session:check` warns about tracked temporary files.
+
+## Vercel
+- **A merge can get no production deploy** (seen for `21d1c1f` on 2026-12-16: Vercel never got the push). `npm run session:check` shows the "Vercel" status of `main`; if there is none, redeploy in the dashboard or let the next merge deploy.
+- **Never paste `.env.local` values into Vercel.** The build refuses local or secret Supabase values (`src/server/db/deploy-env.ts`).
+- **Deployment URLs** (`skills-pinas-<hash>-rad-3547.vercel.app`) are behind Vercel Authentication; the public address is `https://skills-pinas.vercel.app`.
+- `get_runtime_logs` on Hobby keeps about one hour.
+
+## Database (Supabase)
+- **`npx supabase db push --remote --dry-run` fails from a laptop** (CLI 3.5 makes a temporary write role without `SUPABASE_DB_PASSWORD`; our token lacks `database_write`). By design: CI's local `db reset` + pgTAP is the check, the deploy log shows what was applied. Never run `--remote` without `--dry-run`.
+- **Partial unique indexes can't be deferred:** an official swap deletes first, then inserts, as separate statements in one transaction (a CTE with both runs in no set order).
+- **Duplicate-key errors** from the official indexes arrive as `23505` with the index name; turn them into a translated message.
+- **pgTAP counts:** a substring search finds more than you think (e.g. "san" in City of Surigao matches 7, Day-asan and Cagutsan too). Query the local database before writing the number.
+- **PostgREST image that doesn't exist** on `supabase start`: delete `supabase/.temp/rest-version`.
+
+## Next.js, Clerk and the app
+- **Cache Components keep hidden pages (React `<Activity>`)** with their state and DOM: flow components reset in a `useLayoutEffect` cleanup; element ids come from `useId`. In Playwright, reload after a client navigation.
+- **The `next=` return path** keeps the language it was last written in: e2e URL checks allow `%2F(en|tl)`.
+- **No inline `style` attributes in app code** (CSP): use Tailwind arbitrary classes.
+- **Every `clerk.signOut()` needs a `redirectUrl`** (Clerk's default goes to `/`).
+- **The Clerk development instance is shared** by local e2e, previews and production: throwaway `+clerk_test` accounts, emailed test code `424242`, lockout 5 tries / 1 hour. Parallel sign-ins (e2e plus a design check) can make sign-in tests flaky; run one at a time.
+
+## Tests and tools
+- **e2e:** the local stack must run and `npm run build` must come first; the full suite takes about 8 minutes.
+- **Vitest on Windows:** use `npm test` (the wrapper fixes the lowercase-drive bug).
+- **A short network outage** shows up as `ClerkAPIResponseError: fetch failed` in e2e; check with `curl https://api.github.com` and rerun.
+
+## Design canvas
+- Stage files in `.canvas-sync/project/`, `publish_files` (mode patch, `base_version` = latest), then delete `.canvas-sync/` (run `rm` from the repo root). For a one-line change, `edit_version` needs no staging.
+- **The first write is refused once** (guests can open the canvas): send the same call again.
+- `shot.sh` can't draw `<sc-for>` inside `<tbody>` (preview limitation; the canvas draws it).
+- Don't name a hole like an existing prop or object (`members` drew "[object Object]").
+- In Python on Windows, set `PYTHONIOENCODING=utf-8` before printing canvas text.

@@ -32,7 +32,7 @@ Applies to every story below; the issues list only the story-specific criteria.
 - Every user-facing string is in `messages/en|tl|ceb.json`; the screens work in all three languages.
 - Screens match the canvas artboards named in the story, on the phone sizes and desktop; `reviewer` and `design-checker` run before the PR, and their summaries go in the PR description.
 - Inputs validated with zod at the boundary; no personal data (emails, names, codes, tokens) in logs.
-- PR follows the template, adds a CHANGELOG line and updates CLAUDE.md / docs if a rule, command or decision changed.
+- PR follows the template, adds its `changes/<branch>.md` file (changelog line and decisions; a CHANGELOG line before 2026-12-17) and updates CLAUDE.md / docs if a rule or command changed.
 
 ---
 

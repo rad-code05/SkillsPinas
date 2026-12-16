@@ -20,6 +20,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Depth 2: on a PR, HEAD^1 is main, so the fragment check below sees what the PR changes.
+          fetch-depth: 2
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
@@ -28,6 +31,21 @@ jobs:
       - name: Dependency audit (high or critical blocks merge)
         run: npm audit --audit-level=high
       - run: npm run lint
+      - name: HANDOFF.md stays local (CLAUDE.md rule 8)
+        run: |
+          if git ls-files --error-unmatch HANDOFF.md >/dev/null 2>&1; then
+            echo "::error::HANDOFF.md is tracked. It is a local, git-ignored file: git rm --cached HANDOFF.md"
+            exit 1
+          fi
+      - name: Pending changes files are well formed (changes/README.md)
+        run: npm run changes:check
+      - name: The PR writes its changes/<branch>.md (Dependabot exempt)
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'dependabot/')
+        run: |
+          if ! git diff --name-only HEAD^1 HEAD -- changes/ | grep -v '^changes/README.md$' | grep -q '\.md$'; then
+            echo "::error::Add changes/<branch>.md with the PR's changelog line (see changes/README.md)"
+            exit 1
+          fi
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
