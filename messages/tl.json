@@ -108,13 +108,14 @@
       "passwordCompromised": "Lumabas na ang password na iyan sa isang data leak sa ibang site. Pumili ng iba.",
       "passwordRejected": "Hindi puwedeng gamitin ang password na iyan. Pumili ng iba.",
       "passwordLeaked": "Lumabas na ang password mo sa isang data leak sa ibang site. Pindutin ang “Nakalimutan?” para pumili ng bago.",
-      "resetExpired": "Masyadong natagalan ito. Ilagay ulit ang email mo sa trabaho."
+      "resetExpired": "Masyadong natagalan ito. Ilagay ulit ang email mo sa trabaho.",
+      "chooseWay": "Pumili kung paano ka makakabalik."
     },
     "totp": {
       "title": "Ilagay ang code mula sa authenticator",
       "lead": "Patunay ito na ikaw talaga ito.",
       "label": "Code mula sa iyong authenticator app",
-      "note": "Nawala ang phone mo? Gamitin ang isa sa mga backup code mo. Pagkatapos, hilingin sa ibang admin na i-reset ang 2-step login mo; hindi puwedeng i-reset ng admin ang sarili niya.",
+      "note": "<lost>Nawala ang authenticator mo?</lost> Gamitin ang isa sa mga backup code mo. Pagkatapos, hilingin sa ibang admin na i-reset ang 2-step login mo; hindi puwedeng i-reset ng admin ang sarili niya.",
       "submit": "Mag-sign in",
       "useBackup": "Gumamit ng backup code"
     },
@@ -126,7 +127,8 @@
       "useTotp": "Gamitin ang code mula sa authenticator",
       "submit": "Mag-sign in"
     },
-    "passwordChanged": "Na-save na ang bago mong password. Mag-sign in gamit ito para matapos."
+    "passwordChanged": "Na-save na ang bago mong password. Mag-sign in gamit ito para matapos.",
+    "authenticatorSetUp": "Naka-set up na ang authenticator mo. Mag-log in ulit gamit ang code mula rito."
   },
   "AdminRecover": {
     "metaTitle": "I-reset ang password ng admin",
@@ -178,7 +180,44 @@
       "chip": "Naka-sign in · 2-step na beripikado",
       "go": "Pumunta sa admin console"
     },
-    "backToLogin": "Bumalik sa log in"
+    "backToLogin": "Bumalik sa log in",
+    "tabs": {
+      "label": "Mga paraan para makabalik",
+      "password": "Nakalimutan ang password",
+      "authenticator": "Nawala ang authenticator"
+    },
+    "lost": {
+      "metaTitle": "Nawala ang authenticator ng admin",
+      "steps": {
+        "how": "Pumili ng paraan",
+        "done": "Ano ang gagawin"
+      },
+      "how": {
+        "title": "Nawala ang authenticator mo?",
+        "lead": "Hindi puwedeng i-reset ng admin ang sarili niyang 2‑step login. Pumili ng isa:",
+        "legend": "Paano ka makakabalik",
+        "backup": {
+          "label": "Gumamit ng backup code",
+          "hint": "Na-save mo ang mga ito noong in-set up mo ang 2‑step login. Isang beses lang gumagana ang bawat code."
+        },
+        "admin": {
+          "label": "Humingi ng tulong sa ibang admin",
+          "hint": "Titiyakin nila na ikaw talaga ito, saka nila ire-reset ang 2‑step login mo. Hindi mo puwedeng i-reset ang sarili mo."
+        },
+        "submit": "Magpatuloy"
+      },
+      "backup": {
+        "title": "Mag-log in gamit ang backup code",
+        "lead": "Mag-log in gamit ang email at password mo. Sa hakbang ng authenticator code, piliin ang “{button}”. Isang beses lang gumagana ang bawat code. Pagkatapos, hilingin sa ibang admin na i-reset ang authenticator mo para makapag-set up ka ng bago."
+      },
+      "admin": {
+        "title": "Humingi ng tulong sa ibang admin",
+        "lead": "Kontakin ang ibang SkillsPinas admin. Titiyakin nila sa video call na ikaw talaga ito, saka nila ire-reset ang 2‑step login mo. Sa susunod mong pag-log in, magse-set up ka ulit ng authenticator at makakakuha ng mga bagong backup code.",
+        "chip": "Kontakin ang ibang admin"
+      },
+      "go": "Bumalik sa admin log in",
+      "again": "Pumili ng ibang paraan"
+    }
   },
   "AdminConsole": {
     "metaTitle": "Admin console",

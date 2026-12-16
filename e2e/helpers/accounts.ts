@@ -124,3 +124,13 @@ export async function endTestSessions(account: TestAccount): Promise<void> {
   const { data } = await clerk.sessions.getSessionList({ userId: account.externalId, status: "active" });
   await Promise.all(data.map((s) => clerk.sessions.revokeSession(s.id)));
 }
+
+/**
+ * What another admin does in the Clerk dashboard (docs/runbooks/admin-2fa-reset.md):
+ * removes the authenticator. With no other second factor, Clerk also deletes the
+ * backup codes and turns 2-step off, so the next sign-in sets it up again.
+ */
+export async function removeTestAuthenticator(account: TestAccount): Promise<void> {
+  const clerk = createClerkClient({ secretKey: clerkSecret() });
+  await clerk.users.deleteUserTOTP(account.externalId);
+}

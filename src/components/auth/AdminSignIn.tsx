@@ -7,6 +7,8 @@ import { QRCodeSVG } from "qrcode.react";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, getPathname } from "@/i18n/navigation";
 import { afterPassword } from "./after-password";
+import { afterSetup } from "./after-setup";
+import { RECOVER_TAB_PARAM } from "./recover-tab";
 import { SecondFactorForm } from "./SecondFactorForm";
 import { EMAIL, SIX_DIGITS, errorOnStep, signInError, type SignInError, type SignInErrorKey, type SignInStep } from "./sign-in-errors";
 import {
@@ -56,6 +58,7 @@ export function AdminSignIn({
   notAllowed,
   expired,
   passwordChanged,
+  authenticatorSetUp,
   recoverHref,
   returnPath,
   checkAdminAccount,
@@ -66,6 +69,8 @@ export function AdminSignIn({
   expired: boolean;
   /** Sent here by the password reset to finish signing in with the new password. */
   passwordChanged: boolean;
+  /** Sent back here after turning on 2-step on a trusted device: log in with the new authenticator. */
+  authenticatorSetUp: boolean;
   /** "Forgot?": the password reset, keeping the page to return to. */
   recoverHref: RecoverHref;
   /** Where to go once signed in: the admin page asked for (checked on the server) or the console. */
@@ -389,6 +394,23 @@ export function AdminSignIn({
   };
 
   async function finishSetup() {
+    // No verified second factor yet (set up on a device Clerk already trusts, e.g.
+    // after another admin removed the authenticator): the console would refuse
+    // this session, so log in once more with a code from the new authenticator.
+    const fresh = await session?.reload();
+    if (afterSetup(fresh?.factorVerificationAge) === "signInAgain") {
+      setLeaving(true);
+      await clerk.signOut({
+        redirectUrl: getPathname({ href: { pathname: "/admin/login", query: { ...recoverHref.query, reason: "authenticator-set-up" } }, locale }),
+      });
+      // Only the query changes, so this page stays mounted: start the sign-in again.
+      totpRequested.current = false;
+      setTotp(null);
+      setBackupCodes([]);
+      setSaved(false);
+      setLeaving(false);
+      return moveTo("signin");
+    }
     // Usually Clerk has already ended the "setup-mfa" task when the code was
     // accepted (and after a reload there is none): then there is nothing to wait for.
     if (!session?.currentTask) return goToConsole();
@@ -444,6 +466,7 @@ export function AdminSignIn({
   // refreshes it and goes on to the page.
   const showExpired = expired && clerk.loaded && !session && step === "signin" && !error;
   const showPasswordChanged = passwordChanged && clerk.loaded && (step === "signin" || step === "setup") && !error;
+  const showAuthenticatorSetUp = authenticatorSetUp && clerk.loaded && !session && step === "signin" && !error;
 
   return (
     <SignInFrame
@@ -460,7 +483,7 @@ export function AdminSignIn({
       title={title}
       titleRef={titleRef}
       lead={t(`${screen}.lead`)}
-      notice={showExpired ? <Notice>{t("expired")}</Notice> : showPasswordChanged ? <Notice>{t("passwordChanged")}</Notice> : null}
+      notice={showExpired ? <Notice>{t("expired")}</Notice> : showPasswordChanged ? <Notice>{t("passwordChanged")}</Notice> : showAuthenticatorSetUp ? <Notice>{t("authenticatorSetUp")}</Notice> : null}
     >
         {!clerk.loaded ? (
           <p className="text-muted" role="status">
@@ -517,6 +540,7 @@ export function AdminSignIn({
             fail={fail}
             onComplete={finishSignIn}
             onBack={startOver}
+            lostHref={{ ...recoverHref, query: { ...recoverHref.query, [RECOVER_TAB_PARAM]: "authenticator" } }}
           />
         ) : step === "email" ? (
           <form onSubmit={submitEmailCode} noValidate className="flex flex-col gap-4">

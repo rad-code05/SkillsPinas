@@ -30,6 +30,7 @@ export function AdminRecover({
   back,
   returnPath,
   afterSignIn,
+  tabs,
 }: {
   /** The admin page to return to afterwards (checked on the server), or null. */
   back: string | null;
@@ -37,6 +38,8 @@ export function AdminRecover({
   returnPath: string;
   /** Server action: remember this browser had a session (for "Please sign in again"). */
   afterSignIn: () => Promise<void>;
+  /** The page's two tabs ("Forgot password" is this one). */
+  tabs: React.ReactNode;
 }) {
   const t = useTranslations("AdminRecover");
   const locale = useLocale();
@@ -261,6 +264,7 @@ export function AdminRecover({
   return (
     <SignInFrame
       ids={ids}
+      tabs={tabs}
       kicker={t("kicker")}
       titleStart={t("titleStart")}
       titleEnd={t("titleEnd")}
