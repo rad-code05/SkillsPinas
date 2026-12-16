@@ -51,8 +51,8 @@ test.describe("admin password reset", () => {
 
       // This device: "Forgot?" on the login keeps the page to return to.
       await setupClerkTestingToken({ page });
-      await openForgot(page, "/en/admin/login?next=%2Fen%2Fadmin%3Fprobe%3D1");
-      await expect(page).toHaveURL(/\/en\/admin\/recover\?next=%2Fen%2Fadmin%3Fprobe%3D1$/);
+      await openForgot(page, "/en/admin/login?next=%2Fen%2Fadmin%2Fbarangays%3Fpage%3D2");
+      await expect(page).toHaveURL(/\/en\/admin\/recover\?next=%2Fen%2Fadmin%2Fbarangays%3Fpage%3D2$/);
       await expect(page.getByText("Step 1 of 5")).toBeVisible();
       await expectStepFits(page, "Send code");
 
@@ -103,8 +103,8 @@ test.describe("admin password reset", () => {
       await expect(page.getByText("Signed in · 2-step verified")).toBeVisible();
       await expect(page.getByText("Step 5 of 5")).toBeVisible();
       await page.getByRole("button", { name: "Go to the admin console" }).click();
-      await expect(page).toHaveURL(/\/en\/admin\?probe=1$/);
-      await expect(page.getByText("Signed in as E2E Admin.")).toBeVisible();
+      await expect(page).toHaveURL(/\/en\/admin\/barangays\?page=2$/);
+      await expect(page.getByText("Showing 51–100 of 335 barangays")).toBeVisible();
 
       // The other device was signed out: its open console notices once its
       // short-lived session token runs out, and asks to sign in again.

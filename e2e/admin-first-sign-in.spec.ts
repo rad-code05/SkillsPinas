@@ -119,7 +119,7 @@ test.describe("first admin sign-in", () => {
 
     // 5. The console.
     await expect(page).toHaveURL(/\/en\/admin$/);
-    await expect(page.getByRole("heading", { name: "Signed in." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Admin console." })).toBeVisible();
     await expect(page.getByText("Signed in as E2E Admin.")).toBeVisible();
     await expect(page.getByText("Admin · 2-step verified")).toBeVisible();
 

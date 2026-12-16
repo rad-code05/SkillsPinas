@@ -5,7 +5,19 @@ import { useLocale, useTranslations } from "next-intl";
 import { useLayoutEffect, useState } from "react";
 import { getPathname } from "@/i18n/navigation";
 
-export function SignOutButton({ beforeSignOut }: { beforeSignOut: () => Promise<void> }) {
+// "light": on a white card; "dark": in the night admin bar (canvas AdminBar).
+const TONES = {
+  light: "h-12 border-night bg-white px-6 text-sm text-night hover:bg-field",
+  dark: "h-10 border-white/35 bg-transparent px-[18px] text-[13px] text-white hover:bg-white/10",
+} as const;
+
+export function SignOutButton({
+  beforeSignOut,
+  tone = "light",
+}: {
+  beforeSignOut: () => Promise<void>;
+  tone?: keyof typeof TONES;
+}) {
   const t = useTranslations("AdminConsole");
   const locale = useLocale();
   const { signOut } = useClerk();
@@ -30,7 +42,7 @@ export function SignOutButton({ beforeSignOut }: { beforeSignOut: () => Promise<
           .then(() => signOut({ redirectUrl: getPathname({ href: "/admin/login", locale }) }))
           .catch(() => setBusy(false));
       }}
-      className="inline-flex h-12 items-center justify-center self-start rounded-full border border-night bg-white px-6 font-heading text-sm font-semibold text-night hover:bg-field disabled:opacity-60"
+      className={`inline-flex items-center justify-center self-start rounded-full border font-heading font-semibold disabled:opacity-60 ${TONES[tone]}`}
     >
       {busy ? t("signingOut") : t("signOut")}
     </button>

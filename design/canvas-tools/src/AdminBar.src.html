@@ -11,30 +11,50 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
+.sp-adminbar a:focus-visible,.sp-adminbar button:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
 </style>
 </helmet>
-<header style="background: #0B2B36; color: #fff; border-bottom: 1px solid rgba(255,255,255,.14); font-family: Inter, system-ui, sans-serif">
+<header class="sp-adminbar" style="background: #0B2B36; color: #fff; border-bottom: 1px solid rgba(255,255,255,.14); font-family: Inter, system-ui, sans-serif">
 <div style="padding: 8px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px">
-<a href="Admin.dc.html" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #fff; text-decoration: none; font-family: Poppins, sans-serif; font-size: 21px; font-weight: 600; letter-spacing: -0.01em">@@ICON@@<span>skillspinas<span style="color: #FF7A59">.</span></span></a>
+<a href="{{homeHref}}" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #fff; text-decoration: none; font-family: Poppins, sans-serif; font-size: 21px; font-weight: 600; letter-spacing: -0.01em">@@ICON@@<span>skillspinas<span style="color: #FF7A59">.</span></span></a>
 <span style="color: #CFE6EA; font: 500 11px Poppins, sans-serif; letter-spacing: .24em; text-transform: uppercase; border-left: 1px solid rgba(255,255,255,.28); padding-left: 14px">Admin</span>
 <nav aria-label="Admin" style="display: flex; flex-wrap: wrap; gap: 0 18px; flex: 1; font-family: Poppins, sans-serif; font-size: 13px; font-weight: 500">
 <sc-for list="{{links}}" as="l" hint-placeholder-count="6"><a href="{{l.href}}" aria-current="{{l.cur}}" style="display: inline-flex; align-items: center; min-height: 44px; color: {{l.col}}; text-decoration: none; box-shadow: {{l.bar}}">{{l.t}}</a></sc-for>
 </nav>
+<sc-if value="{{full}}" hint-placeholder-val="{{ true }}">
 <span style="font-size: 12px; color: #CFE6EA">View as:</span>
 <a href="Main.dc.html" style="display: inline-flex; align-items: center; height: 36px; color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 0 14px; font: 500 12px Poppins, sans-serif">Resident</a>
 <a href="WorkerHome.dc.html" style="display: inline-flex; align-items: center; height: 36px; color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 0 14px; font: 500 12px Poppins, sans-serif">Worker</a>
 <a href="Captain.dc.html" style="display: inline-flex; align-items: center; height: 36px; color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 0 14px; font: 500 12px Poppins, sans-serif">Captain</a>
 <a href="MayorDesk.dc.html" style="display: inline-flex; align-items: center; height: 36px; color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 0 14px; font: 500 12px Poppins, sans-serif">Mayor</a>
 <a href="AdminProfile.dc.html" aria-label="My admin profile" style="width: 40px; height: 40px; border-radius: 50%; background: #FFC14D; color: #0B2B36; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Poppins, sans-serif">AD</a>
+</sc-if>
+<sc-if value="{{phase1}}" hint-placeholder-val="{{ false }}">
+<nav aria-label="Language" style="display: flex; align-items: center; gap: 4px">
+<sc-for list="{{langs}}" as="g" hint-placeholder-count="3"><a href="#" lang="{{g.lang}}" aria-label="{{g.name}}" aria-current="{{g.cur}}" onClick="{{g.pick}}" style="display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 4px; box-sizing: border-box; color: {{g.col}}; text-decoration: none; font: 500 12px Poppins, sans-serif; letter-spacing: .24em; box-shadow: {{g.bar}}">{{g.code}}</a></sc-for>
+</nav>
+<a href="AdminLogin.dc.html" style="display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); color: #fff; text-decoration: none; font: 600 13px Poppins, sans-serif">Sign out</a>
+</sc-if>
 </div>
 </header>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["overview","activation","officials","reports","moderation","people"],"default":"overview"},"$preview":{"width":1440,"height":64}}'>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["overview","activation","officials","pages","reports","moderation","people","barangays","none"],"default":"overview"},"phase":{"editor":"enum","options":["all","1"],"default":"all"},"$preview":{"width":1440,"height":64}}'>
 class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { lang: 'en' }; }
   renderVals() {
     const a = this.props.active ?? 'overview';
-    const L = [['overview', 'Overview', 'Admin.dc.html'], ['activation', 'Barangay activation', 'AdminBarangays.dc.html'], ['officials', 'Officials & invites', 'AdminInvites.dc.html'], ['reports', 'Reports', 'Reports.dc.html'], ['moderation', 'Moderation', 'Moderation.dc.html'], ['people', 'People & roles', 'AdminProfile.dc.html']];
-    return { links: L.map((l) => { const on = l[0] === a; return { t: l[1], href: l[2], cur: on ? 'page' : 'false', col: on ? '#fff' : '#CFE6EA', bar: on ? 'inset 0 -2px 0 #FF7A59' : 'none' }; }) };
+    const p1 = (this.props.phase ?? 'all') === '1';
+    // Phase 1 (story 1.6): only the sections that exist, so no dead links.
+    const L = p1
+      ? [['barangays', 'Barangays', 'AdminBarangayList.dc.html']]
+      : [['overview', 'Overview', 'Admin.dc.html'], ['activation', 'Barangay activation', 'AdminBarangays.dc.html'], ['officials', 'Officials & invites', 'AdminInvites.dc.html'], ['pages', 'Pages & officials', 'AdminOfficials.dc.html'], ['reports', 'Reports', 'Reports.dc.html'], ['moderation', 'Moderation', 'Moderation.dc.html'], ['people', 'People & roles', 'AdminProfile.dc.html']];
+    const G = [['en', 'EN', 'English'], ['tl', 'TL', 'Tagalog'], ['ceb', 'CEB', 'Bisaya']];
+    return {
+      full: !p1, phase1: p1,
+      homeHref: p1 ? 'AdminHome.dc.html' : 'Admin.dc.html',
+      links: L.map((l) => { const on = l[0] === a; return { t: l[1], href: l[2], cur: on ? 'page' : 'false', col: on ? '#fff' : '#CFE6EA', bar: on ? 'inset 0 -2px 0 #FF7A59' : 'none' }; }),
+      langs: G.map((g) => { const on = g[0] === this.state.lang; return { lang: g[0], code: g[1], name: g[2], cur: on ? 'true' : 'false', col: on ? '#fff' : '#CFE6EA', bar: on ? 'inset 0 -2px 0 #FF7A59' : 'none', pick: (e) => { e.preventDefault(); this.setState({ lang: g[0] }); } }; })
+    };
   }
 }
 </script>

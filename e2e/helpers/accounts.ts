@@ -134,3 +134,11 @@ export async function removeTestAuthenticator(account: TestAccount): Promise<voi
   const clerk = createClerkClient({ secretKey: clerkSecret() });
   await clerk.users.deleteUserTOTP(account.externalId);
 }
+
+/** Takes the admin role away in the local database, as an admin who left would lose it. */
+export async function removeTestAdminRole(account: TestAccount): Promise<void> {
+  const { url, secretKey } = localStack();
+  const db = createClient(url, secretKey, { auth: { persistSession: false } });
+  const { error } = await db.from("user_roles").delete().eq("user_id", account.userId).eq("role", "admin");
+  if (error) throw error;
+}

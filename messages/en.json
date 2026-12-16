@@ -222,11 +222,43 @@
   "AdminConsole": {
     "metaTitle": "Admin console",
     "kicker": "SkillsPinas admin",
-    "title": "Signed in",
+    "title": "Admin console",
     "signedInAs": "Signed in as {name}.",
     "chip": "Admin · 2-step verified",
-    "next": "The barangay list comes next. For now you can sign out.",
     "signOut": "Sign out",
-    "signingOut": "Signing out…"
+    "signingOut": "Signing out…",
+    "barangaysTitle": "Barangays",
+    "barangaysText": "Every barangay in Surigao del Norte, from the PSA list.",
+    "openList": "Open the list",
+    "comingTitle": "Coming next",
+    "comingText": "Inviting captains and activating barangays."
+  },
+  "AdminBar": {
+    "home": "Admin console",
+    "label": "Admin",
+    "nav": "Admin",
+    "barangays": "Barangays",
+    "loading": "Loading…"
+  },
+  "AdminBarangays": {
+    "metaTitle": "Barangays",
+    "kicker": "Surigao del Norte",
+    "title": "Barangays",
+    "intro": "Every barangay from the PSA list. Captains are invited from here in the next phase.",
+    "showing": "Showing <b>{from}–{to}</b> of <b>{total}</b> barangays",
+    "caption": "Barangays, page {page} of {pages}",
+    "colBarangay": "Barangay",
+    "colCity": "City or municipality",
+    "colProvince": "Province",
+    "pages": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageLabel": "Page {page}",
+    "pageOf": "Page {page} of {pages}",
+    "source": "Source: Philippine Statistics Authority, PSGC as of 30 September 2026.",
+    "errorTitle": "We couldn’t load the barangays",
+    "errorText": "Try again in a moment. If it keeps happening, tell another admin.",
+    "tryAgain": "Try again",
+    "emptyTitle": "No barangays to show"
   }
 }
