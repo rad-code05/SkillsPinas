@@ -20,6 +20,7 @@ Questions waiting for the user, most blocking first where it matters. Remove a q
     7. Do we need **processing agreements** with Vercel, Supabase (Singapore), Clerk and Resend? Data leaves the Philippines.
   - One-page brief for the lawyer: written 2026-12-16 as a private page (link in the Phase 2 kickoff PR); no real captain documents are collected before the answer, except the consented real-use test (decided 2026-12-16).
 - **Next cut if we slip** (recommended 2026-12-16, not decided): 5a without the map (find by skill and barangay, contact by phone).
+- **Mayor's proof of office:** the mayor join (Join `role=mayor`) still asks for a "Government ID with selfie". Apply the captains' rule (ID, no selfie; office confirmed with DILG) to mayors too? Recommended: yes, decided at the mayor's kickoff (Phase 7).
 - **Representative approvers (Phase 3 kickoff):** role name, and the proposed rules (authenticator-only, no page editing, no inviting, access ends with the captain's term).
 - Who checks the Tagalog and Bisaya translations (native speakers)?
 - Admin first password: `admin:create` sets a password that the person who ran it also knows. Since slice 1.5.0 the new admin can replace it with "Forgot?"; still open: make that a required step after the first sign-in (canvas change), or accept the risk? Raised in story 1.3's review.

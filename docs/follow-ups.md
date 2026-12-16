@@ -24,6 +24,11 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 - The Bisaya "done" chip wraps at 360 px.
 
 ## Design canvas
+- Canvas pass 2.0 (2026-12-16): drafts in `.canvas-sync/drafts-2.0/` (local, git-ignored; its README lists what is left: Reject + `rejected` status, the "people can be recognised" toggle, `canvas.json` entries, publish after the user approves).
+- `design/canvas-tools/src/Join.src.html` (and `Auth.src.html`) are older than the canvas: rebuilding with `build.js` would undo the 2.0 pass. Sync the sources from the canvas before anyone runs `build.js`.
+- Preview tools: `dcpreview.js` drops `<sc-for>` rows inside `<tbody>`, and `shot.sh` can't measure page height (Edge `--dump-dom` returns nothing here). Patched copies in `.canvas-sync/drafts-2.0/`; bring the fixes into `design/canvas-tools/`.
+- Old wording left on artboards outside 2.0: Captain / m-Captain (Phase 3 desk), AdminProfile's activity log ("oath of office unreadable"), Admin overview, AdminOfficials, AdminBarangayList (2.3 adds its Status column). Join's step list still uses a text ✓ (not an SVG icon).
+- Prototype link: "Upload your documents" on CaptainStatus opens JoinCaptain at step 1 (links can't open a step).
 - Dead buttons kept on purpose: Messages (Confirm booking, Mark job done, Report a problem), Settings (Change photo, Save changes, Change password), "Save draft" (PostIssue, Register), "Save to my list" (Profile), "+ Invite an official" (BarangaySetup), "Use my location" (GetHelp). Wire them only if the user wants them before the 29 January presentation.
 - Redraw the `Recover` choice cards with a radio circle.
 
