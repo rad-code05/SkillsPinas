@@ -95,23 +95,25 @@ Reference artboards on the canvas: `ThemeDusk` (sign-in sample, desktop), `m-The
 - Phone sizes we must fit (CSS px): 360×780, 360×800, 375×667, 384×824, 393×852, 412×915, 430×932, 440×956. Plus tablet 768×1024, laptop 1280×800, desktop 1440×900 (design width).
 - Playwright screenshot tests (`toHaveScreenshot`) cover key screens at these sizes so layout regressions fail CI.
 
-## Roadmap (approved 2026-12-08)
+## Roadmap (approved 2026-12-08, MVP plan 2026-12-16)
 
-Phases follow the role chain: admin invites a captain → admin activates the barangay → captain sets it up → workers register there → captain clears them → residents find and hire cleared workers → reviews. Each role's sign-up comes in the phase where that role first has something to do. Before any code in a phase, its stories (with acceptance criteria) go into GitHub Issues and the user approves them. Each phase ends with a demo and the user's sign-off. **Goal: showcase a complete package (all roles, including the AI features in Phase 6) before the pilot**, so the mayor stays in Phase 7.
+Phases follow the role chain: admin invites a captain → admin activates the barangay → captain sets it up → workers register there → captain clears them → residents find and hire cleared workers → reviews. Each role's sign-up comes in the phase where that role first has something to do. Before any code in a phase, its stories (with acceptance criteria) go into GitHub Issues and the user approves them. Each phase ends with a demo and the user's sign-off. **MVP / presentation on 29 January 2027**: Phases 1–4, the mayor page (4m) and 5a; the complete package (all roles, AI included) follows around mid-March, before the pilot. Dates, scope changes and the cut order: [docs/roadmap.md](docs/roadmap.md).
 
 | Phase | Serves | Stories | Demo |
 |---|---|---|---|
 | 0 Foundation | — | Setup + CI (PR #2); Vercel previews, CSP, ZAP | Live preview link |
 | 1 Admin & places | Admin | Sign-in core (Clerk + Supabase roles/RLS, 2-step, recovery); admin login (authenticator only); Surigao province/city/barangay data | Admin signs in with 2-step, sees Surigao barangays |
-| 2 Captain | Captain, admin | Admin invites captain → captain joins (code + proof of office + 2-step) → admin verifies and activates the barangay or rejects with a reason → captain sets up the barangay page | One barangay open for workers |
-| 3 Worker | Worker, captain | Sign up picking an open barangay → register skills + documents → captain approves or returns with reasons → status page → worker home → roster renew/suspend | A cleared worker exists |
-| 4 Public discovery | Anyone | Home, skills directory, Places → Province → City → Barangay (credit PSA as the source, its terms), worker profile | Visitor browses cleared workers |
+| 2 Captain & officials | Captain, admin | Admin invites captain → captain joins (code + proof of office + 2-step) → admin verifies and activates the barangay or returns it with a reason → admin replaces officials after an election → captain sets up the barangay page (kagawads, projects, photos with consent) | One barangay open for workers |
+| 3 Worker | Worker, captain | Sign up picking an open barangay (one barangay in one city only) → register skills + documents → captain approves or returns with reasons → status page → worker home → roster renew/suspend | A cleared worker exists |
+| 4 Public discovery | Anyone | Home, skills directory, Places → Province → City → Barangay (credit PSA as the source, its terms), worker profile; About, Privacy, Terms, Tour | Visitor browses cleared workers |
+| 4m Mayor page | Mayor's office editor, admin | Editor joins (one city) → mayor page (mayor, vice mayor, councilors, photos with consent); the admin can edit on the editor's behalf | A city's mayor page is live |
 | 5a Resident: find | Resident | Sign up (mobile + SMS); find by skill or map; contact | Resident contacts a worker |
 | 5b Resident: ask | Resident, worker | Post an issue → worker job board → offers | Worker answers a request |
 | 5c Resident: hire | Resident, worker | Book → done → review; messages; notifications; top workers of the month | Full job, request to review |
 | 6 AI | Resident, worker | Photo → skill, post prefill, Assistant, moderation flags, Sentry, AI rate limits | AI saves typing, safely |
-| 7 Mayor & oversight | Mayor, admin, captain | Mayor join, city desk, mayor page, admin reports/moderation, captain job watch | City-wide view |
+| 7 Mayor & oversight | Mayor, admin, captain | Mayor join, city desk, admin reports/moderation, captain job watch (mayor page moved to 4m) | City-wide view |
 | 8 Pilot readiness | Everyone | Native-speaker translation review, Data Privacy Act checks, backup/restore test, cheap-phone load test, full screen-size matrix | Surigao go-live |
+| 9 Helpdesk | Helpdesk | Helpdesk role: edits barangay and mayor pages in all cities | After the pilot |
 
 ## Working on the design canvas (claude.ai Design artifact)
 
@@ -164,7 +166,7 @@ Why Clerk over Supabase Auth: the design needs SMS codes, authenticator apps (re
 
 - **Keep a native app possible.** Business logic lives in `src/server/` services, never only inside Server Actions or page components. Server Actions (for the web) and `/api/v1/*` route handlers (for a future Android/iOS app) are thin wrappers over the same services.
 - **Database security lives in the database.** Every Supabase table has row-level security on; role checks use the Clerk user and role from the session token.
-- **Roles:** resident, worker, captain, mayor, admin. Captains see only their barangay; mayors only their city.
+- **Roles:** resident, worker, captain, mayor, admin; later the mayor's office editor (one city, name to agree; before the MVP) and helpdesk (all cities, after the pilot). Captains see only their barangay; mayors and mayor's office editors only their city. Kagawads, vice mayors and councilors are page content, not accounts.
 - **Sign-in is swappable.** Only `src/server/auth/` imports Clerk on the server (plus the Clerk UI pieces under `src/components/auth/`). Everything else calls our own functions (`getCurrentUser()`, `requireRole()`, etc.). Roles and barangay/city assignments live in Supabase, keyed by our own user id, not Clerk's. This keeps the later move to Better Auth to one folder plus a user migration.
 - **No hard-coded text in components.** Every user-facing string comes from the `en` / `tl` / `ceb` message files.
 
@@ -172,6 +174,10 @@ Why Clerk over Supabase Auth: the design needs SMS codes, authenticator apps (re
 
 Newest first. One line each: date, decision, reason.
 
+- 2026-12-16: MVP plan (user, session 11; [docs/roadmap.md](docs/roadmap.md)): presentation on **29 January 2027** with Phases 1–4, the mayor page and 5a; the rest Feb–Mar; if the date moves earlier, cut 5a first, then the mayor's office editor. Phase 2 becomes "Captain & officials" (stories 2.1–2.5). Reason: a working chain admin → captain → worker → public → resident is what the presentation needs; the AI and hiring phases can follow.
+- 2026-12-16: Officials are kept by the admin: the admin replaces a captain or mayor at once after an election and edits the kagawads (barangay page) and the vice mayor and councilors (mayor page); those are **page content, not accounts** (user). Reason: they approve nothing, so accounts would only add sign-ins to protect.
+- 2026-12-16: New role **mayor's office editor** (one city; name to agree) updates the mayor page, or the admin does it on their behalf; the mayor page and its editor move from Phase 7 to before the MVP (phase 4m). New role **helpdesk** (all cities) edits barangay and mayor pages, last phase after the pilot (user). Reason: a live mayor page shows the city's support at the presentation; the mayor's own sign-in can wait.
+- 2026-12-16: Officials' photos only with consent, location data (EXIF) stripped, resized, public on the pages (user). New public pages About, Privacy, Terms and Tour, each in the phase that first needs it; Privacy and Terms before the first public sign-up that collects personal data.
 - 2026-12-16: Every Vercel build checks the Supabase values (`deploySupabaseEnvProblem()`): https, not this machine, a publishable key that isn't the local stack's, never a secret key. Reason: production ran with `.env.local`'s local-stack values from 2026-12-11 to 2026-12-16 unnoticed (e2e runs against the local stack, so nothing tested the deployed site's database); the user found it when the admin authenticator setup failed.
 - 2026-12-16: A person is captain of **one** barangay only and mayor of **one** city only, also in the database (same migration as the 2026-12-14 rule; user). A worker is registered under one barangay in one city only: a database rule on the worker profile in Phase 3 (user). Officials change after elections every 3 years, so the admin must be able to replace a captain or mayor at once: a Phase 2 admin action that removes the old row and adds the new one in one transaction, and turns a duplicate-key error into a translated message.
 - 2026-12-14: Focus ring = **night on light surfaces, white on the dusk sky** (user approved "night on light"; white instead of coral on dark because coral is 2.3:1 on the sky's teal-3 and 2.6:1 on white, under WCAG 2.2's 3:1; white is ≥6:1 on every part of the sky behind content, night 14.9:1 on white). Default `:focus-visible` is night; `.on-dark` (SkyShell) makes it white; `.on-light` (cards, footer on the sunset) makes it night again. An e2e checks both colours.
@@ -254,6 +260,7 @@ Newest first. One line each: date, decision, reason.
 
 ## Open questions
 
+- Mayor's office editor: the role's name (e.g. `city_editor`) and whether a city has one editor or several. Needed before phase 4m's migration.
 - Election hand-over (Phase 2): when the admin replaces a captain or mayor, keep the old row with an end date (who was captain when; the unique indexes then cover current officials only) or delete it? Recommended: keep it with an end date. Then the partial unique indexes need `and ended_at is null`, and the unique `(user_id, role, barangay_id, city_id)` must also cover current rows only, or a re-elected captain can't be added again.
 - TypeScript 6.1+/7: remove the Dependabot `typescript` ignore rule and upgrade when typescript-eslint's peer range allows it (tracking issue typescript-eslint#10940).
 - Around 2026-12-29: make the repo private, remove the CodeQL workflow **and remove "Analyze (JavaScript/TypeScript)" from the required checks on `main`** (or merges block), and decide on GitHub Pro (branch protection on private repos stops working on the free plan). gitleaks-action already has `pull-requests: read` for private repos.
@@ -275,6 +282,7 @@ Newest first. One line each: date, decision, reason.
 - `design/canvas-tools/` — preview/screenshot (`dcpreview.js`, `shot.sh`), start-screen builder (`build.js` + `src/`), phone-frame restyler (`mframe.py` + `phone-rules.css`), old-theme → Dusk mapper (`dusk.py`). Design tooling only, not app code.
 - `.claude/agents/` — `reviewer` and `design-checker` agents.
 - `src/app/[locale]/` — pages, one route tree per language. `src/i18n/` — routing, message loading, locale-aware `Link`. `messages/` — all user-facing text (`en`, `tl`, `ceb`). `src/components/` — shared UI. `src/lib/` — pure rules used by both browser and server (`password-policy.ts`: minimum length and Clerk's byte limit, must match the Clerk dashboard). `src/server/` — services and server-only rules (`security/csp.ts` builds the Content-Security-Policy; `places/` lists provinces, cities and barangays; `auth/` is the only server code that imports Clerk: `getCurrentUser()`, `requireRole()`, admin bootstrap, `return-path.ts` (safe return path and the proxy's admin-area rules, pure), `admin-marker.ts` (the ended-session marker cookie); `users/` reads our users and roles; `db/supabase.ts` is the per-user Supabase client; `db/deploy-env.ts` is the pure check next.config.ts runs on Vercel preview and production builds: refuses local-stack, http, non-`supabase.co` or secret Supabase values). `src/components/auth/` — the Clerk sign-in UI pieces: `AdminSignIn` (login), `AdminRecover` (password reset), `AdminLostAuthenticator` ("Lost my authenticator" tab, guidance only), `RecoverTabs` (the recovery page's two tabs, as links), `SecondFactorForm` (authenticator or backup code, shared), `sign-in-ui.tsx` (frame, fields, error line, icons), pure rules with unit tests (`sign-in-errors.ts`, `after-password.ts`, `after-setup.ts`, `recover-start.ts`).
+- `docs/roadmap.md` — the MVP plan: scope changes, timeline to 29 January 2027, cut order.
 - `docs/phases/` — one file per phase: kickoff notes (scope, technologies, workflow chart) agreed before its stories. `docs/setup/` — `applications-setup.md` (reusable playbook for setting up any project in shared GitHub/Vercel/Supabase/Clerk accounts) and `accounts.md` (SkillsPinas's own values).
 - `supabase/` — `config.jsonc` (local stack; ports 553xx so another project's stack can run alongside), `migrations/` (the only way the schema changes), `tests/` (pgTAP RLS tests), `seed.sql` (empty on purpose). `src/server/db/database.types.ts` — generated types (CI checks they match).
 - `docs/runbooks/` — step-by-step procedures for admins (`admin-2fa-reset.md`: resetting another admin's 2-step login).
