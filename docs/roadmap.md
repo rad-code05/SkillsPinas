@@ -7,7 +7,7 @@ The plan the user approved in session 11. The phase table in [CLAUDE.md](../CLAU
 ## Scope changes
 
 ### Officials
-- After an election (every 3 years) the **admin replaces a captain or mayor at once**: one action removes the old official and adds the new one in one transaction (Phase 2, story 2.4). Whether the old row is kept with an end date or deleted is an open question in CLAUDE.md, needed before story 2.4.
+- After an election (every 3 years) the **admin replaces a captain or mayor at once**: one action removes the old official and adds the new one in one transaction (Phase 2, story 2.4). The old official is **never deleted**: their row gets an end date, for the audit trail (decided 2026-12-16).
 - The admin edits the **kagawads** on a barangay page, and the **vice mayor and councilors** on the mayor page.
 - Kagawads, the vice mayor and councilors are **page content, not accounts**: they don't sign in and approve nothing.
 - The **captain** approves or returns workers and updates the barangay's projects.
