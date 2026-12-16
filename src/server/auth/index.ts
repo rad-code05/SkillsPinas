@@ -1,6 +1,6 @@
 import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
-import { createUserDb } from "@/server/db/supabase";
+import { createUserDb, type Db } from "@/server/db/supabase";
 import { supabaseDirectory } from "@/server/users/directory";
 import { endClerkSession, readClerkAccount, readClerkSession, readClerkSessionIncludingPending } from "./clerk";
 import { createAuth } from "./service";
@@ -25,3 +25,13 @@ export const { getCurrentUser, requireRole, mayHaveRole } = createAuth({
     console.warn("auth: access denied", entry);
   },
 });
+
+/**
+ * A Supabase client that acts as the signed-in person (their Clerk session token),
+ * for services whose rules live in the database. Call after requireRole(); null
+ * when nobody is signed in. Never the secret key.
+ */
+export async function currentUserDb(): Promise<Db | null> {
+  const session = await readClerkSession();
+  return session ? createUserDb(session.getToken) : null;
+}

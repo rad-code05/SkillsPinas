@@ -175,7 +175,11 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "admin_list_barangays":
+{ Args: { "p_city_code"?: string,"p_page"?: number,"p_province_code"?: string,"p_search"?: string }; Returns: {
+              "barangay_id": string,"barangay_name": string,"city_name": string,"province_name": string,"total_count": number
+            }[]
+                           }
           }
           Enums: {
             "app_role": "resident"|"worker"|"captain"|"mayor"|"admin","city_kind": "city"|"municipality","user_status": "active"|"disabled"

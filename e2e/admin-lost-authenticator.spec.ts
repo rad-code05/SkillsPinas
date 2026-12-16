@@ -71,13 +71,13 @@ for (const locale of ["en", "tl", "ceb"]) {
 }
 
 test("lost authenticator: a language switch keeps the tab and the page to return to (slice 1.5.1)", async ({ page }) => {
-  await page.goto("/en/admin/recover?next=%2Fen%2Fadmin%3Fprobe%3D1&tab=authenticator");
+  await page.goto("/en/admin/recover?next=%2Fen%2Fadmin%2Fbarangays%3Fpage%3D2&tab=authenticator");
   await page.getByRole("link", { name: "Tagalog" }).click();
   // The return path in the address stays as it was; the page reads it in the new language.
-  await expect(page).toHaveURL(/\/tl\/admin\/recover\?next=%2F(en|tl)%2Fadmin%3Fprobe%3D1&tab=authenticator$/);
+  await expect(page).toHaveURL(/\/tl\/admin\/recover\?next=%2F(en|tl)%2Fadmin%2Fbarangays%3Fpage%3D2&tab=authenticator$/);
   await expect(page.getByRole("heading", { name: messages("tl").AdminRecover.lost.how.title })).toBeVisible();
   // "Back to log in" keeps the return path.
-  await expect(page.getByRole("link", { name: "Bumalik sa log in" })).toHaveAttribute("href", "/tl/admin/login?next=%2Ftl%2Fadmin%3Fprobe%3D1");
+  await expect(page.getByRole("link", { name: "Bumalik sa log in" })).toHaveAttribute("href", "/tl/admin/login?next=%2Ftl%2Fadmin%2Fbarangays%3Fpage%3D2");
 });
 
 test("the focus ring is night on the white card and white on the sky (WCAG 2.2, 3:1)", async ({ page }) => {

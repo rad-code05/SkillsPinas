@@ -222,11 +222,48 @@
   "AdminConsole": {
     "metaTitle": "Admin console",
     "kicker": "SkillsPinas admin",
-    "title": "Naka-sign in",
+    "title": "Admin console",
     "signedInAs": "Naka-sign in bilang {name}.",
     "chip": "Admin · beripikado ang 2-step",
-    "next": "Susunod ang listahan ng mga barangay. Sa ngayon, puwede kang mag-sign out.",
     "signOut": "Mag-sign out",
-    "signingOut": "Nagsa-sign out…"
+    "signingOut": "Nagsa-sign out…",
+    "barangaysTitle": "Mga barangay",
+    "barangaysText": "Lahat ng barangay sa Surigao del Norte, mula sa listahan ng PSA.",
+    "openList": "Buksan ang listahan",
+    "comingTitle": "Susunod",
+    "comingText": "Pag-imbita sa mga kapitan at pag-activate ng mga barangay."
+  },
+  "AdminBar": {
+    "home": "Admin console",
+    "label": "Admin",
+    "nav": "Admin",
+    "barangays": "Mga barangay",
+    "loading": "Naglo-load…"
+  },
+  "AdminBarangays": {
+    "metaTitle": "Mga barangay",
+    "kicker": "Surigao del Norte",
+    "title": "Mga barangay",
+    "intro": "Lahat ng barangay mula sa listahan ng PSA. Dito iimbitahan ang mga kapitan sa susunod na yugto.",
+    "showing": "Ipinapakita ang <b>{from}–{to}</b> sa <b>{total}</b> na barangay",
+    "caption": "Mga barangay, pahina {page} sa {pages}",
+    "colBarangay": "Barangay",
+    "colCity": "Lungsod o munisipalidad",
+    "colProvince": "Lalawigan",
+    "pages": "Mga pahina",
+    "previous": "Nakaraan",
+    "next": "Susunod",
+    "pageLabel": "Pahina {page}",
+    "pageOf": "Pahina {page} sa {pages}",
+    "source": "Pinagmulan: Philippine Statistics Authority, PSGC noong 30 Setyembre 2026.",
+    "errorTitle": "Hindi namin ma-load ang mga barangay",
+    "errorText": "Subukan ulit mamaya. Kung paulit-ulit itong nangyayari, sabihan ang ibang admin.",
+    "tryAgain": "Subukan ulit",
+    "emptyTitle": "Walang barangay na maipapakita"
+  },
+  "AdminError": {
+    "errorTitle": "Hindi namin mabuksan ang admin console",
+    "errorText": "Subukan ulit mamaya. Kung paulit-ulit itong nangyayari, sabihan ang ibang admin.",
+    "tryAgain": "Subukan ulit"
   }
 }

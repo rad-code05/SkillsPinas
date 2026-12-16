@@ -2,10 +2,7 @@
 
 Questions waiting for the user, most blocking first where it matters. Remove a question when it is decided, and record the answer in the PR's `changes/<branch>.md` file.
 
-- Presentation on 29 January: who presents, and does the audience try the app themselves? Sizes the demo-readiness work (demo data, demo accounts).
 - The user's days off until 29 January, to adjust the timeline (Phase 2 spans Christmas and New Year).
-- Design canvas: what changed between the approved `1797399958-fbb4` and `1797403005-128a` (made outside our sessions)?
-- Mayor's office editor (`city_editor`): one editor per city or several? Recommended: one for the MVP. Needed before phase 4m's migration.
 - TypeScript 6.1+/7: remove the Dependabot `typescript` ignore rule and upgrade when typescript-eslint's peer range allows it (tracking issue typescript-eslint#10940).
 - Around 2026-12-29: make the repo private, remove the CodeQL workflow **and remove "Analyze (JavaScript/TypeScript)" from the required checks on `main`** (or merges block), and decide on GitHub Pro (branch protection on private repos stops working on the free plan). gitleaks-action already has `pull-requests: read` for private repos.
 - Clerk's SMS price to Philippine numbers (unpublished): ask Clerk before launch.

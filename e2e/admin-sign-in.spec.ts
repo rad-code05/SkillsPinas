@@ -167,39 +167,39 @@ test.describe("returning admin sign-in", () => {
 
     // Signed out on purpose, then a deep link: the login keeps the page, without
     // "Please sign in again" (only an ended session says that).
-    await page.goto("/en/admin?probe=1");
-    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin%3Fprobe%3D1$/);
+    await page.goto("/en/admin/barangays?page=2");
+    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin%2Fbarangays%3Fpage%3D2$/);
     // The form shows once Clerk has loaded, when the notice would too.
     await expect(page.getByLabel("Work email")).toBeVisible();
     await expect(expiredNotice).toHaveCount(0);
     // Switching language keeps it too, in that language.
-    // The Tagalog page reads it as /tl/admin?probe=1.
+    // The Tagalog page reads it as /tl/admin/barangays?page=2.
     await page.getByRole("link", { name: "Tagalog" }).click();
-    await expect(page).toHaveURL(/\/tl\/admin\/login\?next=%2Fen%2Fadmin%3Fprobe%3D1$/);
+    await expect(page).toHaveURL(/\/tl\/admin\/login\?next=%2Fen%2Fadmin%2Fbarangays%3Fpage%3D2$/);
     await expect(page.getByText("Hakbang 1 sa 3")).toBeVisible();
     // Back in English: the link carries the Tagalog page's version.
     await page.getByRole("link", { name: "English" }).click();
-    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Ftl%2Fadmin%3Fprobe%3D1$/);
+    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Ftl%2Fadmin%2Fbarangays%3Fpage%3D2$/);
     // A fresh page: Next keeps the Tagalog login hidden in the DOM (Cache Components).
     await page.reload();
 
     await signInWithPassword(page, admin!);
     await page.getByLabel("Code from your authenticator app").fill(await nextAuthenticatorCode(secret, used));
     await signInButton(page).click();
-    await expect(page).toHaveURL(/\/en\/admin\?probe=1$/);
-    await expect(page.getByText("Signed in as E2E Admin.")).toBeVisible();
+    await expect(page).toHaveURL(/\/en\/admin\/barangays\?page=2$/);
+    await expect(page.getByText("Showing 51–100 of 335 barangays")).toBeVisible();
 
     // The session ends (Clerk ends it on its lifetime; the server sees the same)
     // while the console is open: the page notices by itself once its short-lived
     // session token runs out (up to a minute), and goes back to the login with the
     // message; signing in again returns to the same page.
     await endTestSessions(admin!);
-    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin%3Fprobe%3D1&reason=expired$/, { timeout: 120_000 });
+    await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin%2Fbarangays%3Fpage%3D2&reason=expired$/, { timeout: 120_000 });
     await expect(expiredNotice).toBeVisible();
     await expectStepFits(page, "Continue");
     await signInWithBackupCode(page, admin!, backupCodes[2]);
-    await expect(page).toHaveURL(/\/en\/admin\?probe=1$/);
-    await expect(page.getByText("Signed in as E2E Admin.")).toBeVisible();
+    await expect(page).toHaveURL(/\/en\/admin\/barangays\?page=2$/);
+    await expect(page.getByText("Showing 51–100 of 335 barangays")).toBeVisible();
 
     // Said once: after signing out, nothing about an ended session.
     await signOut(page);
