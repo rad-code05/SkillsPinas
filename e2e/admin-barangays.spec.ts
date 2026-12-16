@@ -9,6 +9,32 @@ import { completeFirstSignIn, formAlert } from "./helpers/admin-sign-in";
 
 const isPhone = (page: Page) => page.viewportSize()!.width <= 480;
 
+/**
+ * The admin bar's rows (canvas 1797424318-7d09). Phones: logo on row 1, languages +
+ * Sign out on row 2 (Sign out at the right edge), sections on row 3. Wider: one row.
+ */
+async function expectAdminBarRows(page: Page) {
+  const bar = page.getByRole("banner");
+  const box = async (l: ReturnType<Page["locator"]>) => (await l.boundingBox())!;
+  // By position, not name: this also runs on the Tagalog page.
+  const logo = await box(bar.getByRole("link").first());
+  const sections = await box(bar.getByRole("navigation").first());
+  const langs = await box(bar.getByRole("navigation").last());
+  const signOut = await box(bar.getByRole("button"));
+  const middle = (b: typeof logo) => b.y + b.height / 2;
+
+  expect(Math.abs(middle(langs) - middle(signOut)), "languages and Sign out share a row").toBeLessThan(4);
+  if (isPhone(page)) {
+    expect(langs.y, "languages under the logo").toBeGreaterThanOrEqual(logo.y + logo.height);
+    expect(sections.y, "sections under languages and Sign out").toBeGreaterThanOrEqual(signOut.y + signOut.height);
+    const viewport = page.viewportSize()!.width;
+    expect(viewport - (signOut.x + signOut.width), "Sign out at the right edge").toBeLessThanOrEqual(16);
+  } else {
+    expect(Math.abs(middle(logo) - middle(langs)), "one row on wide screens").toBeLessThan(4);
+    expect(Math.abs(middle(logo) - middle(sections)), "one row on wide screens").toBeLessThan(4);
+  }
+}
+
 /** No sideways scroll at this screen width. */
 async function expectFits(page: Page) {
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -38,6 +64,7 @@ test.describe("admin barangay list", () => {
     await expect(page.getByRole("heading", { name: "Coming next" })).toBeVisible();
     const adminNav = page.getByRole("navigation", { name: "Admin" });
     await expect(adminNav.getByRole("link", { name: "Barangays" })).not.toHaveAttribute("aria-current");
+    await expectAdminBarRows(page);
     await expectFits(page);
     await page.getByRole("link", { name: /Barangays.*Open the list/ }).click();
 
@@ -72,6 +99,7 @@ test.describe("admin barangay list", () => {
     await page.getByRole("link", { name: "Tagalog" }).click();
     await expect(page).toHaveURL(/\/tl\/admin\/barangays\?page=2$/);
     await expect(page.getByText("Ipinapakita ang 51–100 sa 335 na barangay")).toBeVisible();
+    await expectAdminBarRows(page); // the longer Tagalog "Mag-sign out" keeps the rows
     await expectFits(page);
 
     // The last page has 35.

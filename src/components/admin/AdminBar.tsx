@@ -7,7 +7,8 @@ import { beforeAdminSignOut } from "@/server/auth/admin-actions";
 
 // Canvas AdminBar with phase=1: only the sections that exist (no dead links),
 // the language switch and Sign out. More sections join as their phases ship.
-// Phones (m-* frames): the sections take their own last row, under languages and Sign out.
+// Phones (m-* frames, ≤480 px): logo on row 1, languages + Sign out (right) on row 2,
+// the sections on row 3 (canvas 1797424318-7d09).
 const SECTIONS = [{ key: "barangays", href: "/admin/barangays" }] as const;
 
 export type AdminSection = (typeof SECTIONS)[number]["key"] | "none";
@@ -48,8 +49,12 @@ export async function AdminBar({ active, languageHref }: { active: AdminSection;
             );
           })}
         </nav>
+        {/* Phones: a forced break, so languages + Sign out always share row 2 at every width up to 480 px. */}
+        <span aria-hidden="true" className="hidden h-0 basis-full max-[480px]:block" />
         <LanguageSwitch href={languageHref} />
-        <SignOutButton beforeSignOut={beforeAdminSignOut} tone="dark" />
+        <div className="flex max-[480px]:ml-auto">
+          <SignOutButton beforeSignOut={beforeAdminSignOut} tone="dark" />
+        </div>
       </div>
     </header>
   );
