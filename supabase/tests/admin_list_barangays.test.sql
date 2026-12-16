@@ -3,7 +3,7 @@
 -- Counts come from PSA PSGC as of 30 September 2026 (docs/data/places.md).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(33);
 
 -- ── Fixtures (as the owner, which bypasses RLS) ───────────────────────────────
 insert into public.users (id, display_name, status) values
@@ -81,13 +81,20 @@ select is((select total_count from public.admin_list_barangays(1, null, '1606724
   'city filter: City of Surigao has 54');
 select is((select array_agg(barangay_name) from public.admin_list_barangays(1, null, null, 'osmena')),
   array['Osmeña'], 'search is accent-insensitive: "osmena" finds Osmeña');
-select is((select count(*)::int from public.admin_list_barangays(1, null, null, '\%')), 0,
-  'an escaped % matches only a literal percent sign');
+select is((select count(*)::int from public.admin_list_barangays(1, null, null, '%')), 0,
+  'a % in the search is plain text, not a wildcard');
+select is((select count(*)::int from public.admin_list_barangays(1, null, null, '_')), 0,
+  'an _ in the search is plain text, not a wildcard');
+select is((select count(*)::int from public.admin_list_barangays(1, null, null, '\')), 0,
+  'a backslash in the search is plain text');
 select is((select total_count from public.admin_list_barangays(1, null, '1606724000', 'san') limit 1), 7::bigint,
   'filters combine: "san" anywhere in the name, City of Surigao only');
 
 select throws_ok($$select * from public.admin_list_barangays(0)$$, '22023', null, 'page 0 is refused');
 select throws_ok($$select * from public.admin_list_barangays(null)$$, '22023', null, 'a null page is refused');
+select throws_ok($$select * from public.admin_list_barangays(100001)$$, '22023', null, 'a page above 100000 is refused');
+select throws_ok($$select * from public.admin_list_barangays(1, null, null, repeat('a', 101))$$, '22023', null,
+  'a search longer than 100 characters is refused');
 
 -- ── Everyone else is refused ──────────────────────────────────────────────────
 select pg_temp.as_user('{"sub":"user_resident","fva":[0,0],"sts":"active"}');

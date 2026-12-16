@@ -24,7 +24,6 @@ export type BarangayListResult =
   | { kind: "ok"; rows: BarangayListRow[]; page: number; pageCount: number; total: number; from: number; to: number }
   | { kind: "empty" }
   | { kind: "past-end" }
-  | { kind: "not-allowed" }
   | { kind: "failed" };
 
 /** Where the list comes from: Supabase in the app, a fake in tests. */
@@ -59,7 +58,9 @@ export async function listBarangaysForAdmin(source: AdminBarangaysSource, page: 
   if (answer.error) {
     // The code only: messages can echo input, and nothing personal belongs in logs.
     console.error("admin barangays: list failed", { code: answer.error.code ?? "unknown" });
-    return answer.error.code === "42501" ? { kind: "not-allowed" } : { kind: "failed" };
+    // 42501 (not an admin in the database) too: requireRole() already let this person in,
+    // so a refusal here means a setup problem, not a visitor to turn away.
+    return { kind: "failed" };
   }
   const parsed = rows.safeParse(answer.data);
   if (!parsed.success) {

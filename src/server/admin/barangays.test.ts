@@ -65,11 +65,12 @@ describe("listBarangaysForAdmin", () => {
     expect(await listBarangaysForAdmin(source({ data: [], error: null }), 1)).toEqual({ kind: "empty" });
   });
 
-  it("maps the database's refusal (42501) to not-allowed", async () => {
+  it("maps the database's refusal (42501) to failed, with the code in the log", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await listBarangaysForAdmin(source({ data: null, error: { code: "42501", message: "admins only" } }), 1)).toEqual({
-      kind: "not-allowed",
+      kind: "failed",
     });
+    expect(log).toHaveBeenCalledWith("admin barangays: list failed", { code: "42501" });
     log.mockRestore();
   });
 

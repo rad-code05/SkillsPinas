@@ -1,9 +1,9 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { beforeAdminSignOut } from "@/app/[locale]/admin/actions";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { LanguageSwitch, type LanguageHref } from "@/components/LanguageSwitch";
 import { Link } from "@/i18n/navigation";
+import { beforeAdminSignOut } from "@/server/auth/admin-actions";
 
 // Canvas AdminBar with phase=1: only the sections that exist (no dead links),
 // the language switch and Sign out. More sections join as their phases ship.
@@ -19,7 +19,7 @@ export async function AdminBar({ active, languageHref }: { active: AdminSection;
       <div className="flex flex-wrap items-center gap-x-[22px] gap-y-2 px-4 py-2 sm:px-6">
         <Link
           href="/admin"
-          aria-label={t("home")}
+          aria-label={`skillspinas. ${t("home")}`}
           className="inline-flex min-h-11 items-center gap-2.5 font-heading text-[21px] font-semibold tracking-[-0.01em] text-white"
         >
           <Image src="/brand-icon.svg" alt="" width={36} height={36} />

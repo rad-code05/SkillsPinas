@@ -40,10 +40,10 @@ export default async function AdminConsolePage() {
             href="/admin/barangays"
             className="flex flex-col gap-1.5 rounded-[20px] border border-border bg-surface px-6 py-[22px] text-ink hover:border-night"
           >
-            <span className="flex items-center gap-2.5 font-heading text-[22px] font-semibold">
+            <h2 className="flex items-center gap-2.5 font-heading text-[22px] font-semibold">
               <PinIcon />
               {t("barangaysTitle")}
-            </span>
+            </h2>
             <span className="text-muted">{t("barangaysText")}</span>
             <span className="mt-1.5 inline-flex items-center gap-1.5 font-heading text-[13px] font-semibold text-night">
               {t("openList")}

@@ -44,7 +44,7 @@ export default async function AdminBarangaysPage({ searchParams }: PageProps<"/[
 
         {result.kind === "ok" ? (
           <>
-            <p aria-live="polite" className="text-[13px] text-muted">
+            <p className="text-[13px] text-muted">
               {t.rich("showing", {
                 from: result.from,
                 to: result.to,

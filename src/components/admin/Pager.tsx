@@ -11,7 +11,8 @@ export async function Pager({ pathname, page, pageCount }: { pathname: "/admin/b
 
   const step = (target: number, label: string, off: boolean) =>
     off ? (
-      <span aria-disabled="true" className={`${pill} border-border bg-surface px-4 text-[#6B7C82]`}>
+      // A link that can't be followed: read as "link, disabled", never focusable.
+      <span role="link" aria-disabled="true" className={`${pill} border-border bg-surface px-4 text-muted`}>
         {label}
       </span>
     ) : (
