@@ -97,10 +97,9 @@ Never in the repo (gitleaks blocks it in CI and pre-commit; the repo is public u
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (public by design; RLS protects the data) | ✓ (local stack values) | ✓ (dev project) | — (CI uses the local stack) |
 | Supabase secret (service-role) key | only for the bootstrap script, run by hand | **no** — the app never uses it in Phase 1 | — |
 | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_ID` | — | — | ✓ (apply migrations on merge to `main`) |
-| Test admin email, password, TOTP secret (test account only) | ✓ | — | ✓ (e2e) |
 | `VERCEL_AUTOMATION_BYPASS_SECRET` (Vercel "Protection Bypass for Automation"; previews are protected) | — | (created in Vercel) | ✓ (ZAP scan of previews) |
 
-All values are from the **development** Clerk instance and the **dev** Supabase project; no real person's data is in either.
+Kickoff plan; the current list (with the GitHub Environment `dev-database` and Dependabot secrets) is in [docs/architecture.md](../architecture.md#where-secrets-live). All values are from the **development** Clerk instance and the **dev** Supabase project; no real person's data is in either.
 
 ---
 

@@ -52,7 +52,7 @@ Hosted on Vercel (project `skills-pinas`). Functions run in Singapore (`sin1`, s
 
 - To try a **production** build on a phone, use the Vercel preview (HTTPS). `npm start` opened over a LAN IP (`http://192.168…`) loads no CSS or JS, because the production Content-Security-Policy upgrades every asset to HTTPS. `npm run dev` over a LAN IP works.
 
-Account setup: [docs/setup/accounts.md](docs/setup/accounts.md).
+Account setup: [docs/setup/accounts.md](docs/setup/accounts.md). How the services connect, which environment uses which database and Clerk instance, and where each secret lives: [docs/architecture.md](docs/architecture.md).
 
 ## Security checks
 
