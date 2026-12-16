@@ -8,7 +8,7 @@ import { getPathname } from "@/i18n/navigation";
 // "light": on a white card; "dark": in the night admin bar (canvas AdminBar).
 const TONES = {
   light: "h-12 border-night bg-white px-6 text-sm text-night hover:bg-field",
-  dark: "h-10 border-white/35 bg-transparent px-[18px] text-[13px] text-white hover:bg-white/10",
+  dark: "h-11 border-white/35 bg-transparent px-[18px] text-[13px] text-white hover:bg-white/10",
 } as const;
 
 export function SignOutButton({

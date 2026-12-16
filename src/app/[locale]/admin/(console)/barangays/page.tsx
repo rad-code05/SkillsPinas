@@ -32,10 +32,10 @@ export default async function AdminBarangaysPage({ searchParams }: PageProps<"/[
   return (
     <>
       <AdminBar active="barangays" languageHref={here} />
-      <main className="mx-auto flex max-w-[1120px] flex-col gap-[18px] px-3.5 pt-[18px] pb-10 min-[481px]:px-6 min-[481px]:pt-7 min-[481px]:pb-14">
+      <main className="mx-auto flex max-w-[1168px] flex-col gap-[18px] px-3.5 pt-[18px] pb-10 min-[481px]:px-6 min-[481px]:pt-7 min-[481px]:pb-14">
         <div>
           <p className="mb-1.5 font-heading text-[11px] font-medium uppercase tracking-[.24em] text-muted">{t("kicker")}</p>
-          <h1 className="font-heading text-[2.625rem] font-semibold leading-[1.05] tracking-[-0.02em]">
+          <h1 className="font-heading text-[2.625rem] font-semibold leading-[1.05] tracking-[-0.02em] max-[480px]:text-[28px] max-[480px]:leading-[1.15]">
             {t("title")}
             <span className="text-coral">.</span>
           </h1>

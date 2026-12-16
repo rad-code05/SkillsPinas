@@ -7,6 +7,7 @@ import { beforeAdminSignOut } from "@/server/auth/admin-actions";
 
 // Canvas AdminBar with phase=1: only the sections that exist (no dead links),
 // the language switch and Sign out. More sections join as their phases ship.
+// Phones (m-* frames): the sections take their own last row, under languages and Sign out.
 const SECTIONS = [{ key: "barangays", href: "/admin/barangays" }] as const;
 
 export type AdminSection = (typeof SECTIONS)[number]["key"] | "none";
@@ -16,7 +17,7 @@ export async function AdminBar({ active, languageHref }: { active: AdminSection;
 
   return (
     <header className="on-dark border-b border-white/14 bg-night text-white">
-      <div className="flex flex-wrap items-center gap-x-[22px] gap-y-2 px-4 py-2 sm:px-6">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2.5 min-[481px]:gap-x-[22px] min-[481px]:gap-y-2 min-[481px]:px-4 min-[481px]:py-2 sm:px-6">
         <Link
           href="/admin"
           aria-label={`skillspinas. ${t("home")}`}
@@ -30,7 +31,7 @@ export async function AdminBar({ active, languageHref }: { active: AdminSection;
         <span className="border-l border-white/28 pl-3.5 font-heading text-[11px] font-medium uppercase tracking-[.24em] text-mist">
           {t("label")}
         </span>
-        <nav aria-label={t("nav")} className="flex flex-1 flex-wrap gap-x-[18px] font-heading text-[13px] font-medium">
+        <nav aria-label={t("nav")} className="flex flex-1 flex-wrap gap-x-[18px] font-heading text-[13px] font-medium max-[480px]:order-3 max-[480px]:basis-full">
           {SECTIONS.map((s) => {
             const current = s.key === active;
             return (

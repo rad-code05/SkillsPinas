@@ -260,5 +260,10 @@
     "errorText": "Sulayi pag-usab unya. Kung magbalik-balik kini, sultihi ang laing admin.",
     "tryAgain": "Sulayi pag-usab",
     "emptyTitle": "Walay barangay nga ipakita"
+  },
+  "AdminError": {
+    "errorTitle": "Dili namo maablihan ang admin console",
+    "errorText": "Sulayi pag-usab unya. Kung magbalik-balik kini, sultihi ang laing admin.",
+    "tryAgain": "Sulayi pag-usab"
   }
 }

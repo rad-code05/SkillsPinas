@@ -19,13 +19,13 @@ export default async function AdminConsolePage() {
   return (
     <>
       <AdminBar active="none" languageHref="/admin" />
-      <main className="mx-auto flex max-w-[1120px] flex-col gap-5 px-3.5 pt-5 pb-10 min-[481px]:px-6 min-[481px]:pt-8 min-[481px]:pb-14">
+      <main className="mx-auto flex max-w-[1168px] flex-col gap-5 px-3.5 pt-5 pb-10 min-[481px]:px-6 min-[481px]:pt-8 min-[481px]:pb-14">
         <section
           aria-labelledby="console-title"
           className="flex flex-col items-start gap-2.5 rounded-[20px] border border-border bg-surface p-6"
         >
           <p className="font-heading text-[11px] font-medium uppercase tracking-[.24em] text-muted">{t("kicker")}</p>
-          <h1 id="console-title" className="font-heading text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.02em]">
+          <h1 id="console-title" className="font-heading text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.02em] max-[480px]:text-[28px] max-[480px]:leading-[1.15]">
             {t("title")}
             <span className="text-coral">.</span>
           </h1>

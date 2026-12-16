@@ -260,5 +260,10 @@
     "errorText": "Try again in a moment. If it keeps happening, tell another admin.",
     "tryAgain": "Try again",
     "emptyTitle": "No barangays to show"
+  },
+  "AdminError": {
+    "errorTitle": "We couldn’t open the admin console",
+    "errorText": "Try again in a moment. If it keeps happening, tell another admin.",
+    "tryAgain": "Try again"
   }
 }

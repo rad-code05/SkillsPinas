@@ -260,5 +260,10 @@
     "errorText": "Subukan ulit mamaya. Kung paulit-ulit itong nangyayari, sabihan ang ibang admin.",
     "tryAgain": "Subukan ulit",
     "emptyTitle": "Walang barangay na maipapakita"
+  },
+  "AdminError": {
+    "errorTitle": "Hindi namin mabuksan ang admin console",
+    "errorText": "Subukan ulit mamaya. Kung paulit-ulit itong nangyayari, sabihan ang ibang admin.",
+    "tryAgain": "Subukan ulit"
   }
 }
