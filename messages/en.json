@@ -228,7 +228,7 @@
     "signOut": "Sign out",
     "signingOut": "Signing out…",
     "barangaysTitle": "Barangays",
-    "barangaysText": "Every barangay in Surigao del Norte, from the PSA list.",
+    "barangaysText": "335 barangays in Surigao del Norte. Search, filter by city or municipality.",
     "openList": "Open the list",
     "comingTitle": "Coming next",
     "comingText": "Inviting captains and activating barangays."
@@ -259,7 +259,20 @@
     "errorTitle": "We couldn’t load the barangays",
     "errorText": "Try again in a moment. If it keeps happening, tell another admin.",
     "tryAgain": "Try again",
-    "emptyTitle": "No barangays to show"
+    "emptyTitle": "No barangays to show",
+    "showingIn": "Showing <b>{from}–{to}</b> of <b>{total}</b> barangays in {place}",
+    "filterLabel": "Filter barangays",
+    "searchLabel": "Search barangay",
+    "searchPlaceholder": "e.g. Taft",
+    "searchButton": "Search",
+    "provinceLabel": "Province",
+    "allProvinces": "All provinces",
+    "cityLabel": "City or municipality",
+    "allCities": "All cities and municipalities",
+    "chooseProvinceFirst": "Choose a province first",
+    "clearFilters": "Clear filters",
+    "noMatchTitle": "No barangays match “{term}”",
+    "noMatchText": "Check the spelling, or clear the filters to see all {total}."
   },
   "AdminError": {
     "errorTitle": "We couldn’t open the admin console",

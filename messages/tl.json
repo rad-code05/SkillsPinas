@@ -228,7 +228,7 @@
     "signOut": "Mag-sign out",
     "signingOut": "Nagsa-sign out…",
     "barangaysTitle": "Mga barangay",
-    "barangaysText": "Lahat ng barangay sa Surigao del Norte, mula sa listahan ng PSA.",
+    "barangaysText": "335 barangay sa Surigao del Norte. Maghanap, o salain ayon sa lungsod o munisipalidad.",
     "openList": "Buksan ang listahan",
     "comingTitle": "Susunod",
     "comingText": "Pag-imbita sa mga kapitan at pag-activate ng mga barangay."
@@ -259,7 +259,20 @@
     "errorTitle": "Hindi namin ma-load ang mga barangay",
     "errorText": "Subukan ulit mamaya. Kung paulit-ulit itong nangyayari, sabihan ang ibang admin.",
     "tryAgain": "Subukan ulit",
-    "emptyTitle": "Walang barangay na maipapakita"
+    "emptyTitle": "Walang barangay na maipapakita",
+    "showingIn": "Ipinapakita ang <b>{from}–{to}</b> sa <b>{total}</b> na barangay sa {place}",
+    "filterLabel": "Salain ang mga barangay",
+    "searchLabel": "Maghanap ng barangay",
+    "searchPlaceholder": "hal. Taft",
+    "searchButton": "Hanapin",
+    "provinceLabel": "Lalawigan",
+    "allProvinces": "Lahat ng lalawigan",
+    "cityLabel": "Lungsod o munisipalidad",
+    "allCities": "Lahat ng lungsod at munisipalidad",
+    "chooseProvinceFirst": "Pumili muna ng lalawigan",
+    "clearFilters": "Alisin ang mga filter",
+    "noMatchTitle": "Walang barangay na tugma sa “{term}”",
+    "noMatchText": "Suriin ang baybay, o alisin ang mga filter para makita ang lahat ng {total}."
   },
   "AdminError": {
     "errorTitle": "Hindi namin mabuksan ang admin console",

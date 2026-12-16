@@ -3,8 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { createTestAdmin, deleteTestAccount, removeTestAdminRole, type TestAccount } from "./helpers/accounts";
 import { completeFirstSignIn, formAlert } from "./helpers/admin-sign-in";
 
-// Slice 1.6.0 (story 1.6, #15): the admin console home and the barangay list,
-// 50 per page, from the local stack's PSGC data (335 barangays in Surigao del Norte).
+// Story 1.6 (#15): the admin console home and the barangay list, 50 per page, with
+// filters and search in the address (slice 1.6.1), from the local stack's PSGC data (335 barangays in Surigao del Norte).
 // The deep link from signed out (`?next=`) is tested in admin-sign-in.spec.ts.
 
 const isPhone = (page: Page) => page.viewportSize()!.width <= 480;
@@ -89,6 +89,80 @@ test.describe("admin barangay list", () => {
     // Home from the bar.
     await page.getByRole("link", { name: "Admin console" }).click();
     await expect(page).toHaveURL(/\/en\/admin$/);
+  });
+
+  test("filters and search live in the address and survive paging and the language switch (slice 1.6.1)", async ({ page }) => {
+    const SDN = "1606700000";
+    const SURIGAO = "1606724000";
+    await setupClerkTestingToken({ page });
+    await completeFirstSignIn(page, admin!);
+    await page.goto("/en/admin/barangays");
+
+    const search = page.getByRole("searchbox", { name: "Search barangay" });
+    const province = page.getByRole("combobox", { name: "Province" });
+    const city = page.getByRole("combobox", { name: "City or municipality" });
+    const filters = page.getByRole("search", { name: "Filter barangays" });
+
+    // The city waits for a province.
+    await expect(city).toBeDisabled();
+    await expect(city).toHaveText(/Choose a province first/);
+
+    // Search on the button, without accents: "osmena" finds Osmeña.
+    await search.fill("osmena");
+    await filters.getByRole("button", { name: "Search" }).click();
+    await expect(page).toHaveURL(/\/en\/admin\/barangays\?q=osmena$/);
+    await expect(page.getByText("Showing 1–1 of 1 barangays")).toBeVisible();
+    await expect(page.getByText("Osmeña", { exact: true }).locator("visible=true")).toHaveCount(1);
+
+    // Clear filters → the whole list.
+    await filters.getByRole("link", { name: "Clear filters" }).click();
+    await expect(page).toHaveURL(/\/en\/admin\/barangays$/);
+    await expect(search).toHaveValue("");
+
+    // The dropdowns apply at once; the city follows the province.
+    await province.selectOption({ label: "Surigao del Norte" });
+    await expect(page).toHaveURL(new RegExp(`\\?province=${SDN}$`));
+    await expect(city).toBeEnabled();
+    await city.selectOption({ label: "City of Surigao" });
+    await expect(page).toHaveURL(new RegExp(`\\?province=${SDN}&city=${SURIGAO}$`));
+    await expect(page.getByText("Showing 1–50 of 54 barangays in City of Surigao")).toBeVisible();
+    await expectFits(page);
+
+    // Paging and the language switch keep the filters.
+    await page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Next" }).click();
+    await expect(page).toHaveURL(new RegExp(`\\?province=${SDN}&city=${SURIGAO}&page=2$`));
+    await expect(page.getByText("Showing 51–54 of 54 barangays in City of Surigao")).toBeVisible();
+    await page.getByRole("link", { name: "Bisaya" }).click();
+    await expect(page).toHaveURL(new RegExp(`/ceb/admin/barangays\\?province=${SDN}&city=${SURIGAO}&page=2$`));
+    await expect(page.getByText("Gipakita ang 51–54 sa 54 ka barangay sa City of Surigao")).toBeVisible();
+
+    // Enter searches within the city; the dropdowns stay.
+    await page.goto(`/en/admin/barangays?province=${SDN}&city=${SURIGAO}`);
+    await search.fill("san");
+    await search.press("Enter");
+    await expect(page).toHaveURL(new RegExp(`\\?q=san&province=${SDN}&city=${SURIGAO}$`));
+    await expect(page.getByText("Showing 1–7 of 7 barangays in City of Surigao")).toBeVisible();
+
+    // Nothing matches: say so, offer the whole list.
+    await search.fill("Lahug");
+    await search.press("Enter");
+    await expect(page.getByRole("heading", { name: "No barangays match “Lahug”." })).toBeVisible();
+    await expect(page.getByText("Check the spelling, or clear the filters to see all 335.")).toBeVisible();
+    await page.getByRole("main").getByRole("link", { name: "Clear filters" }).last().click();
+    await expect(page.getByText("Showing 1–50 of 335 barangays")).toBeVisible();
+
+    // Bad values are dropped quietly; a city alone gets its province; a city outside the province is dropped.
+    await page.goto(`/en/admin/barangays?q=%20%20&province=abc&city=${SURIGAO}`);
+    await expect(province).toHaveValue(SDN);
+    await expect(city).toHaveValue(SURIGAO);
+    await expect(page.getByText("Showing 1–50 of 54 barangays in City of Surigao")).toBeVisible();
+    await page.goto(`/en/admin/barangays?province=${SDN}&city=0102800000`);
+    await expect(city).toHaveValue("");
+    await expect(page.getByText("Showing 1–50 of 335 barangays")).toBeVisible();
+
+    // A page past the end keeps the filters.
+    await page.goto(`/en/admin/barangays?city=${SURIGAO}&page=5`);
+    await expect(page).toHaveURL(new RegExp(`\\?province=${SDN}&city=${SURIGAO}$`));
   });
 
   test("an admin who lost the role is signed out with a message", async ({ page }) => {
