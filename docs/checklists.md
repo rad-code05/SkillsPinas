@@ -1,0 +1,65 @@
+# Checklists: how each step is done
+
+CLAUDE.md has the rules; this file turns them into steps, so none is skipped. Work through the list for the moment you are at, in order. A step that can't be done is said out loud to the user and written down (rule "No gaps" below), never skipped silently.
+
+## No gaps (user, 2026-12-16)
+
+Every gap found anywhere (a criteria check, a review, a failing or weak test, a doc that disagrees with the code, a trap) is written down **the moment it is found**, in the place that keeps it:
+
+| What | Where |
+|---|---|
+| Small unfinished work, weak test, doc slip | `docs/follow-ups.md`, with the slice or PR that will close it |
+| A question only the user can answer | `docs/open-questions.md`, with Claude's recommendation |
+| A decision (who decided, why) | the PR's `changes/<branch>.md` |
+| A trap that will bite again | `docs/gotchas.md` |
+| Real feature work | a GitHub issue (story) after the user approves it |
+
+A gap is closed only when the fix is merged and its line is removed in that same PR. HANDOFF.md never holds the only copy. Every handoff prompt asks the next session to check `docs/follow-ups.md` and `docs/open-questions.md` and plan each open item.
+
+## 1. Start of a session
+1. `npm run session:check`; read every WARN.
+2. Read `HANDOFF.md` whole (local); then the open items in `docs/follow-ups.md` and `docs/open-questions.md`.
+3. Tell the user first if anything is off (CI red, deploy missing, uncommitted work, open PRs, a canvas version we didn't publish).
+4. Delete local branches already squash-merged; remove stale worktrees.
+
+## 2. Before code: story and slice
+1. The phase kickoff is done (`docs/phases/phase-N.md`) and the story is an approved GitHub issue with acceptance criteria.
+2. The canvas shows the screens; the user approved them.
+3. Propose the slice list (`X.Y.0`, `X.Y.1`, …), one session each; the user agrees.
+4. Look up every library used in Context7; `npm view <pkg> version` and the 7-day rule before adding or upgrading a package; the user approves new packages.
+5. Check `docs/follow-ups.md` for items planned into this slice.
+6. Branch from the latest `origin/main` (`git fetch` first), named after the slice.
+
+## 3. While building
+1. Test first: a failing test for each criterion or bug, then the code.
+2. Business rules in `src/server/`; UI only renders; zod at every boundary; no text in components (en/tl/ceb).
+3. Database only by migration; RLS on every table; a pgTAP test for each policy and function; regenerate types.
+4. No personal data in logs, emails or error reports.
+5. Keep the slice small; anything found outside its scope → `docs/follow-ups.md` at once.
+
+## 4. Before opening the PR
+1. `npm run check`, `npm run build`, `npm run e2e` (local stack running), `npx supabase test db`, Semgrep (command in CLAUDE.md), `npm audit`.
+2. Run `reviewer` and `design-checker` (every touched screen, all sizes, three languages); fix what they find or record why not.
+3. Walk the story's acceptance criteria one by one: evidence for each (file:line, test name). A criterion met differently → a decision line in `changes/<branch>.md`.
+4. Update every doc the change touches (CLAUDE.md, README, phase file, runbooks) and add `changes/<branch>.md`; `npm run changes:check`.
+5. Stage files by name (never `git add -A` with agents' temporary files around); commit from the main checkout (the gitleaks hook doesn't scan in a worktree yet).
+6. PR description by the template: what and why, linked story (no "Closes #N" until the story's last slice), how tested, screenshots, both review summaries, risks and follow-ups.
+7. One open PR at a time (fold and Dependabot PRs exempt).
+
+## 5. After the user merges
+1. Watch main's CI, the production deploy and, with a migration, db-deploy until green; say so.
+2. On the story's last slice: tick the issue's criteria with evidence (and a "Changed:" line where it differs) after the user agrees.
+3. Delete the merged branch; pull `main`.
+
+## 6. End of a phase
+1. Criteria check of every story in the phase (table per story: met / met with a change / not met, with evidence); the user reviews; tick the issues.
+2. Demo on production with the user; record the sign-off date in `docs/phases/phase-N-demo.md`.
+3. `npm run changes:fold` on a branch from `main` → docs PR.
+4. Next phase kickoff (rule 7a): stories, technologies, chart, data and privacy, testing, fit; reviewer on the kickoff docs.
+
+## 7. Handoff (at 80–85 % of context)
+1. `npm run session:check`.
+2. Nothing of ours still running (agents, test runs, servers), or say what is and where its output is kept. Work in the session scratchpad is lost: move anything needed to a durable place first.
+3. Every gap found this session is in `docs/follow-ups.md` / `docs/open-questions.md` / `changes/` / `docs/gotchas.md`.
+4. Write `HANDOFF.md` (about one screen): done, in progress, next step, blocking questions.
+5. Give the user a detailed, numbered next-session prompt (co-CTO line; what to read; PR checks; the next work in detail; questions; the gaps check).

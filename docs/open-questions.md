@@ -19,7 +19,7 @@ Questions waiting for the user, most blocking first where it matters. Remove a q
     6. What do the **friendly captains** need to sign for the late-January real use?
     7. Do we need **processing agreements** with Vercel, Supabase (Singapore), Clerk and Resend? Data leaves the Philippines.
   - One-page brief for the lawyer: written 2026-12-16 as a private page (link in the Phase 2 kickoff PR); no real captain documents are collected before the answer, except the consented real-use test (decided 2026-12-16).
-- **Phase 2, raised by the kickoff review (2026-12-16), to confirm with the user:** (1) the captain's join order: account (password, authenticator, backup codes) before the documents, so uploads run under the captain's own 2-step session; (2) a **Reject** action next to Return, which ends an application for good and lets the barangay be invited again; (3) recommended cut next if we slip: 5a without the map (find by skill and barangay, contact by phone).
+- **Next cut if we slip** (recommended 2026-12-16, not decided): 5a without the map (find by skill and barangay, contact by phone).
 - **Representative approvers (Phase 3 kickoff):** role name, and the proposed rules (authenticator-only, no page editing, no inviting, access ends with the captain's term).
 - Who checks the Tagalog and Bisaya translations (native speakers)?
 - Admin first password: `admin:create` sets a password that the person who ran it also knows. Since slice 1.5.0 the new admin can replace it with "Forgot?"; still open: make that a required step after the first sign-in (canvas change), or accept the risk? Raised in story 1.3's review.
