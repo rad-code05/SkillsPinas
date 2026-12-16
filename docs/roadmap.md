@@ -53,5 +53,8 @@ The **mayor page and its editor move from Phase 7 to before the MVP**. The mayor
 4. 2.4 Admin replaces officials after an election.
 5. 2.5 Captain sets up the barangay page (kagawads, projects, photos with consent).
 
+### What the presentation shows
+Every MVP flow works for real on skillspinas.com (decided 2026-12-16). Screens not built yet are shown from the clickable canvas **Tour**, never as demo shells in the app (no throwaway pages, no sample data posing as real).
+
 ### If the date moves earlier
 Cut in this order: first 5a (resident find and contact), then the mayor's office editor role.
