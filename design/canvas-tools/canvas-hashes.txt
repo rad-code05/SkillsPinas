@@ -1,15 +1,16 @@
 # Last known canvas version and the first 8 hex of each project file's sha256 (list_files).
 # Compare a new version's list_files with this to see which artboards changed; then
-# replace this file. Copy hashes carefully: four were mistyped on the first try (2026-12-16).
-version 1797429284-570d (seen 2026-12-16; project files same as 1797427325-59bb)
+# replace this file. Compute the hashes from the files sent and check them against list_files;
+# don't copy them by hand (four were mistyped that way on 2026-12-16).
+version 1797485529-fbb2 (2026-12-17: canvas pass 2.0, ours; 12 files changed from 1797429284-570d)
 About 32ff0cad
 Admin bef2348b
-AdminBar b6c5612e
+AdminBar 8f9605f6
 AdminBarangayList 630dc564
-AdminBarangays 51bf6a45
+AdminBarangays 528c2da2
 AdminFirstLogin 8e8e5a59
 AdminHome 048383f4
-AdminInvites 3c312cfe
+AdminInvites 94c2cc2b
 AdminLogin 2c66a950
 AdminOfficials a6d6a209
 AdminProfile dc0eb211
@@ -18,18 +19,20 @@ Application cb6fc249
 Assistant 79c97729
 Auth f2a000f3
 Barangay 003d5d7c
-BarangaySetup 7ba5d6a1
+BarangaySetup d32eb9be
+canvas.json d705cc1e
 Captain 02b69db9
 CaptainJobs 243960ee
 CaptainProfile 7b934750
 CaptainRoster 566895f7
+CaptainStatus 53f1ae90
 City c362113f
 GetHelp 25157d78
 Header c184786e
 Helpdesk 04f19e17
 JobDetail d36d830e
 JobsNear bdbb80b7
-Join 5bb0e610
+Join 20652bd8
 JoinCaptain 118c9c68
 JoinCityEditor d26a5c28
 JoinMayor 1697e276
@@ -65,14 +68,13 @@ Tour 75e64e6c
 TwoFactor e210c7b2
 Verify 021a5385
 WorkerHome 5272ab68
-canvas.json 01284c53
 m-About 951b512f
 m-Admin 7df89fdc
 m-AdminBarangayList ab879d27
-m-AdminBarangays 77a86898
+m-AdminBarangays 72809627
 m-AdminFirstLogin 063a289f
 m-AdminHome b115da6c
-m-AdminInvites 9ee6e056
+m-AdminInvites 8f636c5a
 m-AdminLogin 8911d4ef
 m-AdminOfficials e6104e56
 m-AdminProfile 78e4c583
@@ -80,18 +82,19 @@ m-AdminRecover fdadc5aa
 m-Application 35eff5c2
 m-Auth e0121690
 m-Barangay c2fcfe03
-m-BarangaySetup 8cadf2d8
+m-BarangaySetup 8f4d2757
 m-Captain 642c6430
 m-CaptainJobs 8af1bc9d
 m-CaptainProfile 5cf638d5
 m-CaptainRoster cfee3cb4
+m-CaptainStatus 9373ce1e
 m-City 4479b4a5
 m-Devices 551602b9
 m-GetHelp b074480a
 m-Helpdesk f61adb50
 m-JobDetail 2defda8b
 m-JobsNear ab6d1f2f
-m-JoinCaptain 75fdc4b3
+m-JoinCaptain d98e0a4d
 m-JoinCityEditor af030708
 m-JoinMayor 27a77f48
 m-JoinResident b0b2aa8f

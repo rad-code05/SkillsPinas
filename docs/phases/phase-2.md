@@ -1,6 +1,6 @@
 # Phase 2 — Captain & officials (kickoff)
 
-**Status:** agreed at the kickoff on 2026-12-16 (session 16, after the Phase 1 sign-off the same day). The stories go into GitHub Issues (label `story`, milestone Phase 2) for the user's approval (CLAUDE.md rule 7a). The canvas pass 2.0 started at once (user).
+**Status:** agreed at the kickoff on 2026-12-16 (session 16, after the Phase 1 sign-off the same day). The stories are GitHub Issues #43–#47 (label `story`, milestone "Phase 2 — Captain & officials"), approved by the user on 2026-12-17 (CLAUDE.md rule 7a). The canvas pass 2.0 started at once (user). Canvas pass 2.0 approved by the user and saved on 2026-12-17 (canvas version `1797485529-fbb2`, hashes in `design/canvas-tools/canvas-hashes.txt`).
 
 **Demo at the end of the phase:** the admin invites a captain for a Surigao City barangay; the captain joins with the emailed code, a government ID and an authenticator app; the admin confirms the office with DILG, checks the documents and activates the barangay (or returns it with reasons); the captain fills in the barangay page (hall, kagawads and other officials, projects, photos with consent). One barangay is ready for workers.
 
@@ -22,7 +22,7 @@ The admin can invite a barangay captain, check who they are and activate their b
 | 2.5 Captain sets up the barangay page | Captain, admin | About, hall, officials as page content, projects, cover photo; photos processed and with consent; the admin can edit on the captain's behalf | 3 |
 | | | **Total** | **12–13** |
 
-**Moved out:** 2.4 *Replace officials after an election* → February (no barangay election before 29 January). **Representative approvers** (new, 2026-12-16) → Phase 3, before the MVP (they approve workers; that starts in Phase 3).
+**Moved out:** 2.4 *Replace officials after an election* (#48, milestone February) → February (no barangay election before 29 January). **Representative approvers** (new, 2026-12-16) → Phase 3, before the MVP (they approve workers; that starts in Phase 3).
 
 ### Out of scope (and where it goes)
 - Representative approvers (up to 2 per barangay, invited by the admin, captain notified) → Phase 3.
@@ -37,7 +37,7 @@ The admin can invite a barangay captain, check who they are and activate their b
 
 Every story also meets the shared definition of done in [phase-1-stories.md](phase-1-stories.md#definition-of-done-every-story) (unit + e2e on desktop, 360 and 430 px, security checks, en/tl/ceb, screens vs canvas, reviewer + design-checker, zod at every boundary, no personal data in logs, documented PR). Each new table and storage policy gets pgTAP tests.
 
-### 2.0 Canvas pass (design)
+### 2.0 Canvas pass (design) (#43)
 - [ ] One admin gate on the canvas: "Check documents and activate" (AdminInvites / AdminBarangays / BarangaySetup agree); the second gate is gone.
 - [ ] The activate step has a required tick "Office confirmed with DILG on (date)" with a date field; the activated record shows who ticked it and when. Next to Activate and Return: **Reject** (ends the application; see 2.3).
 - [ ] Captain's join, in this order: code → password → authenticator (QR + typed key) → backup codes with "I've saved these" (the admin's step reused) → documents: government ID required (no selfie), oath of office and certificate of proclamation optional, + attestation → "Sent for checking".
@@ -48,7 +48,7 @@ Every story also meets the shared definition of done in [phase-1-stories.md](pha
 - [ ] Every changed artboard has its `m-` phone frame; the new canvas version and its file hashes are in `design/canvas-tools/canvas-hashes.txt`.
 - [ ] The user approves the canvas before 2.1's code starts.
 
-### 2.1 Admin invites a captain
+### 2.1 Admin invites a captain (#44)
 - [ ] AdminBar gains **Invites** (only sections that exist); `/[locale]/admin/invites` behind `requireRole('admin')`.
 - [ ] Invite form: captain's full name, email (any address: the admin confirms it with the captain by phone first; the form says so), barangay (searchable, from the 335), language of the email (en / tl / ceb). zod-checked on the server.
 - [ ] One open invite per barangay; a barangay that already has a captain can't be invited (2.4 handles replacements later). Both are database rules with pgTAP tests.
@@ -61,7 +61,7 @@ Every story also meets the shared definition of done in [phase-1-stories.md](pha
 - [ ] Rate limit: at most 20 invites or resends per admin per hour (database counter, no new service).
 - [ ] Also in this story (gaps from the Phase 1 check, `docs/follow-ups.md`): the pending-token e2e asserts the token; the gitleaks pre-commit hook fails closed in a git worktree.
 
-### 2.2 Captain joins
+### 2.2 Captain joins (#45)
 Order: code → account → documents. Uploads then run under the captain's own verified 2-step session, so RLS protects them and no server code needs the Supabase secret key; a captain who stops halfway signs in later and carries on.
 - [ ] `/[locale]/join`: enter the code (from the link or typed). Any input that isn't a whole valid code gets "That code is wrong"; used, expired and revoked are shown only when the whole code matches. At most 10 tries per IP address per hour and a global cap per hour (database counter keyed by a keyed hash of the IP, rows deleted after the hour).
 - [ ] Account, created only after a valid code: the Clerk instance is invite-only, so `src/server/auth/` creates the user through Clerk's Backend API with the invite's email marked verified (the code proves the mailbox), or through a Clerk invitation ticket; the exact Clerk 7.x call is looked up in Context7 when building. Email fixed, password (15+ characters), authenticator app only (no SMS, no phone number), backup codes shown once with a required "I've saved these" (the admin's Clerk pieces reused).
@@ -76,7 +76,7 @@ Order: code → account → documents. Uploads then run under the captain's own 
 - [ ] Accessibility: labelled file inputs, upload progress and errors announced (`aria-live`), keyboard-only e2e of the whole join.
 - [ ] e2e: the whole join with a fake email, fixture files (a real JPG, a PDF, a renamed non-image, an 11 MB file), the authenticator computed from the secret, at 360 and 430 px and desktop, once in Tagalog. db-errors: the join shows the error card when the database refuses. HEIC from a real iPhone is tried by hand once (expected: JPEG arrives).
 
-### 2.3 Admin checks and activates
+### 2.3 Admin checks and activates (#46)
 - [ ] Barangays list gains a **Status** column and filter using the one status list of section 4.
 - [ ] Application screen: the captain's name, email, barangay, attestation time, and each uploaded document, opened through a link that lasts 5 minutes (never public, never cached, never logged). The admin pages' CSP gains the Supabase storage host in `img-src` (and for PDFs only what the viewer needs: opened in a new tab, not embedded), pinned by the CSP unit test.
 - [ ] **Activate** needs the tick "Office confirmed with DILG on (date)" with the date; the app stores the tick, the date, the admin who activated, and when. Then: barangay → activated, captain role granted with a term start, email to the captain (no document data).
@@ -86,7 +86,7 @@ Order: code → account → documents. Uploads then run under the captain's own 
 - [ ] Accessibility: the reasons are a labelled checkbox group; keyboard-only e2e of activate and return.
 - [ ] e2e: activate (with and without the tick), return with reasons, re-upload, activate, reject; the captain's screens follow each step. db-errors: the queue and the application screen show the error card.
 
-### 2.5 Captain sets up the barangay page
+### 2.5 Captain sets up the barangay page (#47)
 - [ ] `/[locale]/barangay/setup` (captain of that barangay) and the same form for the admin from the application screen ("Updated by the SkillsPinas admin" shown on the page when the admin saved last).
 - [ ] Sections: about (short text), hall (address, hotline, office hours), officials (name, position, committee, optional photo), projects (title, status, % done, optional photo), cover photo.
 - [ ] Every **official's** photo needs a consent tick ("This person agreed to have their photo shown publicly"), stored with who ticked it and when; without it the photo isn't saved. Project and cover photos have a "People can be recognised in this photo" toggle; when on, the same consent tick is required.
@@ -102,7 +102,7 @@ Order: code → account → documents. Uploads then run under the captain's own 
 
 | Need | Choice | Version to pin | Note |
 |---|---|---|---|
-| Email (invite, new application, activated, returned, rejected) | Resend + React Email | resend 6.43.0; react-email 6.11.19 | React Email 6 is one package: components and `render` (HTML and plain text) come from `react-email` (`@react-email/components` is deprecated). `resend.emails.send` with an idempotency key per invite and send. Behind `EmailSender`; tests use the fake. Emails carry no ID data or document links. Domain verified on 23 December; free tier (3,000 emails / month) is enough. |
+| Email (invite, new application, activated, returned, rejected) | Resend; our own small template function | resend 6.43.1 | **Changed 2026-12-17 (user): no React Email.** `react-email` 6 bundles its preview CLI's dependencies (socket.io, esbuild, tailwindcss…) into the runtime tree; our five emails are short notices, so one unit-tested function builds escaped HTML plus plain text from the en/tl/ceb messages. `resend.emails.send(payload, { idempotencyKey })` per invite and send; it resolves to `{ data, error }` and doesn't throw on API refusals, so `error` is checked. Behind `EmailSender`; tests use the fake. Emails carry no ID data or document links. Domain verified on 23 December; free tier (3,000 emails / month) is enough. |
 | Proof of office | Supabase Storage, **private** bucket `proof-of-office` | supabase-js 2.120.0 (installed) | Bucket limits 10 MB, JPG / PNG / PDF. Signed upload URLs made with the captain's own session: Storage checks the policies when the URL is made (needs INSERT), the URL lasts 2 hours. Policies key on the folder (application id) and our `app.*` helpers: Clerk user ids aren't UUIDs, so `auth.uid()` and the `owner` column can't be used (Supabase third-party auth docs). Admins read through 5-minute signed URLs. |
 | Officials' and project photos | Supabase Storage, private `incoming` and private `barangay-photos` (processed images only) | — | Original goes to `incoming` by signed URL; the server processes it, stores the result under a random name and deletes the original. Public only from Phase 4. |
 | Image processing | sharp | 0.35.6 | `autoOrient()`, resize ≤ 1200 px, WebP, `limitInputPixels`; all metadata stripped unless `keepMetadata()` (sharp docs). Re-encoding also defuses files that only pretend to be images. The prebuilt binaries don't decode HEIC. |
@@ -135,7 +135,7 @@ flowchart TD
 ### Data hand-offs
 `captain_invites` (barangay, name, email, language, code hash, expires, status, created by) → `captain_applications` (invite, user, barangay, status, attestation time, return reasons and note, reject reason, DILG confirmed on + by, decided by + when) → `application_documents` (application, kind: id / oath / proclamation, storage path, type, size) → `user_roles` (captain, barangay, term start) → `barangay_pages`, `barangay_officials`, `barangay_projects` (each photo with its consent: who, when).
 
-**One status list** for a barangay, used by the list filter, the database and the screens: `not_invited` → `invited` → `awaiting_check` → `returned` → `activated` (or back to `not_invited` after a reject or a revoked / expired invite). "Ready for workers" is derived from the page content, not stored.
+**One status list** for a barangay, used by the list filter, the database and the screens: `not_invited` → `invited` → `awaiting_check` → `returned` → `activated` (or back to `not_invited` after a reject or a revoked / expired invite). `not_invited` is shown as "Not activated"; after a reject the application's record (reason, admin, date) is kept and shown with it. "Ready for workers" is derived from the page content, not stored.
 
 ## 5. Data and privacy
 
