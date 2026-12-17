@@ -89,6 +89,11 @@ jobs:
             echo "SUPABASE_SECRET_KEY=$secret"
           } >> "$GITHUB_ENV"
           rm "$RUNNER_TEMP/supabase.json"
+      - name: Join page IP-hash key (new for each run, so no stored secret)
+        run: |
+          key=$(openssl rand -hex 32)
+          echo "::add-mask::$key"
+          echo "IP_HASH_KEY=$key" >> "$GITHUB_ENV"
       - run: npm run build
         env:
           NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
@@ -110,7 +115,7 @@ jobs:
             -e PATH="$node_home/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
             -e HOME=/tmp -e CI \
             -e NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY -e CLERK_SECRET_KEY \
-            -e NEXT_PUBLIC_SUPABASE_URL -e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY -e SUPABASE_SECRET_KEY \
+            -e NEXT_PUBLIC_SUPABASE_URL -e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY -e SUPABASE_SECRET_KEY -e IP_HASH_KEY \
             mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5 \
             npm run e2e
       - name: Upload Playwright report

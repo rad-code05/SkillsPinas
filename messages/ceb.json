@@ -31,7 +31,7 @@
     "stepsLabel": "Mga lakang sa pag-sign in",
     "stepOf": "Lakang {current} sa {total}",
     "loading": "Nagkarga…",
-    "expired": "Nahuman na ang imong session. Palihug pag‑sign in pag‑usab.",
+    "expired": "Nahuman na ang imong session. Palihug pag-sign in pag-usab.",
     "back": "Balik",
     "steps": {
       "signin": "Email ug password",
@@ -134,8 +134,8 @@
     "metaTitle": "I-reset ang password sa admin",
     "kicker": "SkillsPinas admin · pagbawi",
     "titleStart": "Makabalik",
-    "titleEnd": "pag‑usab",
-    "intro": "Nakalimtan ang password o nawala ang authenticator? Kanunay naka-on ang 2‑step login: dili kini laktawan sa pagbawi.",
+    "titleEnd": "pag-usab",
+    "intro": "Nakalimtan ang password o nawala ang authenticator? Kanunay naka-on ang 2-step login: dili kini laktawan sa pagbawi.",
     "rule": "Dili mabawi sa admin ang iyang kaugalingong 2-step login. Laing admin ang kinahanglan mo-reset niini.",
     "stepsLabel": "Mga lakang sa pagbawi",
     "steps": {
@@ -147,7 +147,7 @@
     },
     "find": {
       "title": "I-reset ang imong password",
-      "lead": "Isulod ang imong email sa trabaho. Mag-email mi og 6‑digit nga code.",
+      "lead": "Isulod ang imong email sa trabaho. Mag-email mi og 6-digit nga code.",
       "email": "Email sa trabaho",
       "submit": "Ipadala ang code"
     },
@@ -168,11 +168,11 @@
     },
     "totp": {
       "title": "Isulod ang code gikan sa authenticator",
-      "lead": "Na-save na ang imong bag-ong password. Naka-on gihapon ang 2‑step login: dili gyud maablihan ang console sa bag-ong password ra."
+      "lead": "Na-save na ang imong bag-ong password. Naka-on gihapon ang 2-step login: dili gyud maablihan ang console sa bag-ong password ra."
     },
     "backupCode": {
       "title": "Isulod ang usa ka backup code",
-      "lead": "Na-save na ang imong bag-ong password. Naka-on gihapon ang 2‑step login: gamita ang usa sa imong na-save nga backup code."
+      "lead": "Na-save na ang imong bag-ong password. Naka-on gihapon ang 2-step login: gamita ang usa sa imong na-save nga backup code."
     },
     "done": {
       "title": "Nakabalik ka na",
@@ -194,15 +194,15 @@
       },
       "how": {
         "title": "Nawala ba ang imong authenticator?",
-        "lead": "Dili pwede nga ang admin mo-reset sa iyang kaugalingong 2‑step login. Pilia ang usa:",
+        "lead": "Dili pwede nga ang admin mo-reset sa iyang kaugalingong 2-step login. Pilia ang usa:",
         "legend": "Unsaon nimo pagbalik",
         "backup": {
           "label": "Gamit og backup code",
-          "hint": "Gi-save nimo kini sa dihang gi-set up nimo ang 2‑step login. Kausa ra molihok ang matag code."
+          "hint": "Gi-save nimo kini sa dihang gi-set up nimo ang 2-step login. Kausa ra molihok ang matag code."
         },
         "admin": {
           "label": "Pangayo og tabang sa laing admin",
-          "hint": "Susihon nila nga ikaw gyud kini, dayon i-reset nila ang imong 2‑step login. Dili nimo ma-reset ang imong kaugalingon."
+          "hint": "Susihon nila nga ikaw gyud kini, dayon i-reset nila ang imong 2-step login. Dili nimo ma-reset ang imong kaugalingon."
         },
         "submit": "Padayon"
       },
@@ -212,7 +212,7 @@
       },
       "admin": {
         "title": "Pangayo og tabang sa laing admin",
-        "lead": "Kontaka ang laing SkillsPinas admin. Susihon nila sa video call nga ikaw gyud kini, dayon i-reset nila ang imong 2‑step login. Sa sunod nimong pag-log in, mag-set up ka pag-usab og authenticator ug makakuha og bag-ong mga backup code.",
+        "lead": "Kontaka ang laing SkillsPinas admin. Susihon nila sa video call nga ikaw gyud kini, dayon i-reset nila ang imong 2-step login. Sa sunod nimong pag-log in, mag-set up ka pag-usab og authenticator ug makakuha og bag-ong mga backup code.",
         "chip": "Kontaka ang laing admin"
       },
       "go": "Balik sa admin log in",
@@ -312,7 +312,7 @@
       "failed": "Dili namo ma-save ang imbitasyon. Sulayi pag-usab unya. Kung magbalik-balik kini, sultihi ang laing admin.",
       "rateLimited": "Nakapadala ka na og 20 ka imbitasyon o bag-ong code sulod sa miaging oras. Hulat sa makadiyot, unya sulayi pag-usab."
     },
-    "sent": "Napadala ang imbitasyon ngadto sa {email} sa {language}. Molihok kini sulod sa 7 ka adlaw.",
+    "sent": "Napadala ang imbitasyon ngadto sa {email} sa {language}. Molihok kini sulod sa 7 ka adlaw. Magsugod sila sa <join>panid sa pag-apil</join>.",
     "notSent": "Na-save ang imbitasyon, apan wala mapadala ang email ngadto sa {email}. Makita kini nga Wala mapadala; ipadala pag-usab gikan sa <link>Mga napadalang imbitasyon</link>.",
     "footnote": "Molihok ang mga code sulod sa 7 ka adlaw. Ang Ipadala pag-usab mohimo og bag-ong code ug dili na molihok ang daan. Wala mapadala: napakyas ang email; sulayan pag-usab sa Ipadala pag-usab. Matag imbitasyon, pagpadala pag-usab ug pagbawi gi-save uban sa imong ngalan ug sa oras.",
     "pickerErrorTitle": "Dili namo ma-load ang mga barangay",
@@ -372,5 +372,46 @@
     "errorTitle": "Dili namo maablihan ang admin console",
     "errorText": "Sulayi pag-usab unya. Kung magbalik-balik kini, sultihi ang laing admin.",
     "tryAgain": "Sulayi pag-usab"
+  },
+  "JoinCaptain": {
+    "metaTitle": "Apil isip kapitan sa barangay",
+    "kicker": "Mga kapitan sa barangay · pinaagi lang sa imbitasyon",
+    "titleStart": "Dumalaha ang lista sa",
+    "titleEnd": "imong barangay",
+    "intro": "Dili makapag-sign up ang mga kapitan sa ilang kaugalingon. Ang admin sa SkillsPinas mopadala kanimo og invite code pinaagi sa email. Pag-set up una og luwas nga pag-sign in, unya i-upload ang imong mga dokumento.",
+    "rule": "Tinuod nga mga tawo ang ginaaprobahan sa mga kapitan, busa susihon sa admin ang imong government ID ug kumpirmahon sa DILG ang imong katungdanan sa dili pa maablihan ang imong barangay.",
+    "stepsLabel": "Mga lakang sa pag-apil",
+    "stepOf": "Lakang {current} sa {total}",
+    "steps": {
+      "invite": "Invite code",
+      "password": "Password",
+      "authenticator": "Authenticator app",
+      "backup": "Mga backup code",
+      "documents": "Imong mga dokumento",
+      "sent": "Gipadala aron susihon"
+    },
+    "code": {
+      "title": "Isulod ang imong invite code",
+      "lead": "Anaa kini sa email gikan sa SkillsPinas.",
+      "label": "Invite code",
+      "submit": "Susiha ang imbitasyon",
+      "checking": "Ginasusi…"
+    },
+    "found": {
+      "title": "Imong imbitasyon",
+      "lead": "Para kang:",
+      "role": "Punong barangay · {barangay}, {city}",
+      "until": "Molihok ang code hangtod {date}.",
+      "next": "Sunod ang pag-set up sa imong pag-sign in. Maablihan kini sa dili madugay: tipigi ang email, sultihan ka sa admin.",
+      "other": "Gamita ang laing code"
+    },
+    "error": {
+      "wrong": "Sayop kana nga code. Tan-awa kini sa email gikan sa SkillsPinas.",
+      "used": "Nagamit na kini nga imbitasyon. Kon dili ikaw to, kontaka ang SkillsPinas.",
+      "expired": "Nag-expire na kini nga imbitasyon. Hangyoa ang admin sa SkillsPinas nga magpadala og bag-ong code.",
+      "revoked": "Gikansela kini nga imbitasyon. Pangutan-a ang admin sa SkillsPinas kon sa imong hunahuna sayop kini.",
+      "rateLimited": "Daghan kaayo nga pagsulay. Paghulat og usa ka oras, unya sulayi pag-usab.",
+      "failed": "Adunay sayop sa among bahin. Sulayi pag-usab human sa usa ka minuto."
+    }
   }
 }

@@ -81,6 +81,7 @@ Order: code → account → documents. Uploads then run under the captain's own 
 
 ### 2.3 Admin checks and activates (#46)
 - [ ] Barangays list gains a **Status** column and filter using the one status list of section 4.
+- [ ] *Added 2026-12-17 (user; issue #46 to be updated when 2.3.0 starts):* the list's search box matches every typed word against the barangay or its city or municipality, accent-free ("san isidro claver"); numbered barangays sort naturally ("Barangay 2" before "Barangay 10"); only one "Clear filters" link while the no-match card shows (docs/follow-ups.md).
 - [ ] Application screen: the captain's name, email, barangay, attestation time, and each uploaded document, opened through a link that lasts 5 minutes (never public, never cached, never logged). The admin pages' CSP gains the Supabase storage host in `img-src` (and for PDFs only what the viewer needs: opened in a new tab, not embedded), pinned by the CSP unit test.
 - [ ] **Activate** needs the tick "Office confirmed with DILG on (date)" with the date; the app stores the tick, the date, the admin who activated, and when. Then: barangay → activated, captain role granted with a term start, email to the captain (no document data).
 - [ ] **Return** needs at least one reason ("Other" needs a note); email to the captain with the reasons; status → returned. A re-upload brings it back to the queue.

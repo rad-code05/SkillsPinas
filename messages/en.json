@@ -135,7 +135,7 @@
     "kicker": "SkillsPinas admin · recovery",
     "titleStart": "Get back",
     "titleEnd": "in",
-    "intro": "Forgot your password or lost your authenticator? 2‑step login always stays on: recovery never skips it.",
+    "intro": "Forgot your password or lost your authenticator? 2-step login always stays on: recovery never skips it.",
     "rule": "Admins can’t recover their own 2-step login. Another admin must reset it.",
     "stepsLabel": "Recovery steps",
     "steps": {
@@ -147,7 +147,7 @@
     },
     "find": {
       "title": "Reset your password",
-      "lead": "Enter your work email. We’ll email you a 6‑digit code.",
+      "lead": "Enter your work email. We’ll email you a 6-digit code.",
       "email": "Work email",
       "submit": "Send code"
     },
@@ -168,11 +168,11 @@
     },
     "totp": {
       "title": "Enter your authenticator code",
-      "lead": "Your new password is saved. 2‑step login stays on: a new password alone never opens the console."
+      "lead": "Your new password is saved. 2-step login stays on: a new password alone never opens the console."
     },
     "backupCode": {
       "title": "Enter a backup code",
-      "lead": "Your new password is saved. 2‑step login stays on: use one of the backup codes you saved."
+      "lead": "Your new password is saved. 2-step login stays on: use one of the backup codes you saved."
     },
     "done": {
       "title": "You’re back in",
@@ -194,15 +194,15 @@
       },
       "how": {
         "title": "Lost your authenticator?",
-        "lead": "Admins can’t reset their own 2‑step login. Choose one:",
+        "lead": "Admins can’t reset their own 2-step login. Choose one:",
         "legend": "How to get back in",
         "backup": {
           "label": "Use a backup code",
-          "hint": "You saved them when you set up 2‑step login. Each code works once."
+          "hint": "You saved them when you set up 2-step login. Each code works once."
         },
         "admin": {
           "label": "Ask another admin",
-          "hint": "They check it’s really you, then reset your 2‑step login. You can’t reset your own."
+          "hint": "They check it’s really you, then reset your 2-step login. You can’t reset your own."
         },
         "submit": "Continue"
       },
@@ -212,7 +212,7 @@
       },
       "admin": {
         "title": "Ask another admin",
-        "lead": "Contact another SkillsPinas admin. They confirm it’s you on a video call, then reset your 2‑step login. At your next log-in you set up an authenticator again and get new backup codes.",
+        "lead": "Contact another SkillsPinas admin. They confirm it’s you on a video call, then reset your 2-step login. At your next log-in you set up an authenticator again and get new backup codes.",
         "chip": "Contact another admin"
       },
       "go": "Back to admin log in",
@@ -312,7 +312,7 @@
       "failed": "We couldn’t save the invite. Try again in a moment. If it keeps happening, tell another admin.",
       "rateLimited": "You’ve sent 20 invites or new codes in the last hour. Wait a while, then try again."
     },
-    "sent": "Invite emailed to {email} in {language}. It works for 7 days.",
+    "sent": "Invite emailed to {email} in {language}. It works for 7 days. They start at <join>the join page</join>.",
     "notSent": "The invite is saved, but the email to {email} couldn’t be sent. It shows as Not sent; resend it from <link>Sent invites</link>.",
     "footnote": "Codes are valid for 7 days. Resend makes a new code and the old one stops working. Not sent: the email failed; Resend tries again. Every invite, resend and revoke is saved with your name and the time.",
     "pickerErrorTitle": "We couldn’t load the barangays",
@@ -372,5 +372,46 @@
     "errorTitle": "We couldn’t open the admin console",
     "errorText": "Try again in a moment. If it keeps happening, tell another admin.",
     "tryAgain": "Try again"
+  },
+  "JoinCaptain": {
+    "metaTitle": "Join as barangay captain",
+    "kicker": "Barangay captains · invite only",
+    "titleStart": "Run your barangay’s",
+    "titleEnd": "roster",
+    "intro": "Captains can’t sign up on their own. The SkillsPinas admin emails you an invite code. Set up a safe sign-in first, then upload your documents.",
+    "rule": "Captains approve real people, so the admin checks your government ID and confirms your office with DILG before your barangay opens.",
+    "stepsLabel": "Join steps",
+    "stepOf": "Step {current} of {total}",
+    "steps": {
+      "invite": "Invite code",
+      "password": "Password",
+      "authenticator": "Authenticator app",
+      "backup": "Backup codes",
+      "documents": "Your documents",
+      "sent": "Sent for checking"
+    },
+    "code": {
+      "title": "Enter your invite code",
+      "lead": "It’s in the email from SkillsPinas.",
+      "label": "Invite code",
+      "submit": "Check invite",
+      "checking": "Checking…"
+    },
+    "found": {
+      "title": "Your invite",
+      "lead": "This invite is for:",
+      "role": "Punong barangay · {barangay}, {city}",
+      "until": "The code works until {date}.",
+      "next": "Setting up your sign-in comes next. That part opens soon: keep the email, the admin will tell you when.",
+      "other": "Use a different code"
+    },
+    "error": {
+      "wrong": "That code is wrong. Check it in the email from SkillsPinas.",
+      "used": "This invite has already been used. If that wasn’t you, contact SkillsPinas.",
+      "expired": "This invite has expired. Ask the SkillsPinas admin to send a new code.",
+      "revoked": "This invite was cancelled. Ask the SkillsPinas admin if you think that’s a mistake.",
+      "rateLimited": "Too many tries. Wait an hour, then try again.",
+      "failed": "Something went wrong on our side. Try again in a minute."
+    }
   }
 }

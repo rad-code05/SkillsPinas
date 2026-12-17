@@ -70,9 +70,13 @@ export function SignInFrame({
     <div className="grid w-full grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-16">
       <section className="flex flex-col gap-4 lg:pt-6">
         <p className="font-heading text-xs font-medium uppercase tracking-[.28em] text-mist">{kicker}</p>
-        <h1 className="font-heading text-[2rem] font-bold leading-[1.02] tracking-[-0.03em] sm:text-6xl">
-          <span className="text-mist/80">{titleStart}</span> {titleEnd}
-          <span className="text-coral">.</span>
+        <h1 className="font-heading text-[clamp(1.75rem,8.5vw,2rem)] font-bold leading-[1.02] tracking-[-0.03em] sm:text-6xl">
+          <span className="text-mist/80">{titleStart}</span>{" "}
+          {/* The ending and its full stop stay on one line ("pag-usab." never breaks at its hyphen). */}
+          <span className="whitespace-nowrap">
+            {titleEnd}
+            <span className="text-coral">.</span>
+          </span>
         </h1>
         <p className="hidden max-w-xl text-lg text-white md:block">{intro}</p>
         <ol aria-label={stepsLabel} className="hidden max-w-xl border-t border-white/25 md:block">

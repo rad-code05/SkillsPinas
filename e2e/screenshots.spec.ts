@@ -24,6 +24,12 @@ test("admin login", async ({ page }) => {
   await shot(page, "admin-login");
 });
 
+test("captain join, code step (slice 2.2.0)", async ({ page }) => {
+  await page.goto("/en/join");
+  await expect(page.getByRole("textbox", { name: "Invite code" })).toBeEditable();
+  await shot(page, "join-code");
+});
+
 test.describe("signed in", () => {
   let admin: TestAccount | undefined;
 

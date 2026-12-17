@@ -257,6 +257,11 @@ isOneToOne: false
                            },
 "admin_revoke_captain_invite":
 { Args: { "p_invite_id": string }; Returns: undefined
+                           },
+"check_captain_invite_code":
+{ Args: { "p_code": string,"p_ip_hash": string }; Returns: {
+              "barangay_name": string,"city_name": string,"expires_at": string,"full_name": string,"outcome": string
+            }[]
                            }
           }
           Enums: {

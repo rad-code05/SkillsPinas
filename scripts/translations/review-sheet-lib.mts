@@ -25,7 +25,8 @@ export const SECTIONS: Section[] = [
   { title: "6. Barangays", prefixes: ["AdminBarangays", "Pager"] },
   { title: "7. Invites: new invite, sent invites, Resend and Revoke", prefixes: ["AdminInvites"] },
   { title: "8. Captain invite email", prefixes: ["CaptainInviteEmail"] },
-  { title: "9. Shared: page titles, header, home, footer, page not found", prefixes: ["Metadata", "Header", "Home", "Footer", "NotFound"] },
+  { title: "9. Captain join: invite code", prefixes: ["JoinCaptain"] },
+  { title: "10. Shared: page titles, header, home, footer, page not found", prefixes: ["Metadata", "Header", "Home", "Footer", "NotFound"] },
 ];
 
 export type Row = { key: string; en: string; tl: string; ceb: string };
