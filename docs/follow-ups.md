@@ -32,6 +32,9 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 - Dead buttons kept on purpose: Messages (Confirm booking, Mark job done, Report a problem), Settings (Change photo, Save changes, Change password), "Save draft" (PostIssue, Register), "Save to my list" (Profile), "+ Invite an official" (BarangaySetup), "Use my location" (GetHelp). Wire them only if the user wants them before the 29 January presentation.
 - Redraw the `Recover` choice cards with a radio circle.
 
+## Tooling
+- Supabase CLI 3.6.0 is out (we pin 3.5.0, seen 2026-12-17). Upgrade once it is 7 days old (from about 2026-12-24), in its own small PR: the CLI runs migrations, pgTAP and type generation in CI.
+
 ## Places (from slice 1.6.1's review)
 - `placeOptions` (`src/server/admin/barangays.ts`) reads every city in one query; Supabase returns at most 1000 rows (`max_rows`), so with more provinces loaded (about 1,640 cities and municipalities nationwide) the city dropdown would lose cities and bookmarked city filters would be dropped. Before a second large province: load only the chosen province's cities (or an RPC), and unit-test `placeOptions`' error and unknown-province paths.
 - Natural sort for numbered barangays ("Barangay 1, 2 … 10" instead of "1, 10, 11 … 2"): the canvas sorts by letters too; ask the user before changing (database `order by` with a numeric collation).
