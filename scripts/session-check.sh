@@ -31,6 +31,8 @@ fi
 dirty=$(git status --porcelain)
 [ -z "$dirty" ] && ok "working tree clean" || { warn "uncommitted files:"; echo "$dirty" | sed 's/^/        /'; }
 temp=$(git grep -l -i -e "TEMPORARY (design-checker)" -e "delete after use" -- e2e src 2>/dev/null || true)
+caches=$(git ls-files -- '*.pyc' '*/__pycache__/*' '*.tsbuildinfo' | tr '\n' ' ')
+temp=$(printf '%s\n' "$temp" "$caches" | sed '/^ *$/d' | tr '\n' ' ' | sed 's/ *$//')  # one line, empty when both are
 [ -z "$temp" ] && ok "no temporary files tracked" || warn "temporary files tracked: $temp"
 gone=$(git for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads | awk '$2 == "[gone]" {print $1}' | tr '\n' ' ')
 [ -z "$gone" ] || warn "local branches already merged (remote gone): $gone"

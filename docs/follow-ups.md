@@ -50,8 +50,11 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 ## Test data for the presentation (decided 2026-12-17)
 - Seed 2 test cities in Bukidnon (each with a test mayor as page content and a test barangay), test captains and workers with test skills and SAMPLE documents, invented "-Test" names, `is_test` flag (decisions in `changes/feat-2.1.1-sent-invites.md`). Planned: its own slice after Phase 3's worker registration exists (so the seed uses the real flows' tables), and before Phase 4; the Bukidnon PSGC code is checked in the PSA file then.
 
+## Search by city or municipality (user question, 2026-12-17)
+- The user expects searching by city or municipality, not only by barangay. Today: the admin barangay list filters by province and city or municipality (story 1.6), and the invite picker matches the city's name. For residents (Phase 4 Places browse, 5a find): recommended yes: find by skill within a city or municipality, the barangay optional, and a city-wide result list. Planned: confirm in the Phase 4 kickoff and write it into the Phase 4 and 5a stories' criteria (5a's "find by skill and barangay" becomes "by skill, in a city or municipality, optionally one barangay").
+
 ## SMS (decided 2026-12-17)
 - `SmsSender` (interface, fake, provider adapter) beside `EmailSender`, off by default. Planned: the 5a kickoff decides the provider; built in 5a's sign-up slice.
 
 ## Translations
-- Make a side-by-side review sheet (en / tl / ceb, grouped by screen) for the user to review the texts of the screens shown on 29 January, by mid-January. Planned: a small docs PR after slice 2.1.1.
+- The messages still hold non-breaking hyphens (U+2011: 8 in en, 9 in tl, 11 in ceb), which our font subsets lack (docs/gotchas.md); the review sheet marks those rows **nb-hyphen**. Replace them with plain hyphens (and `whitespace-nowrap` where a break would hurt), and rebuild the sheet. Found 2026-12-17 (session 20). Planned: slice 2.2.0 (its screenshot baselines are refreshed anyway if the login changes).
