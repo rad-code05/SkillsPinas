@@ -1,5 +1,6 @@
 -- Slice 2.1.0 (story 2.1, #44): captain_invites, admin_create_captain_invite,
--- admin_mark_captain_invite_sent. Run with `npx supabase test db`. One transaction,
+-- admin_mark_captain_invite_sent (by send id since 2.1.1; resend, revoke, the list
+-- and the rate limit are in captain_invite_resend_revoke.test.sql). Run with `npx supabase test db`. One transaction,
 -- rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -135,19 +136,19 @@ select is((select status::text from public.captain_invites where id = (select in
 
 -- ── Mark sent ────────────────────────────────────────────────────────────────
 select pg_temp.as_user('{"sub":"user_resident","role":"authenticated","fva":[3,3]}');
-select throws_ok(format('select public.admin_mark_captain_invite_sent(%L)', (select id from public.captain_invites where email = 'new@example.com')),
+select throws_ok(format('select public.admin_mark_captain_invite_sent(%L)', (select send_id from public.captain_invites where email = 'new@example.com')),
   '42501', null, 'a resident cannot mark an invite sent');
 select pg_temp.as_user('{"sub":"user_admin","role":"authenticated","fva":[3,3],"sts":"active"}');
-select lives_ok(format('select public.admin_mark_captain_invite_sent(%L)', (select id from public.captain_invites where email = 'new@example.com')),
+select lives_ok(format('select public.admin_mark_captain_invite_sent(%L)', (select send_id from public.captain_invites where email = 'new@example.com')),
   'the admin marks it sent');
-select throws_ok(format('select public.admin_mark_captain_invite_sent(%L)', (select id from public.captain_invites where email = 'new@example.com')),
+select throws_ok(format('select public.admin_mark_captain_invite_sent(%L)', (select send_id from public.captain_invites where email = 'new@example.com')),
   '22023', null, 'an invite that is already sent cannot be marked again');
 
 -- ── Barangays for the invite form ────────────────────────────────────────────
 select pg_temp.as_owner();
-insert into public.captain_invites (barangay_id, full_name, email, language, code_hash, expires_at, created_by) values
-  ((select id from t where k='free3'), 'Not Sent', 'notsent@example.com', 'en', repeat('a', 64), now() + interval '7 days', '00000000-0000-0000-0000-0000000000a1'),
-  ((select id from t where k='free4'), 'Old Sent', 'old@example.com', 'en', repeat('b', 64), now() - interval '1 second', '00000000-0000-0000-0000-0000000000a1');
+insert into public.captain_invites (barangay_id, full_name, email, language, code_hash, expires_at, created_by, send_id) values
+  ((select id from t where k='free3'), 'Not Sent', 'notsent@example.com', 'en', repeat('a', 64), now() + interval '7 days', '00000000-0000-0000-0000-0000000000a1', gen_random_uuid()),
+  ((select id from t where k='free4'), 'Old Sent', 'old@example.com', 'en', repeat('b', 64), now() - interval '1 second', '00000000-0000-0000-0000-0000000000a1', gen_random_uuid());
 update public.captain_invites set status = 'sent' where email = 'old@example.com';
 create temp table picker as select null::uuid as barangay_id, null::text as state limit 0;
 grant all on picker to authenticated;

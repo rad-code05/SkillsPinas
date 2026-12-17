@@ -46,11 +46,16 @@ test.describe("signed in", () => {
     await expect(page.getByText("Showing 1–50 of 335 barangays")).toBeVisible();
     await shot(page, "admin-barangays");
 
-    // Slice 2.1.0. The picker's first rows are A-names, far from the barangays the
-    // invite e2e uses (Lipata, Taft, Trinidad), so their states don't change this image.
+    // Slices 2.1.0 and 2.1.1: the "New invite" card only. The sent-invites list beside
+    // it shows the invites the parallel e2e tests are making, and today's dates, so a
+    // whole-screen image would change every run; the list's fit is checked in
+    // admin-invites.spec.ts. The picker's first rows are A-names, far from the
+    // barangays the invite e2e uses, so their states don't change this image.
     await page.goto("/en/admin/invites");
     await expect(page.getByRole("heading", { name: "Invite a captain." })).toBeVisible();
     await expect(page.getByRole("radiogroup").getByRole("radio").first()).toBeAttached();
-    await shot(page, "admin-invites");
+    await expect(page.locator('section[aria-labelledby="invite-form-title"]')).toHaveScreenshot("admin-invites-form.png", {
+      maxDiffPixelRatio: 0.001,
+    });
   });
 });

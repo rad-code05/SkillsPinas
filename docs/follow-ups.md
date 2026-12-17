@@ -10,14 +10,9 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 - The invite success message has no link to the join page yet (canvas: "They start at the join page"): add it when `/[locale]/join` exists. Planned: slice 2.2.x (join page).
 - The invite form picks barangays in the first province only (only Surigao del Norte is loaded). Before a second province: a province choice on the form (`inviteFormData`, `src/server/admin/invites.ts`).
 - The picker sends all of a province's barangays to the browser (335 rows, about 30 KB in the page). Fine for one province; with a much larger one, search on the server instead.
-- "Not sent" and "open invite" messages point to Sent invites, which arrives in slice 2.1.1; until then a Not sent invite blocks a new invite for its barangay. Planned: slice 2.1.1.
 - Previews and production send no real email until the domain is verified (23 December): every send fails there and the invite stays Not sent (no outbox on Vercel: previews share the database with production). Steps in [docs/setup/domain-and-email.md](setup/domain-and-email.md). Planned: 23 December session.
 
-## Bugs
-- `AdminSignIn` and `AdminRecover` don't reset `firstRender` in their `useLayoutEffect` cleanup, so focus is wrong on a page shown again (Cache Components keeps hidden pages). Only `AdminLostAuthenticator` is fixed. Planned: slice 2.1.1.
-
 ## Tests missing (from slice 1.5.0's review)
-- Flaky under a slow Clerk dev instance: the e2e checks right after a sign-in (`toHaveURL` with the default 5 s) failed once each in two full runs on 2026-12-16 (`admin-first-sign-in` backup codes; `admin-sign-in` 1.4.3 on desktop), with "FAPI request failed after 4 attempts" in the log; both passed on rerun; again on 2026-12-17 (`admin-sign-in` 1.4.2 "reload during setup" on phone-430, `toHaveURL` after the emailed code). And again on 2026-12-17 in the 2.1.0 full run (`admin-sign-in` 1.4.3 on desktop, `toHaveURL(/\/en\/admin$/)` after a backup code; passed on rerun). Give the post-sign-in URL checks a longer timeout (e.g. 15 s), in one place in the helpers. Planned: slice 2.1.1 (it has now hit four runs).
 - e2e: the `password-changed` hand-over from the reset to the login.
 - e2e: a backup code inside the reset's 2-step step.
 - e2e: a lockout on the reset's 2-step step.

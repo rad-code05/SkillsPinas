@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { startTransition, useActionState, useId, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useId, useState, type FormEvent, type ReactNode } from "react";
 import { sendInviteAction, type InviteFormState } from "@/app/[locale]/admin/(console)/invites/actions";
 import { LOCALE_NAMES, routing, type Locale } from "@/i18n/routing";
 import type { InviteBarangay, InviteField, InviteResult } from "@/server/admin/invites";
@@ -226,16 +226,25 @@ function fieldOf(result: InviteResult | null): InviteField | null {
   return null;
 }
 
-function errorMessage(t: ReturnType<typeof useTranslations<"AdminInvites">>, result: InviteResult): string | null {
+/** "Sent invites" in a message is a link to the list on the same page (slice 2.1.1). */
+const listLink = (chunks: ReactNode) => (
+  <a href="#sent-invites" className="underline underline-offset-2 hover:text-coral-dark">
+    {chunks}
+  </a>
+);
+
+function errorMessage(t: ReturnType<typeof useTranslations<"AdminInvites">>, result: InviteResult): ReactNode {
   switch (result.kind) {
     case "invalid":
       return t(`error.${result.field}`);
     case "has-captain":
       return t("error.hasCaptain", { barangay: result.barangay });
     case "open-invite":
-      return t("error.openInvite", { barangay: result.barangay });
+      return t.rich("error.openInvite", { barangay: result.barangay, link: listLink });
     case "not-sent":
-      return t("notSent", { email: result.email });
+      return t.rich("notSent", { email: result.email, link: listLink });
+    case "rate-limited":
+      return t("error.rateLimited");
     case "failed":
       return t("error.failed");
     case "sent":

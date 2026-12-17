@@ -39,7 +39,7 @@ select is(
 select is(
   (select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'app' and p.prosecdef and p.proconfig = array['search_path=""']),
-  5, 'all five app helpers are security definer with an empty search_path');
+  7, 'all seven app helpers are security definer with an empty search_path');
 select is(
   (select count(*)::int from pg_policies where schemaname = 'public' and cmd <> 'SELECT'),
   0, 'no insert, update or delete policies for clients');
@@ -57,7 +57,8 @@ select results_eq(
     group by grantee, table_name order by grantee, table_name$$,
   $$values ('anon' collate "C", 'barangays' collate "C", 'SELECT' collate "C"),
            ('anon', 'cities', 'SELECT'), ('anon', 'provinces', 'SELECT'), ('anon', 'regions', 'SELECT'),
-           ('authenticated', 'barangays', 'SELECT'), ('authenticated', 'cities', 'SELECT'),
+           ('authenticated', 'barangays', 'SELECT'), ('authenticated', 'captain_invite_events', 'SELECT'),
+           ('authenticated', 'cities', 'SELECT'),
            ('authenticated', 'provinces', 'SELECT'), ('authenticated', 'regions', 'SELECT'),
            ('authenticated', 'user_identities', 'SELECT'),
            ('authenticated', 'user_roles', 'SELECT'),

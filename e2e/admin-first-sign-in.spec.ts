@@ -8,7 +8,7 @@ import {
   localStack,
   type TestAccount,
 } from "./helpers/accounts";
-import { authenticatorCode, backupCodeItems, EMAIL_TEST_CODE, expectStepFits, formAlert, readAuthenticatorKey } from "./helpers/admin-sign-in";
+import { authenticatorCode, backupCodeItems, EMAIL_TEST_CODE, expectStepFits, expectUrlAfterClerk, formAlert, readAuthenticatorKey } from "./helpers/admin-sign-in";
 
 // Story 1.3 (#12): an admin's first sign-in, against the real Clerk development
 // instance (Test mode) and the local Supabase stack. Returning sign-in (story
@@ -118,7 +118,7 @@ test.describe("first admin sign-in", () => {
     await page.getByRole("button", { name: "Continue" }).click();
 
     // 5. The console.
-    await expect(page).toHaveURL(/\/en\/admin$/);
+    await expectUrlAfterClerk(page, /\/en\/admin$/);
     await expect(page.getByRole("heading", { name: "Admin console." })).toBeVisible();
     await expect(page.getByText("Signed in as E2E Admin.")).toBeVisible();
     await expect(page.getByText("Admin · 2-step verified")).toBeVisible();
@@ -131,7 +131,7 @@ test.describe("first admin sign-in", () => {
 
     // Sign out → login page; the console is closed again.
     await page.getByRole("button", { name: "Sign out" }).click();
-    await expect(page).toHaveURL(/\/en\/admin\/login$/);
+    await expectUrlAfterClerk(page, /\/en\/admin\/login$/);
     await page.goto("/en/admin");
     await expect(page).toHaveURL(/\/en\/admin\/login\?next=%2Fen%2Fadmin$/);
   });

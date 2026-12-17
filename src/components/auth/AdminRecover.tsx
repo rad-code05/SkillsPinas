@@ -93,6 +93,8 @@ export function AdminRecover({
   // (React <Activity>), state included: start fresh when the admin comes back.
   useLayoutEffect(
     () => () => {
+      // Shown again later: don't move focus to the title then, only on a new step.
+      firstRender.current = true;
       arrivalChecked.current = false;
       setStep("find");
       setUseBackup(false);

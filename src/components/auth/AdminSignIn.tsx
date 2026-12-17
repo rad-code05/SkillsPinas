@@ -180,6 +180,8 @@ export function AdminSignIn({
   // comes back (e.g. after signing out of the console), so reset when hidden.
   useLayoutEffect(
     () => () => {
+      // Shown again later: don't move focus to the title then, only on a new step.
+      firstRender.current = true;
       arrivalChecked.current = false;
       totpRequested.current = false;
       setMovedTo(null);

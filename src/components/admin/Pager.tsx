@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { pagerWindow } from "./pager-window";
 
-// Canvas AdminBarangayList pager: links (every page has its own address), numbers
+// Canvas AdminBarangayList pager (also the sent invites, slice 2.1.1): links (every page has its own address), numbers
 // with "…" on wider screens, "Page X of Y" up to 560 px: Previous + 5 numbers + 2 "…" + Next
 // need about 480 px and wrapped to two lines just above the 480 px phone breakpoint.
 export async function Pager({
@@ -11,13 +11,13 @@ export async function Pager({
   pageCount,
   query = {},
 }: {
-  pathname: "/admin/barangays";
+  pathname: "/admin/barangays" | "/admin/invites";
   page: number;
   pageCount: number;
   /** Filters to keep on every page link (without `page`). */
   query?: Record<string, string>;
 }) {
-  const t = await getTranslations("AdminBarangays");
+  const t = await getTranslations("Pager");
   const href = (p: number) => ({ pathname, query: p > 1 ? { ...query, page: String(p) } : query });
   const pill = "inline-flex h-11 items-center justify-center rounded-full border font-heading text-[13px] font-semibold";
 

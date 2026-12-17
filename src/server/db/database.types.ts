@@ -43,16 +43,42 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"captain_invites": {
+                },"captain_invite_events": {
                   Row: {
-                    "barangay_id": string,"code_hash": string,"created_at": string,"created_by": string,"email": string,"expires_at": string,"full_name": string,"id": string,"language": string,"sent_at": string | null,"status": Database["public"]['Enums']["captain_invite_status"]
+                    "action": Database["public"]['Enums']["captain_invite_action"],"admin_id": string,"created_at": string,"id": string,"invite_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "barangay_id": string,"code_hash": string,"created_at"?: string,"created_by": string,"email": string,"expires_at": string,"full_name": string,"id"?: string,"language": string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["captain_invite_status"]
+                    "action": Database["public"]['Enums']["captain_invite_action"],"admin_id": string,"created_at"?: string,"id"?: string,"invite_id": string
                   }
                   Update: {
-                    "barangay_id"?: string,"code_hash"?: string,"created_at"?: string,"created_by"?: string,"email"?: string,"expires_at"?: string,"full_name"?: string,"id"?: string,"language"?: string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["captain_invite_status"]
+                    "action"?: Database["public"]['Enums']["captain_invite_action"],"admin_id"?: string,"created_at"?: string,"id"?: string,"invite_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "captain_invite_events_admin_id_fkey"
+      columns: ["admin_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "captain_invite_events_invite_id_fkey"
+      columns: ["invite_id"]
+isOneToOne: false
+      referencedRelation: "captain_invites"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"captain_invites": {
+                  Row: {
+                    "barangay_id": string,"code_hash": string,"created_at": string,"created_by": string,"email": string,"expires_at": string,"full_name": string,"id": string,"language": string,"send_id": string,"sent_at": string | null,"status": Database["public"]['Enums']["captain_invite_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "barangay_id": string,"code_hash": string,"created_at"?: string,"created_by": string,"email": string,"expires_at": string,"full_name": string,"id"?: string,"language": string,"send_id": string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["captain_invite_status"]
+                  }
+                  Update: {
+                    "barangay_id"?: string,"code_hash"?: string,"created_at"?: string,"created_by"?: string,"email"?: string,"expires_at"?: string,"full_name"?: string,"id"?: string,"language"?: string,"send_id"?: string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["captain_invite_status"]
                   }
                   Relationships: [
                     {
@@ -203,7 +229,7 @@ isOneToOne: false
           Functions: {
             "admin_create_captain_invite":
 { Args: { "p_barangay_id": string,"p_email": string,"p_full_name": string,"p_language": string }; Returns: {
-              "code": string,"expires_at": string,"invite_id": string
+              "code": string,"expires_at": string,"invite_id": string,"send_id": string
             }[]
                            },
 "admin_invite_barangays":
@@ -216,12 +242,25 @@ isOneToOne: false
               "barangay_id": string,"barangay_name": string,"city_name": string,"province_name": string,"total_count": number
             }[]
                            },
+"admin_list_captain_invites":
+{ Args: { "p_page"?: number }; Returns: {
+              "barangay_name": string,"city_name": string,"email": string,"expires_at": string,"full_name": string,"invite_id": string,"sent_at": string,"status": string,"total_count": number
+            }[]
+                           },
 "admin_mark_captain_invite_sent":
+{ Args: { "p_send_id": string }; Returns: undefined
+                           },
+"admin_resend_captain_invite":
+{ Args: { "p_invite_id": string }; Returns: {
+              "barangay_name": string,"city_name": string,"code": string,"email": string,"expires_at": string,"full_name": string,"invite_id": string,"language": string,"send_id": string
+            }[]
+                           },
+"admin_revoke_captain_invite":
 { Args: { "p_invite_id": string }; Returns: undefined
                            }
           }
           Enums: {
-            "app_role": "resident"|"worker"|"captain"|"mayor"|"admin","captain_invite_status": "not_sent"|"sent"|"used"|"expired"|"revoked","city_kind": "city"|"municipality","user_status": "active"|"disabled"
+            "app_role": "resident"|"worker"|"captain"|"mayor"|"admin","captain_invite_action": "created"|"resent"|"revoked","captain_invite_status": "not_sent"|"sent"|"used"|"expired"|"revoked","city_kind": "city"|"municipality","user_status": "active"|"disabled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -341,7 +380,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["resident", "worker", "captain", "mayor", "admin"],"captain_invite_status": ["not_sent", "sent", "used", "expired", "revoked"],"city_kind": ["city", "municipality"],"user_status": ["active", "disabled"]
+            "app_role": ["resident", "worker", "captain", "mayor", "admin"],"captain_invite_action": ["created", "resent", "revoked"],"captain_invite_status": ["not_sent", "sent", "used", "expired", "revoked"],"city_kind": ["city", "municipality"],"user_status": ["active", "disabled"]
           }
         }
 } as const
