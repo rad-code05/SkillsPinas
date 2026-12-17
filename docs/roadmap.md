@@ -38,6 +38,7 @@ The **mayor page and its editor** moved from Phase 7 to before the MVP (session 
 |---|---|---|
 | Dec 16 | Phase 1 done: slices 1.6.0 (#39) and 1.6.1 (#40), demo and **sign-off 2026-12-16** | 2 |
 | Dec 16 | Phase 2 kickoff (CLAUDE.md rule 7a), held early right after the Phase 1 sign-off | — |
+| Dec 17 | Story 2.0 (canvas pass, #49) and story 2.1 done: slices 2.1.0 (#50) and 2.1.1 (#51); on plan (3 slices that day) | 3 |
 | Dec 23 | Connect skillspinas.com (GoDaddy DNS → Vercel) and set up Resend with the domain verified for sending; the site stays on the Clerk development instance and `skillspinas-dev` | — |
 | Dec 17 – Jan 6 | Phase 2: captain and officials (canvas pass 2.0 from Dec 16) | 12–13 |
 | Jan 7–19 | Phase 3: worker and representative approvers | 13–15 |
