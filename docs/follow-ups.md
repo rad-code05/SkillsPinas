@@ -25,6 +25,9 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 - The Bisaya "done" chip wraps at 360 px.
 - These three nits, plus the sign-in hero vs the canvas (full logo mark, drawn skyline, first-sign-in kicker; was an open question): planned in slice 2.2, before captains reuse the sign-in shell.
 
+## Admin bar (from slice 2.1.1's design check)
+- At 768 px in Tagalog and Bisaya, "Mag-sign out" drops to its own row under the logo. Decide the bar's wrap rule together with the admin login's language-switch nit. Planned: slice 2.2 (with the sign-in design nits).
+
 ## Design canvas
 All items below: planned in a canvas pass after slice 2.3 (user's OK before publishing).
 - `design/canvas-tools/src/Join.src.html` (and `Auth.src.html`) are older than the canvas: rebuilding with `build.js` would undo the 2.0 pass. Sync the sources from the canvas before anyone runs `build.js`.

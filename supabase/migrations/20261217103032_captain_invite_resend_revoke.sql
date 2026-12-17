@@ -14,7 +14,8 @@
 --
 -- Resend replaces the code (the old one stops working: only the new hash is kept),
 -- gives a new 7 days and works on Not sent, Sent and Expired invites. Used and
--- revoked invites can't be resent. Revoke works on open invites (Not sent, Sent).
+-- revoked invites can't be resent. Revoke works on open invites (Not sent, Sent) not
+-- past their date.
 -- "Expired" is still derived from expires_at in what the list returns.
 
 create type public.captain_invite_action as enum ('created', 'resent', 'revoked');
@@ -237,8 +238,9 @@ begin
   if not app.is_admin() then
     raise exception 'admins only' using errcode = '42501';
   end if;
+  -- Open and not past its date: an invite the list shows as Expired can't be revoked.
   update public.captain_invites ci set status = 'revoked'
-    where ci.id = p_invite_id and ci.status in ('not_sent', 'sent');
+    where ci.id = p_invite_id and ci.status in ('not_sent', 'sent') and ci.expires_at > now();
   if not found then
     if exists (select 1 from public.captain_invites ci where ci.id = p_invite_id) then
       raise exception 'only open invites can be revoked' using errcode = 'P0001', hint = 'not_revocable';

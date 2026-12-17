@@ -36,7 +36,16 @@ export default async function AdminInvitesPage({ searchParams }: PageProps<"/[lo
   if (list.kind === "past-end") redirect({ href: PATH, locale: await getLocale() });
 
   const here = { pathname: PATH, query: page > 1 ? { page: String(page) } : {} };
-  const day = (d: Date) => format.dateTime(d, { day: "numeric", month: "short", timeZone: "Asia/Manila" });
+  // Philippine time; the year only when it isn't this year (old invites after New Year).
+  const manilaYear = (d: Date) => new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Asia/Manila" }).format(d);
+  const thisYear = manilaYear(new Date());
+  const day = (d: Date) =>
+    format.dateTime(d, {
+      day: "numeric",
+      month: "short",
+      year: manilaYear(d) === thisYear ? undefined : "numeric",
+      timeZone: "Asia/Manila",
+    });
   const toRow = (r: SentInvite): SentInviteRow => ({
     id: r.id,
     fullName: r.fullName,

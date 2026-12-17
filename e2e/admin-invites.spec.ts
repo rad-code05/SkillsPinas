@@ -293,17 +293,22 @@ test.describe("admin invites a captain", () => {
     await page.goto("/en/admin/invites");
     await sendInvite(page, { name: "Limit Captain-Test", email, barangay: "Mabua" });
     await expect(page.getByRole("status").filter({ hasText: "Invite emailed" })).toBeVisible();
-    // 1 invite + 19 resends = 20 in the last hour.
-    await addResendEvents(email, admin!.userId, 19);
+    // 1 invite + 18 resends = 19 in the last hour: the 20th still goes through.
+    await addResendEvents(email, admin!.userId, 18);
+    const row = inviteRowFor(page, email);
+    await row.getByRole("button", { name: "Resend the invite for Limit Captain-Test" }).click();
+    await page.getByRole("button", { name: "Send new code" }).locator("visible=true").click();
+    await expect(listMessage(page)).toHaveText(/^New code emailed to /);
+    await expect.poll(async () => (await outboxFor(email)).length).toBe(2);
 
+    // The 21st, an invite or a resend, is refused with the translated message.
     await sendInvite(page, { name: "Second Captain-Test", email: `second-${email}`, barangay: "Togbongon" });
     await expect(formAlert(page)).toHaveText("You’ve sent 20 invites or new codes in the last hour. Wait a while, then try again.");
     expect(await outboxFor(`second-${email}`)).toEqual([]);
 
-    const row = inviteRowFor(page, email);
     await row.getByRole("button", { name: "Resend the invite for Limit Captain-Test" }).click();
     await page.getByRole("button", { name: "Send new code" }).locator("visible=true").click();
     await expect(listMessage(page)).toHaveText("You’ve sent 20 invites or new codes in the last hour. Wait a while, then try again.");
-    expect(await outboxFor(email)).toHaveLength(1);
+    expect(await outboxFor(email)).toHaveLength(2);
   });
 });

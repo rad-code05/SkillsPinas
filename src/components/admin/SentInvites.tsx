@@ -6,8 +6,8 @@ import { inviteRowAction, type RowActionResult, type RowActionState } from "@/ap
 import { LOCALE_NAMES } from "@/i18n/routing";
 import type { InviteStatus } from "@/server/admin/invites";
 
-// Canvas AdminInvites (phase=2), "Sent invites": a table on wider screens, cards on
-// phones (≤480 px), both from the same rows with only one shown. Resend and Revoke
+// Canvas AdminInvites (phase=2), "Sent invites": a table on wider screens, cards up
+// to 720 px (the table's fixed columns leave too little for names below that), both from the same rows with only one shown. Resend and Revoke
 // open the canvas's inline confirmation inside the row (agreed 2026-12-17): focus
 // moves to its question, Escape or Cancel closes it and puts focus back on the
 // button, and after the answer focus goes to the message above the list. Both views
@@ -40,7 +40,7 @@ const PILL: Record<InviteStatus, string> = {
   revoked: "border-error bg-surface text-error line-through",
 };
 
-const SMALL_BTN = "inline-flex h-9 items-center rounded-full border bg-surface px-3 font-heading text-xs font-semibold";
+const SMALL_BTN = "inline-flex h-9 max-[720px]:h-11 items-center rounded-full border bg-surface px-3 font-heading text-xs font-semibold";
 const HEAD = "border-b border-border px-2 py-2.5 text-left text-xs font-semibold text-muted first:pl-4 last:pr-4";
 const CELL = "border-t border-[#E9EEEF] px-2 py-2.5 align-middle first:pl-4 last:pr-4";
 
@@ -97,6 +97,7 @@ export function SentInvites({ rows, caption }: { rows: SentInviteRow[]; caption:
           data-focus={`resend:${r.id}`}
           aria-label={t("resendLabel", { name: r.fullName })}
           aria-expanded={asking?.id === r.id && asking.action === "resend"}
+          disabled={pending}
           onClick={() => open(r.id, "resend")}
           className={`${SMALL_BTN} border-night text-night hover:bg-field`}
         >
@@ -109,6 +110,7 @@ export function SentInvites({ rows, caption }: { rows: SentInviteRow[]; caption:
           data-focus={`revoke:${r.id}`}
           aria-label={t("revokeLabel", { name: r.fullName })}
           aria-expanded={asking?.id === r.id && asking.action === "revoke"}
+          disabled={pending}
           onClick={() => open(r.id, "revoke")}
           className={`${SMALL_BTN} border-error text-error hover:bg-[#FDECEA]`}
         >
@@ -128,9 +130,10 @@ export function SentInvites({ rows, caption }: { rows: SentInviteRow[]; caption:
       }
     };
     return (
-      <div role="group" aria-label={t(revoke ? "askRevoke" : "askResend", { name: r.fullName })} onKeyDown={onKeyDown}
+      // The question gets focus when the panel opens, so it is read once; no group label repeating it.
+      <div onKeyDown={onKeyDown}
         className="flex flex-wrap items-center gap-2 rounded-xl bg-field px-3 py-2.5 text-[13px]">
-        <p data-focus="question" tabIndex={-1} className="min-w-0 flex-[1_1_260px] [overflow-wrap:anywhere]">
+        <p data-focus="question" tabIndex={-1} className="outline-none min-w-0 flex-[1_1_260px] [overflow-wrap:anywhere]">
           {t(revoke ? "askRevoke" : "askResend", { name: r.fullName })}
         </p>
         <button
@@ -166,7 +169,7 @@ export function SentInvites({ rows, caption }: { rows: SentInviteRow[]; caption:
   return (
     <div ref={root} className="flex flex-col gap-3">
       {/* Always in the page, so screen readers announce it when it fills; focus lands here after an answer. */}
-      <div role="status" data-focus="message" tabIndex={-1} className={message ? "" : "sr-only"}>
+      <div role="status" data-focus="message" tabIndex={-1} className={`outline-none ${message ? "" : "sr-only"}`}>
         {message && (
           <p
             className={`rounded-xl border px-3 py-2.5 text-[13px] [overflow-wrap:anywhere] ${
@@ -178,16 +181,16 @@ export function SentInvites({ rows, caption }: { rows: SentInviteRow[]; caption:
         )}
       </div>
 
-      <div className="overflow-hidden rounded-[20px] border border-border bg-surface max-[480px]:hidden">
+      <div className="overflow-hidden rounded-[20px] border border-border bg-surface max-[720px]:hidden">
         <table className="w-full table-fixed border-separate border-spacing-0 text-[13px]">
           <caption className="sr-only">{caption}</caption>
           <colgroup>
             <col className="w-[30%]" />
             <col className="w-[22%]" />
             <col className="w-[76px]" />
-            <col className="w-[76px]" />
+            <col className="w-[92px]" />
             <col className="w-[116px]" />
-            <col className="w-[168px]" />
+            <col className="w-[184px]" />
           </colgroup>
           <thead>
             <tr>
@@ -229,7 +232,7 @@ export function SentInvites({ rows, caption }: { rows: SentInviteRow[]; caption:
         </table>
       </div>
 
-      <ul aria-label={caption} className="flex flex-col gap-2 min-[481px]:hidden">
+      <ul aria-label={caption} className="flex flex-col gap-2 min-[721px]:hidden">
         {rows.map((r) => (
           <li key={r.id} className="flex flex-col gap-2 rounded-2xl border border-border bg-surface px-4 py-3 text-[13px]">
             <span className="min-w-0">

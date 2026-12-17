@@ -3,7 +3,7 @@
 -- hour. Run with `npx supabase test db`. One transaction, rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(52);
+select plan(55);
 
 -- ── Fixtures (as the owner, which bypasses RLS) ───────────────────────────────
 insert into public.users (id, display_name, status) values
@@ -176,6 +176,14 @@ select throws_ok(format('select public.admin_revoke_captain_invite(%L)', (select
 select throws_ok(format('select * from public.admin_resend_captain_invite(%L)', (select id from public.captain_invites where email = 'newopen@example.com')),
   'P0001', 'used or revoked invites can''t be resent', 'a revoked invite cannot be resent');
 select throws_ok(format('select public.admin_revoke_captain_invite(%L)', gen_random_uuid()), '22023', null, 'revoke: unknown invite');
+select pg_temp.as_owner();
+update public.captain_invites set status = 'sent', expires_at = now() - interval '1 second' where email = 'maria@example.com';
+select pg_temp.as_admin();
+select throws_ok(format('select public.admin_revoke_captain_invite(%L)', (select id from public.captain_invites where email = 'maria@example.com')),
+  'P0001', 'only open invites can be revoked', 'an open invite past its date (shown Expired) cannot be revoked');
+select pg_temp.as_owner();
+select is((select status::text from public.captain_invites where email = 'maria@example.com'), 'sent', 'it stays as it was');
+select pg_temp.as_admin();
 select ok((select count(*) >= 6 from public.captain_invite_events), 'the admin reads the events');
 
 -- ── The list ─────────────────────────────────────────────────────────────────
@@ -192,14 +200,17 @@ select is((select status from public.admin_list_captain_invites(1) where email =
 select throws_ok('select * from public.admin_list_captain_invites(0)', '22023', null, 'page 0 is refused');
 
 -- ── At most 20 invites or resends per admin per hour ─────────────────────────
--- So far admin a1 made 2 invites and 2 resends (4). Make it 20 in the last hour.
+-- So far admin a1 made 2 invites and 2 resends (4) and 1 revoke. Make it 19 in the
+-- last hour, plus an event 61 minutes old: the 20th must still go through, which
+-- proves neither the revoke nor the old event counts.
 select pg_temp.as_owner();
 insert into public.captain_invite_events (invite_id, action, admin_id)
-  select (select id from public.captain_invites where email = 'juan@example.com'), 'resent', '00000000-0000-0000-0000-0000000000a1' from generate_series(1, 16);
--- An old event doesn't count, and neither does a revoke.
+  select (select id from public.captain_invites where email = 'juan@example.com'), 'resent', '00000000-0000-0000-0000-0000000000a1' from generate_series(1, 15);
 insert into public.captain_invite_events (invite_id, action, admin_id, created_at) values
   ((select id from public.captain_invites where email = 'juan@example.com'), 'created', '00000000-0000-0000-0000-0000000000a1', now() - interval '61 minutes');
 select pg_temp.as_admin();
+select lives_ok(format('select * from public.admin_resend_captain_invite(%L)', (select id from public.captain_invites where email = 'juan@example.com')),
+  'the 20th resend in an hour goes through');
 select throws_ok(format('select * from public.admin_resend_captain_invite(%L)', (select id from public.captain_invites where email = 'juan@example.com')),
   'P0001', 'at most 20 invites or resends per hour', 'the 21st resend in an hour is refused');
 select throws_ok($$select * from public.admin_create_captain_invite((select id from t where k='b6'), 'Pedro Reyes-Test', 'pedro@example.com', 'en')$$,
