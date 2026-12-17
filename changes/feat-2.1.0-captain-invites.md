@@ -17,3 +17,4 @@
 - 2026-12-17: The outbox fake refuses addresses ending in `@fail.invalid` (".invalid" is reserved), so e2e can test a failed send without touching production code paths.
 - 2026-12-17: If the email went out but marking the invite Sent fails, the admin is told it was sent (it was) and the error is logged; the list shows Not sent until a resend (2.1.1).
 - 2026-12-17: `toSearchName` moved from `src/server/places/normalize.ts` to `src/lib/search-name.ts`, because the browser picker uses it too.
+- 2026-12-17: Agreed with the user: the user reviews the Tagalog and Bisaya texts (native speaker of both). Screens shown on 29 January are reviewed by mid-January; the full review stays in Phase 8. Reason: no translator cost, and the reviewer knows the product. A short check by a Surigao resident in Phase 8 covers local Surigaonon wording.

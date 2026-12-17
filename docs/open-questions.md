@@ -22,7 +22,6 @@ Questions waiting for the user, most blocking first where it matters. Remove a q
 - **Next cut if we slip** (recommended 2026-12-16, not decided): 5a without the map (find by skill and barangay, contact by phone).
 - **Mayor's proof of office:** the mayor join (Join `role=mayor`) still asks for a "Government ID with selfie". Apply the captains' rule (ID, no selfie; office confirmed with DILG) to mayors too? Recommended: yes, decided at the mayor's kickoff (Phase 7).
 - **Representative approvers (Phase 3 kickoff):** role name, and the proposed rules (authenticator-only, no page editing, no inviting, access ends with the captain's term).
-- Who checks the Tagalog and Bisaya translations (native speakers)?
 - Admin first password: `admin:create` sets a password that the person who ran it also knows. Since slice 1.5.0 the new admin can replace it with "Forgot?"; still open: make that a required step after the first sign-in (canvas change), or accept the risk? Raised in story 1.3's review.
 - Clerk's password minimum (15) is instance-wide: residents and workers get it too. Revisit in Phase 3 with the lockout and inactivity settings.
 - Sign-in hero vs canvas (story 1.3 design check): the full logo mark, drawn skyline and first-sign-in kicker/intro aren't in the app yet, and the console is a placeholder rather than the canvas "done" step. Recommended: a small follow-up story before Phase 2's captain sign-in reuses the shell.
