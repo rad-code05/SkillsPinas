@@ -21,6 +21,7 @@ Traps we already fell into, so the next session doesn't. Read the section that m
 - **Never paste `.env.local` values into Vercel.** The build refuses local or secret Supabase values (`src/server/db/deploy-env.ts`).
 - **Deployment URLs** (`skills-pinas-<hash>-rad-3547.vercel.app`) are behind Vercel Authentication; the public address is `https://skills-pinas.vercel.app`.
 - `get_runtime_logs` on Hobby keeps about one hour.
+- **A PR's preview can't run its own new database functions:** previews use the hosted database, which gets a PR's migrations only when db-deploy runs after the merge. Until then a call fails with `PGRST202` (function not found) and the page says "Something went wrong" (seen 2026-12-17 on the 2.2.0 join check). Try such screens on production after the merge and db-deploy, or locally.
 
 ## Database (Supabase)
 - **`npx supabase db push --remote --dry-run` fails from a laptop** (CLI 3.5 makes a temporary write role without `SUPABASE_DB_PASSWORD`; our token lacks `database_write`). By design: CI's local `db reset` + pgTAP is the check, the deploy log shows what was applied. Never run `--remote` without `--dry-run`.
