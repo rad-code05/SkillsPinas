@@ -54,4 +54,4 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 - `SmsSender` (interface, fake, provider adapter) beside `EmailSender`, off by default. Planned: the 5a kickoff decides the provider; built in 5a's sign-up slice.
 
 ## Translations
-- Make a side-by-side review sheet (en / tl / ceb, grouped by screen) for the user to review the texts of the screens shown on 29 January, by mid-January. Planned: a small docs PR after slice 2.1.1.
+- The messages still hold non-breaking hyphens (U+2011: 8 in en, 9 in tl, 11 in ceb), which our font subsets lack (docs/gotchas.md); the review sheet marks those rows **nb-hyphen**. Replace them with plain hyphens (and `whitespace-nowrap` where a break would hurt), and rebuild the sheet. Found 2026-12-17 (session 20). Planned: slice 2.2.0 (its screenshot baselines are refreshed anyway if the login changes).

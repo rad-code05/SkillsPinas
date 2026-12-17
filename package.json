@@ -15,6 +15,7 @@
     "session:check": "bash scripts/session-check.sh",
     "changes:check": "node scripts/changes/fold.mts --check",
     "changes:fold": "node scripts/changes/fold.mts",
+    "translations:sheet": "node scripts/translations/review-sheet.mts",
     "admin:create": "node --env-file-if-exists=.env.local scripts/admin-create.ts",
     "prepare": "git config core.hooksPath .githooks || true"
   },

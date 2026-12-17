@@ -31,6 +31,8 @@ playwright/.cache/
 .DS_Store
 Thumbs.db
 *.log
+__pycache__/
+*.pyc
 
 # PSA PSGC source files (downloaded by hand; name + SHA-256 recorded in docs/data/places.md)
 /scripts/psgc/source/
