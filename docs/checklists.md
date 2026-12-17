@@ -32,7 +32,7 @@ A gap is closed only when the fix is merged and its line is removed in that same
 
 ## 3. While building
 1. Test first: a failing test for each criterion or bug, then the code.
-2. Business rules in `src/server/`; UI only renders; zod at every boundary; no text in components (en/tl/ceb).
+2. Business rules in `src/server/`; UI only renders; zod at every boundary; no text in components (en/tl/ceb). Changed or new texts: `npm run translations:sheet` (a new message group needs its screen added to `SECTIONS` in `scripts/translations/review-sheet-lib.mts`, in demo order), and commit `docs/translations/review-sheet.md`; a unit test fails while it is out of date.
 3. Database only by migration; RLS on every table; a pgTAP test for each policy and function; regenerate types.
 4. No personal data in logs, emails or error reports.
 5. Keep the slice small; anything found outside its scope → `docs/follow-ups.md` at once.

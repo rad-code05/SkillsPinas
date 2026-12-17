@@ -7,7 +7,6 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 - [ ] `src/server/places/` has a service and a fake source but no real data source; the admin list calls `admin_list_barangays` directly. Phase 4 (public places pages) either uses it with a real Supabase source or removes it.
 
 ## Captain invites (slice 2.1.0)
-- The invite success message has no link to the join page yet (canvas: "They start at the join page"): add it when `/[locale]/join` exists. Planned: slice 2.2.x (join page).
 - The invite form picks barangays in the first province only (only Surigao del Norte is loaded). Before a second province: a province choice on the form (`inviteFormData`, `src/server/admin/invites.ts`).
 - The picker sends all of a province's barangays to the browser (335 rows, about 30 KB in the page). Fine for one province; with a much larger one, search on the server instead.
 - Previews and production send no real email until the domain is verified (23 December): every send fails there and the invite stays Not sent (no outbox on Vercel: previews share the database with production). Steps in [docs/setup/domain-and-email.md](setup/domain-and-email.md). Planned: 23 December session.
@@ -23,7 +22,8 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 - Admin login (sign-in shell, story 1.3): the language switch sits on row 1 at 430 px but on row 2 at 360 px (seen in the 1.6.1 screenshot baselines). Decide one rule, like the admin bar's.
 - At 360 px a long email in the reset's step-2 lead breaks at its hyphens.
 - The Bisaya "done" chip wraps at 360 px.
-- These three nits, plus the sign-in hero vs the canvas (full logo mark, drawn skyline, first-sign-in kicker; was an open question): planned in slice 2.2, before captains reuse the sign-in shell.
+- These three nits, plus the sign-in hero vs the canvas (full logo mark, drawn skyline, first-sign-in kicker; was an open question): planned in slice 2.2.1, before captains reuse the sign-in shell.
+- From 2.2.0's design check (planned: slice 2.2.1, same screens): since the plain-hyphen fix, "2-step" and "6-digit" break at their hyphen on some widths of the password reset (en 375–440, tl 375–393 and 1280–1440, ceb 360–412): keep them on one line with a no-wrap tag in the message texts (e.g. `<nw>2-step</nw>` rendered `whitespace-nowrap`, no special Unicode). On tablet (768 px) the sign-in frame's step list pushes the card (and the join's code box) below the fold: put the card first, or show the steps only from `lg`.
 
 ## Admin bar (from slice 2.1.1's design check)
 - At 768 px in Tagalog and Bisaya, "Mag-sign out" drops to its own row under the logo. Decide the bar's wrap rule together with the admin login's language-switch nit. Planned: slice 2.2 (with the sign-in design nits).
@@ -39,19 +39,24 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 - AdminHome / m-AdminHome still show the Phase 1 console (no Invites card; slice 2.1.0 added one in the app). Redraw in the next canvas pass, with the user's OK.
 
 ## Tooling
-- Supabase CLI 3.6.0 is out (we pin 3.5.0, seen 2026-12-17). Upgrade once it is 7 days old (from about 2026-12-24), in its own small PR: the CLI runs migrations, pgTAP and type generation in CI.
+- Supabase CLI 3.6.0 (10 December) and 3.7.0 (17 December, 12:45 UTC) are out; we pin 3.5.0. On about 2026-12-24, upgrade to the newest release that is at least 7 days old then (3.7.0 qualifies from 24 December 12:45 UTC), in its own small PR: the CLI runs migrations, pgTAP and type generation in CI.
+
+## Join page (slice 2.2.0)
+- **Vercel `IP_HASH_KEY` (the user, before 2.2.0's preview is tried):** add it in Vercel (Production + Preview, Sensitive; steps in docs/setup/accounts.md). Until then every invite-code check on previews and production says "Something went wrong". Remove this line once the user confirms it is set.
+- The 24-hour cleanup job (slice 2.2.2) also deletes `app.join_code_tries` rows of past hours: today the next code check deletes them, so with no visitors a keyed IP hash (pseudonymous personal data) could stay for weeks. Planned: slice 2.2.2, with a pgTAP test.
 
 ## Places (from slice 1.6.1's review)
 - Barangay centre points for the radius search (decided 2026-12-17): PSGC has no coordinates, so `barangays` has none yet. Pick a source with a licence that allows our use (e.g. OpenStreetMap place nodes, ODbL with attribution, or the HDX/NAMRIA boundaries and their centroids), record it in `docs/data/places.md`, and load it by migration into a PostGIS `geography(Point)` column. Planned: the Phase 4 kickoff (Places pages) or at the latest 5a's first slice.
 - `placeOptions` (`src/server/admin/barangays.ts`) reads every city in one query; Supabase returns at most 1000 rows (`max_rows`), so with more provinces loaded (about 1,640 cities and municipalities nationwide) the city dropdown would lose cities and bookmarked city filters would be dropped. Before a second large province: load only the chosen province's cities (or an RPC), and unit-test `placeOptions`' error and unknown-province paths.
+- The admin barangay list's search box matches barangay names only: "Claver" finds nothing. Decided (user, 2026-12-17): every typed word must match the barangay or its city or municipality, accent-free, like the invite picker ("san isidro claver"); label "Search barangay, city or municipality" in en/tl/ceb; cities need an accent-free search form (as `barangays.search_name`). Planned: slice 2.3.0, with unit, pgTAP and e2e tests.
 - Natural sort for numbered barangays ("Barangay 1, 2 … 10" instead of "1, 10, 11 … 2"): decided yes (user, 2026-12-17); planned: slice 2.3.0, with the Status column (database `order by` with a numeric collation, plus a test).
 - Two "Clear filters" links while the no-match card shows (the form's and the card's); both go to the same place. Planned: slice 2.3.0 (drop the form's one).
 
 ## Test data for the presentation (decided 2026-12-17)
 - Seed 2 test cities in Bukidnon (each with a test mayor as page content and a test barangay), test captains and workers with test skills and SAMPLE documents, invented "-Test" names, `is_test` flag (decisions in `changes/feat-2.1.1-sent-invites.md`). Planned: its own slice after Phase 3's worker registration exists (so the seed uses the real flows' tables), and before Phase 4; the Bukidnon PSGC code is checked in the PSA file then.
 
+## Search by city or municipality (user question, 2026-12-17)
+- The user expects searching by city or municipality, not only by barangay. Today: the admin barangay list filters by province and city or municipality (story 1.6), and the invite picker matches the city's name. For residents (Phase 4 Places browse, 5a find): recommended yes: find by skill within a city or municipality, the barangay optional, and a city-wide result list. Planned: confirm in the Phase 4 kickoff and write it into the Phase 4 and 5a stories' criteria (5a's "find by skill and barangay" becomes "by skill, in a city or municipality, optionally one barangay").
+
 ## SMS (decided 2026-12-17)
 - `SmsSender` (interface, fake, provider adapter) beside `EmailSender`, off by default. Planned: the 5a kickoff decides the provider; built in 5a's sign-up slice.
-
-## Translations
-- Make a side-by-side review sheet (en / tl / ceb, grouped by screen) for the user to review the texts of the screens shown on 29 January, by mid-January. Planned: a small docs PR after slice 2.1.1.
