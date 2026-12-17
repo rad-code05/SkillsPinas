@@ -50,8 +50,18 @@ export async function completeFirstSignIn(page: Page, account: TestAccount) {
   const backupCodes = await backupCodeItems(page).allTextContents();
   await page.getByLabel("I’ve saved these backup codes").check();
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page).toHaveURL(/\/en\/admin$/);
+  await expectUrlAfterClerk(page, /\/en\/admin$/);
   return { secret, used, backupCodes };
+}
+
+/**
+ * A URL check right after a Clerk round trip (password, code, sign-out). The Clerk
+ * dev instance sometimes needs more than Playwright's 5 s ("FAPI request failed
+ * after 4 attempts", four runs in December 2026), so these get one longer timeout.
+ */
+export const CLERK_ROUND_TRIP_MS = 15_000;
+export async function expectUrlAfterClerk(page: Page, url: RegExp) {
+  await expect(page).toHaveURL(url, { timeout: CLERK_ROUND_TRIP_MS });
 }
 
 /** Each step fits the screen (no sideways scroll) and its main button is full height. */

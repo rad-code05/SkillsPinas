@@ -88,7 +88,7 @@ Two admin accounts are created by the bootstrap script in story 1.3: the user's 
 
 ### Where secrets live
 
-Never in the repo (gitleaks blocks it in CI and pre-commit; the repo is public until ~2026-12-29).
+Never in the repo (gitleaks blocks it in CI and pre-commit; the repo is public until just before the pilot; changed 2026-12-17).
 
 | Secret | `.env.local` (dev) | Vercel (Preview + Production) | GitHub Actions secrets |
 |---|---|---|---|

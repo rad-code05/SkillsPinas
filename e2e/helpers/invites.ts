@@ -21,11 +21,38 @@ async function withDb<T>(run: (sql: postgres.Sql) => Promise<T>): Promise<T> {
   }
 }
 
-/** Removes every invite for this barangay (by its unique name) or made by this user. */
+/**
+ * Removes every invite for this barangay (by its unique name) or made by this user,
+ * with their events (slice 2.1.1), and every event this user recorded.
+ */
 export const deleteInvites = (where: { barangay?: string; createdBy?: string }) =>
   withDb(async (sql) => {
-    if (where.barangay) await sql`delete from public.captain_invites where barangay_id = (select id from public.barangays where name = ${where.barangay})`;
-    if (where.createdBy) await sql`delete from public.captain_invites where created_by = ${where.createdBy}`;
+    if (where.barangay) {
+      const barangay = sql`(select id from public.barangays where name = ${where.barangay})`;
+      await sql`delete from public.captain_invite_events where invite_id in (select id from public.captain_invites where barangay_id = ${barangay})`;
+      await sql`delete from public.captain_invites where barangay_id = ${barangay}`;
+    }
+    if (where.createdBy) {
+      await sql`delete from public.captain_invite_events
+        where admin_id = ${where.createdBy} or invite_id in (select id from public.captain_invites where created_by = ${where.createdBy})`;
+      await sql`delete from public.captain_invites where created_by = ${where.createdBy}`;
+    }
+  });
+
+/** What was done to the invite sent to this address, oldest first: action and admin. */
+export const inviteEvents = (email: string) =>
+  withDb(
+    (sql) => sql<{ action: string; admin_id: string }[]>`
+      select e.action::text, e.admin_id from public.captain_invite_events e
+      join public.captain_invites ci on ci.id = e.invite_id
+      where ci.email = ${email} order by e.created_at, e.id`,
+  );
+
+/** Records `count` more resends by this admin on the invite sent to this address (the rate limit). */
+export const addResendEvents = (email: string, adminId: string, count: number) =>
+  withDb(async (sql) => {
+    await sql`insert into public.captain_invite_events (invite_id, action, admin_id)
+      select (select id from public.captain_invites where email = ${email}), 'resent', ${adminId} from generate_series(1, ${count})`;
   });
 
 /** The invite sent to this address: status, and who made it. */

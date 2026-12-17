@@ -2,14 +2,16 @@ import { setupClerkTestingToken } from "@clerk/testing/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { createTestAdmin, deleteTestAccount, type TestAccount } from "./helpers/accounts";
 import { completeFirstSignIn } from "./helpers/admin-sign-in";
-import { codeMatchesStoredHash, deleteInvites, inviteRow, outboxFor } from "./helpers/invites";
+import { addResendEvents, codeMatchesStoredHash, deleteInvites, inviteEvents, inviteRow, outboxFor } from "./helpers/invites";
 
-// Story 2.1 (#44), slice 2.1.0: the admin invites a captain (canvas AdminInvites,
-// phase=2). Email goes to the fake outbox (src/server/email/fake.ts), never a real
+// Story 2.1 (#44), slices 2.1.0 and 2.1.1: the admin invites a captain, then
+// resends or revokes from the sent-invites list (canvas AdminInvites, phase=2). Email goes to the fake outbox (src/server/email/fake.ts), never a real
 // mailbox. Each screen size invites for its own barangay, because the three run
 // in parallel and a barangay allows one open invite.
 
 const BARANGAY: Record<string, string> = { desktop: "Lipata", "phone-360": "Taft", "phone-430": "Trinidad" };
+/** Slice 2.1.1's resend and revoke test, one barangay per screen size. */
+const RESEND_BARANGAY: Record<string, string> = { desktop: "Cagniog", "phone-360": "Day-asan", "phone-430": "Canlanipa" };
 const CODE = /^[A-HJ-NP-Z2-9]{10}$/;
 
 /**
@@ -21,6 +23,21 @@ const formAlert = (page: Page) => page.locator("section").filter({ has: page.get
 async function expectFits(page: Page) {
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width, "page scrolls sideways").toBeLessThanOrEqual(page.viewportSize()!.width);
+}
+
+/** The sent-invites row (table row, or card on a phone) for this email: only the visible one. */
+const inviteRowFor = (page: Page, email: string) =>
+  page.locator("tr:visible, li:visible").filter({ has: page.getByText(email, { exact: true }) });
+
+/** The message above the list after a resend or revoke. */
+const listMessage = (page: Page) => page.locator('[role="status"][data-focus="message"]');
+
+/** Fills and sends the invite form; returns when the answer shows. */
+async function sendInvite(page: Page, a: { name: string; email: string; barangay: string }) {
+  await page.getByLabel("Captain’s full name").fill(a.name);
+  await page.getByLabel("Email", { exact: true }).fill(a.email);
+  await pickBarangay(page, a.barangay, /^Barangay \(Surigao del Norte\)/);
+  await page.getByRole("button", { name: "Send invite" }).click();
 }
 
 /** Picks a barangay in the picker: types its name, then chooses its row. */
@@ -171,6 +188,127 @@ test.describe("admin invites a captain", () => {
       `Na-save ang imbitasyon, pero hindi naipadala ang email sa ${email}. Makikita itong Hindi naipadala; ipadala ulit mula sa Mga naipadalang imbitasyon.`,
     );
     expect(await inviteRow(email)).toMatchObject({ status: "not_sent", sent_at: null });
+    // Slice 2.1.1: "Mga naipadalang imbitasyon" in the message leads to the list.
+    await formAlert(page).getByRole("link", { name: "Mga naipadalang imbitasyon" }).click();
+    await expect(page.getByRole("heading", { name: "Mga naipadalang imbitasyon" })).toBeFocused();
     await expect(await pickBarangay(page, barangay, /^Barangay \(Surigao del Norte\)/)).toContainText("Hindi naipadala ang imbitasyon");
+    const row = inviteRowFor(page, email);
+    await expect(row.getByText("Hindi naipadala", { exact: true })).toBeVisible();
+    // A Not sent invite can be resent; the fake refuses this address again, so it stays Not sent.
+    await row.getByRole("button", { name: "Ipadala ulit ang imbitasyon para kay E2E Captain" }).click();
+    await page.getByRole("button", { name: "Ipadala ang bagong code" }).click();
+    await expect(listMessage(page)).toHaveText(
+      `Na-save ang bagong code, pero hindi naipadala ang email sa ${email}. Makikita itong Hindi naipadala; subukan ulit ang Ipadala ulit.`,
+    );
+    await expect(listMessage(page)).toBeFocused();
+    expect(await inviteRow(email)).toMatchObject({ status: "not_sent", sent_at: null });
+    expect((await inviteEvents(email)).map((e) => e.action)).toEqual(["created", "resent"]);
+  });
+
+  test("sent invites: the list, resend and revoke, each confirmed by keyboard (slice 2.1.1)", async ({ page }, info) => {
+    const barangay = RESEND_BARANGAY[info.project.name];
+    await deleteInvites({ barangay });
+    const email = `e2e-resend-${info.project.name}-${Date.now()}@example.com`;
+
+    await setupClerkTestingToken({ page });
+    await completeFirstSignIn(page, admin!);
+    await page.goto("/en/admin/invites");
+    await sendInvite(page, { name: "Resend Captain-Test", email, barangay });
+    await expect(page.getByRole("status").filter({ hasText: "Invite emailed" })).toBeVisible();
+    await expect.poll(async () => (await outboxFor(email)).length).toBe(1);
+    const firstCode = (await outboxFor(email))[0].text.match(/: ([A-Z2-9]{10})\n/)?.[1] ?? "";
+
+    // The list: name, email, barangay and city, sent, expires, status.
+    await expect(page.getByRole("heading", { name: "Sent invites" })).toBeVisible();
+    const row = inviteRowFor(page, email);
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText("Resend Captain-Test");
+    await expect(row).toContainText(barangay);
+    await expect(row).toContainText("City of Surigao");
+    await expect(row.getByText("Sent", { exact: true })).toBeVisible();
+    await expectFits(page);
+
+    // Resend by keyboard: Enter opens the question and moves focus to it; Escape
+    // closes it and puts focus back on the button.
+    const resend = row.getByRole("button", { name: "Resend the invite for Resend Captain-Test" });
+    await resend.focus();
+    await page.keyboard.press("Enter");
+    const question = page.getByText("Send Resend Captain-Test a new code? The old code stops working and the new one lasts 7 days.").locator("visible=true");
+    await expect(question).toBeFocused();
+    await expect(resend).toHaveAttribute("aria-expanded", "true");
+    await expectFits(page);
+    await page.keyboard.press("Escape");
+    await expect(question).toHaveCount(0);
+    await expect(resend).toBeFocused();
+    expect(await outboxFor(email)).toHaveLength(1);
+
+    await page.keyboard.press("Enter");
+    await expect(question).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Send new code" }).locator("visible=true")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(listMessage(page)).toHaveText(`New code emailed to ${email} in English. It works for 7 days; the old code no longer works.`);
+    await expect(listMessage(page)).toBeFocused();
+
+    // A second email with a new code and its own idempotency key; only the new code works now.
+    await expect.poll(async () => (await outboxFor(email)).length).toBe(2);
+    const [first, second] = await outboxFor(email);
+    const newCode = second.text.match(/: ([A-Z2-9]{10})\n/)?.[1] ?? "";
+    expect(newCode).toMatch(CODE);
+    expect(newCode).not.toBe(firstCode);
+    expect(second.idempotencyKey).not.toBe(first.idempotencyKey);
+    expect(await codeMatchesStoredHash(email, newCode)).toBe(true);
+    expect(await codeMatchesStoredHash(email, firstCode)).toBe(false);
+    expect(await inviteRow(email)).toMatchObject({ status: "sent" });
+
+    // Revoke, confirmed by keyboard: the code stops working, the row says Revoked
+    // and has no actions, and the barangay can be invited again.
+    const revoke = row.getByRole("button", { name: "Revoke the invite for Resend Captain-Test" });
+    await revoke.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Revoke the invite for Resend Captain-Test? The code stops working at once.").locator("visible=true")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Revoke invite" }).locator("visible=true")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(listMessage(page)).toHaveText("Invite revoked. Its code no longer works.");
+    await expect(row.getByText("Revoked", { exact: true })).toBeVisible();
+    await expect(row.getByRole("button")).toHaveCount(0);
+    expect(await inviteRow(email)).toMatchObject({ status: "revoked" });
+    await expect(await pickBarangay(page, barangay, /^Barangay \(Surigao del Norte\)/)).toContainText("No captain yet");
+
+    // Who did what, and when: all by this admin.
+    const events = await inviteEvents(email);
+    expect(events.map((e) => e.action)).toEqual(["created", "resent", "revoked"]);
+    expect(new Set(events.map((e) => e.admin_id))).toEqual(new Set([admin!.userId]));
+  });
+
+  test("at most 20 invites or resends per admin per hour (slice 2.1.1)", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "one size is enough for the limit");
+    const email = `e2e-limit-${Date.now()}@example.com`;
+    await deleteInvites({ barangay: "Mabua" });
+    await deleteInvites({ barangay: "Togbongon" });
+
+    await setupClerkTestingToken({ page });
+    await completeFirstSignIn(page, admin!);
+    await page.goto("/en/admin/invites");
+    await sendInvite(page, { name: "Limit Captain-Test", email, barangay: "Mabua" });
+    await expect(page.getByRole("status").filter({ hasText: "Invite emailed" })).toBeVisible();
+    // 1 invite + 18 resends = 19 in the last hour: the 20th still goes through.
+    await addResendEvents(email, admin!.userId, 18);
+    const row = inviteRowFor(page, email);
+    await row.getByRole("button", { name: "Resend the invite for Limit Captain-Test" }).click();
+    await page.getByRole("button", { name: "Send new code" }).locator("visible=true").click();
+    await expect(listMessage(page)).toHaveText(/^New code emailed to /);
+    await expect.poll(async () => (await outboxFor(email)).length).toBe(2);
+
+    // The 21st, an invite or a resend, is refused with the translated message.
+    await sendInvite(page, { name: "Second Captain-Test", email: `second-${email}`, barangay: "Togbongon" });
+    await expect(formAlert(page)).toHaveText("You’ve sent 20 invites or new codes in the last hour. Wait a while, then try again.");
+    expect(await outboxFor(`second-${email}`)).toEqual([]);
+
+    await row.getByRole("button", { name: "Resend the invite for Limit Captain-Test" }).click();
+    await page.getByRole("button", { name: "Send new code" }).locator("visible=true").click();
+    await expect(listMessage(page)).toHaveText("You’ve sent 20 invites or new codes in the last hour. Wait a while, then try again.");
+    expect(await outboxFor(email)).toHaveLength(2);
   });
 });

@@ -1,7 +1,15 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { inviteCaptain, supabaseInviteStore, type InviteResult } from "@/server/admin/invites";
+import {
+  inviteCaptain,
+  resendInvite,
+  revokeInvite,
+  supabaseInviteStore,
+  type InviteResult,
+  type ResendResult,
+  type RevokeResult,
+} from "@/server/admin/invites";
 import { currentUserDb, requireRole } from "@/server/auth";
 import { appBaseUrl, emailSender } from "@/server/email/config";
 
@@ -29,7 +37,44 @@ export async function sendInviteAction(previous: InviteFormState, form: FormData
     : { kind: "failed" };
   // A saved invite changes what the picker shows next to its barangay.
   if (result.kind === "sent" || result.kind === "not-sent") refresh();
-  // `previous` comes back from the browser: don't trust its shape.
-  const seq = typeof previous?.seq === "number" && Number.isSafeInteger(previous.seq) ? previous.seq + 1 : 1;
-  return { seq, result };
+  return { seq: nextSeq(previous), result };
+}
+
+export type RowActionResult =
+  | { action: "resend"; result: ResendResult }
+  | { action: "revoke"; result: RevokeResult }
+  | { action: null; result: { kind: "invalid" } };
+export type RowActionState = { seq: number; answer: RowActionResult | null };
+
+/**
+ * Resend or revoke one invite from the sent-invites list (slice 2.1.1): a thin
+ * wrapper over resendInvite() / revokeInvite(). The confirmation happens in the
+ * browser; the database checks the admin and the invite's state again.
+ */
+export async function inviteRowAction(previous: RowActionState, form: FormData): Promise<RowActionState> {
+  await requireRole("admin");
+  const intent = form.get("intent");
+  const inviteId = form.get("inviteId");
+  const db = await currentUserDb();
+  let answer: RowActionResult;
+  if (intent === "resend") {
+    answer = {
+      action: "resend",
+      result: db
+        ? await resendInvite({ store: supabaseInviteStore(db), email: emailSender(), baseUrl: appBaseUrl() }, { inviteId })
+        : { kind: "failed" },
+    };
+  } else if (intent === "revoke") {
+    answer = { action: "revoke", result: db ? await revokeInvite(supabaseInviteStore(db), { inviteId }) : { kind: "failed" } };
+  } else {
+    answer = { action: null, result: { kind: "invalid" } };
+  }
+  // Whatever happened, the list may be out of date (another admin, or this change).
+  if (answer.result.kind !== "invalid") refresh();
+  return { seq: nextSeq(previous), answer };
+}
+
+/** `previous` comes back from the browser: don't trust its shape. */
+function nextSeq(previous: { seq?: unknown } | null | undefined): number {
+  return typeof previous?.seq === "number" && Number.isSafeInteger(previous.seq) ? previous.seq + 1 : 1;
 }

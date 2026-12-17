@@ -1,7 +1,7 @@
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { createTestAdmin, createTestResident, deleteTestAccount, endTestSessions, lockTestAccount, type TestAccount } from "./helpers/accounts";
-import { completeFirstSignIn, EMAIL_TEST_CODE, expectStepFits, formAlert, nextAuthenticatorCode } from "./helpers/admin-sign-in";
+import { completeFirstSignIn, EMAIL_TEST_CODE, expectStepFits, expectUrlAfterClerk, formAlert, nextAuthenticatorCode } from "./helpers/admin-sign-in";
 
 // Story 1.4 (#13): a returning admin signs in with password + authenticator code,
 // or a backup code instead (each works once). Each test first runs the shortest
@@ -19,7 +19,7 @@ async function signOut(page: Page) {
   const button = page.getByRole("button", { name: "Sign out" });
   await expect(button).toBeEnabled();
   await button.click();
-  await expect(page).toHaveURL(/\/en\/admin\/login$/);
+  await expectUrlAfterClerk(page, /\/en\/admin\/login$/);
 }
 
 const signInButton = (page: Page) => page.getByRole("button", { name: "Sign in", exact: true });
@@ -66,7 +66,7 @@ test.describe("returning admin sign-in", () => {
 
     await codeBox.fill(await nextAuthenticatorCode(secret, used));
     await signInButton(page).click();
-    await expect(page).toHaveURL(/\/en\/admin$/);
+    await expectUrlAfterClerk(page, /\/en\/admin$/);
     await expect(page.getByText("Signed in as E2E Admin.")).toBeVisible();
 
     // Signing out a second time in the same tab works: Next kept the console from
@@ -108,7 +108,7 @@ test.describe("returning admin sign-in", () => {
     // The real code, typed in capitals with the spaces a copy from a file can bring.
     await codeBox.fill(` ${backupCode.toUpperCase()} `);
     await signInButton(page).click();
-    await expect(page).toHaveURL(/\/en\/admin$/);
+    await expectUrlAfterClerk(page, /\/en\/admin$/);
     await expect(page.getByText("Signed in as E2E Admin.")).toBeVisible();
     await signOut(page);
 
@@ -158,11 +158,11 @@ test.describe("returning admin sign-in", () => {
     // A return path to another site is ignored: the console.
     await page.goto(`/en/admin/login?next=${encodeURIComponent("https://evil.example/en/admin")}`);
     await signInWithBackupCode(page, admin!, backupCodes[0]);
-    await expect(page).toHaveURL(/\/en\/admin$/);
+    await expectUrlAfterClerk(page, /\/en\/admin$/);
     await signOut(page);
     await page.goto("/en/admin/login?next=//evil.example/en/admin");
     await signInWithBackupCode(page, admin!, backupCodes[1]);
-    await expect(page).toHaveURL(/\/en\/admin$/);
+    await expectUrlAfterClerk(page, /\/en\/admin$/);
     await signOut(page);
 
     // Signed out on purpose, then a deep link: the login keeps the page, without
@@ -186,7 +186,7 @@ test.describe("returning admin sign-in", () => {
     await signInWithPassword(page, admin!);
     await page.getByLabel("Code from your authenticator app").fill(await nextAuthenticatorCode(secret, used));
     await signInButton(page).click();
-    await expect(page).toHaveURL(/\/en\/admin\/barangays\?page=2$/);
+    await expectUrlAfterClerk(page, /\/en\/admin\/barangays\?page=2$/);
     await expect(page.getByText("Showing 51–100 of 335 barangays")).toBeVisible();
 
     // The session ends (Clerk ends it on its lifetime; the server sees the same)
@@ -198,7 +198,7 @@ test.describe("returning admin sign-in", () => {
     await expect(expiredNotice).toBeVisible();
     await expectStepFits(page, "Continue");
     await signInWithBackupCode(page, admin!, backupCodes[2]);
-    await expect(page).toHaveURL(/\/en\/admin\/barangays\?page=2$/);
+    await expectUrlAfterClerk(page, /\/en\/admin\/barangays\?page=2$/);
     await expect(page.getByText("Showing 51–100 of 335 barangays")).toBeVisible();
 
     // Said once: after signing out, nothing about an ended session.
@@ -233,7 +233,7 @@ test.describe("a non-admin at the admin sign-in", () => {
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByLabel(/6-digit code sent to/).fill(EMAIL_TEST_CODE);
     await page.getByRole("button", { name: "Confirm" }).click();
-    await expect(page).toHaveURL(/\/en\/admin\/login\?reason=not-allowed$/);
+    await expectUrlAfterClerk(page, /\/en\/admin\/login\?reason=not-allowed$/);
     await expect(formAlert(page)).toHaveText("This account can’t open the admin console.");
   }
 
@@ -246,7 +246,7 @@ test.describe("a non-admin at the admin sign-in", () => {
     await page.getByLabel("Password").fill(admin.password);
     await page.getByRole("button", { name: "Continue" }).click();
     // The old "?reason=not-allowed" is dropped once a new password is accepted.
-    await expect(page).toHaveURL(/\/en\/admin\/login$/);
+    await expectUrlAfterClerk(page, /\/en\/admin\/login$/);
     await page.getByLabel(/6-digit code sent to/).fill(EMAIL_TEST_CODE);
     await page.getByRole("button", { name: "Confirm" }).click();
     const setup = page.getByRole("heading", { name: "Set up your authenticator app." });
@@ -268,7 +268,7 @@ test.describe("a non-admin at the admin sign-in", () => {
     await page.getByRole("button", { name: "Confirm" }).click();
 
     // Signed out, staying on the login page with the reason (not sent to the home page).
-    await expect(page).toHaveURL(/\/en\/admin\/login\?reason=not-allowed$/);
+    await expectUrlAfterClerk(page, /\/en\/admin\/login\?reason=not-allowed$/);
     await expect(formAlert(page)).toHaveText("This account can’t open the admin console.");
     await expect(page.getByText("Step 1 of 3")).toBeVisible();
     await expect(page.getByRole("img", { name: "QR code for your authenticator app" })).toHaveCount(0);

@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { createTestAdmin, deleteTestAccount, type TestAccount } from "./helpers/accounts";
-import { completeFirstSignIn, EMAIL_TEST_CODE, expectStepFits, formAlert, nextAuthenticatorCode } from "./helpers/admin-sign-in";
+import { completeFirstSignIn, EMAIL_TEST_CODE, expectStepFits, expectUrlAfterClerk, formAlert, nextAuthenticatorCode } from "./helpers/admin-sign-in";
 
 // Story 1.5 (#14), slice 1.5.0: "Forgot?" on the admin login. Work email → emailed
 // code (424242 for "+clerk_test" addresses in Clerk's Test mode) → new password
@@ -103,7 +103,7 @@ test.describe("admin password reset", () => {
       await expect(page.getByText("Signed in · 2-step verified")).toBeVisible();
       await expect(page.getByText("Step 5 of 5")).toBeVisible();
       await page.getByRole("button", { name: "Go to the admin console" }).click();
-      await expect(page).toHaveURL(/\/en\/admin\/barangays\?page=2$/);
+      await expectUrlAfterClerk(page, /\/en\/admin\/barangays\?page=2$/);
       await expect(page.getByText("Showing 51–100 of 335 barangays")).toBeVisible();
 
       // The other device was signed out: its open console notices once its

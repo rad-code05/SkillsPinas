@@ -184,7 +184,7 @@ Capacity: 17 December – 28 January has 31 weekdays; minus 24, 25, 30, 31 Decem
 | 5a resident: sign-up (mobile + SMS), find by skill and barangay, contact | 5–6 |
 | **Total** | **37–42** |
 
-**Plainly: it fits only if the estimates hold at their low end; there is no slack.** Real use (1 city, 2 barangays) in the last week of January needs Phases 2, 3 and go-live by about 22 January: 22 working days ≈ 33 slices against 26–29 needed, which fits.
+**Changed 2026-12-17 (user): no real use before the presentation (test data only), so the 22 January go-live line below no longer applies.** **Plainly: it fits only if the estimates hold at their low end; there is no slack.** Real use (1 city, 2 barangays) in the last week of January needs Phases 2, 3 and go-live by about 22 January: 22 working days ≈ 33 slices against 26–29 needed, which fits.
 
 If we slip, next in the agreed cut order:
 1. **5a without the map** (find by skill and barangay, contact by phone; the map also still lacks a tile provider): −1 to −2. Recommended now, since the map's tile provider is still open.

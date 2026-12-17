@@ -18,6 +18,11 @@ const BREAKS = {
     revoke: "revoke execute on function public.admin_invite_barangays(text) from authenticated",
     grant: "grant execute on function public.admin_invite_barangays(text) to authenticated",
   },
+  /** The sent-invites list (slice 2.1.1): the list shows its error card, the form still works. */
+  inviteList: {
+    revoke: "revoke execute on function public.admin_list_captain_invites(integer) from authenticated",
+    grant: "grant execute on function public.admin_list_captain_invites(integer) to authenticated",
+  },
   /** requireRole()'s user lookup: every console page shows the console error page. */
   userLookup: {
     revoke: "revoke select on public.user_identities from authenticated",
