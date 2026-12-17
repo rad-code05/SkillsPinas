@@ -30,11 +30,20 @@ export const SECTIONS: Section[] = [
 
 export type Row = { key: string; en: string; tl: string; ceb: string };
 
-/** Flattens nested messages into dotted keys, in file order. */
+/** Flattens nested messages into dotted keys, in file order; only strings and plain objects. */
 export function flatten(messages: Messages, prefix = ""): [string, string][] {
-  return Object.entries(messages).flatMap(([k, v]): [string, string][] =>
-    typeof v === "string" ? [[prefix + k, v]] : flatten(v, `${prefix}${k}.`),
-  );
+  return Object.entries(messages).flatMap(([k, v]): [string, string][] => {
+    const key = prefix + k;
+    if (!/^\w+$/.test(k)) throw new Error(`key ${key}: use letters, digits and _ only`);
+    if (typeof v === "string") return [[key, v]];
+    if (v === null || typeof v !== "object" || Array.isArray(v)) throw new Error(`key ${key}: not a text or a group`);
+    return flatten(v, `${key}.`);
+  });
+}
+
+/** Reads messages/<lang>.json (from the repo root). */
+export function readMessages(lang: "en" | "tl" | "ceb", read: (path: string) => string): Messages {
+  return JSON.parse(read(`messages/${lang}.json`)) as Messages;
 }
 
 function matches(key: string, prefix: string): boolean {
@@ -48,6 +57,8 @@ export function buildSheet(en: Messages, tl: Messages, ceb: Messages, sections: 
   const enKeys = flatten(en);
   const enSet = new Set(enKeys.map(([k]) => k));
   const problems: string[] = [];
+  const prefixes = sections.flatMap((s) => s.prefixes);
+  for (const p of new Set(prefixes)) if (prefixes.indexOf(p) !== prefixes.lastIndexOf(p)) problems.push(`prefix ${p} is in two sections`);
   for (const [lang, map] of [["tl", tlMap], ["ceb", cebMap]] as const) {
     for (const k of enSet) if (!map.has(k)) problems.push(`${lang} lacks ${k}`);
     for (const k of map.keys()) if (!enSet.has(k)) problems.push(`${lang} has ${k}, which en lacks`);
@@ -72,9 +83,14 @@ export function buildSheet(en: Messages, tl: Messages, ceb: Messages, sections: 
 /** U+2011: missing from our Inter/Poppins subsets, drawn from a fallback font. */
 const NB_HYPHEN = "\u2011";
 
-/** One table cell: pipes escaped, line breaks shown as <br>. */
-function cell(text: string): string {
-  return text.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, "<br>");
+/** One table cell: HTML and Markdown characters shown as typed, line breaks as <br>. */
+export function cell(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/[\\`*_[\]|]/g, (c) => `\\${c}`)
+    .replace(/\r?\n/g, "<br>");
 }
 
 /** The sheet as Markdown. */
@@ -89,13 +105,14 @@ export function toMarkdown(grouped: { title: string; rows: Row[] }[]): string {
     "- `{name}` is filled in by the app: keep it, in any position.",
     "- `{count, plural, one {...} other {...}}`: translate only the words inside the inner braces.",
     "- `<b>...</b>`, `<link>...</link>`, `<lost>...</lost>`: keep the tags around the matching words.",
-    "- A key marked **same** is identical in all three languages: check that this is right.",
+    "- A key marked **same** is identical in all three languages, **tl = en** or **ceb = en** only in that one: check that this is right.",
     "- A key marked **nb-hyphen** holds a non-breaking hyphen, which our fonts lack (docs/gotchas.md): it is replaced by a plain one in a later slice; write plain hyphens in corrections.",
   ];
   for (const g of grouped) {
     out.push("", `## ${g.title}`, "", "| Key | English | Tagalog | Bisaya | Corrections |", "|---|---|---|---|---|");
     for (const r of g.rows) {
-      const same = r.en === r.tl && r.en === r.ceb ? " **same**" : "";
+      const same =
+        r.en === r.tl && r.en === r.ceb ? " **same**" : r.en === r.tl ? " **tl = en**" : r.en === r.ceb ? " **ceb = en**" : "";
       const nb = [r.en, r.tl, r.ceb].some((t) => t.includes(NB_HYPHEN)) ? " **nb-hyphen**" : "";
       out.push(`| \`${r.key}\`${same}${nb} | ${cell(r.en)} | ${cell(r.tl)} | ${cell(r.ceb)} |  |`);
     }
