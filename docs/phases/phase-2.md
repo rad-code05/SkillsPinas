@@ -135,7 +135,7 @@ flowchart TD
 ### Data hand-offs
 `captain_invites` (barangay, name, email, language, code hash, expires, status, created by) → `captain_applications` (invite, user, barangay, status, attestation time, return reasons and note, reject reason, DILG confirmed on + by, decided by + when) → `application_documents` (application, kind: id / oath / proclamation, storage path, type, size) → `user_roles` (captain, barangay, term start) → `barangay_pages`, `barangay_officials`, `barangay_projects` (each photo with its consent: who, when).
 
-**One status list** for a barangay, used by the list filter, the database and the screens: `not_invited` → `invited` → `awaiting_check` → `returned` → `activated` (or back to `not_invited` after a reject or a revoked / expired invite). "Ready for workers" is derived from the page content, not stored.
+**One status list** for a barangay, used by the list filter, the database and the screens: `not_invited` → `invited` → `awaiting_check` → `returned` → `activated` (or back to `not_invited` after a reject or a revoked / expired invite). `not_invited` is shown as "Not activated"; after a reject the application's record (reason, admin, date) is kept and shown with it. "Ready for workers" is derived from the page content, not stored.
 
 ## 5. Data and privacy
 

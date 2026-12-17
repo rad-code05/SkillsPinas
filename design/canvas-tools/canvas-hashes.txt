@@ -1,6 +1,7 @@
 # Last known canvas version and the first 8 hex of each project file's sha256 (list_files).
 # Compare a new version's list_files with this to see which artboards changed; then
-# replace this file. Copy hashes carefully: four were mistyped on the first try (2026-12-16).
+# replace this file. Compute the hashes from the files sent and check them against list_files;
+# don't copy them by hand (four were mistyped that way on 2026-12-16).
 version 1797485529-fbb2 (2026-12-17: canvas pass 2.0, ours; 12 files changed from 1797429284-570d)
 About 32ff0cad
 Admin bef2348b
