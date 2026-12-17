@@ -49,7 +49,6 @@ Traps we already fell into, so the next session doesn't. Read the section that m
 ## Design canvas
 - Stage files in `.canvas-sync/project/`, `publish_files` (mode patch, `base_version` = latest), then delete `.canvas-sync/` (run `rm` from the repo root). For a one-line change, `edit_version` needs no staging.
 - **The first write is refused once** (guests can open the canvas): send the same call again.
-- `shot.sh` can't draw `<sc-for>` inside `<tbody>` (preview limitation; the canvas draws it).
 - Don't name a hole like an existing prop or object (`members` drew "[object Object]").
 - In Python on Windows, set `PYTHONIOENCODING=utf-8` before printing canvas text.
 - **Python on Windows writes CRLF in text mode**: open files with `newline=''` when editing repo files (seen 2026-12-16). `SKILLSPINAS_NOTES.md` is CRLF in the working copy: match its endings.

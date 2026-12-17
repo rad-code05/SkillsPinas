@@ -11,7 +11,7 @@ function parts(file) {
   const h = fs.readFileSync(file, 'utf8');
   const xdc = h.match(/<x-dc>([\s\S]*)<\/x-dc>/)[1];
   const helmet = (xdc.match(/<helmet>([\s\S]*?)<\/helmet>/) || [, ''])[1];
-  const tpl = xdc.replace(/<helmet>[\s\S]*?<\/helmet>/, '');
+  const tpl = xdc.replace(/<helmet>[\s\S]*?<\/helmet>/, '').replace(/<(\/?)(table|thead|tbody|tr|td|th)\b/g, '<$1x-$2');
   const script = h.match(/<script type="text\/x-dc"[^>]*>([\s\S]*?)<\/script>/)[1];
   return { helmet, tpl, script };
 }
@@ -77,5 +77,5 @@ const h = Math.max(document.documentElement.scrollHeight, document.body.scrollHe
 document.getElementById('meta-h').setAttribute('content', String(h));
 `;
 
-fs.writeFileSync(out, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta id="meta-h" name="h" content="0">${helmets}<style>@container phone (max-width: 480px){[data-hero-extra]{display:none !important}}</style></head><body><div id="root"${frameW ? ` style="width:${frameW}px;container-type:inline-size;container-name:phone"` : ''}></div>${tpls}<script>${runtime}</script></body></html>`);
+fs.writeFileSync(out, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta id="meta-h" name="h" content="0">${helmets}<style>x-table{display:table;border-collapse:collapse}x-thead{display:table-header-group}x-tbody{display:table-row-group}x-tr{display:table-row}x-td,x-th{display:table-cell;vertical-align:middle}x-th{font-weight:bold}</style><style>@container phone (max-width: 480px){[data-hero-extra]{display:none !important}}</style></head><body><div id="root"${frameW ? ` style="width:${frameW}px;container-type:inline-size;container-name:phone"` : ''}></div>${tpls}<script>${runtime}</script></body></html>`);
 console.log('wrote', out);

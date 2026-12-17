@@ -1,6 +1,6 @@
 # Phase 2 — Captain & officials (kickoff)
 
-**Status:** agreed at the kickoff on 2026-12-16 (session 16, after the Phase 1 sign-off the same day). The stories go into GitHub Issues (label `story`, milestone Phase 2) for the user's approval (CLAUDE.md rule 7a). The canvas pass 2.0 started at once (user).
+**Status:** agreed at the kickoff on 2026-12-16 (session 16, after the Phase 1 sign-off the same day). The stories go into GitHub Issues (label `story`, milestone Phase 2) for the user's approval (CLAUDE.md rule 7a). The canvas pass 2.0 started at once (user). Canvas pass 2.0 approved by the user and saved on 2026-12-17 (canvas version `1797485529-fbb2`, hashes in `design/canvas-tools/canvas-hashes.txt`).
 
 **Demo at the end of the phase:** the admin invites a captain for a Surigao City barangay; the captain joins with the emailed code, a government ID and an authenticator app; the admin confirms the office with DILG, checks the documents and activates the barangay (or returns it with reasons); the captain fills in the barangay page (hall, kagawads and other officials, projects, photos with consent). One barangay is ready for workers.
 
