@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { createTestAdmin, deleteTestAccount, type TestAccount } from "./helpers/accounts";
 import { completeFirstSignIn } from "./helpers/admin-sign-in";
 
-// Layout regressions fail CI (CLAUDE.md, Dusk theme): screenshots of the Phase 1
+// Layout regressions fail CI (CLAUDE.md, Dusk theme): screenshots of the admin
 // screens on each project (desktop 1440, phones 360 and 430), compared with the
 // baselines in e2e/__screenshots__/.
 //
@@ -36,7 +36,7 @@ test.describe("signed in", () => {
     await deleteTestAccount(admin);
   });
 
-  test("admin console home and barangay list", async ({ page }) => {
+  test("admin console home, barangay list and invites", async ({ page }) => {
     await setupClerkTestingToken({ page });
     await completeFirstSignIn(page, admin!);
     await expect(page.getByRole("heading", { name: "Admin console." })).toBeVisible();
@@ -45,5 +45,12 @@ test.describe("signed in", () => {
     await page.goto("/en/admin/barangays");
     await expect(page.getByText("Showing 1–50 of 335 barangays")).toBeVisible();
     await shot(page, "admin-barangays");
+
+    // Slice 2.1.0. The picker's first rows are A-names, far from the barangays the
+    // invite e2e uses (Lipata, Taft, Trinidad), so their states don't change this image.
+    await page.goto("/en/admin/invites");
+    await expect(page.getByRole("heading", { name: "Invite a captain." })).toBeVisible();
+    await expect(page.getByRole("radiogroup").getByRole("radio").first()).toBeAttached();
+    await shot(page, "admin-invites");
   });
 });

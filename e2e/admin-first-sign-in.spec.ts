@@ -85,10 +85,10 @@ test.describe("first admin sign-in", () => {
     const pendingToken = await page.evaluate(() =>
       (window as unknown as { Clerk: { session: { getToken(): Promise<string | null> } | null } }).Clerk.session?.getToken() ?? null,
     );
-    if (pendingToken) {
-      const asPending = await rolesVisibleTo(pendingToken);
-      expect(asPending.rows.map((r) => r.user_id)).not.toContain(resident!.userId);
-    }
+    // Asserted, not skipped: without a token the check below would prove nothing.
+    expect(pendingToken).not.toBeNull();
+    const asPending = await rolesVisibleTo(pendingToken!);
+    expect(asPending.rows.map((r) => r.user_id)).not.toContain(resident!.userId);
 
     await page.getByLabel("6-digit code from the app").fill(authenticatorCode(key));
     await page.getByRole("button", { name: "Turn on 2-step login" }).click();

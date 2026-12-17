@@ -1,4 +1,4 @@
-import { toSearchName } from "./normalize";
+import { toSearchName } from "@/lib/search-name";
 
 // Places come from the PSA PSGC publication (docs/data/places.md). Read-only.
 

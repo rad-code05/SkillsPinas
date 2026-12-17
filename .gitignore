@@ -37,3 +37,6 @@ Thumbs.db
 
 # Session handoff: local only (CLAUDE.md rule 8). Root only; CI fails if it is ever tracked.
 /HANDOFF.md
+
+# Fake email outbox (e2e, local dev): invite codes in plain text, never committed
+/.outbox/

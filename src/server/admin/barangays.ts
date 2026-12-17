@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Db } from "@/server/db/supabase";
-import { toSearchName } from "@/server/places/normalize";
+import { toSearchName } from "@/lib/search-name";
 
 // The admin barangay list (story 1.6). The database decides who may read it
 // (public.admin_list_barangays raises 42501 unless app.is_admin()); this service

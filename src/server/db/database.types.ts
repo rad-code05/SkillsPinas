@@ -43,6 +43,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"captain_invites": {
+                  Row: {
+                    "barangay_id": string,"code_hash": string,"created_at": string,"created_by": string,"email": string,"expires_at": string,"full_name": string,"id": string,"language": string,"sent_at": string | null,"status": Database["public"]['Enums']["captain_invite_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "barangay_id": string,"code_hash": string,"created_at"?: string,"created_by": string,"email": string,"expires_at": string,"full_name": string,"id"?: string,"language": string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["captain_invite_status"]
+                  }
+                  Update: {
+                    "barangay_id"?: string,"code_hash"?: string,"created_at"?: string,"created_by"?: string,"email"?: string,"expires_at"?: string,"full_name"?: string,"id"?: string,"language"?: string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["captain_invite_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "captain_invites_barangay_id_fkey"
+      columns: ["barangay_id"]
+isOneToOne: false
+      referencedRelation: "barangays"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "captain_invites_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"cities": {
                   Row: {
                     "id": string,"kind": Database["public"]['Enums']["city_kind"],"name": string,"province_id": string,"psgc_code": string
@@ -175,14 +201,27 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "admin_list_barangays":
+            "admin_create_captain_invite":
+{ Args: { "p_barangay_id": string,"p_email": string,"p_full_name": string,"p_language": string }; Returns: {
+              "code": string,"expires_at": string,"invite_id": string
+            }[]
+                           },
+"admin_invite_barangays":
+{ Args: { "p_province_code": string }; Returns: {
+              "barangay_id": string,"barangay_name": string,"city_name": string,"state": string
+            }[]
+                           },
+"admin_list_barangays":
 { Args: { "p_city_code"?: string,"p_page"?: number,"p_province_code"?: string,"p_search"?: string }; Returns: {
               "barangay_id": string,"barangay_name": string,"city_name": string,"province_name": string,"total_count": number
             }[]
+                           },
+"admin_mark_captain_invite_sent":
+{ Args: { "p_invite_id": string }; Returns: undefined
                            }
           }
           Enums: {
-            "app_role": "resident"|"worker"|"captain"|"mayor"|"admin","city_kind": "city"|"municipality","user_status": "active"|"disabled"
+            "app_role": "resident"|"worker"|"captain"|"mayor"|"admin","captain_invite_status": "not_sent"|"sent"|"used"|"expired"|"revoked","city_kind": "city"|"municipality","user_status": "active"|"disabled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -302,7 +341,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["resident", "worker", "captain", "mayor", "admin"],"city_kind": ["city", "municipality"],"user_status": ["active", "disabled"]
+            "app_role": ["resident", "worker", "captain", "mayor", "admin"],"captain_invite_status": ["not_sent", "sent", "used", "expired", "revoked"],"city_kind": ["city", "municipality"],"user_status": ["active", "disabled"]
           }
         }
 } as const

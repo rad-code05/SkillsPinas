@@ -17,10 +17,33 @@ fi
 
 if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
   ROOT=$(git rev-parse --show-toplevel)
+  GIT_DIR_ABS=$(cd "$(git rev-parse --absolute-git-dir)" && pwd -P)
+  COMMON=$(cd "$(git rev-parse --git-common-dir)" && pwd -P)
+  # The docker arguments as positional parameters, so paths with spaces stay whole.
+  set -- run --rm -v "$ROOT:/repo" -w /repo
+  if [ "$GIT_DIR_ABS" != "$COMMON" ]; then
+    # A git worktree: its .git is a file pointing outside $ROOT, which the container
+    # can't see, so gitleaks would scan nothing and pass. Mount the shared git
+    # directory too and point git at this worktree's part of it.
+    WT_NAME=$(basename "$GIT_DIR_ABS")
+    set -- "$@" -v "$COMMON:/gitcommon" -e "GIT_DIR=/gitcommon/worktrees/$WT_NAME" -e GIT_WORK_TREE=/repo
+  fi
   # MSYS_NO_PATHCONV stops Git Bash on Windows from rewriting the container path.
-  MSYS_NO_PATHCONV=1 exec docker run --rm -v "$ROOT:/repo" -w /repo \
-    -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
-    "$GITLEAKS_IMAGE" $ARGS /repo
+  # Output is kept: when git fails inside the container (no repository, wrong
+  # mount), gitleaks logs ERR lines, scans nothing and still exits 0. Fail closed.
+  set +e
+  OUT=$(MSYS_NO_PATHCONV=1 docker "$@" \
+    -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+    "$GITLEAKS_IMAGE" $ARGS /repo 2>&1)
+  STATUS=$?
+  set -e
+  printf '%s\n' "$OUT" >&2
+  if [ $STATUS -ne 0 ]; then exit $STATUS; fi
+  if printf '%s' "$OUT" | grep -q " ERR "; then
+    echo "pre-commit: gitleaks could not read the staged changes (see ERR above). Commit blocked." >&2
+    exit 1
+  fi
+  exit 0
 fi
 
 # Fail closed: the repo is public, and CI scanning after a push is too late.

@@ -230,21 +230,25 @@
     "barangaysTitle": "Mga barangay",
     "barangaysText": "Lahat ng barangay sa app. Maghanap ayon sa pangalan, o salain ayon sa lalawigan at lungsod o munisipalidad.",
     "openList": "Buksan ang listahan",
+    "invitesTitle": "Mga imbitasyon",
+    "invitesText": "Mag-imbita ng kapitan ng barangay sa email gamit ang one-time code.",
+    "openInvites": "Mag-imbita ng kapitan",
     "comingTitle": "Susunod",
-    "comingText": "Pag-imbita sa mga kapitan at pag-activate ng mga barangay."
+    "comingText": "Pagsuri sa mga dokumento ng mga kapitan at pag-activate ng mga barangay."
   },
   "AdminBar": {
     "home": "Admin console",
     "label": "Admin",
     "nav": "Admin",
     "barangays": "Mga barangay",
-    "loading": "Naglo-load…"
+    "loading": "Naglo-load…",
+    "invites": "Mga imbitasyon"
   },
   "AdminBarangays": {
     "metaTitle": "Mga barangay",
     "kicker": "Surigao del Norte",
     "title": "Mga barangay",
-    "intro": "Lahat ng barangay mula sa listahan ng PSA. Dito iimbitahan ang mga kapitan sa susunod na yugto.",
+    "intro": "Lahat ng barangay mula sa listahan ng PSA.",
     "showing": "Ipinapakita ang <b>{from}–{to}</b> sa <b>{total}</b> na barangay",
     "caption": "Mga barangay, pahina {page} sa {pages}",
     "colBarangay": "Barangay",
@@ -273,6 +277,57 @@
     "clearFilters": "Alisin ang mga filter",
     "noMatchTitle": "Walang barangay na tugma sa “{term}”",
     "noMatchText": "Suriin ang baybay, o alisin ang mga filter para makita ang lahat ng {total}."
+  },
+  "AdminInvites": {
+    "metaTitle": "Mga imbitasyon",
+    "title": "Mag-imbita ng kapitan",
+    "intro": "Hindi makakapag-sign up nang mag-isa ang mga kapitan. Imbitahan sila sa email; sasali sila gamit ang code, magse-set up ng 2-step login at mag-a-upload ng kanilang mga dokumento.",
+    "formTitle": "Bagong imbitasyon",
+    "callFirst": "Tawagan ang kapitan para kumpirmahin ang email na ito bago ipadala.",
+    "nameLabel": "Buong pangalan ng kapitan",
+    "emailLabel": "Email",
+    "barangayLabel": "Barangay ({province})",
+    "barangayPlaceholder": "Mag-type, hal. Lipata",
+    "barangayNote": "Isang bukas na imbitasyon bawat barangay. Hindi maiimbitahan ang barangay na may kapitan na.",
+    "moreMatches": "{count, plural, one {# pang tugma} other {# pang tugma}}: mag-type pa ng pangalan o ng lungsod.",
+    "noMatches": "Walang barangay na tugma sa “{term}”.",
+    "state": {
+      "no_captain": "Wala pang kapitan",
+      "has_captain": "May kapitan na",
+      "invite_sent": "Naipadala ang imbitasyon",
+      "invite_not_sent": "Hindi naipadala ang imbitasyon"
+    },
+    "languageLabel": "Wika ng email",
+    "send": "Ipadala ang imbitasyon",
+    "sending": "Ipinapadala…",
+    "error": {
+      "fullName": "Ilagay ang buong pangalan ng kapitan.",
+      "email": "Maglagay ng tamang email, gaya ng juan@gmail.com.",
+      "barangayId": "Piliin ang barangay.",
+      "language": "Piliin ang wika ng email.",
+      "hasCaptain": "May kapitan na ang {barangay}.",
+      "openInvite": "May bukas nang imbitasyon ang {barangay}. Ipadala ulit o bawiin ito sa Mga naipadalang imbitasyon.",
+      "failed": "Hindi namin ma-save ang imbitasyon. Subukan ulit mamaya. Kung paulit-ulit itong nangyayari, sabihan ang ibang admin."
+    },
+    "sent": "Naipadala ang imbitasyon sa {email} sa {language}. Gumagana ito nang 7 araw.",
+    "notSent": "Na-save ang imbitasyon, pero hindi naipadala ang email sa {email}. Makikita itong Hindi naipadala; ipadala ulit mula sa Mga naipadalang imbitasyon.",
+    "footnote": "Gumagana ang mga code nang 7 araw. Bawat imbitasyon ay naka-save kasama ang pangalan mo at ang oras.",
+    "pickerErrorTitle": "Hindi namin ma-load ang mga barangay",
+    "pickerErrorText": "Subukan ulit mamaya. Kung paulit-ulit itong nangyayari, sabihan ang ibang admin.",
+    "tryAgain": "Subukan ulit"
+  },
+  "CaptainInviteEmail": {
+    "subject": "Ang imbitasyon mo sa SkillsPinas: kapitan ng {barangay}",
+    "greeting": "Magandang araw, {name},",
+    "invited": "Iniimbitahan ka na sumali sa SkillsPinas bilang kapitan ng {barangay}, {city}. Tinutulungan ng SkillsPinas ang mga residente na makahanap ng mga bihasang manggagawa na aprubado ng kanilang barangay.",
+    "codeLabel": "Ang invite code mo",
+    "until": "Gumagana ang code hanggang {date}.",
+    "button": "Buksan ang pahina ng pagsali",
+    "fallback": "Kung hindi gumagana ang button, kopyahin ang address na ito sa iyong browser:",
+    "steps": "Gagawa ka ng password at bubuksan ang 2-step login gamit ang authenticator app, saka mag-a-upload ng government ID. Susuriin ito ng admin bago magbukas ang barangay mo.",
+    "keepPrivate": "Ikaw lang ang dapat gumamit ng code na ito. Hindi ito hihingin ng SkillsPinas sa telepono o mensahe.",
+    "ignore": "Hindi mo inaasahan ang email na ito? Puwede mo itong balewalain: walang mangyayari kung walang code.",
+    "footer": "SkillsPinas · mga bihasang manggagawa na aprubado ng kanilang barangay"
   },
   "AdminError": {
     "errorTitle": "Hindi namin mabuksan ang admin console",
