@@ -46,3 +46,10 @@ body {
 .on-dark .on-light :focus-visible {
   outline-color: var(--color-night);
 }
+
+/* A title focused by code (tabindex="-1", so screen readers announce a new step) is
+   not a control: no ring. The global rule above is unlayered, so a utility's
+   outline-none can't override it (design check, slice 2.2.0). */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}

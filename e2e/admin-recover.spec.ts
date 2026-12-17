@@ -90,7 +90,7 @@ test.describe("admin password reset", () => {
 
       // 4. The authenticator code is still required: a new password alone never opens the console.
       await expect(title(page, "Enter your authenticator code.")).toBeVisible();
-      await expect(page.getByText("Your new password is saved. 2‑step login stays on: a new password alone never opens the console.")).toBeVisible();
+      await expect(page.getByText("Your new password is saved. 2-step login stays on: a new password alone never opens the console.")).toBeVisible();
       await expect(page.getByText("Step 4 of 5")).toBeVisible();
       // A way out for an admin without their phone (the password is already saved).
       await expect(page.getByRole("link", { name: "Back to log in" })).toBeVisible();

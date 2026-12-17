@@ -78,6 +78,7 @@ Names only. Public-by-design values (publishable keys, the Supabase URL, the Cle
 |---|---|---|---|---|---|---|
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | ✓ | ✓ | ✓ (e2e build and tests) | ✓ | | |
 | `CLERK_SECRET_KEY` | ✓ | ✓ (Sensitive) | ✓ (e2e tests) | ✓ | | |
+| `IP_HASH_KEY` (join page rate limit, slice 2.2.0) | ✓ (any `openssl rand -hex 32`) | ✓ (Sensitive; one value for Preview + Production, set by the user) | (CI makes a new one for each run) | | | |
 | `NEXT_PUBLIC_SUPABASE_URL` | ✓ (local stack) | ✓ (`skillspinas-dev`) | (CI reads the local stack's) | | | |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | ✓ (local stack) | ✓ (`skillspinas-dev`) | (CI reads the local stack's) | | | |
 | `SUPABASE_ACCESS_TOKEN` | ✓ (to run `push-ci-secrets.sh`) | | | | ✓ | |

@@ -23,6 +23,11 @@ const BREAKS = {
     revoke: "revoke execute on function public.admin_list_captain_invites(integer) from authenticated",
     grant: "grant execute on function public.admin_list_captain_invites(integer) to authenticated",
   },
+  /** The join page's code check (slice 2.2.0): the page shows "Something went wrong". */
+  joinCodeCheck: {
+    revoke: "revoke execute on function public.check_captain_invite_code(text, text) from anon",
+    grant: "grant execute on function public.check_captain_invite_code(text, text) to anon",
+  },
   /** requireRole()'s user lookup: every console page shows the console error page. */
   userLookup: {
     revoke: "revoke select on public.user_identities from authenticated",

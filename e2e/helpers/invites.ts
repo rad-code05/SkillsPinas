@@ -85,3 +85,61 @@ export async function outboxFor(to: string): Promise<OutboxMessage[]> {
   const messages = await Promise.all(files.map(async (f) => JSON.parse(await readFile(path.join(OUTBOX, f), "utf8")) as OutboxMessage));
   return messages.filter((m) => m.to === to);
 }
+
+export type SeededInvite = { code: string; fullName: string; barangay: string; city: string; ownerId: string };
+
+/**
+ * An invite with a code we know, for the join page (slice 2.2.0): on a random
+ * barangay with no captain and no open invite, made by a throwaway user row (no
+ * Clerk account; nobody signs in as it). Remove it with deleteSeededInvite.
+ */
+export const seedInvite = (opts: { status?: "sent" | "not_sent" | "used" | "revoked" | "expired"; expiresInHours?: number } = {}) =>
+  withDb(async (sql) => {
+    const code = randomCode();
+    const fullName = `Juana Join-Test ${code.slice(0, 4)}`;
+    const [owner] = await sql<{ id: string }[]>`
+      insert into public.users (display_name, status) values ('e2e invite owner', 'active') returning id`;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const [row] = await sql<{ barangay: string; city: string }[]>`
+          with pick as (
+            select b.id, b.name, c.name as city from public.barangays b
+            join public.cities c on c.id = b.city_id
+            where not exists (select 1 from public.user_roles r where r.barangay_id = b.id)
+              and not exists (select 1 from public.captain_invites ci where ci.barangay_id = b.id and ci.status in ('not_sent', 'sent'))
+            order by random() limit 1
+          ), made as (
+            insert into public.captain_invites (barangay_id, full_name, email, language, code_hash, status, expires_at, created_by, send_id)
+            select pick.id, ${fullName}, ${`join-${code.toLowerCase()}@example.com`}, 'en',
+                   encode(extensions.digest(${code}, 'sha256'), 'hex'), ${opts.status ?? "sent"},
+                   now() + make_interval(hours => ${opts.expiresInHours ?? 168}), ${owner!.id}, gen_random_uuid()
+            from pick returning barangay_id
+          )
+          select pick.name as barangay, pick.city from pick join made on made.barangay_id = pick.id`;
+        return { code, fullName, barangay: row!.barangay, city: row!.city, ownerId: owner!.id } satisfies SeededInvite;
+      } catch (error) {
+        // Two tests picked the same barangay at once: pick again.
+        if (attempt >= 5 || (error as { code?: string }).code !== "23505") throw error;
+      }
+    }
+  });
+
+export const deleteSeededInvite = (invite: SeededInvite | undefined) =>
+  invite
+    ? withDb(async (sql) => {
+        await sql`delete from public.captain_invites where created_by = ${invite.ownerId}`;
+        await sql`delete from public.users where id = ${invite.ownerId}`;
+      })
+    : Promise.resolve();
+
+const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function randomCode(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(10));
+  return Array.from(bytes, (b) => ALPHABET[b % 32]).join("");
+}
+
+/** A made-up visitor IP (the 198.18.0.0/15 benchmarking range), so each test has its own 10 tries. */
+export function testIp(): string {
+  const b = crypto.getRandomValues(new Uint8Array(2));
+  return `198.18.${b[0]}.${b[1]}`;
+}

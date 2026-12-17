@@ -31,7 +31,7 @@
     "stepsLabel": "Mga hakbang sa pag-sign in",
     "stepOf": "Hakbang {current} sa {total}",
     "loading": "Naglo-load…",
-    "expired": "Natapos na ang iyong session. Paki‑sign in ulit.",
+    "expired": "Natapos na ang iyong session. Paki-sign in ulit.",
     "back": "Bumalik",
     "steps": {
       "signin": "Email at password",
@@ -135,7 +135,7 @@
     "kicker": "SkillsPinas admin · pagbawi",
     "titleStart": "Makabalik",
     "titleEnd": "muli",
-    "intro": "Nakalimutan ang password o nawala ang authenticator? Laging naka-on ang 2‑step login: hindi ito nilalaktawan ng pagbawi.",
+    "intro": "Nakalimutan ang password o nawala ang authenticator? Laging naka-on ang 2-step login: hindi ito nilalaktawan ng pagbawi.",
     "rule": "Hindi mababawi ng admin ang sarili niyang 2-step login. Ibang admin ang dapat mag-reset nito.",
     "stepsLabel": "Mga hakbang sa pagbawi",
     "steps": {
@@ -147,7 +147,7 @@
     },
     "find": {
       "title": "I-reset ang password mo",
-      "lead": "Ilagay ang email mo sa trabaho. Mag-e-email kami ng 6‑digit na code.",
+      "lead": "Ilagay ang email mo sa trabaho. Mag-e-email kami ng 6-digit na code.",
       "email": "Email sa trabaho",
       "submit": "Ipadala ang code"
     },
@@ -168,11 +168,11 @@
     },
     "totp": {
       "title": "Ilagay ang code mula sa authenticator",
-      "lead": "Na-save na ang bago mong password. Naka-on pa rin ang 2‑step login: hindi kailanman nabubuksan ang console gamit lang ang bagong password."
+      "lead": "Na-save na ang bago mong password. Naka-on pa rin ang 2-step login: hindi kailanman nabubuksan ang console gamit lang ang bagong password."
     },
     "backupCode": {
       "title": "Ilagay ang isang backup code",
-      "lead": "Na-save na ang bago mong password. Naka-on pa rin ang 2‑step login: gamitin ang isa sa mga na-save mong backup code."
+      "lead": "Na-save na ang bago mong password. Naka-on pa rin ang 2-step login: gamitin ang isa sa mga na-save mong backup code."
     },
     "done": {
       "title": "Nakabalik ka na",
@@ -194,15 +194,15 @@
       },
       "how": {
         "title": "Nawala ang authenticator mo?",
-        "lead": "Hindi puwedeng i-reset ng admin ang sarili niyang 2‑step login. Pumili ng isa:",
+        "lead": "Hindi puwedeng i-reset ng admin ang sarili niyang 2-step login. Pumili ng isa:",
         "legend": "Paano ka makakabalik",
         "backup": {
           "label": "Gumamit ng backup code",
-          "hint": "Na-save mo ang mga ito noong in-set up mo ang 2‑step login. Isang beses lang gumagana ang bawat code."
+          "hint": "Na-save mo ang mga ito noong in-set up mo ang 2-step login. Isang beses lang gumagana ang bawat code."
         },
         "admin": {
           "label": "Humingi ng tulong sa ibang admin",
-          "hint": "Titiyakin nila na ikaw talaga ito, saka nila ire-reset ang 2‑step login mo. Hindi mo puwedeng i-reset ang sarili mo."
+          "hint": "Titiyakin nila na ikaw talaga ito, saka nila ire-reset ang 2-step login mo. Hindi mo puwedeng i-reset ang sarili mo."
         },
         "submit": "Magpatuloy"
       },
@@ -212,7 +212,7 @@
       },
       "admin": {
         "title": "Humingi ng tulong sa ibang admin",
-        "lead": "Kontakin ang ibang SkillsPinas admin. Titiyakin nila sa video call na ikaw talaga ito, saka nila ire-reset ang 2‑step login mo. Sa susunod mong pag-log in, magse-set up ka ulit ng authenticator at makakakuha ng mga bagong backup code.",
+        "lead": "Kontakin ang ibang SkillsPinas admin. Titiyakin nila sa video call na ikaw talaga ito, saka nila ire-reset ang 2-step login mo. Sa susunod mong pag-log in, magse-set up ka ulit ng authenticator at makakakuha ng mga bagong backup code.",
         "chip": "Kontakin ang ibang admin"
       },
       "go": "Bumalik sa admin log in",
@@ -312,7 +312,7 @@
       "failed": "Hindi namin ma-save ang imbitasyon. Subukan ulit mamaya. Kung paulit-ulit itong nangyayari, sabihan ang ibang admin.",
       "rateLimited": "Nakapagpadala ka na ng 20 imbitasyon o bagong code sa nakaraang oras. Maghintay muna, saka subukan ulit."
     },
-    "sent": "Naipadala ang imbitasyon sa {email} sa {language}. Gumagana ito nang 7 araw.",
+    "sent": "Naipadala ang imbitasyon sa {email} sa {language}. Gumagana ito nang 7 araw. Magsisimula sila sa <join>pahina ng pagsali</join>.",
     "notSent": "Na-save ang imbitasyon, pero hindi naipadala ang email sa {email}. Makikita itong Hindi naipadala; ipadala ulit mula sa <link>Mga naipadalang imbitasyon</link>.",
     "footnote": "Gumagana ang mga code nang 7 araw. Gumagawa ng bagong code ang Ipadala ulit at hindi na gagana ang luma. Hindi naipadala: pumalya ang email; susubukan ulit ng Ipadala ulit. Bawat imbitasyon, pagpapadala ulit at pagbawi ay naka-save kasama ang pangalan mo at ang oras.",
     "pickerErrorTitle": "Hindi namin ma-load ang mga barangay",
@@ -372,5 +372,46 @@
     "errorTitle": "Hindi namin mabuksan ang admin console",
     "errorText": "Subukan ulit mamaya. Kung paulit-ulit itong nangyayari, sabihan ang ibang admin.",
     "tryAgain": "Subukan ulit"
+  },
+  "JoinCaptain": {
+    "metaTitle": "Sumali bilang kapitan ng barangay",
+    "kicker": "Mga kapitan ng barangay · may imbitasyon lang",
+    "titleStart": "Pamahalaan ang listahan ng",
+    "titleEnd": "barangay mo",
+    "intro": "Hindi puwedeng mag-sign up nang mag-isa ang mga kapitan. Ipapadala sa email mo ng admin ng SkillsPinas ang invite code. Mag-set up muna ng ligtas na pag-sign in, saka i-upload ang mga dokumento mo.",
+    "rule": "Mga totoong tao ang inaaprubahan ng mga kapitan, kaya sinusuri ng admin ang government ID mo at kinukumpirma sa DILG ang puwesto mo bago magbukas ang barangay mo.",
+    "stepsLabel": "Mga hakbang sa pagsali",
+    "stepOf": "Hakbang {current} sa {total}",
+    "steps": {
+      "invite": "Invite code",
+      "password": "Password",
+      "authenticator": "Authenticator app",
+      "backup": "Mga backup code",
+      "documents": "Mga dokumento mo",
+      "sent": "Ipinadala para suriin"
+    },
+    "code": {
+      "title": "Ilagay ang invite code mo",
+      "lead": "Nasa email ito mula sa SkillsPinas.",
+      "label": "Invite code",
+      "submit": "Suriin ang imbitasyon",
+      "checking": "Sinusuri…"
+    },
+    "found": {
+      "title": "Ang imbitasyon mo",
+      "lead": "Para kay:",
+      "role": "Punong barangay · {barangay}, {city}",
+      "until": "Gumagana ang code hanggang {date}.",
+      "next": "Susunod ang pag-set up ng pag-sign in mo. Magbubukas ito sa lalong madaling panahon: itago ang email, sasabihan ka ng admin.",
+      "other": "Gumamit ng ibang code"
+    },
+    "error": {
+      "wrong": "Mali ang code na iyan. Tingnan ito sa email mula sa SkillsPinas.",
+      "used": "Nagamit na ang imbitasyong ito. Kung hindi ikaw iyon, makipag-ugnayan sa SkillsPinas.",
+      "expired": "Nag-expire na ang imbitasyong ito. Hilingin sa admin ng SkillsPinas na magpadala ng bagong code.",
+      "revoked": "Kinansela ang imbitasyong ito. Magtanong sa admin ng SkillsPinas kung sa tingin mo ay mali ito.",
+      "rateLimited": "Masyadong maraming subok. Maghintay ng isang oras, saka subukan ulit.",
+      "failed": "May nagkamali sa panig namin. Subukan ulit pagkalipas ng isang minuto."
+    }
   }
 }

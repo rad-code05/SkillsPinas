@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { startTransition, useActionState, useId, useState, type FormEvent, type ReactNode } from "react";
 import { sendInviteAction, type InviteFormState } from "@/app/[locale]/admin/(console)/invites/actions";
+import { Link } from "@/i18n/navigation";
 import { LOCALE_NAMES, routing, type Locale } from "@/i18n/routing";
 import type { InviteBarangay, InviteField, InviteResult } from "@/server/admin/invites";
 import { matchBarangays } from "./barangay-match";
@@ -211,7 +212,7 @@ export function InviteForm({ barangays, province }: { barangays: InviteBarangay[
       <div role="status" className={result?.kind === "sent" ? "" : "sr-only"}>
         {result?.kind === "sent" && (
           <p className="rounded-xl border border-night bg-field px-3 py-2.5 text-[13px] [overflow-wrap:anywhere]">
-            {t("sent", { email: result.email, language: LOCALE_NAMES[result.language].name })}
+            {t.rich("sent", { email: result.email, language: LOCALE_NAMES[result.language].name, join: joinLink })}
           </p>
         )}
       </div>
@@ -225,6 +226,13 @@ function fieldOf(result: InviteResult | null): InviteField | null {
   if (result.kind === "has-captain" || result.kind === "open-invite") return "barangayId";
   return null;
 }
+
+/** "The join page" in the success message (canvas AdminInvites; slice 2.2.0), in the admin's language. */
+const joinLink = (chunks: ReactNode) => (
+  <Link href="/join" className="underline underline-offset-2 hover:text-coral-dark">
+    {chunks}
+  </Link>
+);
 
 /** "Sent invites" in a message is a link to the list on the same page (slice 2.1.1). */
 const listLink = (chunks: ReactNode) => (

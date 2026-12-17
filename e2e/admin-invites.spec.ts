@@ -135,8 +135,10 @@ test.describe("admin invites a captain", () => {
     await expectFits(page);
     await page.getByRole("button", { name: "Send invite" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Invite emailed" })).toHaveText(
-      `Invite emailed to ${email} in Tagalog. It works for 7 days.`,
+      `Invite emailed to ${email} in Tagalog. It works for 7 days. They start at the join page.`,
     );
+    // Slice 2.2.0: "the join page" opens the captain join in the admin's language.
+    await expect(page.getByRole("status").getByRole("link", { name: "the join page" })).toHaveAttribute("href", "/en/join");
     // The form is cleared for the next invite.
     await expect(page.getByLabel("Captain’s full name")).toHaveValue("");
 
