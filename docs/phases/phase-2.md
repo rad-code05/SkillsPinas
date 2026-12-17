@@ -49,17 +49,18 @@ Every story also meets the shared definition of done in [phase-1-stories.md](pha
 - [ ] The user approves the canvas before 2.1's code starts.
 
 ### 2.1 Admin invites a captain (#44)
-- [ ] AdminBar gains **Invites** (only sections that exist); `/[locale]/admin/invites` behind `requireRole('admin')`.
-- [ ] Invite form: captain's full name, email (any address: the admin confirms it with the captain by phone first; the form says so), barangay (searchable, from the 335), language of the email (en / tl / ceb). zod-checked on the server.
-- [ ] One open invite per barangay; a barangay that already has a captain can't be invited (2.4 handles replacements later). Both are database rules with pgTAP tests.
-- [ ] The invite gets a random code (at least 8 characters from an alphabet without look-alikes), stored only as a hash, valid 7 days; the email carries a link to the join page and the code.
-- [ ] RLS on `captain_invites`: admins only; nobody, admins included, reads `code_hash` through the API (a security-definer function checks codes); pgTAP for anon, resident, captain and a pending admin.
-- [ ] Email goes through our own `EmailSender` interface (`src/server/email/`): Resend in deployments (idempotency key per invite and send), a fake that records messages in unit tests and e2e (no real email in tests or CI). Until the domain is verified (23 December) previews use the fake as well.
-- [ ] If sending fails, the invite is saved as **Not sent**, the admin sees a translated message, and Resend is offered; the detail goes only to the server log.
-- [ ] Sent-invites list: name, email, barangay, sent, expires, status (Not sent / Sent / Used / Expired / Revoked); resend (new code, old one dead, new 7 days) and revoke, each with a confirmation.
-- [ ] Every invite, resend and revoke records which admin did it and when.
-- [ ] Rate limit: at most 20 invites or resends per admin per hour (database counter, no new service).
-- [ ] Also in this story (gaps from the Phase 1 check, `docs/follow-ups.md`): the pending-token e2e asserts the token; the gitleaks pre-commit hook fails closed in a git worktree.
+**Done 2026-12-17:** slices 2.1.0 (#50) and 2.1.1 (#51), story closed by #51. Criteria met differently are marked *Changed* (decisions in `changes/feat-2.1.0-captain-invites.md` and `changes/feat-2.1.1-sent-invites.md`).
+- [x] AdminBar gains **Invites** (only sections that exist); `/[locale]/admin/invites` behind `requireRole('admin')`.
+- [x] Invite form: captain's full name, email (any address: the admin confirms it with the captain by phone first; the form says so), barangay (searchable, from the 335), language of the email (en / tl / ceb). zod-checked on the server.
+- [x] One open invite per barangay; a barangay that already has a captain can't be invited (2.4 handles replacements later). Both are database rules with pgTAP tests.
+- [x] The invite gets a random code (at least 8 characters from an alphabet without look-alikes), stored only as a hash, valid 7 days; the email carries a link to the join page and the code.
+- [x] RLS on `captain_invites`: admins only; nobody, admins included, reads `code_hash` through the API (a security-definer function checks codes); pgTAP for anon, resident, captain and a pending admin. *Changed:* the security-definer function that checks a typed code comes with 2.2's join page, its first user; `code_hash` is still never granted.
+- [x] Email goes through our own `EmailSender` interface (`src/server/email/`): Resend in deployments (idempotency key per invite and send), a fake that records messages in unit tests and e2e (no real email in tests or CI). Until the domain is verified (23 December) previews use the fake as well. *Changed:* the idempotency key is per send (`captain-invite/<send id>`, 2.1.1); with `EMAIL_TRANSPORT` unset, previews and production refuse every send (invite stays Not sent) instead of using the fake, because they share the database (2.1.0); the fake writes `.outbox/` files, not a table.
+- [x] If sending fails, the invite is saved as **Not sent**, the admin sees a translated message, and Resend is offered; the detail goes only to the server log.
+- [x] Sent-invites list: name, email, barangay, sent, expires, status (Not sent / Sent / Used / Expired / Revoked); resend (new code, old one dead, new 7 days) and revoke, each with a confirmation. *Changed:* the confirmation is the canvas's inline panel in the row (user, 2026-12-17); cards up to 720 px; revoke only on open invites not past their date.
+- [x] Every invite, resend and revoke records which admin did it and when (`captain_invite_events`).
+- [x] Rate limit: at most 20 invites or resends per admin per hour (database counter, no new service): counted from `captain_invite_events` under a per-admin advisory lock.
+- [x] Also in this story (gaps from the Phase 1 check, `docs/follow-ups.md`): the pending-token e2e asserts the token; the gitleaks pre-commit hook fails closed in a git worktree.
 
 ### 2.2 Captain joins (#45)
 Order: code → account → documents. Uploads then run under the captain's own verified 2-step session, so RLS protects them and no server code needs the Supabase secret key; a captain who stops halfway signs in later and carries on.
