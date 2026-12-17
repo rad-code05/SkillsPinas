@@ -50,6 +50,27 @@ test("the barangay list can't load: error card, then Try again works", async ({ 
   await expect(page.getByText("Showing 51–100 of 335 barangays").locator("visible=true")).toBeVisible();
 });
 
+test("the invites page can't load the barangays: error card, then Try again works (slice 2.1.0)", async ({ page }) => {
+  await setupClerkTestingToken({ page });
+  await completeFirstSignIn(page, admin!);
+
+  await breakGrant("invitePicker");
+  try {
+    await page.goto("/en/admin/invites");
+    const card = page.getByRole("alert").filter({ hasText: "We couldn’t load the barangays" });
+    await expect(card).toBeVisible();
+    // No form without the barangays: nothing to send by mistake.
+    await expect(page.getByRole("button", { name: "Send invite" })).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Admin" })).toBeVisible();
+  } finally {
+    await repairGrant("invitePicker");
+  }
+
+  await page.getByRole("link", { name: "Try again" }).click();
+  await expect(page).toHaveURL(/\/en\/admin\/invites$/);
+  await expect(page.getByRole("button", { name: "Send invite" })).toBeVisible();
+});
+
 test("the console can't look the admin up: console error page, then Try again works", async ({ page }) => {
   await setupClerkTestingToken({ page });
   await completeFirstSignIn(page, admin!);

@@ -230,21 +230,25 @@
     "barangaysTitle": "Barangays",
     "barangaysText": "Every barangay in the app. Search by name, or filter by province and city or municipality.",
     "openList": "Open the list",
+    "invitesTitle": "Invites",
+    "invitesText": "Invite a barangay captain by email with a one‑time code.",
+    "openInvites": "Invite a captain",
     "comingTitle": "Coming next",
-    "comingText": "Inviting captains and activating barangays."
+    "comingText": "Checking captains’ documents and activating barangays."
   },
   "AdminBar": {
     "home": "Admin console",
     "label": "Admin",
     "nav": "Admin",
     "barangays": "Barangays",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "invites": "Invites"
   },
   "AdminBarangays": {
     "metaTitle": "Barangays",
     "kicker": "Surigao del Norte",
     "title": "Barangays",
-    "intro": "Every barangay from the PSA list. Captains are invited from here in the next phase.",
+    "intro": "Every barangay from the PSA list.",
     "showing": "Showing <b>{from}–{to}</b> of <b>{total}</b> barangays",
     "caption": "Barangays, page {page} of {pages}",
     "colBarangay": "Barangay",
@@ -273,6 +277,57 @@
     "clearFilters": "Clear filters",
     "noMatchTitle": "No barangays match “{term}”",
     "noMatchText": "Check the spelling, or clear the filters to see all {total}."
+  },
+  "AdminInvites": {
+    "metaTitle": "Invites",
+    "title": "Invite a captain",
+    "intro": "Captains can’t sign up on their own. Invite them by email; they join with the code, set up 2-step login and upload their documents.",
+    "formTitle": "New invite",
+    "callFirst": "Call the captain to confirm this email before sending.",
+    "nameLabel": "Captain’s full name",
+    "emailLabel": "Email",
+    "barangayLabel": "Barangay ({province})",
+    "barangayPlaceholder": "Type a name, e.g. Lipata",
+    "barangayNote": "One open invite per barangay. A barangay that already has a captain can’t be invited.",
+    "moreMatches": "{count, plural, one {# more match} other {# more matches}}: type more of the name or the city.",
+    "noMatches": "No barangay matches “{term}”.",
+    "state": {
+      "no_captain": "No captain yet",
+      "has_captain": "Has a captain",
+      "invite_sent": "Invite sent",
+      "invite_not_sent": "Invite not sent"
+    },
+    "languageLabel": "Language of the email",
+    "send": "Send invite",
+    "sending": "Sending…",
+    "error": {
+      "fullName": "Enter the captain’s full name.",
+      "email": "Enter a valid email, like juan@gmail.com.",
+      "barangayId": "Pick the barangay.",
+      "language": "Pick the language of the email.",
+      "hasCaptain": "{barangay} already has a captain.",
+      "openInvite": "{barangay} already has an open invite. Resend or revoke it in Sent invites.",
+      "failed": "We couldn’t save the invite. Try again in a moment. If it keeps happening, tell another admin."
+    },
+    "sent": "Invite emailed to {email} in {language}. It works for 7 days.",
+    "notSent": "The invite is saved, but the email to {email} couldn’t be sent. It shows as Not sent; resend it from Sent invites.",
+    "footnote": "Codes are valid for 7 days. Every invite is saved with your name and the time.",
+    "pickerErrorTitle": "We couldn’t load the barangays",
+    "pickerErrorText": "Try again in a moment. If it keeps happening, tell another admin.",
+    "tryAgain": "Try again"
+  },
+  "CaptainInviteEmail": {
+    "subject": "Your SkillsPinas invite: captain of {barangay}",
+    "greeting": "Hello {name},",
+    "invited": "You’re invited to join SkillsPinas as the barangay captain of {barangay}, {city}. SkillsPinas helps residents find skilled workers cleared by their barangay.",
+    "codeLabel": "Your invite code",
+    "until": "The code works until {date}.",
+    "button": "Open the join page",
+    "fallback": "If the button doesn’t work, copy this address into your browser:",
+    "steps": "You’ll set a password and turn on 2-step login with an authenticator app, then upload a government ID. An admin checks it before your barangay opens.",
+    "keepPrivate": "Only you should use this code. SkillsPinas will never ask you for it by phone or message.",
+    "ignore": "Didn’t expect this email? You can ignore it: nothing happens without the code.",
+    "footer": "SkillsPinas · skilled workers cleared by their barangay"
   },
   "AdminError": {
     "errorTitle": "We couldn’t open the admin console",

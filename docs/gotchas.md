@@ -9,12 +9,11 @@ Traps we already fell into, so the next session doesn't. Read the section that m
 - **A slice PR never says "Closes #N"**; only the story's last slice does. Check with `gh pr view N --json closingIssuesReferences` (empty for a slice).
 - **A main checkout that's in use** (tests or a design check running): do other work in a `git worktree` (`git worktree add ../sp-x -b <branch> origin/main`; for npm, link `node_modules` with `cmd //c "mklink /J node_modules ..\SkillsPinas\node_modules"`), then `git worktree remove`.
 - **Local Supabase from a worktree:** the CLI names the local stack after the folder, so `npx supabase status` in `../sp-x` reports "stopped" while the main checkout's stack runs. Use `--workdir <main checkout>` (session-check does).
-- **The gitleaks pre-commit hook scans nothing in a worktree** ("not a git repository", "0 commits scanned"): its container can't follow the worktree's `.git` file. CI's gitleaks still scans the PR; for local cover commit from the main checkout.
 - **"unable to write symref for HEAD: Permission denied" outside the sandbox too:** VS Code's git extension briefly holds `.git/HEAD` after a branch switch (about 20 `git ls-tree` processes). Wait until no `git` process is left (`Get-Process git`), then retry; never stop them.
 - **Git in the sandbox:** `checkout`, `commit` and `push` may fail with "Permission denied" on `.git/config`; rerun them outside the sandbox.
 - **gitleaks pre-commit** flags high-entropy test strings: use low-entropy fakes, or one documented `gitleaks:allow` for a truly public value.
 - **Agents' temporary files:** the design checker writes `e2e/zz-design-check.spec.ts`; one got committed once (`git add -A`). Stage files by name, and `npm run session:check` warns about tracked temporary files.
-- **The gitleaks pre-commit hook scans nothing in a `git worktree`** (seen 2026-12-16, fold PR #41): the Docker run mounts only the worktree, whose `.git` file points at the main checkout, so gitleaks logs "not a git repository … 0 commits scanned" and still lets the commit through. Commit from the main checkout, or install gitleaks locally; fix tracked in docs/follow-ups.md.
+- **gitleaks' pre-commit scan says "0 commits scanned" every time; that's normal.** The proof it scanned is "scanned ~N bytes" with N > 0. When git fails inside the container it logs ERR lines, scans 0 bytes, says "no leaks found" and exits 0: that let commits from a `git worktree` through unscanned until 2026-12-17. The hook now mounts the shared git directory in a worktree and blocks the commit on any ERR line.
 - **Force-push after a rebase is blocked in auto mode** (2026-12-16). To bring a PR branch up to date, merge `origin/main` into it (`git merge origin/main`); squash-merge gives the same history.
 
 ## Vercel
@@ -29,6 +28,7 @@ Traps we already fell into, so the next session doesn't. Read the section that m
 - **Duplicate-key errors** from the official indexes arrive as `23505` with the index name; turn them into a translated message.
 - **pgTAP counts:** a substring search finds more than you think (e.g. "san" in City of Surigao matches 7, Day-asan and Cagutsan too). Query the local database before writing the number.
 - **PostgREST image that doesn't exist** on `supabase start`: delete `supabase/.temp/rest-version`.
+- **`captain_invites.created_by` has no `on delete`:** a user who made invites can't be deleted (an audit record). e2e deletes the test admin's invites first (`e2e/helpers/invites.ts`). `captain_invites` is granted to nobody but admins through functions, not even `service_role`, so test helpers use the local superuser connection.
 
 ## Next.js, Clerk and the app
 - **Cache Components keep hidden pages (React `<Activity>`)** with their state and DOM: flow components reset in a `useLayoutEffect` cleanup; element ids come from `useId`. In Playwright, reload after a client navigation.

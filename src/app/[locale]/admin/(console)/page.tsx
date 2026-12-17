@@ -50,6 +50,20 @@ export default async function AdminConsolePage() {
               <ArrowIcon />
             </span>
           </Link>
+          <Link
+            href="/admin/invites"
+            className="flex flex-col gap-1.5 rounded-[20px] border border-border bg-surface px-6 py-[22px] text-ink hover:border-night"
+          >
+            <h2 className="flex items-center gap-2.5 font-heading text-[22px] font-semibold">
+              <MailIcon />
+              {t("invitesTitle")}
+            </h2>
+            <span className="text-muted">{t("invitesText")}</span>
+            <span className="mt-1.5 inline-flex items-center gap-1.5 font-heading text-[13px] font-semibold text-night">
+              {t("openInvites")}
+              <ArrowIcon />
+            </span>
+          </Link>
           <div className="flex flex-col gap-1.5 rounded-[20px] border border-dashed border-field-border bg-field px-6 py-[22px]">
             <h2 className="font-heading text-lg font-semibold">{t("comingTitle")}</h2>
             <p className="text-muted">{t("comingText")}</p>
@@ -65,6 +79,15 @@ function PinIcon() {
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
       <circle cx="12" cy="9.5" r="2.5" />
+    </svg>
+  );
+}
+
+function MailIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
     </svg>
   );
 }

@@ -5,11 +5,14 @@ import { LanguageSwitch, type LanguageHref } from "@/components/LanguageSwitch";
 import { Link } from "@/i18n/navigation";
 import { beforeAdminSignOut } from "@/server/auth/admin-actions";
 
-// Canvas AdminBar with phase=1: only the sections that exist (no dead links),
+// Canvas AdminBar with phase=2: only the sections that exist (no dead links),
 // the language switch and Sign out. More sections join as their phases ship.
 // Phones (m-* frames, ≤480 px): logo on row 1, languages + Sign out (right) on row 2,
 // the sections on row 3 (canvas 1797424318-7d09).
-const SECTIONS = [{ key: "barangays", href: "/admin/barangays" }] as const;
+const SECTIONS = [
+  { key: "barangays", href: "/admin/barangays" },
+  { key: "invites", href: "/admin/invites" },
+] as const;
 
 export type AdminSection = (typeof SECTIONS)[number]["key"] | "none";
 
@@ -32,7 +35,7 @@ export async function AdminBar({ active, languageHref }: { active: AdminSection;
         <span className="border-l border-white/28 pl-3.5 font-heading text-[11px] font-medium uppercase tracking-[.24em] text-mist">
           {t("label")}
         </span>
-        <nav aria-label={t("nav")} className="flex flex-1 flex-wrap gap-x-[18px] font-heading text-[13px] font-medium max-[480px]:order-3 max-[480px]:basis-full">
+        <nav aria-label={t("nav")} className="flex flex-1 flex-wrap gap-x-[18px] min-[481px]:flex-nowrap font-heading text-[13px] font-medium max-[480px]:order-3 max-[480px]:basis-full">
           {SECTIONS.map((s) => {
             const current = s.key === active;
             return (
@@ -40,7 +43,7 @@ export async function AdminBar({ active, languageHref }: { active: AdminSection;
                 key={s.key}
                 href={s.href}
                 aria-current={current ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center ${
+                className={`inline-flex min-h-11 min-w-11 items-center whitespace-nowrap ${
                   current ? "text-white shadow-[inset_0_-2px_0_var(--color-coral)]" : "text-mist hover:text-white"
                 }`}
               >

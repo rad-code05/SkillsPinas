@@ -42,7 +42,7 @@ A gap is closed only when the fix is merged and its line is removed in that same
 2. Run `reviewer` and `design-checker` (every touched screen, all sizes, three languages); fix what they find or record why not.
 3. Walk the story's acceptance criteria one by one: evidence for each (file:line, test name). A criterion met differently → a decision line in `changes/<branch>.md`.
 4. Update every doc the change touches (CLAUDE.md, README, phase file, runbooks) and add `changes/<branch>.md`; `npm run changes:check`.
-5. Stage files by name (never `git add -A` with agents' temporary files around); commit from the main checkout (the gitleaks hook doesn't scan in a worktree yet).
+5. Stage files by name (never `git add -A` with agents' temporary files around).
 6. PR description by the template: what and why, linked story (no "Closes #N" until the story's last slice), how tested, screenshots, both review summaries, risks and follow-ups.
 7. One open PR at a time (fold and Dependabot PRs exempt).
 

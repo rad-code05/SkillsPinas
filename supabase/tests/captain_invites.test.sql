@@ -3,7 +3,7 @@
 -- rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(44);
 
 -- ── Fixtures (as the owner, which bypasses RLS) ───────────────────────────────
 insert into public.users (id, display_name, status) values
@@ -19,6 +19,8 @@ create temp table t (k text primary key, id uuid);
 insert into t select 'free1', id from public.barangays where psgc_code like '1606724%' order by psgc_code limit 1;
 insert into t select 'free2', id from public.barangays where psgc_code like '1606724%' order by psgc_code offset 1 limit 1;
 insert into t select 'taken', id from public.barangays where psgc_code like '1606724%' order by psgc_code offset 2 limit 1;
+insert into t select 'free3', id from public.barangays where psgc_code like '1606724%' order by psgc_code offset 3 limit 1;
+insert into t select 'free4', id from public.barangays where psgc_code like '1606724%' order by psgc_code offset 4 limit 1;
 grant select on t to authenticated, anon;
 
 insert into public.user_roles (user_id, role, barangay_id) values
@@ -140,6 +142,31 @@ select lives_ok(format('select public.admin_mark_captain_invite_sent(%L)', (sele
   'the admin marks it sent');
 select throws_ok(format('select public.admin_mark_captain_invite_sent(%L)', (select id from public.captain_invites where email = 'new@example.com')),
   '22023', null, 'an invite that is already sent cannot be marked again');
+
+-- ── Barangays for the invite form ────────────────────────────────────────────
+select pg_temp.as_owner();
+insert into public.captain_invites (barangay_id, full_name, email, language, code_hash, expires_at, created_by) values
+  ((select id from t where k='free3'), 'Not Sent', 'notsent@example.com', 'en', repeat('a', 64), now() + interval '7 days', '00000000-0000-0000-0000-0000000000a1'),
+  ((select id from t where k='free4'), 'Old Sent', 'old@example.com', 'en', repeat('b', 64), now() - interval '1 second', '00000000-0000-0000-0000-0000000000a1');
+update public.captain_invites set status = 'sent' where email = 'old@example.com';
+create temp table picker as select null::uuid as barangay_id, null::text as state limit 0;
+grant all on picker to authenticated;
+
+select ok((select p.prosecdef and p.proconfig = array['search_path=""']
+   from pg_proc p where p.oid = 'public.admin_invite_barangays(text)'::regprocedure),
+  'picker is security definer with an empty search_path');
+select pg_temp.as_anon();
+select throws_ok($$select * from public.admin_invite_barangays('1606700000')$$, '42501', null, 'anon cannot list the picker');
+select pg_temp.as_user('{"sub":"user_resident","role":"authenticated","fva":[3,3]}');
+select throws_ok($$select * from public.admin_invite_barangays('1606700000')$$, '42501', null, 'a resident cannot list the picker');
+select pg_temp.as_user('{"sub":"user_admin","role":"authenticated","fva":[3,3],"sts":"active"}');
+insert into picker select barangay_id, state from public.admin_invite_barangays('1606700000');
+select is((select count(*)::int from picker), (select count(*)::int from public.barangays b join public.cities c on c.id = b.city_id
+  join public.provinces p on p.id = c.province_id where p.psgc_code = '1606700000'), 'the admin gets every barangay of the province');
+select is((select state from picker where barangay_id = (select id from t where k='taken')), 'has_captain', 'a barangay with a captain shows has_captain');
+select is((select state from picker where barangay_id = (select id from t where k='free1')), 'invite_sent', 'an open sent invite shows invite_sent');
+select is((select state from picker where barangay_id = (select id from t where k='free3')), 'invite_not_sent', 'an open unsent invite shows invite_not_sent');
+select is((select state from picker where barangay_id = (select id from t where k='free4')), 'no_captain', 'a sent invite past its date no longer counts');
 
 select * from finish();
 rollback;

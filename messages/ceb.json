@@ -230,21 +230,25 @@
     "barangaysTitle": "Mga barangay",
     "barangaysText": "Tanang barangay sa app. Pangitaa sa ngalan, o salaa sumala sa probinsya ug siyudad o munisipyo.",
     "openList": "Ablihi ang listahan",
+    "invitesTitle": "Mga imbitasyon",
+    "invitesText": "Imbitaha ang kapitan sa barangay pinaagi sa email gamit ang one‑time code.",
+    "openInvites": "Pag-imbitar og kapitan",
     "comingTitle": "Sunod",
-    "comingText": "Pag-imbitar sa mga kapitan ug pag-activate sa mga barangay."
+    "comingText": "Pagsusi sa mga dokumento sa mga kapitan ug pag-activate sa mga barangay."
   },
   "AdminBar": {
     "home": "Admin console",
     "label": "Admin",
     "nav": "Admin",
     "barangays": "Mga barangay",
-    "loading": "Nagkarga…"
+    "loading": "Nagkarga…",
+    "invites": "Mga imbitasyon"
   },
   "AdminBarangays": {
     "metaTitle": "Mga barangay",
     "kicker": "Surigao del Norte",
     "title": "Mga barangay",
-    "intro": "Tanang barangay gikan sa listahan sa PSA. Dinhi imbitahon ang mga kapitan sa sunod nga hugna.",
+    "intro": "Tanang barangay gikan sa listahan sa PSA.",
     "showing": "Gipakita ang <b>{from}–{to}</b> sa <b>{total}</b> ka barangay",
     "caption": "Mga barangay, panid {page} sa {pages}",
     "colBarangay": "Barangay",
@@ -263,7 +267,7 @@
     "showingIn": "Gipakita ang <b>{from}–{to}</b> sa <b>{total}</b> ka barangay sa {place}",
     "filterLabel": "Salaa ang mga barangay",
     "searchLabel": "Pangitaa ang barangay",
-    "searchPlaceholder": "pananglitan Taft",
+    "searchPlaceholder": "sama sa Taft",
     "searchButton": "Pangitaa",
     "provinceLabel": "Probinsya",
     "allProvinces": "Tanang probinsya",
@@ -273,6 +277,57 @@
     "clearFilters": "Kuhaa ang mga filter",
     "noMatchTitle": "Walay barangay nga motakdo sa “{term}”",
     "noMatchText": "Susiha ang espeling, o kuhaa ang mga filter aron makita ang tanang {total}."
+  },
+  "AdminInvites": {
+    "metaTitle": "Mga imbitasyon",
+    "title": "Pag-imbitar og kapitan",
+    "intro": "Dili maka-sign up ang mga kapitan sa ilang kaugalingon. Imbitaha sila pinaagi sa email; moapil sila gamit ang code, mag-set up og 2-step login ug mag-upload sa ilang mga dokumento.",
+    "formTitle": "Bag-ong imbitasyon",
+    "callFirst": "Tawagi ang kapitan aron kumpirmahon kining email sa dili pa ipadala.",
+    "nameLabel": "Tibuok ngalan sa kapitan",
+    "emailLabel": "Email",
+    "barangayLabel": "Barangay ({province})",
+    "barangayPlaceholder": "Pangitaa, sama sa Lipata",
+    "barangayNote": "Usa ka bukas nga imbitasyon matag barangay. Dili maimbitahan ang barangay nga naa nay kapitan.",
+    "moreMatches": "{count, plural, one {# pa ka tugma} other {# pa ka tugma}}: i-type pa ang ngalan o ang siyudad.",
+    "noMatches": "Walay barangay nga motugma sa “{term}”.",
+    "state": {
+      "no_captain": "Wala pay kapitan",
+      "has_captain": "Naa nay kapitan",
+      "invite_sent": "Napadala ang imbitasyon",
+      "invite_not_sent": "Wala mapadala ang imbitasyon"
+    },
+    "languageLabel": "Pinulongan sa email",
+    "send": "Ipadala ang imbitasyon",
+    "sending": "Gipadala…",
+    "error": {
+      "fullName": "Isulat ang tibuok ngalan sa kapitan.",
+      "email": "Pagbutang og saktong email, sama sa juan@gmail.com.",
+      "barangayId": "Pilia ang barangay.",
+      "language": "Pilia ang pinulongan sa email.",
+      "hasCaptain": "Naa nay kapitan ang {barangay}.",
+      "openInvite": "Naa nay bukas nga imbitasyon ang {barangay}. Ipadala pag-usab o bawia kini sa Mga napadalang imbitasyon.",
+      "failed": "Dili namo ma-save ang imbitasyon. Sulayi pag-usab unya. Kung magbalik-balik kini, sultihi ang laing admin."
+    },
+    "sent": "Napadala ang imbitasyon ngadto sa {email} sa {language}. Molihok kini sulod sa 7 ka adlaw.",
+    "notSent": "Na-save ang imbitasyon, apan wala mapadala ang email ngadto sa {email}. Makita kini nga Wala mapadala; ipadala pag-usab gikan sa Mga napadalang imbitasyon.",
+    "footnote": "Molihok ang mga code sulod sa 7 ka adlaw. Matag imbitasyon gi-save uban sa imong ngalan ug sa oras.",
+    "pickerErrorTitle": "Dili namo ma-load ang mga barangay",
+    "pickerErrorText": "Sulayi pag-usab unya. Kung magbalik-balik kini, sultihi ang laing admin.",
+    "tryAgain": "Sulayi pag-usab"
+  },
+  "CaptainInviteEmail": {
+    "subject": "Imong imbitasyon sa SkillsPinas: kapitan sa {barangay}",
+    "greeting": "Maayong adlaw, {name},",
+    "invited": "Giimbitahan ka nga moapil sa SkillsPinas isip kapitan sa {barangay}, {city}. Gitabangan sa SkillsPinas ang mga residente nga makakita og hanas nga mga trabahante nga giaprobahan sa ilang barangay.",
+    "codeLabel": "Imong invite code",
+    "until": "Molihok ang code hangtod {date}.",
+    "button": "Ablihi ang panid sa pag-apil",
+    "fallback": "Kung dili molihok ang button, kopyaha kining address sa imong browser:",
+    "steps": "Maghimo ka og password ug i-on ang 2-step login gamit ang authenticator app, unya mag-upload og government ID. Susihon kini sa admin sa dili pa maablihan ang imong barangay.",
+    "keepPrivate": "Ikaw ra ang angay mogamit niini nga code. Dili kini pangayoon sa SkillsPinas pinaagi sa telepono o mensahe.",
+    "ignore": "Wala nimo gilauman kini nga email? Pwede nimo kining ibaliwala: walay mahitabo kung walay code.",
+    "footer": "SkillsPinas · hanas nga mga trabahante nga giaprobahan sa ilang barangay"
   },
   "AdminError": {
     "errorTitle": "Dili namo maablihan ang admin console",

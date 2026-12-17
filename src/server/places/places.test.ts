@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { toSearchName } from "./normalize";
+import { toSearchName } from "@/lib/search-name";
 import {
   BARANGAY_LIMIT,
   createPlacesService,

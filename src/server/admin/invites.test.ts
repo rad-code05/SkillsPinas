@@ -1,0 +1,197 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createMemorySender } from "@/server/email/fake";
+import { inviteBarangays, inviteCaptain, inviteFormData, joinUrl, parseInviteForm, type InviteStore } from "./invites";
+
+const BARANGAY_ID = "6f1c3c4e-8a59-4d61-9d3e-1f2a3b4c5d6e";
+const INVITE_ID = "0b5d2f8a-1c3e-4a6b-8d9f-0e1a2b3c4d5e";
+const FORM = { fullName: "  Rene   Ancog ", email: " Rene.Ancog@Gmail.com ", barangayId: BARANGAY_ID, language: "tl" };
+
+function store(overrides: Partial<Record<keyof InviteStore, unknown>> = {}) {
+  const calls: Record<string, unknown[]> = { create: [], markSent: [] };
+  const s: InviteStore = {
+    barangay: async () => (overrides.barangay as never) ?? { data: { name: "Trinidad", cities: { name: "Surigao City" } }, error: null },
+    create: async (a) => {
+      calls.create.push(a);
+      return (overrides.create as never) ?? { data: [{ invite_id: INVITE_ID, code: "ABCDEFGHJK", expires_at: "2026-12-24T03:00:00+00:00" }], error: null };
+    },
+    markSent: async (id) => {
+      calls.markSent.push(id);
+      return (overrides.markSent as never) ?? { error: null };
+    },
+    pickerRows: async () => (overrides.pickerRows as never) ?? { data: [], error: null },
+    provinces: async () => (overrides.provinces as never) ?? { data: [{ psgc_code: "1606700000", name: "Surigao del Norte" }], error: null },
+  };
+  return { s, calls };
+}
+
+let errors: ReturnType<typeof vi.spyOn>;
+beforeEach(() => {
+  errors = vi.spyOn(console, "error").mockImplementation(() => {});
+});
+afterEach(() => errors.mockRestore());
+
+/** Nothing personal in any log line: no name, email or code. */
+function expectCleanLogs() {
+  const logged = JSON.stringify(errors.mock.calls);
+  for (const secret of ["Rene", "rene.ancog", "ABCDEFGHJK"]) expect(logged).not.toContain(secret);
+}
+
+describe("parseInviteForm", () => {
+  it("trims and lowercases", () => {
+    expect(parseInviteForm(FORM)).toEqual({
+      ok: true,
+      data: { fullName: "Rene Ancog", email: "rene.ancog@gmail.com", barangayId: BARANGAY_ID, language: "tl" },
+    });
+  });
+  it.each([
+    [{ ...FORM, fullName: " R " }, "fullName"],
+    [{ ...FORM, fullName: "x".repeat(121) }, "fullName"],
+    [{ ...FORM, fullName: "Rene\u0000Ancog" }, "fullName"],
+    [{ ...FORM, email: "rene@" }, "email"],
+    [{ ...FORM, email: `${"a".repeat(250)}@b.co` }, "email"],
+    [{ ...FORM, barangayId: "" }, "barangayId"],
+    [{ ...FORM, barangayId: "1; drop table" }, "barangayId"],
+    [{ ...FORM, language: "fr" }, "language"],
+    [{}, "fullName"],
+    [{ ...FORM, email: "bad", barangayId: "" }, "email"],
+  ])("reports the first bad field for %o", (form, field) => {
+    expect(parseInviteForm(form)).toEqual({ ok: false, field });
+  });
+});
+
+describe("joinUrl", () => {
+  it("puts the code after #, so it never reaches a server log", () => {
+    expect(joinUrl("https://skillspinas.com", "ceb", "ABCDEFGHJK")).toBe("https://skillspinas.com/ceb/join#code=ABCDEFGHJK");
+  });
+});
+
+describe("inviteCaptain", () => {
+  const baseUrl = "https://skillspinas.com";
+
+  it("creates, emails in the chosen language and marks sent", async () => {
+    const { s, calls } = store();
+    const email = createMemorySender();
+    const result = await inviteCaptain({ store: s, email, baseUrl }, FORM);
+    expect(result).toEqual({ kind: "sent", email: "rene.ancog@gmail.com", language: "tl" });
+    expect(calls.create).toEqual([{ barangayId: BARANGAY_ID, fullName: "Rene Ancog", email: "rene.ancog@gmail.com", language: "tl" }]);
+    expect(email.sent).toHaveLength(1);
+    expect(email.sent[0]).toMatchObject({ to: "rene.ancog@gmail.com", idempotencyKey: `captain-invite/${INVITE_ID}` });
+    expect(email.sent[0].text).toContain("https://skillspinas.com/tl/join#code=ABCDEFGHJK");
+    expect(email.sent[0].text).toContain("Disyembre");
+    expect(calls.markSent).toEqual([INVITE_ID]);
+    expectCleanLogs();
+  });
+
+  it("stops at a bad field without touching the database", async () => {
+    const { s, calls } = store();
+    expect(await inviteCaptain({ store: s, email: createMemorySender(), baseUrl }, { ...FORM, email: "x" })).toEqual({ kind: "invalid", field: "email" });
+    expect(calls.create).toEqual([]);
+  });
+
+  it("an unknown barangay is a field error", async () => {
+    const { s } = store({ barangay: { data: null, error: null } });
+    expect(await inviteCaptain({ store: s, email: createMemorySender(), baseUrl }, FORM)).toEqual({ kind: "invalid", field: "barangayId" });
+  });
+
+  it.each([
+    [{ code: "P0001", hint: "has_captain" }, { kind: "has-captain", barangay: "Trinidad" }],
+    [{ code: "P0001", hint: "open_invite" }, { kind: "open-invite", barangay: "Trinidad" }],
+    [{ code: "22023", hint: null }, { kind: "invalid", field: "barangayId" }],
+    [{ code: "23505", hint: null }, { kind: "open-invite", barangay: "Trinidad" }],
+    [{ code: "42501", hint: null }, { kind: "failed" }],
+    [{ code: "23514", hint: null }, { kind: "failed" }],
+  ])("maps database error %o", async (error, expected) => {
+    const { s } = store({ create: { data: null, error } });
+    const email = createMemorySender();
+    expect(await inviteCaptain({ store: s, email, baseUrl }, FORM)).toEqual(expected);
+    expect(email.sent).toEqual([]);
+  });
+
+  it("keeps the invite Not sent when the email fails, and logs only ids and codes", async () => {
+    const { s, calls } = store();
+    const email = createMemorySender();
+    email.fail = "resend:rate_limit_exceeded";
+    expect(await inviteCaptain({ store: s, email, baseUrl }, FORM)).toEqual({ kind: "not-sent", email: "rene.ancog@gmail.com" });
+    expect(calls.markSent).toEqual([]);
+    expect(errors).toHaveBeenCalledWith("admin invites: email failed", { invite: INVITE_ID, code: "resend:rate_limit_exceeded" });
+    expectCleanLogs();
+  });
+
+  it("still reports sent when only the status write fails (the email did go out)", async () => {
+    const { s } = store({ markSent: { error: { code: "22023" } } });
+    expect((await inviteCaptain({ store: s, email: createMemorySender(), baseUrl }, FORM)).kind).toBe("sent");
+    expect(errors).toHaveBeenCalledWith("admin invites: mark-sent failed", { invite: INVITE_ID, code: "22023" });
+  });
+
+  it.each([
+    ["the barangay read errs", { barangay: { data: null, error: { code: "PGRST000" } } }],
+    ["the barangay row has a strange shape", { barangay: { data: { name: "" }, error: null } }],
+    ["create returns a strange shape", { create: { data: [{ invite_id: INVITE_ID, code: "bad", expires_at: "x" }], error: null } }],
+    ["create returns no row", { create: { data: [], error: null } }],
+  ])("fails safely when %s", async (_label, override) => {
+    const { s } = store(override);
+    expect(await inviteCaptain({ store: s, email: createMemorySender(), baseUrl }, FORM)).toEqual({ kind: "failed" });
+    expectCleanLogs();
+  });
+});
+
+describe("inviteCaptain when the network fails", () => {
+  it("fails safely when a call throws", async () => {
+    const { s } = store();
+    s.barangay = async () => {
+      throw new Error("fetch failed");
+    };
+    expect(await inviteCaptain({ store: s, email: createMemorySender(), baseUrl: "https://skillspinas.com" }, FORM)).toEqual({ kind: "failed" });
+    expect(errors).toHaveBeenCalledWith("admin invites: call failed", { step: "barangay", code: "Error" });
+  });
+
+  it("keeps the invite Not sent when the email can't be built (bad APP_URL)", async () => {
+    const { s, calls } = store();
+    const email = createMemorySender();
+    expect(await inviteCaptain({ store: s, email, baseUrl: "http://skillspinas.com" }, FORM)).toEqual({ kind: "not-sent", email: "rene.ancog@gmail.com" });
+    expect(email.sent).toEqual([]);
+    expect(calls.markSent).toEqual([]);
+    expect(errors).toHaveBeenCalledWith("admin invites: email render failed", { invite: INVITE_ID, code: "Error" });
+    expectCleanLogs();
+  });
+});
+
+describe("inviteBarangays", () => {
+  it("maps rows and adds a folded search text", async () => {
+    const { s } = store({
+      pickerRows: {
+        data: [{ barangay_id: BARANGAY_ID, barangay_name: "Osmeña", city_name: "Surigao City", state: "invite_not_sent" }],
+        error: null,
+      },
+    });
+    expect(await inviteBarangays(s, "1606700000")).toEqual([
+      { id: BARANGAY_ID, name: "Osmeña", city: "Surigao City", state: "invite_not_sent", search: "osmena surigao city" },
+    ]);
+  });
+  it.each([
+    [{ data: null, error: { code: "42501" } }],
+    [{ data: [{ barangay_id: BARANGAY_ID, barangay_name: "X", city_name: "Y", state: "weird" }], error: null }],
+  ])("returns null on %o", async (answer) => {
+    const { s } = store({ pickerRows: answer });
+    expect(await inviteBarangays(s, "1606700000")).toBeNull();
+  });
+});
+
+describe("inviteFormData", () => {
+  it("returns the province name and its barangays", async () => {
+    const { s } = store({
+      pickerRows: { data: [{ barangay_id: BARANGAY_ID, barangay_name: "Lipata", city_name: "Surigao City", state: "no_captain" }], error: null },
+    });
+    const data = await inviteFormData(s);
+    expect(data?.province).toBe("Surigao del Norte");
+    expect(data?.barangays.map((b) => b.name)).toEqual(["Lipata"]);
+  });
+  it.each([
+    [{ provinces: { data: null, error: { code: "PGRST000" } } }],
+    [{ provinces: { data: [], error: null } }],
+    [{ pickerRows: { data: null, error: { code: "42501" } } }],
+  ])("returns null on %o", async (override) => {
+    const { s } = store(override);
+    expect(await inviteFormData(s)).toBeNull();
+  });
+});

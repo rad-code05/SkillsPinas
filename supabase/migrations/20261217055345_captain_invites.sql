@@ -130,7 +130,46 @@ $$;
 comment on function public.admin_mark_captain_invite_sent(uuid) is
   'Admin only (42501). Marks a not_sent invite as sent; 22023 if there is none.';
 
+-- ── Barangays for the invite form ────────────────────────────────────────────
+-- Every barangay of one province with what the picker shows next to it:
+-- has_captain, invite_sent, invite_not_sent (open invites only, not past their
+-- date) or no_captain. Security definer because admins don't read other people's
+-- roles through RLS; it returns no personal data.
+create function public.admin_invite_barangays(p_province_code text)
+returns table (barangay_id uuid, barangay_name text, city_name text, state text)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not app.is_admin() then
+    raise exception 'admins only' using errcode = '42501';
+  end if;
+  return query
+    select b.id, b.name, c.name,
+      case
+        when exists (select 1 from public.user_roles r where r.role = 'captain' and r.barangay_id = b.id) then 'has_captain'
+        when exists (select 1 from public.captain_invites ci where ci.barangay_id = b.id
+                     and ci.status = 'sent' and ci.expires_at > now()) then 'invite_sent'
+        when exists (select 1 from public.captain_invites ci where ci.barangay_id = b.id
+                     and ci.status = 'not_sent' and ci.expires_at > now()) then 'invite_not_sent'
+        else 'no_captain'
+      end
+    from public.barangays b
+    join public.cities c on c.id = b.city_id
+    join public.provinces p on p.id = c.province_id
+    where p.psgc_code = p_province_code
+    order by b.search_name, c.name, b.id;
+end
+$$;
+
+comment on function public.admin_invite_barangays(text) is
+  'Admin only (42501). The barangays of one province with their invite state, for the invite form.';
+
 revoke all on function public.admin_create_captain_invite(uuid, text, text, text) from public, anon;
 revoke all on function public.admin_mark_captain_invite_sent(uuid) from public, anon;
+revoke all on function public.admin_invite_barangays(text) from public, anon;
 grant execute on function public.admin_create_captain_invite(uuid, text, text, text) to authenticated;
 grant execute on function public.admin_mark_captain_invite_sent(uuid) to authenticated;
+grant execute on function public.admin_invite_barangays(text) to authenticated;

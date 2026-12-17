@@ -206,6 +206,11 @@ isOneToOne: false
               "code": string,"expires_at": string,"invite_id": string
             }[]
                            },
+"admin_invite_barangays":
+{ Args: { "p_province_code": string }; Returns: {
+              "barangay_id": string,"barangay_name": string,"city_name": string,"state": string
+            }[]
+                           },
 "admin_list_barangays":
 { Args: { "p_city_code"?: string,"p_page"?: number,"p_province_code"?: string,"p_search"?: string }; Returns: {
               "barangay_id": string,"barangay_name": string,"city_name": string,"province_name": string,"total_count": number
