@@ -134,6 +134,7 @@ describe("inviteCaptain", () => {
   it.each([
     [{ code: "P0001", hint: "has_captain" }, { kind: "has-captain", barangay: "Trinidad" }],
     [{ code: "P0001", hint: "open_invite" }, { kind: "open-invite", barangay: "Trinidad" }],
+    [{ code: "P0001", hint: "open_application" }, { kind: "open-application", barangay: "Trinidad" }],
     [{ code: "22023", hint: null }, { kind: "invalid", field: "barangayId" }],
     [{ code: "23505", hint: null }, { kind: "open-invite", barangay: "Trinidad" }],
     [{ code: "P0001", hint: "rate_limited" }, { kind: "rate-limited" }],
@@ -279,6 +280,7 @@ describe("resendInvite", () => {
     [{ code: "P0001", hint: "rate_limited" }, { kind: "rate-limited" }],
     [{ code: "P0001", hint: "has_captain" }, { kind: "has-captain" }],
     [{ code: "P0001", hint: "open_invite" }, { kind: "open-invite" }],
+    [{ code: "P0001", hint: "open_application" }, { kind: "open-application" }],
     [{ code: "23505", hint: null }, { kind: "open-invite" }],
     [{ code: "22023", hint: null }, { kind: "invalid" }],
     [{ code: "42501", hint: null }, { kind: "failed" }],

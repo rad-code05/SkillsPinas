@@ -45,3 +45,30 @@ export function secondFactorAge(fva: unknown): number | null {
   if (!Array.isArray(fva) || typeof fva[1] !== "number" || !Number.isFinite(fva[1])) return null;
   return fva[1] >= 0 ? fva[1] : null;
 }
+
+export type ApplicationStatus = "unfinished" | "awaiting_check" | "returned" | "rejected" | "activated";
+
+/**
+ * A captain applicant (story 2.2): signed in with 2-step, an active user with no
+ * role yet (an admin or captain is never an applicant) and an application that
+ * isn't activated. Like an admin, an applicant uses the authenticator only: an
+ * authenticator on the account and no phone number, so no SMS code (#45).
+ * Applicants reach only the join and its waiting, returned and rejected screens;
+ * requireRole() refuses them everywhere else (they hold no role).
+ */
+export function isApplicant(
+  user: { status: "active" | "disabled"; roles: readonly AppRole[] },
+  session: SessionFacts,
+  application: { status: ApplicationStatus } | null,
+  account: AccountFacts,
+): application is { status: Exclude<ApplicationStatus, "activated"> } {
+  return (
+    account.authenticatorOn &&
+    !account.hasPhoneNumber &&
+    user.status === "active" &&
+    user.roles.length === 0 &&
+    session.secondFactorAgeMinutes !== null &&
+    application !== null &&
+    application.status !== "activated"
+  );
+}

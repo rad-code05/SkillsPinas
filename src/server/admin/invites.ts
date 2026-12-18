@@ -15,7 +15,7 @@ import type { EmailSender } from "@/server/email/types";
 export const LANGUAGES = ["en", "tl", "ceb"] as const satisfies readonly Locale[];
 
 /** What the picker shows next to each barangay (public.admin_invite_barangays). */
-export type BarangayInviteState = "no_captain" | "has_captain" | "invite_sent" | "invite_not_sent";
+export type BarangayInviteState = "no_captain" | "has_captain" | "application_open" | "invite_sent" | "invite_not_sent";
 export type InviteBarangay = { id: string; name: string; city: string; state: BarangayInviteState; search: string };
 
 const NO_CONTROL_CHARS = /^[^\p{Cc}]*$/u;
@@ -43,6 +43,8 @@ export type InviteResult =
   | { kind: "invalid"; field: InviteField }
   | { kind: "has-captain"; barangay: string }
   | { kind: "open-invite"; barangay: string }
+  /** A captain has started joining for it (an open application). */
+  | { kind: "open-application"; barangay: string }
   /** More than 20 invites or resends by this admin in the last hour. */
   | { kind: "rate-limited" }
   | { kind: "failed" };
@@ -104,7 +106,7 @@ const pickerRows = z.array(
     barangay_id: z.uuid(),
     barangay_name: z.string().min(1),
     city_name: z.string().min(1),
-    state: z.enum(["no_captain", "has_captain", "invite_sent", "invite_not_sent"]),
+    state: z.enum(["no_captain", "has_captain", "application_open", "invite_sent", "invite_not_sent"]),
   }),
 );
 
@@ -143,6 +145,7 @@ export async function inviteCaptain(
   if (created.error) {
     if (created.error.code === "P0001" && created.error.hint === "has_captain") return { kind: "has-captain", barangay };
     if (created.error.code === "P0001" && created.error.hint === "open_invite") return { kind: "open-invite", barangay };
+    if (created.error.code === "P0001" && created.error.hint === "open_application") return { kind: "open-application", barangay };
     if (created.error.code === "P0001" && created.error.hint === "rate_limited") return { kind: "rate-limited" };
     // Two admins inviting the same barangay at once: the unique index catches the second.
     if (created.error.code === "23505") return { kind: "open-invite", barangay };
@@ -229,6 +232,8 @@ export type ResendResult =
   | { kind: "has-captain" }
   /** An expired invite whose barangay has another open invite now. */
   | { kind: "open-invite" }
+  /** A captain has started joining for the barangay since (an open application). */
+  | { kind: "open-application" }
   | { kind: "rate-limited" }
   | { kind: "invalid" }
   | { kind: "failed" };
@@ -249,6 +254,7 @@ export async function resendInvite(
     if (code === "P0001" && hint === "rate_limited") return { kind: "rate-limited" };
     if (code === "P0001" && hint === "has_captain") return { kind: "has-captain" };
     if (code === "P0001" && hint === "open_invite") return { kind: "open-invite" };
+    if (code === "P0001" && hint === "open_application") return { kind: "open-application" };
     // Another admin reopened an invite for the same barangay at the same moment.
     if (code === "23505") return { kind: "open-invite" };
     if (code === "22023") return { kind: "invalid" };

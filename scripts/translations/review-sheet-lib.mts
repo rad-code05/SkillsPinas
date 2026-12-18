@@ -17,7 +17,7 @@ export const SECTIONS: Section[] = [
   { title: "1. Admin login", prefixes: ["AdminLogin"] },
   {
     title: "2. Admin login: first sign-in (authenticator set-up, backup codes)",
-    prefixes: ["AdminLogin.setup", "AdminLogin.backup", "AdminLogin.authenticatorSetUp"],
+    prefixes: ["AdminLogin.setup", "AdminLogin.backup", "AdminLogin.authenticatorSetUp", "TwoStepSetup"],
   },
   { title: "3. Password reset", prefixes: ["AdminRecover"] },
   { title: "4. Lost authenticator", prefixes: ["AdminRecover.tabs", "AdminRecover.lost"] },
@@ -26,7 +26,11 @@ export const SECTIONS: Section[] = [
   { title: "7. Invites: new invite, sent invites, Resend and Revoke", prefixes: ["AdminInvites"] },
   { title: "8. Captain invite email", prefixes: ["CaptainInviteEmail"] },
   { title: "9. Captain join: invite code", prefixes: ["JoinCaptain"] },
-  { title: "10. Shared: page titles, header, home, footer, page not found", prefixes: ["Metadata", "Header", "Home", "Footer", "NotFound"] },
+  {
+    title: "10. Captain join: password, authenticator, backup codes (shared set-up texts on screen 2)",
+    prefixes: ["JoinCaptain.password", "JoinCaptain.authenticator", "JoinCaptain.backup", "JoinCaptain.documents", "JoinCaptain.error.taken", "JoinCaptain.error.exists"],
+  },
+  { title: "11. Shared: page titles, header, home, footer, page not found", prefixes: ["Metadata", "Header", "Home", "Footer", "NotFound"] },
 ];
 
 export type Row = { key: string; en: string; tl: string; ceb: string };

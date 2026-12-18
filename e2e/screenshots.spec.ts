@@ -1,7 +1,8 @@
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
-import { expect, test, type Page } from "@playwright/test";
-import { createTestAdmin, deleteTestAccount, type TestAccount } from "./helpers/accounts";
-import { completeFirstSignIn } from "./helpers/admin-sign-in";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { captainTestEmail, createTestAdmin, deleteClerkUsers, deleteTestAccount, type TestAccount } from "./helpers/accounts";
+import { authenticatorCode, backupCodeItems, completeFirstSignIn, nextAuthenticatorCode, readAuthenticatorKey } from "./helpers/admin-sign-in";
+import { deleteSeededInvite, seedInvite, testIp, type SeededInvite } from "./helpers/invites";
 
 // Layout regressions fail CI (CLAUDE.md, Dusk theme): screenshots of the admin
 // screens on each project (desktop 1440, phones 360 and 430), compared with the
@@ -16,7 +17,8 @@ test.skip(process.platform !== "linux", "Screenshot baselines are Linux-only (ma
 test.describe.configure({ timeout: 90_000 });
 
 /** The visible screen only (not the full page): the bar, the heading and what follows. */
-const shot = (page: Page, name: string) => expect(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio: 0.001 });
+const shot = (page: Page, name: string, mask: Locator[] = []) =>
+  expect(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio: 0.001, mask });
 
 test("admin login", async ({ page }) => {
   await page.goto("/en/admin/login");
@@ -63,5 +65,53 @@ test.describe("signed in", () => {
     await expect(page.locator('section[aria-labelledby="invite-form-title"]')).toHaveScreenshot("admin-invites-form.png", {
       maxDiffPixelRatio: 0.001,
     });
+  });
+});
+
+// Slice 2.2.1: the captain's account screens. What changes every run (the email,
+// the QR code and key, the backup codes) is masked.
+test.describe("captain account", () => {
+  let invite: SeededInvite | undefined;
+  let email = "";
+
+  test.afterEach(async () => {
+    try {
+      await deleteSeededInvite(invite);
+    } finally {
+      await deleteClerkUsers(email);
+    }
+  });
+
+  test("password, authenticator, backup codes, confirm, documents", async ({ page }) => {
+    email = captainTestEmail();
+    invite = await seedInvite({ email });
+    await setupClerkTestingToken({ page });
+    await page.setExtraHTTPHeaders({ "x-real-ip": testIp() });
+    await page.goto(`/en/join#code=${invite.code}`);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByRole("heading", { name: "Choose your password." })).toBeFocused();
+    await shot(page, "join-password", [page.getByRole("group", { name: "Email" })]);
+
+    await page.getByLabel("Password", { exact: true }).fill(`Kapitan shot ${crypto.randomUUID()} 2026`);
+    await page.getByRole("button", { name: "Create my account" }).click();
+    await expect(page.getByRole("heading", { name: "Set up your authenticator app." })).toBeFocused({ timeout: 30_000 });
+    const key = await readAuthenticatorKey(page);
+    await shot(page, "join-authenticator", [page.locator("main svg:has(title)"), page.locator("main code")]);
+
+    const setupCode = authenticatorCode(key);
+    await page.getByLabel("6-digit code from the app").fill(setupCode);
+    await page.getByRole("button", { name: "Turn on 2-step login" }).click();
+    await expect(page.getByRole("heading", { name: "Save your backup codes." })).toBeFocused({ timeout: 30_000 });
+    await shot(page, "join-backup", [backupCodeItems(page)]);
+
+    await page.getByLabel("I've saved these backup codes").check();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByRole("heading", { name: "Check your authenticator app." })).toBeFocused({ timeout: 30_000 });
+    await shot(page, "join-confirm");
+
+    await page.getByLabel("6-digit code from the app").fill(await nextAuthenticatorCode(key, setupCode));
+    await page.getByRole("button", { name: "Finish setting up" }).click();
+    await expect(page.getByRole("heading", { name: "Your documents." })).toBeFocused({ timeout: 30_000 });
+    await shot(page, "join-documents");
   });
 });

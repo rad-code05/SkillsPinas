@@ -61,30 +61,13 @@
     "setup": {
       "title": "I-set up ang imong authenticator app",
       "lead": "Magbutang ka og code gikan niini nga app matag sign in nimo.",
-      "preparing": "Giandam ang imong authenticator key…",
-      "qrLabel": "QR code para sa imong authenticator app",
-      "scan": "I-scan gamit ang Google Authenticator",
-      "scanMore": "O Microsoft Authenticator. Dili ma-scan? I-type kini nga key sa app:",
-      "copyKey": "Kopyaha ang key",
-      "copied": "Nakopya na",
       "adminOnly": "Authenticator app ra ang gamit sa mga admin. Dili pwede ang mga code sa text message para sa admin account.",
-      "label": "6-digit nga code gikan sa app",
-      "submit": "I-on ang 2-step login",
-      "retry": "Sulayi pag-usab",
       "otherAccount": "Dili ikaw? Pag-sign out ug gamita ang laing account"
     },
     "backup": {
       "title": "I-save ang imong mga backup code",
       "lead": "Kung mawala ang imong phone, makasign in ka gamit ang usa ka backup code. Pwede usab i-reset sa laing admin ang imong 2-step login.",
-      "heading": "Ang imong mga backup code",
-      "copy": "Kopyaha ang mga code",
-      "copied": "Nakopya na",
-      "download": "I-download isip file",
-      "downloaded": "Na-download na",
-      "fileHeader": "Mga backup code sa SkillsPinas admin. Kausa ra molihok ang matag code. Tipigi kini nga file sa luwas nga dapit.",
-      "note": "Kausa ra molihok ang matag code. Tipigi kini sa luwas nga dapit nga layo niini nga phone, sama sa password manager o sa papel. Dili na nimo kini makita pag-usab.",
-      "confirm": "Na-save na nako kining mga backup code",
-      "submit": "Padayon"
+      "fileHeader": "Mga backup code sa SkillsPinas admin. Kausa ra molihok ang matag code. Tipigi kini nga file sa luwas nga dapit."
     },
     "errors": {
       "emailFormat": "Ibutang ang imong email sa trabaho.",
@@ -129,6 +112,29 @@
     },
     "passwordChanged": "Na-save na ang imong bag-ong password. Pag-sign in gamit kini aron mahuman.",
     "authenticatorSetUp": "Naka-set up na ang imong authenticator. Pag-log in pag-usab gamit ang code gikan niini."
+  },
+  "TwoStepSetup": {
+    "setup": {
+      "preparing": "Giandam ang imong authenticator key...",
+      "qrLabel": "QR code para sa imong authenticator app",
+      "scan": "I-scan gamit ang Google Authenticator",
+      "scanMore": "O Microsoft Authenticator. Dili ma-scan? I-type kini nga key sa app:",
+      "copyKey": "Kopyaha ang key",
+      "copied": "Nakopya na",
+      "label": "6-digit nga code gikan sa app",
+      "submit": "I-on ang 2-step login",
+      "retry": "Sulayi pag-usab"
+    },
+    "backup": {
+      "heading": "Ang imong mga backup code",
+      "copy": "Kopyaha ang mga code",
+      "copied": "Nakopya na",
+      "download": "I-download isip file",
+      "downloaded": "Na-download na",
+      "note": "Kausa ra molihok ang matag code. Tipigi kini sa luwas nga dapit nga layo niini nga phone, sama sa password manager o sa papel. Dili na nimo kini makita pag-usab.",
+      "confirm": "Na-save na nako kining mga backup code",
+      "submit": "Padayon"
+    }
   },
   "AdminRecover": {
     "metaTitle": "I-reset ang password sa admin",
@@ -297,7 +303,8 @@
       "no_captain": "Wala pay kapitan",
       "has_captain": "Naa nay kapitan",
       "invite_sent": "Napadala ang imbitasyon",
-      "invite_not_sent": "Wala mapadala ang imbitasyon"
+      "invite_not_sent": "Wala mapadala ang imbitasyon",
+      "application_open": "Adunay kapitan nga nag-apil"
     },
     "languageLabel": "Pinulongan sa email",
     "send": "Ipadala ang imbitasyon",
@@ -310,7 +317,8 @@
       "hasCaptain": "Naa nay kapitan ang {barangay}.",
       "openInvite": "Naa nay bukas nga imbitasyon ang {barangay}. Ipadala pag-usab o bawia kini sa <link>Mga napadalang imbitasyon</link>.",
       "failed": "Dili namo ma-save ang imbitasyon. Sulayi pag-usab unya. Kung magbalik-balik kini, sultihi ang laing admin.",
-      "rateLimited": "Nakapadala ka na og 20 ka imbitasyon o bag-ong code sulod sa miaging oras. Hulat sa makadiyot, unya sulayi pag-usab."
+      "rateLimited": "Nakapadala ka na og 20 ka imbitasyon o bag-ong code sulod sa miaging oras. Hulat sa makadiyot, unya sulayi pag-usab.",
+      "openApplication": "Adunay kapitan nga nagsugod na pag-apil para sa {barangay}. Kinahanglan unang mahuman o masirado ang iyang aplikasyon."
     },
     "sent": "Napadala ang imbitasyon ngadto sa {email} sa {language}. Molihok kini sulod sa 7 ka adlaw. Magsugod sila sa <join>panid sa pag-apil</join>.",
     "notSent": "Na-save ang imbitasyon, apan wala mapadala ang email ngadto sa {email}. Makita kini nga Wala mapadala; ipadala pag-usab gikan sa <link>Mga napadalang imbitasyon</link>.",
@@ -353,7 +361,8 @@
     "resendOpenInvite": "Naa nay laing bukas nga imbitasyon kanang barangaya. Kana ang ipadala pag-usab o bawia.",
     "actionFailed": "Dili namo kana mahimo. Sulayi pag-usab unya. Kung magbalik-balik kini, sultihi ang laing admin.",
     "empty": "Wala pay imbitasyon. Makita dinhi ang mga imbitasyon nga imong ipadala.",
-    "listErrorTitle": "Dili namo ma-load ang mga napadalang imbitasyon"
+    "listErrorTitle": "Dili namo ma-load ang mga napadalang imbitasyon",
+    "resendOpenApplication": "Adunay kapitan nga nagsugod na pag-apil para niana nga barangay, busa dili na ma-send pag-usab ang imbitasyon."
   },
   "CaptainInviteEmail": {
     "subject": "Imong imbitasyon sa SkillsPinas: kapitan sa {barangay}",
@@ -402,8 +411,8 @@
       "lead": "Para kang:",
       "role": "Punong barangay · {barangay}, {city}",
       "until": "Molihok ang code hangtod {date}.",
-      "next": "Sunod ang pag-set up sa imong pag-sign in. Maablihan kini sa dili madugay: tipigi ang email, sultihan ka sa admin.",
-      "other": "Gamita ang laing code"
+      "other": "Gamita ang laing code",
+      "continue": "Padayon"
     },
     "error": {
       "wrong": "Sayop kana nga code. Tan-awa kini sa email gikan sa SkillsPinas.",
@@ -411,7 +420,41 @@
       "expired": "Nag-expire na kini nga imbitasyon. Hangyoa ang admin sa SkillsPinas nga magpadala og bag-ong code.",
       "revoked": "Gikansela kini nga imbitasyon. Pangutan-a ang admin sa SkillsPinas kon sa imong hunahuna sayop kini.",
       "rateLimited": "Daghan kaayo nga pagsulay. Paghulat og usa ka oras, unya sulayi pag-usab.",
-      "failed": "Adunay sayop sa among bahin. Sulayi pag-usab human sa usa ka minuto."
+      "failed": "Adunay sayop sa among bahin. Sulayi pag-usab human sa usa ka minuto.",
+      "taken": "Naka-sign in ka gamit ang laing account. Mag-sign out una, dayon gamita ang imong imbitasyon.",
+      "exists": "Aduna nay account alang niining email. Kontaka ang SkillsPinas.",
+      "applicationOpen": "Adunay nagsugod na pag-apil isip kapitan niini nga barangay. Kontaka ang SkillsPinas."
+    },
+    "password": {
+      "title": "Pagpili og imong password",
+      "lead": "Mag-sign in ka gamit ang imong email ug kining password.",
+      "email": "Email",
+      "emailNote": "Diri gipadala ang imong imbitasyon. Dili kini mausab.",
+      "label": "Password",
+      "hint": "Labing menos {min} ka character. Maayo ang mubo nga sentence nga dali nimong mahinumduman.",
+      "submit": "Himoa ang akong account",
+      "preparing": "Giandam ang imong sign-in..."
+    },
+    "authenticator": {
+      "title": "I-set up ang imong authenticator app",
+      "lead": "Magbutang ka og code gikan niini nga app matag sign in nimo.",
+      "only": "Authenticator app lang ang gamit sa mga kapitan. Dili pwede ang mga code pinaagi sa text message sa account sa kapitan."
+    },
+    "backup": {
+      "title": "I-save ang imong mga backup code",
+      "lead": "Kung mawala ang imong phone, maka-sign in ka gamit ang backup code. Mahimo usab nga i-reset sa SkillsPinas admin ang imong 2-step login.",
+      "fileHeader": "Mga backup code sa kapitan sa SkillsPinas. Kausa ra magamit ang matag code. Tipigi kining file sa luwas nga dapit."
+    },
+    "confirm": {
+      "title": "Susiha ang imong authenticator app",
+      "lead": "Usa ka katapusang pagsusi nga molihok ang imong app. Isulod ang code nga gipakita niini karon. Kung kini ang code nga bag-o lang nimo gigamit, hulata ang sunod.",
+      "submit": "Humana ang pag-set up",
+      "checking": "Gisusi..."
+    },
+    "documents": {
+      "title": "Imong mga dokumento",
+      "lead": "Andam na ang imong account.",
+      "next": "Hapit na maablihan ang pag-upload sa imong mga dokumento. Tipigi ang email sa imbitasyon: sultihan ka sa SkillsPinas admin kanus-a."
     }
   }
 }

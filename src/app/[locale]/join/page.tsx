@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { JoinCaptain } from "@/components/join/JoinCaptain";
+import { JoinCaptain } from "@/components/auth/JoinCaptain";
 import { SkyShell } from "@/components/SkyShell";
-import { checkJoinCode } from "./actions";
+import { applicantReady, beginJoin, checkJoinCode, claimJoin } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("JoinCaptain");
@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function JoinPage() {
   return (
     <SkyShell languageHref="/join">
-      <JoinCaptain checkCode={checkJoinCode} />
+      <JoinCaptain checkCode={checkJoinCode} beginJoin={beginJoin} claimJoin={claimJoin} applicantReady={applicantReady} />
     </SkyShell>
   );
 }

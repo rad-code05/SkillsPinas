@@ -2,7 +2,15 @@ import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { createUserDb, type Db } from "@/server/db/supabase";
 import { supabaseDirectory } from "@/server/users/directory";
-import { endClerkSession, readClerkAccount, readClerkSession, readClerkSessionIncludingPending } from "./clerk";
+import {
+  createClerkSignUpTicket,
+  deleteClerkUser,
+  endClerkSession,
+  readClerkAccount,
+  readClerkPrimaryEmail,
+  readClerkSession,
+  readClerkSessionIncludingPending,
+} from "./clerk";
 import { createAuth } from "./service";
 
 export type { CurrentUser, AppRole } from "./types";
@@ -10,12 +18,24 @@ export type { CurrentUser, AppRole } from "./types";
 // Only admins sign in so far (Phase 1); other roles get their pages in later phases.
 const LOGIN_PATH = { admin: "/admin/login" } as const;
 
-export const { getCurrentUser, requireRole, mayHaveRole } = createAuth({
+export const { getCurrentUser, requireRole, mayHaveRole, getApplicant } = createAuth({
   readSession: readClerkSession,
   readSessionIncludingPending: readClerkSessionIncludingPending,
   readAccount: readClerkAccount,
   endSession: endClerkSession,
   directoryFor: (session) => supabaseDirectory(createUserDb(session.getToken)),
+  async readOwnApplication(session, userId) {
+    // By user id: RLS also lets an admin read every application.
+    const { data, error } = await createUserDb(session.getToken)
+      .from("captain_applications")
+      .select("status")
+      .eq("user_id", userId)
+      .limit(2);
+    if (error) throw new Error(`captain application read failed (${error.code})`);
+    // Open ones are unique per person.
+    const open = data.find((row) => row.status !== "rejected") ?? data[0];
+    return open ?? null;
+  },
   async redirectToLogin(role, reason) {
     if (role !== "admin") throw new Error(`No sign-in page for role ${role} yet`);
     const locale = await getLocale();
@@ -34,4 +54,23 @@ export const { getCurrentUser, requireRole, mayHaveRole } = createAuth({
 export async function currentUserDb(): Promise<Db | null> {
   const session = await readClerkSession();
   return session ? createUserDb(session.getToken) : null;
+}
+
+/** A sign-up ticket for the captain join (story 2.2): the browser signs up with it. */
+export const issueSignUpTicket = createClerkSignUpTicket;
+
+/**
+ * The account of this request right after its sign-up (its session may still be
+ * pending: 2-step not set up yet), for the join's claim only: its email as the
+ * sign-in provider verified it, a database client acting as it, and a way to delete
+ * this very account (never another: the id comes from the session, not the browser).
+ */
+export async function newAccountSession(): Promise<{ email: string | null; db: Db; deleteAccount: () => Promise<void> } | null> {
+  const session = await readClerkSessionIncludingPending();
+  if (!session) return null;
+  return {
+    email: await readClerkPrimaryEmail(session.externalId),
+    db: createUserDb(session.getToken),
+    deleteAccount: () => deleteClerkUser(session.externalId),
+  };
 }

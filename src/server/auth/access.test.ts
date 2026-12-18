@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideAccess, secondFactorAge } from "./access";
+import { decideAccess, isApplicant, secondFactorAge } from "./access";
 
 const admin = { status: "active" as const, roles: ["admin" as const] };
 const verified = { secondFactorAgeMinutes: 0 };
@@ -57,5 +57,27 @@ describe("secondFactorAge", () => {
     ["0,0", null],
   ])("reads fva %j as %j", (fva, expected) => {
     expect(secondFactorAge(fva)).toBe(expected);
+  });
+});
+
+describe("isApplicant", () => {
+  const user = { status: "active" as const, roles: [] };
+  const twoStep = { secondFactorAgeMinutes: 2 };
+  it("is an applicant with 2-step, no role and an open application", () => {
+    for (const status of ["unfinished", "awaiting_check", "returned", "rejected"] as const) {
+      expect(isApplicant(user, twoStep, { status }, authenticatorOnly)).toBe(true);
+    }
+  });
+  it("is not without 2-step, with any role, when disabled, without an application or once activated", () => {
+    expect(isApplicant(user, { secondFactorAgeMinutes: null }, { status: "unfinished" }, authenticatorOnly)).toBe(false);
+    expect(isApplicant({ status: "active", roles: ["admin"] }, twoStep, { status: "unfinished" }, authenticatorOnly)).toBe(false);
+    expect(isApplicant({ status: "active", roles: ["captain"] }, twoStep, { status: "unfinished" }, authenticatorOnly)).toBe(false);
+    expect(isApplicant({ status: "disabled", roles: [] }, twoStep, { status: "unfinished" }, authenticatorOnly)).toBe(false);
+    expect(isApplicant(user, twoStep, null, authenticatorOnly)).toBe(false);
+    expect(isApplicant(user, twoStep, { status: "activated" }, authenticatorOnly)).toBe(false);
+  });
+  it("is not with a phone number on the account (SMS) or without the authenticator (#45)", () => {
+    expect(isApplicant(user, twoStep, { status: "unfinished" }, { authenticatorOn: true, hasPhoneNumber: true })).toBe(false);
+    expect(isApplicant(user, twoStep, { status: "unfinished" }, { authenticatorOn: false, hasPhoneNumber: false })).toBe(false);
   });
 });

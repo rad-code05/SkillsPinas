@@ -42,6 +42,24 @@ function testEmail(kind: string) {
   return `e2e-${kind}-${randomBytes(4).toString("hex")}+clerk_test@example.com`;
 }
 
+/** For a captain who signs up on the join page (slice 2.2.1); cleaned up like the others. */
+export function captainTestEmail(): string {
+  return testEmail("captain");
+}
+
+/** Clerk users with this email (the join's sign-up makes them; a refused claim deletes them). */
+export async function clerkUserIds(email: string): Promise<string[]> {
+  const clerk = createClerkClient({ secretKey: clerkSecret() });
+  const list = await clerk.users.getUserList({ emailAddress: [email] });
+  return list.data.map((user) => user.id);
+}
+
+/** Deletes the Clerk users with this email (their local rows go with the seeded invite). */
+export async function deleteClerkUsers(email: string): Promise<void> {
+  const clerk = createClerkClient({ secretKey: clerkSecret() });
+  for (const id of await clerkUserIds(email)) await clerk.users.deleteUser(id);
+}
+
 export async function createTestAdmin(): Promise<TestAccount> {
   const account = { email: testEmail("admin"), password: `E2e-${randomBytes(12).toString("base64url")}`, name: "E2E Admin" };
   const ids = await createAdmin(account, ports());
@@ -81,7 +99,7 @@ export async function deleteTestAccount(account: TestAccount | undefined): Promi
   if (failed) throw (failed as PromiseRejectedResult).reason;
 }
 
-const LEFTOVER = /^e2e-(admin|resident)-[0-9a-f]{8}\+clerk_test@example\.com$/;
+const LEFTOVER = /^e2e-(admin|resident|captain)-[0-9a-f]{8}\+clerk_test@example\.com$/;
 
 /**
  * Deletes e2e accounts older than an hour that an interrupted run left in the

@@ -1,6 +1,7 @@
 import { clerkSetup } from "@clerk/testing/playwright";
 import { test as setup } from "@playwright/test";
 import { deleteLeftoverTestAccounts } from "./helpers/accounts";
+import { deleteLeftoverSeededInvites } from "./helpers/invites";
 import { repairAllGrants } from "./helpers/local-db";
 
 // One Clerk Testing Token for the whole run, so Clerk's bot protection lets the
@@ -18,6 +19,7 @@ setup("Clerk testing token", async () => {
 
 setup("leftover e2e accounts are removed", async () => {
   await deleteLeftoverTestAccounts();
+  await deleteLeftoverSeededInvites();
 });
 
 // A db-errors run that was killed half-way may have left a grant revoked: repair it

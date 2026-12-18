@@ -19,7 +19,7 @@ export function normalizeInviteCode(input: string): string | null {
 }
 
 /** At least 32 characters; made with `openssl rand -hex 32`. */
-const ipHashKey = z.string().min(32);
+export const ipHashKey = z.string().min(32);
 
 /** HMAC-SHA256 of the IP, hex: the same visitor always gets the same bucket, and
  * the stored value can't be turned back into an address without the key. */

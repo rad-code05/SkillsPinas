@@ -61,30 +61,13 @@
     "setup": {
       "title": "I-set up ang authenticator app mo",
       "lead": "Maglalagay ka ng code mula sa app na ito tuwing magsa-sign in ka.",
-      "preparing": "Inihahanda ang authenticator key mo…",
-      "qrLabel": "QR code para sa authenticator app mo",
-      "scan": "I-scan gamit ang Google Authenticator",
-      "scanMore": "O Microsoft Authenticator. Hindi ma-scan? I-type ang key na ito sa app:",
-      "copyKey": "Kopyahin ang key",
-      "copied": "Nakopya na",
       "adminOnly": "Authenticator app lang ang gamit ng mga admin. Hindi puwede ang mga code sa text message para sa admin account.",
-      "label": "6-digit na code mula sa app",
-      "submit": "I-on ang 2-step login",
-      "retry": "Subukan ulit",
       "otherAccount": "Hindi ikaw? Mag-sign out at gumamit ng ibang account"
     },
     "backup": {
       "title": "I-save ang mga backup code mo",
       "lead": "Kung mawala ang phone mo, makakapag-sign in ka gamit ang isang backup code. Puwede ring i-reset ng ibang admin ang 2-step login mo.",
-      "heading": "Ang mga backup code mo",
-      "copy": "Kopyahin ang mga code",
-      "copied": "Nakopya na",
-      "download": "I-download bilang file",
-      "downloaded": "Na-download na",
-      "fileHeader": "Mga backup code ng SkillsPinas admin. Isang beses lang gumagana ang bawat code. Itago ang file na ito sa ligtas na lugar.",
-      "note": "Isang beses lang gumagana ang bawat code. Itago ang mga ito sa ligtas na lugar na malayo sa phone na ito, gaya ng password manager o sa papel. Hindi mo na sila makikita ulit.",
-      "confirm": "Na-save ko na ang mga backup code na ito",
-      "submit": "Magpatuloy"
+      "fileHeader": "Mga backup code ng SkillsPinas admin. Isang beses lang gumagana ang bawat code. Itago ang file na ito sa ligtas na lugar."
     },
     "errors": {
       "emailFormat": "Ilagay ang email mo sa trabaho.",
@@ -129,6 +112,29 @@
     },
     "passwordChanged": "Na-save na ang bago mong password. Mag-sign in gamit ito para matapos.",
     "authenticatorSetUp": "Naka-set up na ang authenticator mo. Mag-log in ulit gamit ang code mula rito."
+  },
+  "TwoStepSetup": {
+    "setup": {
+      "preparing": "Inihahanda ang authenticator key mo...",
+      "qrLabel": "QR code para sa authenticator app mo",
+      "scan": "I-scan gamit ang Google Authenticator",
+      "scanMore": "O Microsoft Authenticator. Hindi ma-scan? I-type ang key na ito sa app:",
+      "copyKey": "Kopyahin ang key",
+      "copied": "Nakopya na",
+      "label": "6-digit na code mula sa app",
+      "submit": "I-on ang 2-step login",
+      "retry": "Subukan ulit"
+    },
+    "backup": {
+      "heading": "Ang mga backup code mo",
+      "copy": "Kopyahin ang mga code",
+      "copied": "Nakopya na",
+      "download": "I-download bilang file",
+      "downloaded": "Na-download na",
+      "note": "Isang beses lang gumagana ang bawat code. Itago ang mga ito sa ligtas na lugar na malayo sa phone na ito, gaya ng password manager o sa papel. Hindi mo na sila makikita ulit.",
+      "confirm": "Na-save ko na ang mga backup code na ito",
+      "submit": "Magpatuloy"
+    }
   },
   "AdminRecover": {
     "metaTitle": "I-reset ang password ng admin",
@@ -297,7 +303,8 @@
       "no_captain": "Wala pang kapitan",
       "has_captain": "May kapitan na",
       "invite_sent": "Naipadala ang imbitasyon",
-      "invite_not_sent": "Hindi naipadala ang imbitasyon"
+      "invite_not_sent": "Hindi naipadala ang imbitasyon",
+      "application_open": "May kapitang sumasali"
     },
     "languageLabel": "Wika ng email",
     "send": "Ipadala ang imbitasyon",
@@ -310,7 +317,8 @@
       "hasCaptain": "May kapitan na ang {barangay}.",
       "openInvite": "May bukas nang imbitasyon ang {barangay}. Ipadala ulit o bawiin ito sa <link>Mga naipadalang imbitasyon</link>.",
       "failed": "Hindi namin ma-save ang imbitasyon. Subukan ulit mamaya. Kung paulit-ulit itong nangyayari, sabihan ang ibang admin.",
-      "rateLimited": "Nakapagpadala ka na ng 20 imbitasyon o bagong code sa nakaraang oras. Maghintay muna, saka subukan ulit."
+      "rateLimited": "Nakapagpadala ka na ng 20 imbitasyon o bagong code sa nakaraang oras. Maghintay muna, saka subukan ulit.",
+      "openApplication": "May kapitan nang nagsimulang sumali para sa {barangay}. Kailangan munang matapos o isara ang aplikasyon niya."
     },
     "sent": "Naipadala ang imbitasyon sa {email} sa {language}. Gumagana ito nang 7 araw. Magsisimula sila sa <join>pahina ng pagsali</join>.",
     "notSent": "Na-save ang imbitasyon, pero hindi naipadala ang email sa {email}. Makikita itong Hindi naipadala; ipadala ulit mula sa <link>Mga naipadalang imbitasyon</link>.",
@@ -353,7 +361,8 @@
     "resendOpenInvite": "May ibang bukas na imbitasyon na ang barangay na iyon. Iyon ang ipadala ulit o bawiin.",
     "actionFailed": "Hindi namin iyon nagawa. Subukan ulit mamaya. Kung paulit-ulit itong nangyayari, sabihan ang ibang admin.",
     "empty": "Wala pang imbitasyon. Lalabas dito ang mga imbitasyong ipapadala mo.",
-    "listErrorTitle": "Hindi namin ma-load ang mga naipadalang imbitasyon"
+    "listErrorTitle": "Hindi namin ma-load ang mga naipadalang imbitasyon",
+    "resendOpenApplication": "May kapitan nang nagsimulang sumali para sa barangay na iyon, kaya hindi na maipapadala ulit ang imbitasyon."
   },
   "CaptainInviteEmail": {
     "subject": "Ang imbitasyon mo sa SkillsPinas: kapitan ng {barangay}",
@@ -402,8 +411,8 @@
       "lead": "Para kay:",
       "role": "Punong barangay · {barangay}, {city}",
       "until": "Gumagana ang code hanggang {date}.",
-      "next": "Susunod ang pag-set up ng pag-sign in mo. Magbubukas ito sa lalong madaling panahon: itago ang email, sasabihan ka ng admin.",
-      "other": "Gumamit ng ibang code"
+      "other": "Gumamit ng ibang code",
+      "continue": "Magpatuloy"
     },
     "error": {
       "wrong": "Mali ang code na iyan. Tingnan ito sa email mula sa SkillsPinas.",
@@ -411,7 +420,41 @@
       "expired": "Nag-expire na ang imbitasyong ito. Hilingin sa admin ng SkillsPinas na magpadala ng bagong code.",
       "revoked": "Kinansela ang imbitasyong ito. Magtanong sa admin ng SkillsPinas kung sa tingin mo ay mali ito.",
       "rateLimited": "Masyadong maraming subok. Maghintay ng isang oras, saka subukan ulit.",
-      "failed": "May nagkamali sa panig namin. Subukan ulit pagkalipas ng isang minuto."
+      "failed": "May nagkamali sa panig namin. Subukan ulit pagkalipas ng isang minuto.",
+      "taken": "Naka-sign in ka gamit ang ibang account. Mag-sign out muna, saka gamitin ang imbitasyon mo.",
+      "exists": "May account na para sa email na ito. Makipag-ugnayan sa SkillsPinas.",
+      "applicationOpen": "May nagsimula nang sumali bilang kapitan ng barangay na ito. Makipag-ugnayan sa SkillsPinas."
+    },
+    "password": {
+      "title": "Pumili ng password mo",
+      "lead": "Magsa-sign in ka gamit ang email mo at ang password na ito.",
+      "email": "Email",
+      "emailNote": "Dito ipinadala ang imbitasyon mo. Hindi ito mapapalitan.",
+      "label": "Password",
+      "hint": "Hindi bababa sa {min} na character. Mainam ang maikling pangungusap na madali mong maaalala.",
+      "submit": "Gawin ang account ko",
+      "preparing": "Inihahanda ang sign-in mo..."
+    },
+    "authenticator": {
+      "title": "I-set up ang authenticator app mo",
+      "lead": "Maglalagay ka ng code mula sa app na ito tuwing magsa-sign in ka.",
+      "only": "Authenticator app lang ang gamit ng mga kapitan. Hindi puwede ang mga code sa text message sa account ng kapitan."
+    },
+    "backup": {
+      "title": "I-save ang mga backup code mo",
+      "lead": "Kapag nawala ang phone mo, makakapag-sign in ka gamit ang backup code. Puwede ring i-reset ng SkillsPinas admin ang 2-step login mo.",
+      "fileHeader": "Mga backup code ng kapitan sa SkillsPinas. Isang beses lang gumagana ang bawat code. Itago ang file na ito sa ligtas na lugar."
+    },
+    "confirm": {
+      "title": "Suriin ang authenticator app mo",
+      "lead": "Isang huling pagsusuri na gumagana ang app mo. Ilagay ang code na ipinapakita nito ngayon. Kung ito ang code na kagagamit mo lang, hintayin ang susunod.",
+      "submit": "Tapusin ang pag-set up",
+      "checking": "Sinusuri..."
+    },
+    "documents": {
+      "title": "Mga dokumento mo",
+      "lead": "Handa na ang account mo.",
+      "next": "Malapit nang magbukas ang pag-upload ng mga dokumento mo. Itago ang email ng imbitasyon: sasabihan ka ng SkillsPinas admin kung kailan."
     }
   }
 }

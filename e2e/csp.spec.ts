@@ -97,6 +97,15 @@ for (const locale of locales) {
   });
 }
 
+// The captain join loads Clerk too (story 2.2, slice 2.2.1): same sign-in policy.
+test("the captain join carries the sign-in policy and Clerk loads with no CSP violations", async ({ page, baseURL }) => {
+  const problems = await watchProblems(page, baseURL, "settle");
+  const response = await page.goto("/en/join");
+  expect(response?.headers()["content-security-policy"]).toBe(signInPolicy);
+  await expect.poll(() => page.evaluate(() => Boolean((window as unknown as { Clerk?: { loaded?: boolean } }).Clerk?.loaded))).toBe(true);
+  expect(await problems()).toEqual([]);
+});
+
 // Redirects and paths outside the locale routes (not matched by the proxy) carry it too.
 for (const path of ["/", "/foo.txt", "/_next/static/missing.js"]) {
   test(`${path} carries the exact production policy`, async ({ request }) => {

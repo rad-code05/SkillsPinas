@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import en from "../../../messages/en.json";
-import { BACKUP_CODE, errorOnStep, normalizeBackupCode, signInError, signInErrorKey, type SignInErrorKey } from "./sign-in-errors";
+import { BACKUP_CODE, errorOnStep, normalizeBackupCode, signInError, signInErrorKey, type SignInErrorKey, emailAlreadyHasAccount } from "./sign-in-errors";
 
 const clerkError = (code: string) => ({ errors: [{ code, message: "Clerk's own English text" }] });
 
@@ -106,5 +106,15 @@ describe("errorOnStep", () => {
     ["passwordTooShort", "newPassword", "passwordTooShort", false],
   ] as const)("%s on %s → %s (restart: %s)", (key, step, shown, restart) => {
     expect(errorOnStep(key, step)).toEqual({ key: shown, restart });
+  });
+});
+
+describe("emailAlreadyHasAccount", () => {
+  it("is true only for Clerk's form_identifier_exists", () => {
+    expect(emailAlreadyHasAccount({ errors: [{ code: "form_password_pwned" }, { code: "form_identifier_exists" }] })).toBe(true);
+    expect(emailAlreadyHasAccount({ errors: [{ code: "form_password_pwned" }] })).toBe(false);
+    for (const odd of [null, undefined, "form_identifier_exists", { errors: "x" }, { errors: [null] }]) {
+      expect(emailAlreadyHasAccount(odd)).toBe(false);
+    }
   });
 });
