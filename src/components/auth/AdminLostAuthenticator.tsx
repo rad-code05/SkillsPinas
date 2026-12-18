@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import type { SignInErrorKey } from "./sign-in-errors";
-import { ClockIcon, ErrorText, SignInFrame, useSignInIds } from "./sign-in-ui";
+import { ClockIcon, ErrorText, KeepTogether, SignInFrame, useSignInIds } from "./sign-in-ui";
 
 // "Lost my authenticator" on the admin recovery page, as drawn on the canvas
 // (Recover, admin variant, second tab): choose a way back in, then what to do.
@@ -106,7 +106,7 @@ export function AdminLostAuthenticator({ tabs, loginQuery }: { tabs: React.React
                 />
                 <span className="flex flex-col gap-0.5 text-[13px] text-muted">
                   <span className="font-heading text-sm font-semibold text-ink">{tl(`how.${id}.label`)}</span>
-                  {tl(`how.${id}.hint`)}
+                  <KeepTogether>{tl(`how.${id}.hint`)}</KeepTogether>
                 </span>
               </label>
             ))}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideAdminRequest, safeReturnPath, type AdminRequest } from "./return-path";
+import { decideAdminRequest, isPageLoad, safeReturnPath, type AdminRequest } from "./return-path";
 
 describe("safeReturnPath", () => {
   it.each([
@@ -142,5 +142,31 @@ describe("decideAdminRequest", () => {
 
   it("ignores paths outside the admin area", () => {
     expect(decideAdminRequest({ ...base, pathname: "/en/workers" })).toEqual({});
+  });
+});
+
+// Clerk's own rule (isRequestEligibleForHandshake in @clerk/backend): only these
+// requests can get a handshake, so only they can refresh an expired token.
+describe("isPageLoad", () => {
+  const get = { method: "GET", secFetchDest: null, accept: null };
+
+  it("a page load or an iframe: yes", () => {
+    expect(isPageLoad({ ...get, secFetchDest: "document" })).toBe(true);
+    expect(isPageLoad({ ...get, secFetchDest: "iframe" })).toBe(true);
+  });
+
+  it("Next's client-side navigation (an RSC fetch sends 'empty'): no", () => {
+    expect(isPageLoad({ ...get, secFetchDest: "empty", accept: "text/html" })).toBe(false);
+  });
+
+  it("without Sec-Fetch-Dest: only a request that accepts HTML", () => {
+    expect(isPageLoad({ ...get, accept: "text/html,application/xhtml+xml" })).toBe(true);
+    expect(isPageLoad({ ...get, accept: "*/*" })).toBe(false);
+    expect(isPageLoad(get)).toBe(false);
+  });
+
+  it("only a GET (FAPI's handshake takes GET only)", () => {
+    expect(isPageLoad({ ...get, method: "HEAD", secFetchDest: "document" })).toBe(false);
+    expect(isPageLoad({ ...get, method: "POST", secFetchDest: "document" })).toBe(false);
   });
 });

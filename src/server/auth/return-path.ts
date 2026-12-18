@@ -54,7 +54,7 @@ export type AdminRequest = {
   search: string;
   method: string;
   /**
-   * A page load (Sec-Fetch-Dest document), as Clerk tells them apart: only a page
+   * A page load (isPageLoad below), as Clerk tells them apart: only a page
    * load can refresh an expired session token (Clerk's handshake redirect). A
    * client-side navigation (Next's RSC fetch) with an expired token arrives as
    * signed out.
@@ -111,6 +111,18 @@ export function decideAdminRequest(req: AdminRequest): AdminRequestDecision {
   if (req.session === "none" && req.hasMarker) query.set("reason", "expired");
   const qs = query.toString();
   return { redirectTo: `/${locale}/admin/login${qs ? `?${qs}` : ""}` };
+}
+
+/**
+ * A request that can get Clerk's handshake, the only way an expired session token is
+ * refreshed on the server: Clerk's own rule (isRequestEligibleForHandshake in
+ * @clerk/backend 3.37): a GET with Sec-Fetch-Dest document or iframe, or, without that
+ * header, one that accepts HTML. Next's client-side navigations send "empty".
+ */
+export function isPageLoad(req: { method: string; secFetchDest: string | null; accept: string | null }): boolean {
+  if (req.method !== "GET") return false;
+  if (req.secFetchDest) return req.secFetchDest === "document" || req.secFetchDest === "iframe";
+  return (req.accept ?? "").startsWith("text/html");
 }
 
 // Clerk's own handshake / dev-browser parameters never belong in a return path.

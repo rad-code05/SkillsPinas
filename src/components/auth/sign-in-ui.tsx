@@ -145,7 +145,7 @@ export function SignInFrame({
                 >
                   {done ? <CheckIcon /> : index + 1}
                 </span>
-                {label}
+                <KeepTogether>{label}</KeepTogether>
               </li>
             );
           })}
@@ -164,7 +164,7 @@ export function Notice({ children }: { children: React.ReactNode }) {
   return (
     <p role="status" className="mt-1 flex items-start gap-1.5 text-[13px] font-semibold text-muted">
       <InfoIcon />
-      {children}
+      <KeepTogether>{children}</KeepTogether>
     </p>
   );
 }

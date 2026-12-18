@@ -2,7 +2,7 @@ import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
-import { ADMIN_MARKER, ADMIN_MARKER_CLEAR, decideAdminRequest } from "./server/auth/return-path";
+import { ADMIN_MARKER, ADMIN_MARKER_CLEAR, decideAdminRequest, isPageLoad } from "./server/auth/return-path";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -18,7 +18,11 @@ const withClerk = clerkMiddleware(async (auth, request) => {
     pathname: request.nextUrl.pathname,
     search: request.nextUrl.search,
     method: request.method,
-    document: isPageLoad(request),
+    document: isPageLoad({
+      method: request.method,
+      secFetchDest: request.headers.get("sec-fetch-dest"),
+      accept: request.headers.get("accept"),
+    }),
     session: !isAuthenticated ? "none" : sessionStatus === "pending" ? "pending" : "active",
     hasMarker: request.cookies.has(ADMIN_MARKER),
   });
@@ -31,14 +35,6 @@ const withClerk = clerkMiddleware(async (auth, request) => {
   if (decision.marker === "clear") response.cookies.set(ADMIN_MARKER, "", ADMIN_MARKER_CLEAR);
   return response;
 });
-
-// Clerk's own rule for a request that may get its handshake (a page load): a GET with
-// Sec-Fetch-Dest document or iframe, or, without that header, one that accepts HTML.
-function isPageLoad(request: NextRequest) {
-  const dest = request.headers.get("sec-fetch-dest");
-  if (dest) return dest === "document" || dest === "iframe";
-  return (request.headers.get("accept") ?? "").startsWith("text/html");
-}
 
 // Next's router loads the address as a full page when a client-side navigation gets
 // an answer that isn't OK (next/dist/client/components/router-reducer/

@@ -16,7 +16,8 @@ import { completeFirstSignIn } from "./helpers/admin-sign-in";
 // take the cookie out of a request, and a cleared cookie is written back from memory
 // by Clerk's script). Desktop only: the rule doesn't depend on the screen, and the
 // wait costs up to a minute. An ended session on a page load (what the 401 leads to)
-// is tested in admin-sign-in.spec.ts.
+// is tested in admin-sign-in.spec.ts. After the full page load Clerk's own script
+// is blocked too, so the console shows Clerk load errors: expected, harmless here.
 
 /**
  * Stops the browser script's calls to Clerk's FAPI (the token refresh and the

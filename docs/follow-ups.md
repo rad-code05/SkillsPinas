@@ -11,6 +11,12 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 - The picker sends all of a province's barangays to the browser (335 rows, about 30 KB in the page). Fine for one province; with a much larger one, search on the server instead.
 - Previews and production send no real email until the domain is verified (23 December): every send fails there and the invite stays Not sent (no outbox on Vercel: previews share the database with production). Steps in [docs/setup/domain-and-email.md](setup/domain-and-email.md). Planned: 23 December session.
 
+## Flaky test: watch after slice 2.2.4 (from 2.2.4's review)
+- Slice 2.2.4 fixed the likely cause of the flaky "filters and search" test in `admin-barangays.spec.ts` (an unrefreshed Clerk token sent to "expired"; `docs/gotchas.md`), proven by `e2e/admin-session-refresh.spec.ts`, but not proven to be the cause of the CI failures. Watch that test in the next 5 CI runs on `main` and PRs; close this when it passes first time in all of them, else investigate again. Planned: checked at the end of slice 2.2.3.
+
+## Sign-in page weight (from 2.2.4's review)
+- `LogoMark` (about 4 KB of JSX) ships in the browser bundle as well as the HTML, because `sign-in-ui.tsx` is a client component. Render it in the server pages and pass it into `SignInFrame` as a slot. Planned: slice 2.2.2 (it touches the join frame).
+
 ## Tests missing (from slice 1.5.0's review)
 - e2e: the `password-changed` hand-over from the reset to the login.
 - e2e: a backup code inside the reset's 2-step step.

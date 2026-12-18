@@ -74,6 +74,8 @@ test("a captain creates the account: password, authenticator, backup codes; the 
   await expect(page.getByText("Captains use an authenticator app only.", { exact: false })).toBeVisible();
   await expect(page.getByText("Step 3 of 6")).toBeVisible();
   expect(await joinedApplication(invite.code)).toEqual({ invite_status: "used", application_status: "unfinished", display_name: invite.fullName });
+  // The account exists: no way back to another code (slice 2.2.4).
+  await expect(page.getByRole("button", { name: "Use a different code" })).toHaveCount(0);
 
   const key = await readAuthenticatorKey(page);
   const setupCode = authenticatorCode(key);
@@ -140,6 +142,8 @@ test("the password step has a way back: another code, and the first invite stays
 
   await page.getByRole("button", { name: "Use a different code" }).click();
   await expect(page.getByRole("textbox", { name: "Invite code" })).toHaveValue("");
+  // Keyboard and screen-reader users land where they type the next code.
+  await expect(page.getByRole("textbox", { name: "Invite code" })).toBeFocused();
   await expect(page.getByText("Step 1 of 6")).toBeVisible();
   // Nothing was made: the invite is still open, with no application.
   expect(await joinedApplication(invite.code)).toEqual({ invite_status: "sent", application_status: null, display_name: null });

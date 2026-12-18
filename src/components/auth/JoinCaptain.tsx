@@ -68,6 +68,8 @@ export function JoinCaptain({
   const [account, setAccount] = useState<{ email: string; ticket: string } | null>(null);
   const [password, setPassword] = useState("");
   const [signedUp, setSignedUp] = useState(false);
+  // Clerk has made the account (even if finishing it failed): no way back to another code then.
+  const [accountMade, setAccountMade] = useState(false);
   const [totp, setTotp] = useState<Totp | null>(null);
   const [totpAttempt, setTotpAttempt] = useState(0);
   const [authCode, setAuthCode] = useState("");
@@ -209,6 +211,7 @@ export function JoinCaptain({
           if (emailAlreadyHasAccount(signUpError)) return setError("exists");
           return setAuthError(signInError(signUpError));
         }
+        setAccountMade(true);
         if (signUp.status !== "complete") return setAuthError({ key: "generic" });
         // Stay here: the new session's "set up 2-step" task is this page's next step.
         // The join sets no taskUrls (AuthProvider), so Clerk calls this no-op instead
@@ -224,6 +227,7 @@ export function JoinCaptain({
       if (claim.kind === "failed" || claim.kind === "not-signed-in") return setError("failed");
       // Refused: the server deleted the new account; end its session here too.
       setSignedUp(false);
+      setAccountMade(false);
       setAccount(null);
       setInvite(null);
       setScreen("code");
@@ -405,7 +409,7 @@ export function JoinCaptain({
           {errorLine}
           <Submit busy={pending}>{pending ? t("password.preparing") : t("password.submit")}</Submit>
           {/* The way back before the account exists (2.2.1 review): the code is still unused. */}
-          {signedUp ? null : (
+          {signedUp || accountMade ? null : (
             <button type="button" onClick={useOtherCode} disabled={pending} className={linkButton}>
               {t("found.other")}
             </button>
