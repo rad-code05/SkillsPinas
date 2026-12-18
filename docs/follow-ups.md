@@ -11,6 +11,9 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 - The picker sends all of a province's barangays to the browser (335 rows, about 30 KB in the page). Fine for one province; with a much larger one, search on the server instead.
 - Previews and production send no real email until the domain is verified (23 December): every send fails there and the invite stays Not sent (no outbox on Vercel: previews share the database with production). Steps in [docs/setup/domain-and-email.md](setup/domain-and-email.md). Planned: 23 December session.
 
+## Flaky test (seen 2026-12-18, PR #55's two CI runs)
+- `admin-barangays.spec.ts` "filters and search live in the address…" failed its first try in both runs (phone-360, then desktop) and passed on retry: near its end the admin lands on `/en/admin/login?…&reason=expired`. The same runs log Clerk "FAPI request failed after 4 attempts", so the likely cause is a session token the shared Clerk dev instance did not refresh in time on a long test. Not proven yet. Planned: slice 2.2.4. Find out where `reason=expired` comes from in that case, then either split the test or have the proxy tell a refresh failure apart from an ended session. Record the outcome in `docs/gotchas.md`.
+
 ## Tests missing (from slice 1.5.0's review)
 - e2e: the `password-changed` hand-over from the reset to the login.
 - e2e: a backup code inside the reset's 2-step step.
