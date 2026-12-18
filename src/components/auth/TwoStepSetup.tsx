@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { QRCodeSVG } from "qrcode.react";
-import { Fragment, useState } from "react";
+import { Fragment, useId, useState } from "react";
 import type { SignInError, SignInErrorKey } from "./sign-in-errors";
 import { CodeField, CopyIcon, DownloadIcon, ErrorText, Note, PhoneIcon, Submit, secondaryButton, smallButton } from "./sign-in-ui";
 
@@ -136,6 +136,7 @@ export function BackupCodesForm({
   busy: boolean;
 }) {
   const t = useTranslations("TwoStepSetup");
+  const codesHeadingId = useId();
   const [done, setDone] = useState<"codes" | "file" | null>(null);
 
   async function copyCodes() {
@@ -162,9 +163,11 @@ export function BackupCodesForm({
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 rounded-[14px] border border-border p-4">
-        <p className="font-heading text-[11px] font-medium uppercase tracking-[.24em]">{t("backup.heading")}</p>
+        <p id={codesHeadingId} className="font-heading text-[11px] font-medium uppercase tracking-[.24em]">
+          {t("backup.heading")}
+        </p>
         {/* Monospace: Clerk's codes mix l, 1, 0 and o. */}
-        <ol className="grid grid-cols-2 gap-x-3 gap-y-2 font-mono text-base font-semibold tracking-[.06em] whitespace-nowrap">
+        <ol aria-labelledby={codesHeadingId} className="grid grid-cols-2 gap-x-3 gap-y-2 font-mono text-base font-semibold tracking-[.06em] whitespace-nowrap">
           {codes.map((backupCode) => (
             <li key={backupCode}>{backupCode}</li>
           ))}

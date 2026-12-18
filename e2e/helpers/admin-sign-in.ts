@@ -31,8 +31,12 @@ export async function readAuthenticatorKey(page: Page) {
   return (await key.textContent())!;
 }
 
-/** The backup codes shown on the backup step. */
-export const backupCodeItems = (page: Page) => page.getByRole("listitem").filter({ hasText: /^[a-z0-9-]{6,}$/i });
+/**
+ * The backup codes shown on the backup step. Scoped to the named list: the captain
+ * join's step list has a one-word item ("Password") that a pattern alone also matched.
+ */
+export const backupCodeItems = (page: Page) =>
+  page.getByRole("list", { name: "Your backup codes" }).getByRole("listitem");
 
 /** The shortest first sign-in (story 1.3), for tests about what comes after it. */
 export async function completeFirstSignIn(page: Page, account: TestAccount) {
