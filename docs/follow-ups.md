@@ -11,21 +11,15 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 - The picker sends all of a province's barangays to the browser (335 rows, about 30 KB in the page). Fine for one province; with a much larger one, search on the server instead.
 - Previews and production send no real email until the domain is verified (23 December): every send fails there and the invite stays Not sent (no outbox on Vercel: previews share the database with production). Steps in [docs/setup/domain-and-email.md](setup/domain-and-email.md). Planned: 23 December session.
 
-## Flaky test (seen 2026-12-18, PR #55's two CI runs)
-- `admin-barangays.spec.ts` "filters and search live in the address…" failed its first try in both runs (phone-360, then desktop) and passed on retry: near its end the admin lands on `/en/admin/login?…&reason=expired`. The same runs log Clerk "FAPI request failed after 4 attempts", so the likely cause is a session token the shared Clerk dev instance did not refresh in time on a long test. Not proven yet. Planned: slice 2.2.4. Find out where `reason=expired` comes from in that case, then either split the test or have the proxy tell a refresh failure apart from an ended session. Record the outcome in `docs/gotchas.md`.
-
 ## Tests missing (from slice 1.5.0's review)
 - e2e: the `password-changed` hand-over from the reset to the login.
 - e2e: a backup code inside the reset's 2-step step.
 - e2e: a lockout on the reset's 2-step step.
 - e2e: coming back to the reset page after leaving it.
-- The four reset e2e gaps above: planned in slice 2.2 (captains use the same reset).
+- The four reset e2e gaps above: planned in slice 2.2.3 (captains use the same reset; pinned to a numbered slice in session 25).
 
 ## Design nits (from slice 1.5.0, and 2.2.0's design check)
 - Built on branch `feat/2.2.4-sign-in-design` (session 24, not merged yet): language switch row rule, hyphen breaks kept together, Bisaya done chip as a rounded box, sign-in hero to the canvas (logo mark, skyline, width), card first below 1024 px, the 2.2.0 decision line corrected; the long reset email is accepted as is (decision in that branch's changes file). Still to do in 2.2.4: check every sign-in screen at all sizes and languages (design check), then remove this section.
-
-## Admin bar (from slice 2.1.1's design check)
-- At 768 px in Tagalog and Bisaya, "Mag-sign out" dropped to its own row under the logo. Rule decided (row 2 below 768 px) and built on the 2.2.4 branch; still to check: does one row fit at exactly 768 px in Tagalog and Bisaya? If not, move the admin bar's break to 1024 px and tell the user. Planned: slice 2.2.4.
 
 ## Design canvas
 All items below: planned in a canvas pass after slice 2.3 (user's OK before publishing).

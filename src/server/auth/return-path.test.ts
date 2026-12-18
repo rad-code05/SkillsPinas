@@ -60,7 +60,7 @@ describe("safeReturnPath", () => {
 });
 
 describe("decideAdminRequest", () => {
-  const base: AdminRequest = { pathname: "/en/admin", search: "", method: "GET", session: "none", hasMarker: false };
+  const base: AdminRequest = { pathname: "/en/admin", search: "", method: "GET", document: true, session: "none", hasMarker: false };
 
   it("signed out on an admin page: to the login, with the page to come back to", () => {
     expect(decideAdminRequest({ ...base, pathname: "/tl/admin/barangays", search: "?page=2" })).toEqual({
@@ -73,6 +73,28 @@ describe("decideAdminRequest", () => {
       redirectTo: "/en/admin/login?next=%2Fen%2Fadmin&reason=expired",
     });
     expect(decideAdminRequest({ ...base, pathname: "/en/admin/login", search: "?reason=expired", hasMarker: true })).toEqual({ marker: "clear" });
+  });
+
+  it("a client-side navigation that looks signed out, in a browser that had a session: a full page load instead of 'expired'", () => {
+    // The token may only have missed its refresh (Clerk's FAPI unreachable for a
+    // minute); only a page load lets Clerk refresh it (handshake).
+    expect(decideAdminRequest({ ...base, pathname: "/en/admin/barangays", search: "?page=2", document: false, hasMarker: true })).toEqual({ reload: true });
+    expect(decideAdminRequest({ ...base, method: "HEAD", document: false, hasMarker: true })).toEqual({ reload: true });
+  });
+
+  it("a client-side navigation with no session and no marker: to the login, as a page load would", () => {
+    expect(decideAdminRequest({ ...base, document: false })).toEqual({ redirectTo: "/en/admin/login?next=%2Fen%2Fadmin" });
+  });
+
+  it("a pending session on a client-side navigation: to the login, never a reload", () => {
+    expect(decideAdminRequest({ ...base, session: "pending", document: false, hasMarker: true })).toEqual({
+      redirectTo: "/en/admin/login?next=%2Fen%2Fadmin",
+    });
+  });
+
+  it("the login and the reset on a client-side navigation: as before, never a reload", () => {
+    expect(decideAdminRequest({ ...base, pathname: "/en/admin/login", document: false, hasMarker: true })).toEqual({ marker: "clear" });
+    expect(decideAdminRequest({ ...base, pathname: "/en/admin/recover", document: false, hasMarker: true })).toEqual({});
   });
 
   it("a session with 2-step still to set up goes to the login, never 'expired'", () => {

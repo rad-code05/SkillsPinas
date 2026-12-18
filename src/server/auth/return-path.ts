@@ -53,6 +53,13 @@ export type AdminRequest = {
   pathname: string;
   search: string;
   method: string;
+  /**
+   * A page load (Sec-Fetch-Dest document), as Clerk tells them apart: only a page
+   * load can refresh an expired session token (Clerk's handshake redirect). A
+   * client-side navigation (Next's RSC fetch) with an expired token arrives as
+   * signed out.
+   */
+  document: boolean;
   /** "pending" = password accepted, a task such as "set up 2-step" left. */
   session: "none" | "pending" | "active";
   hasMarker: boolean;
@@ -62,6 +69,8 @@ export type AdminRequestDecision = {
   /** Send the browser here instead (a path with query). */
   redirectTo?: string;
   marker?: "clear";
+  /** Answer so that Next's router loads the same address as a full page (see below). */
+  reload?: true;
 };
 
 /**
@@ -71,6 +80,11 @@ export type AdminRequestDecision = {
  *   the page while signing out, and that request still carries the session.)
  * - Not signed in on an admin page: to the login, with the page to come back to,
  *   and "Please sign in again" if this browser had a session (it expired or was ended).
+ * - The same on a client-side navigation in a browser that had a session: a full
+ *   page load first. The session may be alive with only its 60-second token not
+ *   refreshed (Clerk's FAPI unreachable for a minute: patchy mobile data, or the
+ *   shared dev instance in CI, which made a long e2e test flaky). The page load
+ *   lets Clerk refresh it; if the session really ended, that load gets "expired".
  * - Not signed in on the login: forget the marker (also how a sign-out clears it).
  * - The password reset is for signed-out admins: always let it through (it sends a
  *   signed-in one on to the console itself).
@@ -86,6 +100,7 @@ export function decideAdminRequest(req: AdminRequest): AdminRequestDecision {
   if (onLogin) return req.session === "none" && req.hasMarker ? { marker: "clear" } : {};
   // Server Actions and other non-page requests: the page's own checks answer them.
   if (req.method !== "GET" && req.method !== "HEAD") return {};
+  if (req.session === "none" && req.hasMarker && !req.document) return { reload: true };
 
   const query = new URLSearchParams();
   const back = safeReturnPath(`${req.pathname}${withoutClerkParams(req.search)}`, locale);
