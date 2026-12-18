@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useContext, useState } from "react";
 import { BACKUP_CODE, SIX_DIGITS, normalizeBackupCode, type SignInError, type SignInErrorKey } from "./sign-in-errors";
-import { CodeField, ErrorText, Field, Note, SignInIdsContext, Submit, linkButton, secondaryButton } from "./sign-in-ui";
+import { CodeField, ErrorText, Field, KeepTogether, Note, SignInIdsContext, Submit, linkButton, secondaryButton } from "./sign-in-ui";
 
 /**
  * The 2-step code of a sign-in that has passed its password (status
@@ -121,18 +121,18 @@ export function SecondFactorForm({
         {t("totp.useBackup")}
       </button>
       <Note>
-        <span>
+        <KeepTogether>
           {t.rich("totp.note", {
             lost: (chunks) =>
               lostHref ? (
                 <Link href={lostHref} className="font-semibold text-night underline hover:text-coral-dark">
-                  {chunks}
+                  <KeepTogether>{chunks}</KeepTogether>
                 </Link>
               ) : (
-                chunks
+                <KeepTogether>{chunks}</KeepTogether>
               ),
           })}
-        </span>
+        </KeepTogether>
       </Note>
       <ErrorText error={error} detail={errorDetail} />
       <div className="flex flex-wrap items-center gap-2.5">

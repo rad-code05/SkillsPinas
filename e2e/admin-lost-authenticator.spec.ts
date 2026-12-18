@@ -121,6 +121,9 @@ test.describe("lost authenticator with a real account", () => {
     await page.getByLabel("Password").fill(admin!.password);
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(page.getByRole("heading", { name: "Enter your authenticator code." })).toBeVisible();
+    // The note is rich text (a link inside): "2-step" still never breaks at its hyphen (2.2.4 design check).
+    const note = page.locator("p").filter({ has: page.getByRole("link", { name: "Lost your authenticator?" }) });
+    await expect(note.locator("span.whitespace-nowrap", { hasText: /^2-step$/ })).toHaveCount(1);
     await page.getByRole("link", { name: "Lost your authenticator?" }).click();
     await expect(page).toHaveURL(/\/en\/admin\/recover\?tab=authenticator$/);
     await expect(page.getByRole("heading", { name: "Lost your authenticator?" })).toBeVisible();

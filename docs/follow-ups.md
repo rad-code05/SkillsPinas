@@ -24,9 +24,6 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 - e2e: coming back to the reset page after leaving it.
 - The four reset e2e gaps above: planned in slice 2.2.3 (captains use the same reset; pinned to a numbered slice in session 25).
 
-## Design nits (from slice 1.5.0, and 2.2.0's design check)
-- Built on branch `feat/2.2.4-sign-in-design` (session 24, not merged yet): language switch row rule, hyphen breaks kept together, Bisaya done chip as a rounded box, sign-in hero to the canvas (logo mark, skyline, width), card first below 1024 px, the 2.2.0 decision line corrected; the long reset email is accepted as is (decision in that branch's changes file). Still to do in 2.2.4: check every sign-in screen at all sizes and languages (design check), then remove this section.
-
 ## Design canvas
 All items below: planned in a canvas pass after slice 2.3 (user's OK before publishing).
 - `design/canvas-tools/src/Join.src.html` (and `Auth.src.html`) are older than the canvas: rebuilding with `build.js` would undo the 2.0 pass. Sync the sources from the canvas before anyone runs `build.js`.
@@ -36,6 +33,7 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 - Dead buttons kept on purpose: Messages (Confirm booking, Mark job done, Report a problem), Settings (Change photo, Save changes, Change password), "Save draft" (PostIssue, Register), "Save to my list" (Profile), "Use my location" (GetHelp). Wire them only if the user wants them before the 29 January presentation.
 - Redraw the `Recover` choice cards with a radio circle.
 - JoinCaptain: draw the "Check your authenticator app" screen after the backup codes (step 4 of 6, one 6-digit code box, "Finish setting up"; slice 2.2.1, decided 2026-12-18).
+- Sign-in screens vs canvas (2.2.4's design check, small differences to settle in the canvas pass: change the app or redraw): the sky header's thin white line after "CEB" and its top padding (app wordmark about 20 px higher); the hero title at 768 px (app 60 px, canvas clamp gives 36 px); AdminFirstLogin's kicker "first sign-in" and its intro (the app keeps the normal ones; "sign in" vs the canvas's "log in"); the 52 px outlined Back pill (app 44 px); the join password step's wording ("Create your password", "Continue", lock icon) and the backup step's "Continue to documents".
 - AdminHome / m-AdminHome still show the Phase 1 console (no Invites card; slice 2.1.0 added one in the app). Redraw in the next canvas pass, with the user's OK.
 
 ## Tooling
@@ -52,10 +50,9 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 - Each "Continue" makes a Clerk invitation (about 100 an hour per instance) while our global cap is 1,000 code checks an hour: one holder of a valid code with 10 IPs could use up Clerk's quota. Cap `begin_captain_join` per invite, or reuse the ticket until it expires. Planned: slice 2.2.3.
 - `captain_applications.updated_at` has no trigger; add it when 2.2.3 writes status changes. Planned: slice 2.2.3.
 - The documents step has no "Sign out for now" (a shared phone keeps the session). Planned: slice 2.2.2 (it replaces that screen).
-- The backup tick box error outline and the card width at 768 px (which narrows the backup-code columns) are built on the 2.2.4 branch; still to check in its design check. Planned: slice 2.2.4.
 - On the confirm screen the step list marks "Backup codes" current while the screen is about the app: decide with the canvas drawing (rename step 4, or tick it). Planned: the canvas pass after 2.3.
+- Dates in Tagalog and Bisaya show English month names (the join's invite card: "Dec 25, 2026"); found by 2.2.4's design check, older than that slice. Check what the `tl`/`ceb` date formats give and choose the month names with the translator. Planned: mid-January translation review.
 - Bisaya title "Pagpili og imong password" is a noun; "Pilia ang imong password" would match the other titles. Planned: mid-January translation review.
-- The design check could not compare the join with the canvas (2026-12-18). Session 24 compared the code step (JoinCaptain) and AdminLogin by eye; the full comparison of every join step stays for slice 2.2.4's design check.
 
 ## Places (from slice 1.6.1's review)
 - Barangay centre points for the radius search (decided 2026-12-17): PSGC has no coordinates, so `barangays` has none yet. Pick a source with a licence that allows our use (e.g. OpenStreetMap place nodes, ODbL with attribution, or the HDX/NAMRIA boundaries and their centroids), record it in `docs/data/places.md`, and load it by migration into a PostGIS `geography(Point)` column. Planned: the Phase 4 kickoff (Places pages) or at the latest 5a's first slice.

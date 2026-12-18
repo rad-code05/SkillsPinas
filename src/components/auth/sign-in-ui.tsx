@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { createContext, useContext, useId, type Ref } from "react";
+import { Fragment, createContext, useContext, useId, type Ref } from "react";
 import { LogoMark } from "@/components/brand/LogoMark";
 import { splitKeepTogether } from "@/lib/keep-together";
 import { PASSWORD_MAX_BYTES, PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
@@ -25,8 +25,19 @@ export function useSignInIds(): SignInIds {
 export const SignInIdsContext = createContext<SignInIds>({ title: "sign-in-title", error: "sign-in-error" });
 
 /** Plain text where "2-step" and "6-digit" never break at their hyphen (one span,
- * so it stays a single item inside the flex rows below). Other children pass through. */
+ * so it stays a single item inside the flex rows below). Rich text (t.rich: an array
+ * of strings and elements) gets the same for each string part, inside one span;
+ * elements pass through (wrap their own text, e.g. a link's chunks, where needed). */
 export function KeepTogether({ children }: { children: React.ReactNode }) {
+  if (Array.isArray(children)) {
+    return (
+      <span>
+        {children.map((child, index) => (
+          <Fragment key={index}>{typeof child === "string" ? <KeepTogether>{child}</KeepTogether> : child}</Fragment>
+        ))}
+      </span>
+    );
+  }
   if (typeof children !== "string") return children;
   const parts = splitKeepTogether(children);
   if (!parts.some((part) => part.keep)) return children;
