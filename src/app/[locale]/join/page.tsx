@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { JoinCaptain } from "@/components/join/JoinCaptain";
+import { JoinCaptain } from "@/components/auth/JoinCaptain";
 import { SkyShell } from "@/components/SkyShell";
 import { applicantReady, beginJoin, checkJoinCode, claimJoin } from "./actions";
 

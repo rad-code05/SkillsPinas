@@ -115,7 +115,7 @@
   },
   "TwoStepSetup": {
     "setup": {
-      "preparing": "Inihahanda ang authenticator key mo…",
+      "preparing": "Inihahanda ang authenticator key mo...",
       "qrLabel": "QR code para sa authenticator app mo",
       "scan": "I-scan gamit ang Google Authenticator",
       "scanMore": "O Microsoft Authenticator. Hindi ma-scan? I-type ang key na ito sa app:",
@@ -303,7 +303,8 @@
       "no_captain": "Wala pang kapitan",
       "has_captain": "May kapitan na",
       "invite_sent": "Naipadala ang imbitasyon",
-      "invite_not_sent": "Hindi naipadala ang imbitasyon"
+      "invite_not_sent": "Hindi naipadala ang imbitasyon",
+      "application_open": "May kapitang sumasali"
     },
     "languageLabel": "Wika ng email",
     "send": "Ipadala ang imbitasyon",
@@ -316,7 +317,8 @@
       "hasCaptain": "May kapitan na ang {barangay}.",
       "openInvite": "May bukas nang imbitasyon ang {barangay}. Ipadala ulit o bawiin ito sa <link>Mga naipadalang imbitasyon</link>.",
       "failed": "Hindi namin ma-save ang imbitasyon. Subukan ulit mamaya. Kung paulit-ulit itong nangyayari, sabihan ang ibang admin.",
-      "rateLimited": "Nakapagpadala ka na ng 20 imbitasyon o bagong code sa nakaraang oras. Maghintay muna, saka subukan ulit."
+      "rateLimited": "Nakapagpadala ka na ng 20 imbitasyon o bagong code sa nakaraang oras. Maghintay muna, saka subukan ulit.",
+      "openApplication": "May kapitan nang nagsimulang sumali para sa {barangay}. Kailangan munang matapos o isara ang aplikasyon niya."
     },
     "sent": "Naipadala ang imbitasyon sa {email} sa {language}. Gumagana ito nang 7 araw. Magsisimula sila sa <join>pahina ng pagsali</join>.",
     "notSent": "Na-save ang imbitasyon, pero hindi naipadala ang email sa {email}. Makikita itong Hindi naipadala; ipadala ulit mula sa <link>Mga naipadalang imbitasyon</link>.",
@@ -359,7 +361,8 @@
     "resendOpenInvite": "May ibang bukas na imbitasyon na ang barangay na iyon. Iyon ang ipadala ulit o bawiin.",
     "actionFailed": "Hindi namin iyon nagawa. Subukan ulit mamaya. Kung paulit-ulit itong nangyayari, sabihan ang ibang admin.",
     "empty": "Wala pang imbitasyon. Lalabas dito ang mga imbitasyong ipapadala mo.",
-    "listErrorTitle": "Hindi namin ma-load ang mga naipadalang imbitasyon"
+    "listErrorTitle": "Hindi namin ma-load ang mga naipadalang imbitasyon",
+    "resendOpenApplication": "May kapitan nang nagsimulang sumali para sa barangay na iyon, kaya hindi na maipapadala ulit ang imbitasyon."
   },
   "CaptainInviteEmail": {
     "subject": "Ang imbitasyon mo sa SkillsPinas: kapitan ng {barangay}",
@@ -419,7 +422,8 @@
       "rateLimited": "Masyadong maraming subok. Maghintay ng isang oras, saka subukan ulit.",
       "failed": "May nagkamali sa panig namin. Subukan ulit pagkalipas ng isang minuto.",
       "taken": "Naka-sign in ka gamit ang ibang account. Mag-sign out muna, saka gamitin ang imbitasyon mo.",
-      "exists": "May account na para sa email na ito. Makipag-ugnayan sa SkillsPinas."
+      "exists": "May account na para sa email na ito. Makipag-ugnayan sa SkillsPinas.",
+      "applicationOpen": "May nagsimula nang sumali bilang kapitan ng barangay na ito. Makipag-ugnayan sa SkillsPinas."
     },
     "password": {
       "title": "Pumili ng password mo",
@@ -429,7 +433,7 @@
       "label": "Password",
       "hint": "Hindi bababa sa {min} na character. Mainam ang maikling pangungusap na madali mong maaalala.",
       "submit": "Gawin ang account ko",
-      "preparing": "Inihahanda ang sign-in mo…"
+      "preparing": "Inihahanda ang sign-in mo..."
     },
     "authenticator": {
       "title": "I-set up ang authenticator app mo",

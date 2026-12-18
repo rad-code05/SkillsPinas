@@ -245,6 +245,13 @@ begin
     return 'already_linked';
   end if;
 
+  -- Tries per account (review of 2.2.1): 10 an hour, in the same counter as the code
+  -- checks (its own bucket, and the global cap), whatever the code. A direct call
+  -- through the API can't guess codes faster than the join page.
+  if app.spend_join_code_try(encode(extensions.digest('claim:' || account, 'sha256'), 'hex')) is not null then
+    return 'rate_limited';
+  end if;
+
   if clean is null then
     return 'wrong';
   end if;
@@ -264,7 +271,14 @@ begin
   elsif inv.status = 'expired' or inv.expires_at <= now() then
     return 'expired';
   elsif lower(inv.email) <> lower(btrim(coalesce(p_email, ''))) then
+    -- Defence in depth only: our server reads the email from Clerk, but a direct call
+    -- could pass any (follow-up for 2.2.3: read it from the session token).
     return 'email_mismatch';
+  elsif exists (select 1 from public.captain_applications a
+                where a.barangay_id = inv.barangay_id and a.status in ('unfinished', 'awaiting_check', 'returned')) then
+    -- Someone else's application is open for this barangay (an invite sent before
+    -- section 4's guard existed): a final refusal, not the unique index's error.
+    return 'application_open';
   end if;
 
   -- users.display_name allows 80 characters, invites 120.
@@ -276,6 +290,163 @@ begin
 end
 $$;
 comment on function public.claim_captain_invite(text, text) is
-  'Join page (story 2.2): the new account claims its invite: user, Clerk link, unfinished application, invite Used. Outcomes: claimed, already_linked, wrong, used, revoked, expired, email_mismatch. 42501 without a token.';
+  'Join page (story 2.2): the new account claims its invite: user, Clerk link, unfinished application, invite Used. Outcomes: claimed, already_linked, rate_limited (10 per account per hour), wrong, used, revoked, expired, email_mismatch, application_open. 42501 without a token.';
 revoke all on function public.claim_captain_invite(text, text) from public, anon;
 grant execute on function public.claim_captain_invite(text, text) to authenticated;
+
+
+-- ── 4. An open application blocks a new invite (review of 2.2.1, user 2026-12-18) ─
+-- A claimed invite is Used, so without this the admin could invite the barangay
+-- again, and the new captain's claim would hit the one-open-application index for
+-- ever. Create and resend now refuse with hint 'open_application', and the picker
+-- shows the barangay as 'application_open'. Same bodies as 2.1.0/2.1.1 otherwise;
+-- create or replace keeps their grants.
+create or replace function public.admin_create_captain_invite(
+  p_barangay_id uuid,
+  p_full_name text,
+  p_email text,
+  p_language text
+)
+returns table (invite_id uuid, send_id uuid, code text, expires_at timestamptz)
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  new_code text := app.new_captain_invite_code();
+  new_id uuid := gen_random_uuid();
+  new_send uuid := gen_random_uuid();
+  new_expires timestamptz := now() + interval '7 days';
+begin
+  if not app.is_admin() then
+    raise exception 'admins only' using errcode = '42501';
+  end if;
+  perform app.claim_captain_invite_send();
+  if p_barangay_id is null or not exists (select 1 from public.barangays b where b.id = p_barangay_id) then
+    raise exception 'unknown barangay' using errcode = '22023';
+  end if;
+  if exists (select 1 from public.user_roles r where r.role = 'captain' and r.barangay_id = p_barangay_id) then
+    raise exception 'barangay already has a captain' using errcode = 'P0001', hint = 'has_captain';
+  end if;
+  if exists (select 1 from public.captain_applications a
+             where a.barangay_id = p_barangay_id and a.status in ('unfinished', 'awaiting_check', 'returned')) then
+    raise exception 'barangay has an open captain application' using errcode = 'P0001', hint = 'open_application';
+  end if;
+
+  -- An open invite past its date no longer blocks a new one.
+  update public.captain_invites ci set status = 'expired'
+    where ci.barangay_id = p_barangay_id and ci.status in ('not_sent', 'sent') and ci.expires_at <= now();
+  if exists (select 1 from public.captain_invites ci
+             where ci.barangay_id = p_barangay_id and ci.status in ('not_sent', 'sent')) then
+    raise exception 'barangay has an open invite' using errcode = 'P0001', hint = 'open_invite';
+  end if;
+
+  insert into public.captain_invites (id, barangay_id, full_name, email, language, code_hash, expires_at, created_by, send_id)
+  values (new_id, p_barangay_id, btrim(p_full_name), lower(btrim(p_email)), p_language,
+          encode(extensions.digest(new_code, 'sha256'), 'hex'), new_expires, app.current_user_id(), new_send);
+  insert into public.captain_invite_events (id, invite_id, action, admin_id)
+  values (new_send, new_id, 'created', app.current_user_id());
+
+  return query select new_id, new_send, new_code, new_expires;
+end
+$$;
+
+create or replace function public.admin_resend_captain_invite(p_invite_id uuid)
+returns table (
+  invite_id uuid,
+  send_id uuid,
+  code text,
+  expires_at timestamptz,
+  full_name text,
+  email text,
+  language text,
+  barangay_name text,
+  city_name text
+)
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  inv public.captain_invites%rowtype;
+  new_code text := app.new_captain_invite_code();
+  new_send uuid := gen_random_uuid();
+  new_expires timestamptz := now() + interval '7 days';
+begin
+  if not app.is_admin() then
+    raise exception 'admins only' using errcode = '42501';
+  end if;
+  perform app.claim_captain_invite_send();
+
+  select * into inv from public.captain_invites ci where ci.id = p_invite_id for update;
+  if not found then
+    raise exception 'no invite with that id' using errcode = '22023';
+  end if;
+  if inv.status in ('used', 'revoked') then
+    raise exception 'used or revoked invites can''t be resent' using errcode = 'P0001', hint = 'not_resendable';
+  end if;
+  if exists (select 1 from public.user_roles r where r.role = 'captain' and r.barangay_id = inv.barangay_id) then
+    raise exception 'barangay already has a captain' using errcode = 'P0001', hint = 'has_captain';
+  end if;
+  if exists (select 1 from public.captain_applications a
+             where a.barangay_id = inv.barangay_id and a.status in ('unfinished', 'awaiting_check', 'returned')) then
+    raise exception 'barangay has an open captain application' using errcode = 'P0001', hint = 'open_application';
+  end if;
+  -- An expired invite comes back only if no other invite is open for its barangay.
+  update public.captain_invites ci set status = 'expired'
+    where ci.barangay_id = inv.barangay_id and ci.id <> inv.id
+      and ci.status in ('not_sent', 'sent') and ci.expires_at <= now();
+  if exists (select 1 from public.captain_invites ci
+             where ci.barangay_id = inv.barangay_id and ci.id <> inv.id and ci.status in ('not_sent', 'sent')) then
+    raise exception 'barangay has another open invite' using errcode = 'P0001', hint = 'open_invite';
+  end if;
+
+  insert into public.captain_invite_events (id, invite_id, action, admin_id)
+  values (new_send, inv.id, 'resent', app.current_user_id());
+  update public.captain_invites ci
+    set code_hash = encode(extensions.digest(new_code, 'sha256'), 'hex'),
+        expires_at = new_expires,
+        status = 'not_sent',
+        sent_at = null,
+        send_id = new_send
+    where ci.id = inv.id;
+
+  return query
+    select inv.id, new_send, new_code, new_expires, inv.full_name, inv.email, inv.language, b.name, c.name
+    from public.barangays b join public.cities c on c.id = b.city_id
+    where b.id = inv.barangay_id;
+end
+$$;
+
+create or replace function public.admin_invite_barangays(p_province_code text)
+returns table (barangay_id uuid, barangay_name text, city_name text, state text)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not app.is_admin() then
+    raise exception 'admins only' using errcode = '42501';
+  end if;
+  return query
+    select b.id, b.name, c.name,
+      case
+        when exists (select 1 from public.user_roles r where r.role = 'captain' and r.barangay_id = b.id) then 'has_captain'
+        when exists (select 1 from public.captain_applications a where a.barangay_id = b.id
+                     and a.status in ('unfinished', 'awaiting_check', 'returned')) then 'application_open'
+        when exists (select 1 from public.captain_invites ci where ci.barangay_id = b.id
+                     and ci.status = 'sent' and ci.expires_at > now()) then 'invite_sent'
+        when exists (select 1 from public.captain_invites ci where ci.barangay_id = b.id
+                     and ci.status = 'not_sent' and ci.expires_at > now()) then 'invite_not_sent'
+        else 'no_captain'
+      end
+    from public.barangays b
+    join public.cities c on c.id = b.city_id
+    join public.provinces p on p.id = c.province_id
+    where p.psgc_code = p_province_code
+    order by b.search_name, c.name, b.id;
+end
+$$;

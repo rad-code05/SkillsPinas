@@ -152,7 +152,7 @@ export const deleteLeftoverSeededInvites = () =>
     await sql`delete from public.users where id in (${owners})`;
   });
 
-const ALPHABET ="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 function randomCode(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(10));
   return Array.from(bytes, (b) => ALPHABET[b % 32]).join("");

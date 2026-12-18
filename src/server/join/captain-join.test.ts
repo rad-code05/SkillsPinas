@@ -100,6 +100,7 @@ describe("claimCaptainInvite", () => {
     ["expired", "expired"],
     ["revoked", "revoked"],
     ["email_mismatch", "failed"],
+    ["application_open", "application-open"],
   ])("deletes the new account after a final refusal (%s)", async (outcome, kind) => {
     const a = account({ data: outcome, error: null });
     expect(await claimCaptainInvite(CODE, a.deps)).toEqual({ kind });
@@ -108,15 +109,42 @@ describe("claimCaptainInvite", () => {
     expect(JSON.stringify(a.logs)).not.toContain(EMAIL);
   });
 
-  it("deletes the new account when the input isn't a code or the account has no email, without asking the database", async () => {
-    const notACode = account({ data: "claimed", error: null });
-    expect(await claimCaptainInvite("nope", notACode.deps)).toEqual({ kind: "wrong" });
-    const noEmail = account({ data: "claimed", error: null }, null);
-    expect(await claimCaptainInvite(CODE, noEmail.deps)).toEqual({ kind: "failed" });
-    for (const a of [notACode, noEmail]) {
-      expect(a.claims.claim).not.toHaveBeenCalled();
-      expect(a.deleteAccount).toHaveBeenCalledOnce();
-    }
+  it("asks the database even for a broken code, a non-string or no email, so a linked account is never deleted", async () => {
+    const notACode = account({ data: "already_linked", error: null });
+    expect(await claimCaptainInvite("nope", notACode.deps)).toEqual({ kind: "taken" });
+    expect(notACode.claims.claim).toHaveBeenCalledWith("nope", EMAIL);
+    const notAString = account({ data: "already_linked", error: null });
+    expect(await claimCaptainInvite(42, notAString.deps)).toEqual({ kind: "taken" });
+    expect(notAString.claims.claim).toHaveBeenCalledWith("", EMAIL);
+    const noEmail = account({ data: "already_linked", error: null }, null);
+    expect(await claimCaptainInvite(CODE, noEmail.deps)).toEqual({ kind: "taken" });
+    expect(noEmail.claims.claim).toHaveBeenCalledWith(CODE, "");
+    for (const a of [notACode, notAString, noEmail]) expect(a.deleteAccount).not.toHaveBeenCalled();
+  });
+
+  it("deletes a new account only after the database refuses a broken code", async () => {
+    const a = account({ data: "wrong", error: null });
+    expect(await claimCaptainInvite("x".repeat(500), a.deps)).toEqual({ kind: "wrong" });
+    expect(a.claims.claim).toHaveBeenCalledWith("x".repeat(64), EMAIL);
+    expect(a.deleteAccount).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the account when its claims are rate-limited (not final)", async () => {
+    const a = account({ data: "rate_limited", error: null });
+    expect(await claimCaptainInvite(CODE, a.deps)).toEqual({ kind: "rate-limited" });
+    expect(a.deleteAccount).not.toHaveBeenCalled();
+  });
+
+  it("fails without deleting anything when the account can't be read, logging the error's class only", async () => {
+    const logs: [string, Record<string, string>][] = [];
+    const deps = {
+      account: async (): Promise<NewAccount | null> => {
+        throw new TypeError(`no user ${EMAIL}`);
+      },
+      log: (m: string, d: Record<string, string>) => logs.push([m, d]),
+    };
+    expect(await claimCaptainInvite(CODE, deps)).toEqual({ kind: "failed" });
+    expect(logs).toEqual([["join: reading the new account failed", { error: "TypeError" }]]);
   });
 
   it("never deletes an account that already belongs to someone", async () => {

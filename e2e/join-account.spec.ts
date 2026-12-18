@@ -52,8 +52,11 @@ test("a captain creates the account: password, authenticator, backup codes; the 
   await openInvite(page, invite.code);
 
   // The invite's email, fixed; step 2 of 6.
-  await expect(page.getByLabel("Email")).toHaveValue(email);
-  await expect(page.getByLabel("Email")).not.toBeEditable();
+  // The whole address shows as text (it wraps on a phone, never cut off), not in a box.
+  const shownEmail = page.getByRole("group", { name: "Email" });
+  await expect(shownEmail).toContainText(email);
+  expect(await shownEmail.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await expect(page.getByRole("textbox", { name: "Email" })).toHaveCount(0);
   await expect(page.getByText("Step 2 of 6")).toBeVisible();
   expect(await fits(page)).toBe(true);
 
@@ -83,7 +86,7 @@ test("a captain creates the account: password, authenticator, backup codes; the 
   // The tick is required.
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(errorLine(page)).toHaveText("Tick the box to confirm you’ve saved your backup codes.");
-  await page.getByLabel("I’ve saved these backup codes").check();
+  await page.getByLabel("I've saved these backup codes").check();
   await page.getByRole("button", { name: "Continue" }).click();
 
   // Setting up the app is not a 2-step login (Clerk): one fresh code verifies this session.

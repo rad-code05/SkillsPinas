@@ -115,10 +115,10 @@
   },
   "TwoStepSetup": {
     "setup": {
-      "preparing": "Preparing your authenticator key…",
+      "preparing": "Preparing your authenticator key...",
       "qrLabel": "QR code for your authenticator app",
       "scan": "Scan with Google Authenticator",
-      "scanMore": "Or Microsoft Authenticator. Can’t scan? Type this key in the app:",
+      "scanMore": "Or Microsoft Authenticator. Can't scan? Type this key in the app:",
       "copyKey": "Copy key",
       "copied": "Copied",
       "label": "6-digit code from the app",
@@ -131,8 +131,8 @@
       "copied": "Copied",
       "download": "Download as a file",
       "downloaded": "Downloaded",
-      "note": "Each code works once. Keep them somewhere safe away from this phone, like a password manager or on paper. You won’t see them again.",
-      "confirm": "I’ve saved these backup codes",
+      "note": "Each code works once. Keep them somewhere safe away from this phone, like a password manager or on paper. You won't see them again.",
+      "confirm": "I've saved these backup codes",
       "submit": "Continue"
     }
   },
@@ -303,7 +303,8 @@
       "no_captain": "No captain yet",
       "has_captain": "Has a captain",
       "invite_sent": "Invite sent",
-      "invite_not_sent": "Invite not sent"
+      "invite_not_sent": "Invite not sent",
+      "application_open": "Captain joining"
     },
     "languageLabel": "Language of the email",
     "send": "Send invite",
@@ -316,7 +317,8 @@
       "hasCaptain": "{barangay} already has a captain.",
       "openInvite": "{barangay} already has an open invite. Resend or revoke it in <link>Sent invites</link>.",
       "failed": "We couldn’t save the invite. Try again in a moment. If it keeps happening, tell another admin.",
-      "rateLimited": "You’ve sent 20 invites or new codes in the last hour. Wait a while, then try again."
+      "rateLimited": "You’ve sent 20 invites or new codes in the last hour. Wait a while, then try again.",
+      "openApplication": "A captain has already started joining for {barangay}. Their application has to be finished or closed first."
     },
     "sent": "Invite emailed to {email} in {language}. It works for 7 days. They start at <join>the join page</join>.",
     "notSent": "The invite is saved, but the email to {email} couldn’t be sent. It shows as Not sent; resend it from <link>Sent invites</link>.",
@@ -359,7 +361,8 @@
     "resendOpenInvite": "That barangay has another open invite now. Resend or revoke that one instead.",
     "actionFailed": "We couldn’t do that. Try again in a moment. If it keeps happening, tell another admin.",
     "empty": "No invites yet. The invites you send show here.",
-    "listErrorTitle": "We couldn’t load the sent invites"
+    "listErrorTitle": "We couldn’t load the sent invites",
+    "resendOpenApplication": "A captain has started joining for that barangay since, so the invite can't be resent."
   },
   "CaptainInviteEmail": {
     "subject": "Your SkillsPinas invite: captain of {barangay}",
@@ -418,23 +421,24 @@
       "revoked": "This invite was cancelled. Ask the SkillsPinas admin if you think that’s a mistake.",
       "rateLimited": "Too many tries. Wait an hour, then try again.",
       "failed": "Something went wrong on our side. Try again in a minute.",
-      "taken": "You’re signed in with another account. Sign out first, then use your invite.",
-      "exists": "An account with this email already exists. Contact SkillsPinas."
+      "taken": "You're signed in with another account. Sign out first, then use your invite.",
+      "exists": "An account with this email already exists. Contact SkillsPinas.",
+      "applicationOpen": "Someone has already started joining as captain of this barangay. Contact SkillsPinas."
     },
     "password": {
       "title": "Choose your password",
-      "lead": "You’ll sign in with your email and this password.",
+      "lead": "You'll sign in with your email and this password.",
       "email": "Email",
-      "emailNote": "Your invite was sent here. It can’t be changed.",
+      "emailNote": "Your invite was sent here. It can't be changed.",
       "label": "Password",
-      "hint": "At least {min} characters. A short sentence you’ll remember works well.",
+      "hint": "At least {min} characters. A short sentence you'll remember works well.",
       "submit": "Create my account",
-      "preparing": "Getting your sign-in ready…"
+      "preparing": "Getting your sign-in ready..."
     },
     "authenticator": {
       "title": "Set up your authenticator app",
-      "lead": "You’ll enter a code from this app every time you sign in.",
-      "only": "Captains use an authenticator app only. Text-message codes aren’t allowed for captain accounts."
+      "lead": "You'll enter a code from this app every time you sign in.",
+      "only": "Captains use an authenticator app only. Text-message codes aren't allowed for captain accounts."
     },
     "backup": {
       "title": "Save your backup codes",

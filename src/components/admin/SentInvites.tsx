@@ -277,6 +277,8 @@ function answerMessage(
         return { ok: false, text: t("resendHasCaptain") };
       case "open-invite":
         return { ok: false, text: t("resendOpenInvite") };
+      case "open-application":
+        return { ok: false, text: t("resendOpenApplication") };
       case "rate-limited":
         return { ok: false, text: t("error.rateLimited") };
       case "invalid":

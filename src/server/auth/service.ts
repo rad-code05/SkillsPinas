@@ -22,7 +22,8 @@ export type AuthDeps = {
   endSession(sessionId: string): Promise<void>;
   directoryFor(session: SignedInSession): UserDirectory;
   /** The signed-in person's own captain application (RLS: own row, 2-step only), or null. */
-  readOwnApplication(session: SignedInSession): Promise<{ status: ApplicationStatus } | null>;
+  /** The application of this user (by our user id). */
+  readOwnApplication(session: SignedInSession, userId: string): Promise<{ status: ApplicationStatus } | null>;
   /** Sends the browser to the role's sign-in page; never returns. */
   redirectToLogin(role: AppRole, reason?: "not-allowed"): Promise<never>;
   /** Our user id and a reason only: never names, emails or tokens. */
@@ -91,8 +92,12 @@ export function createAuth(deps: AuthDeps) {
     if (!session) return null;
     const user = await deps.directoryFor(session).findByExternalId("clerk", session.externalId);
     if (!user) return null;
-    const application = await deps.readOwnApplication(session);
-    if (!isApplicant(user, session, application)) return null;
+    // No role and 2-step first: the account check below is a call to the sign-in provider.
+    if (user.roles.length > 0 || session.secondFactorAgeMinutes === null) return null;
+    const application = await deps.readOwnApplication(session, user.id);
+    if (!application) return null;
+    const account = await deps.readAccount(session.externalId);
+    if (!isApplicant(user, session, application, account)) return null;
     return { id: user.id, displayName: user.displayName, roles: user.roles, applicationStatus: application.status };
   }
 

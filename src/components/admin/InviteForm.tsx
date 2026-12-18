@@ -223,7 +223,7 @@ export function InviteForm({ barangays, province }: { barangays: InviteBarangay[
 function fieldOf(result: InviteResult | null): InviteField | null {
   if (!result) return null;
   if (result.kind === "invalid") return result.field;
-  if (result.kind === "has-captain" || result.kind === "open-invite") return "barangayId";
+  if (result.kind === "has-captain" || result.kind === "open-invite" || result.kind === "open-application") return "barangayId";
   return null;
 }
 
@@ -249,6 +249,8 @@ function errorMessage(t: ReturnType<typeof useTranslations<"AdminInvites">>, res
       return t("error.hasCaptain", { barangay: result.barangay });
     case "open-invite":
       return t.rich("error.openInvite", { barangay: result.barangay, link: listLink });
+    case "open-application":
+      return t("error.openApplication", { barangay: result.barangay });
     case "not-sent":
       return t.rich("notSent", { email: result.email, link: listLink });
     case "rate-limited":

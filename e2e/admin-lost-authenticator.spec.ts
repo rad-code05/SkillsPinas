@@ -167,7 +167,7 @@ test.describe("lost authenticator with a real account", () => {
     await expect(backupCodeItems(page)).not.toHaveCount(0);
     const codes = await backupCodeItems(page).allTextContents();
     expect(codes.some((c) => first.backupCodes.includes(c))).toBe(false);
-    await page.getByLabel("I’ve saved these backup codes").check();
+    await page.getByLabel("I've saved these backup codes").check();
     await page.getByRole("button", { name: "Continue" }).click();
 
     // Clerk counts the setup as setting up, not as a 2-step sign-in (no emailed code

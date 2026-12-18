@@ -3,7 +3,7 @@
 -- Run with `npx supabase test db`. One transaction, rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(47);
+select plan(52);
 
 -- ── Fixtures (as the owner, which bypasses RLS) ───────────────────────────────
 insert into public.users (id, display_name, status) values
@@ -216,6 +216,39 @@ select throws_ok($$update public.captain_applications set status = 'activated'$$
   'not even an admin changes an application directly');
 select pg_temp.as_anon();
 select throws_ok('select * from public.captain_applications', '42501', null, 'anon cannot read applications');
+select pg_temp.as_owner();
+
+-- ── An open application blocks the barangay (review of 2.2.1) ────────────────
+-- Barangay 1 has user_new1's unfinished application; an invite sent for it anyway
+-- (as before the guard) is refused at the claim with a final answer.
+insert into public.captain_invites (barangay_id, full_name, email, language, code_hash, status, expires_at, created_by, send_id)
+select b.id, 'Juana Again-Test', 'again@example.com', 'en', encode(extensions.digest('HHHHHHHHH9', 'sha256'), 'hex'), 'sent',
+       now() + interval '7 days', '00000000-0000-0000-0000-0000000000a1', gen_random_uuid()
+from brgy b where b.n = 1;
+select pg_temp.as_new_account('user_new4');
+select is(public.claim_captain_invite('HHHHHHHHH9', 'again@example.com'), 'application_open',
+  'a claim for a barangay with an open application is refused, not stuck on the unique index');
+select pg_temp.as_user('{"sub":"user_admin","role":"authenticated","fva":[1,1]}');
+select throws_ok(
+  $$select * from public.admin_create_captain_invite((select id from brgy where n = 1), 'Juana Third-Test', 'third@example.com', 'en')$$,
+  'P0001', 'barangay has an open captain application', 'an admin cannot invite a barangay with an open application');
+select throws_ok(
+  $$select * from public.admin_resend_captain_invite((select ci.id from public.captain_invites ci join brgy b on b.id = ci.barangay_id
+                                                     where b.n = 1 and ci.status = 'sent'))$$,
+  'P0001', 'barangay has an open captain application', 'nor resend an invite for it');
+select is(
+  (select s.state from public.admin_invite_barangays(
+     (select p.psgc_code from public.provinces p join public.cities c on c.province_id = p.id
+      join public.barangays b on b.city_id = c.id join brgy on brgy.id = b.id where brgy.n = 1)) s
+   where s.barangay_id = (select id from brgy where n = 1)),
+  'application_open', 'the invite picker shows the barangay as Application in progress');
+
+-- ── Tries per account ─────────────────────────────────────────────────────────
+select pg_temp.as_new_account('user_new5');
+select is(
+  (select array_agg(public.claim_captain_invite('ZZZZZZZZZ2', 'x@example.com') order by g) from generate_series(1, 11) g),
+  array['wrong', 'wrong', 'wrong', 'wrong', 'wrong', 'wrong', 'wrong', 'wrong', 'wrong', 'wrong', 'rate_limited'],
+  'a new account gets 10 claims an hour, whatever the code');
 select pg_temp.as_owner();
 
 select * from finish();

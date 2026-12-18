@@ -115,7 +115,7 @@
   },
   "TwoStepSetup": {
     "setup": {
-      "preparing": "Giandam ang imong authenticator key…",
+      "preparing": "Giandam ang imong authenticator key...",
       "qrLabel": "QR code para sa imong authenticator app",
       "scan": "I-scan gamit ang Google Authenticator",
       "scanMore": "O Microsoft Authenticator. Dili ma-scan? I-type kini nga key sa app:",
@@ -303,7 +303,8 @@
       "no_captain": "Wala pay kapitan",
       "has_captain": "Naa nay kapitan",
       "invite_sent": "Napadala ang imbitasyon",
-      "invite_not_sent": "Wala mapadala ang imbitasyon"
+      "invite_not_sent": "Wala mapadala ang imbitasyon",
+      "application_open": "Adunay kapitan nga nag-apil"
     },
     "languageLabel": "Pinulongan sa email",
     "send": "Ipadala ang imbitasyon",
@@ -316,7 +317,8 @@
       "hasCaptain": "Naa nay kapitan ang {barangay}.",
       "openInvite": "Naa nay bukas nga imbitasyon ang {barangay}. Ipadala pag-usab o bawia kini sa <link>Mga napadalang imbitasyon</link>.",
       "failed": "Dili namo ma-save ang imbitasyon. Sulayi pag-usab unya. Kung magbalik-balik kini, sultihi ang laing admin.",
-      "rateLimited": "Nakapadala ka na og 20 ka imbitasyon o bag-ong code sulod sa miaging oras. Hulat sa makadiyot, unya sulayi pag-usab."
+      "rateLimited": "Nakapadala ka na og 20 ka imbitasyon o bag-ong code sulod sa miaging oras. Hulat sa makadiyot, unya sulayi pag-usab.",
+      "openApplication": "Adunay kapitan nga nagsugod na pag-apil para sa {barangay}. Kinahanglan unang mahuman o masirado ang iyang aplikasyon."
     },
     "sent": "Napadala ang imbitasyon ngadto sa {email} sa {language}. Molihok kini sulod sa 7 ka adlaw. Magsugod sila sa <join>panid sa pag-apil</join>.",
     "notSent": "Na-save ang imbitasyon, apan wala mapadala ang email ngadto sa {email}. Makita kini nga Wala mapadala; ipadala pag-usab gikan sa <link>Mga napadalang imbitasyon</link>.",
@@ -359,7 +361,8 @@
     "resendOpenInvite": "Naa nay laing bukas nga imbitasyon kanang barangaya. Kana ang ipadala pag-usab o bawia.",
     "actionFailed": "Dili namo kana mahimo. Sulayi pag-usab unya. Kung magbalik-balik kini, sultihi ang laing admin.",
     "empty": "Wala pay imbitasyon. Makita dinhi ang mga imbitasyon nga imong ipadala.",
-    "listErrorTitle": "Dili namo ma-load ang mga napadalang imbitasyon"
+    "listErrorTitle": "Dili namo ma-load ang mga napadalang imbitasyon",
+    "resendOpenApplication": "Adunay kapitan nga nagsugod na pag-apil para niana nga barangay, busa dili na ma-send pag-usab ang imbitasyon."
   },
   "CaptainInviteEmail": {
     "subject": "Imong imbitasyon sa SkillsPinas: kapitan sa {barangay}",
@@ -419,7 +422,8 @@
       "rateLimited": "Daghan kaayo nga pagsulay. Paghulat og usa ka oras, unya sulayi pag-usab.",
       "failed": "Adunay sayop sa among bahin. Sulayi pag-usab human sa usa ka minuto.",
       "taken": "Naka-sign in ka gamit ang laing account. Mag-sign out una, dayon gamita ang imong imbitasyon.",
-      "exists": "Aduna nay account alang niining email. Kontaka ang SkillsPinas."
+      "exists": "Aduna nay account alang niining email. Kontaka ang SkillsPinas.",
+      "applicationOpen": "Adunay nagsugod na pag-apil isip kapitan niini nga barangay. Kontaka ang SkillsPinas."
     },
     "password": {
       "title": "Pagpili og imong password",
@@ -429,7 +433,7 @@
       "label": "Password",
       "hint": "Labing menos {min} ka character. Maayo ang mubo nga sentence nga dali nimong mahinumduman.",
       "submit": "Himoa ang akong account",
-      "preparing": "Giandam ang imong sign-in…"
+      "preparing": "Giandam ang imong sign-in..."
     },
     "authenticator": {
       "title": "I-set up ang imong authenticator app",

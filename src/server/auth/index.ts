@@ -24,10 +24,15 @@ export const { getCurrentUser, requireRole, mayHaveRole, getApplicant } = create
   readAccount: readClerkAccount,
   endSession: endClerkSession,
   directoryFor: (session) => supabaseDirectory(createUserDb(session.getToken)),
-  async readOwnApplication(session) {
-    const { data, error } = await createUserDb(session.getToken).from("captain_applications").select("status").limit(2);
+  async readOwnApplication(session, userId) {
+    // By user id: RLS also lets an admin read every application.
+    const { data, error } = await createUserDb(session.getToken)
+      .from("captain_applications")
+      .select("status")
+      .eq("user_id", userId)
+      .limit(2);
     if (error) throw new Error(`captain application read failed (${error.code})`);
-    // RLS returns only the caller's own rows; open ones are unique per person.
+    // Open ones are unique per person.
     const open = data.find((row) => row.status !== "rejected") ?? data[0];
     return open ?? null;
   },

@@ -91,9 +91,24 @@ export async function beginCaptainJoin(input: unknown, ip: string | null, deps: 
 /** The sign-in account of this request, right after its sign-up (2-step not set up yet). */
 export type NewAccount = { email: string | null; claims: ClaimStore; deleteAccount: () => Promise<void> };
 
-export type ClaimResult = { kind: "claimed" } | { kind: JoinRefusal } | { kind: "not-signed-in" } | { kind: "taken" };
+export type ClaimResult =
+  | { kind: "claimed" }
+  | { kind: JoinRefusal }
+  | { kind: "application-open" }
+  | { kind: "not-signed-in" }
+  | { kind: "taken" };
 
-const claimOutcome = z.enum(["claimed", "already_linked", "wrong", "used", "expired", "revoked", "email_mismatch"]);
+const claimOutcome = z.enum([
+  "claimed",
+  "already_linked",
+  "rate_limited",
+  "wrong",
+  "used",
+  "expired",
+  "revoked",
+  "email_mismatch",
+  "application_open",
+]);
 
 export type ClaimDeps = {
   account: () => Promise<NewAccount | null>;
@@ -101,29 +116,31 @@ export type ClaimDeps = {
 };
 
 export async function claimCaptainInvite(input: unknown, deps: ClaimDeps): Promise<ClaimResult> {
-  const account = await deps.account();
-  if (!account) return { kind: "not-signed-in" };
-  const code = typeof input === "string" ? normalizeInviteCode(input) : null;
-
-  let outcome: z.infer<typeof claimOutcome>;
-  if (!code) {
-    outcome = "wrong";
-  } else if (!account.email) {
-    outcome = "email_mismatch";
-  } else {
-    const { data, error } = await account.claims.claim(code, account.email);
-    if (error) {
-      // Maybe saved after all: keep the account, the claim is safe to retry.
-      deps.log("join: claim failed", { code: error.code ?? "unknown" });
-      return { kind: "failed" };
-    }
-    const parsed = claimOutcome.safeParse(data);
-    if (!parsed.success) {
-      deps.log("join: claim returned an unexpected shape", {});
-      return { kind: "failed" };
-    }
-    outcome = parsed.data;
+  let account: NewAccount | null;
+  try {
+    account = await deps.account();
+  } catch (err) {
+    deps.log("join: reading the new account failed", { error: err instanceof Error ? err.name : "unknown" });
+    return { kind: "failed" };
   }
+  if (!account) return { kind: "not-signed-in" };
+
+  // Always the database's answer, even for a broken code or a missing email: it says
+  // first whether this account already belongs to someone, and such an account is
+  // never deleted (review of 2.2.1). The database tidies the code itself.
+  const code = typeof input === "string" ? (normalizeInviteCode(input) ?? input.slice(0, 64)) : "";
+  const { data, error } = await account.claims.claim(code, account.email ?? "");
+  if (error) {
+    // Maybe saved after all: keep the account, the claim is safe to retry.
+    deps.log("join: claim failed", { code: error.code ?? "unknown" });
+    return { kind: "failed" };
+  }
+  const parsed = claimOutcome.safeParse(data);
+  if (!parsed.success) {
+    deps.log("join: claim returned an unexpected shape", {});
+    return { kind: "failed" };
+  }
+  const outcome = parsed.data;
 
   if (outcome === "claimed") return { kind: "claimed" };
   // An account that already belongs to someone is never deleted here.
@@ -131,6 +148,8 @@ export async function claimCaptainInvite(input: unknown, deps: ClaimDeps): Promi
     deps.log("join: claim by an account that already has a user", {});
     return { kind: "taken" };
   }
+  // Not final: the same account may try again after the hour.
+  if (outcome === "rate_limited") return { kind: "rate-limited" };
 
   // A final refusal: the new account must not stay behind without a claim.
   deps.log("join: claim refused", { outcome });
@@ -139,5 +158,7 @@ export async function claimCaptainInvite(input: unknown, deps: ClaimDeps): Promi
   } catch (err) {
     deps.log("join: deleting the unclaimed account failed", { error: err instanceof Error ? err.name : "unknown" });
   }
-  return { kind: outcome === "email_mismatch" ? "failed" : outcome };
+  if (outcome === "email_mismatch") return { kind: "failed" };
+  if (outcome === "application_open") return { kind: "application-open" };
+  return { kind: outcome };
 }

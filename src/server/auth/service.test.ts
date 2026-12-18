@@ -153,8 +153,11 @@ describe("getApplicant", () => {
   const applicant: DirectoryUser = { id: "u-2", displayName: "Juana Captain", status: "active", roles: [] };
 
   it("returns the applicant with their application status", async () => {
-    const { getApplicant } = createAuth(fakeDeps({ user: applicant, readOwnApplication: async () => ({ status: "unfinished" }) }));
+    const readOwnApplication = vi.fn(async () => ({ status: "unfinished" as const }));
+    const { getApplicant } = createAuth(fakeDeps({ user: applicant, readOwnApplication }));
     await expect(getApplicant()).resolves.toEqual({ id: "u-2", displayName: "Juana Captain", roles: [], applicationStatus: "unfinished" });
+    // By our user id: RLS would also show an admin everyone's applications.
+    expect(readOwnApplication).toHaveBeenCalledWith(expect.anything(), "u-2");
   });
 
   it("is null when signed out, unknown, holding a role, without an application or 2-step", async () => {
@@ -165,6 +168,8 @@ describe("getApplicant", () => {
       fakeDeps({ user: adminUser, readOwnApplication: open }),
       fakeDeps({ user: applicant }),
       fakeDeps({ user: applicant, readOwnApplication: open, readSession: async () => ({ ...session, secondFactorAgeMinutes: null }) }),
+      fakeDeps({ user: applicant, readOwnApplication: open, readAccount: async () => ({ authenticatorOn: true, hasPhoneNumber: true }) }),
+      fakeDeps({ user: applicant, readOwnApplication: open, readAccount: async () => ({ authenticatorOn: false, hasPhoneNumber: false }) }),
     ]) {
       await expect(createAuth(deps).getApplicant()).resolves.toBeNull();
     }

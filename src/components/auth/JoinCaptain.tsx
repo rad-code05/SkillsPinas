@@ -3,14 +3,13 @@
 import { useClerk, useSession, useSignUp } from "@clerk/nextjs";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { signInError, SIX_DIGITS, type SignInError } from "@/components/auth/sign-in-errors";
-import { AlertIcon, CodeField, ErrorText, Field, inputClass, linkButton, Note, SignInFrame, Submit, useSignInIds } from "@/components/auth/sign-in-ui";
-import { afterSetup } from "@/components/auth/after-setup";
-import { AuthenticatorSetupForm, BackupCodesForm, type Totp } from "@/components/auth/TwoStepSetup";
+import { emailAlreadyHasAccount, signInError, SIX_DIGITS, type SignInError } from "./sign-in-errors";
+import { AlertIcon, CodeField, ErrorText, Field, inputClass, linkButton, Note, SignInFrame, Submit, useSignInIds } from "./sign-in-ui";
+import { afterSetup } from "./after-setup";
+import { AuthenticatorSetupForm, BackupCodesForm, type Totp } from "./TwoStepSetup";
 import { PASSWORD_MIN_LENGTH, passwordLongEnough, passwordTooLong } from "@/lib/password-policy";
 import type { BeginResult, ClaimResult } from "@/server/join/captain-join";
 import type { CodeCheckResult, InviteCard } from "@/server/join/invite-code";
-import { emailAlreadyHasAccount } from "./join-errors";
 
 // Canvas Join (role=captain, phase=2). Code (2.2.0) → invite card → password, which
 // creates the sign-in account with a Clerk ticket and claims the invite (2.2.1) →
@@ -23,7 +22,7 @@ const STEPS = ["invite", "password", "authenticator", "backup", "documents", "se
 type Screen = "code" | "found" | "password" | "authenticator" | "backup" | "confirm" | "documents";
 const STEP_OF: Record<Screen, number> = { code: 0, found: 0, password: 1, authenticator: 2, backup: 3, confirm: 3, documents: 4 };
 
-type JoinError = Exclude<CodeCheckResult["kind"], "valid"> | "taken" | "exists";
+type JoinError = Exclude<CodeCheckResult["kind"], "valid"> | "taken" | "exists" | "application-open";
 const ERROR_KEY = {
   wrong: "wrong",
   used: "used",
@@ -33,6 +32,7 @@ const ERROR_KEY = {
   failed: "failed",
   taken: "taken",
   exists: "exists",
+  "application-open": "applicationOpen",
 } as const satisfies Record<JoinError, string>;
 
 export function JoinCaptain({
@@ -369,17 +369,16 @@ export function JoinCaptain({
         </form>
       ) : screen === "password" && account ? (
         <form method="post" onSubmit={createAccount} noValidate className="flex flex-col gap-4">
-          <Field label={t("password.email")}>
-            <input
-              type="email"
-              name="email"
-              value={account.email}
-              readOnly
-              autoComplete="username"
-              aria-describedby="join-email-note"
-              className={`${inputClass(false)} text-muted`}
-            />
-          </Field>
+          {/* Text, not a read-only box: a box cuts a long address off on a phone, and the
+              captain has to check all of it (2.2.1 design check). */}
+          <div role="group" aria-labelledby="join-email-label" aria-describedby="join-email-note" className="flex flex-col gap-1.5">
+            <span id="join-email-label" className="text-[13px] font-semibold">
+              {t("password.email")}
+            </span>
+            <span className="rounded-xl border border-field-border bg-field px-3.5 py-3 text-base text-ink wrap-anywhere">{account.email}</span>
+          </div>
+          {/* For password managers: the account name to save with the new password. */}
+          <input type="email" name="email" value={account.email} readOnly autoComplete="username" tabIndex={-1} aria-hidden="true" className="sr-only" />
           <p id="join-email-note" className="-mt-2 text-[13px] text-muted">
             {t("password.emailNote")}
           </p>

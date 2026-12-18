@@ -48,7 +48,7 @@ export async function completeFirstSignIn(page: Page, account: TestAccount) {
   await page.getByRole("button", { name: "Turn on 2-step login" }).click();
   await expect(backupCodeItems(page)).not.toHaveCount(0);
   const backupCodes = await backupCodeItems(page).allTextContents();
-  await page.getByLabel("I’ve saved these backup codes").check();
+  await page.getByLabel("I've saved these backup codes").check();
   await page.getByRole("button", { name: "Continue" }).click();
   await expectUrlAfterClerk(page, /\/en\/admin$/);
   return { secret, used, backupCodes };
