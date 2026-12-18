@@ -3,28 +3,24 @@
 import { useClerk, useSession, useSignIn } from "@clerk/nextjs";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { QRCodeSVG } from "qrcode.react";
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, getPathname } from "@/i18n/navigation";
 import { afterPassword } from "./after-password";
 import { afterSetup } from "./after-setup";
 import { RECOVER_TAB_PARAM } from "./recover-tab";
 import { SecondFactorForm } from "./SecondFactorForm";
+import { AuthenticatorSetupForm, BackupCodesForm, type Totp } from "./TwoStepSetup";
 import { EMAIL, SIX_DIGITS, errorOnStep, signInError, type SignInError, type SignInErrorKey, type SignInStep } from "./sign-in-errors";
 import {
   CodeField,
-  CopyIcon,
-  DownloadIcon,
   ErrorText,
   Field,
   Note,
   Notice,
-  PhoneIcon,
   SignInFrame,
   Submit,
   inputClass,
   secondaryButton,
-  smallButton,
   useSignInIds,
 } from "./sign-in-ui";
 
@@ -42,8 +38,6 @@ const FLOWS = {
   returning: ["signin", "totp", "done"],
   first: ["signin", "email", "setup", "backup", "done"],
 } as const satisfies Record<string, readonly (Step | "done")[]>;
-
-type Totp = { uri: string; secret: string };
 
 // Set (to the Clerk user id) when the authenticator is accepted, cleared when the
 // admin confirms the backup codes. Clerk ends the setup task at that same moment,
@@ -115,7 +109,6 @@ export function AdminSignIn({
   const [totp, setTotp] = useState<Totp | null>(null);
   const [backupCodes, setBackupCodes] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
-  const [copied, setCopied] = useState<"key" | "codes" | "file" | null>(null);
   const [totpAttempt, setTotpAttempt] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const totpRequested = useRef(false);
@@ -196,7 +189,6 @@ export function AdminSignIn({
       setTotp(null);
       setBackupCodes([]);
       setSaved(false);
-      setCopied(null);
     },
     [],
   );
@@ -440,27 +432,6 @@ export function AdminSignIn({
       moveTo("signin");
     });
 
-  async function copy(text: string, what: "key" | "codes") {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(what);
-    } catch {
-      setError("copyFailed");
-    }
-  }
-
-  function downloadCodes() {
-    const text = `${t("backup.fileHeader")}\n\n${backupCodes.join("\n")}\n`;
-    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "skillspinas-backup-codes.txt";
-    link.click();
-    // Later, not at once: some browsers would cancel the download.
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    setCopied("file");
-  }
-
   const current = flow.indexOf(step);
   const title = t(`${screen}.title`);
   // Only once Clerk has loaded and found no session: a live session whose
@@ -563,101 +534,34 @@ export function AdminSignIn({
             </div>
           </form>
         ) : step === "setup" ? (
-          <form onSubmit={submitAuthenticatorCode} noValidate className="flex flex-col gap-4">
-            {totp ? (
-              <div className="flex flex-wrap items-center gap-4 rounded-[14px] border border-border bg-field p-4">
-                <div className="rounded-lg border-2 border-night bg-white p-1.5">
-                  <QRCodeSVG value={totp.uri} size={112} title={t("setup.qrLabel")} level="M" />
-                </div>
-                <div className="flex min-w-44 flex-1 flex-col gap-2 text-sm text-muted">
-                  <p>
-                    <strong className="block text-ink">{t("setup.scan")}</strong>
-                    {t("setup.scanMore")}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <code className="max-w-full rounded-lg border border-field-border bg-white px-2.5 py-1.5 font-sans text-[15px] font-semibold tracking-[.08em] text-ink">
-                      {/* Spaces between the groups (outside the no-wrap spans), so lines break only there. */}
-                      {groupsOfFour(totp.secret).map((group, index) => (
-                        <Fragment key={index}>
-                          {index > 0 ? " " : null}
-                          <span className="whitespace-nowrap">{group}</span>
-                        </Fragment>
-                      ))}
-                    </code>
-                    <button type="button" onClick={() => copy(totp.secret, "key")} className={smallButton}>
-                      {copied === "key" ? t("setup.copied") : t("setup.copyKey")}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ) : error ? (
-              <button type="button" onClick={() => setTotpAttempt((n) => n + 1)} className={secondaryButton}>
-                {t("setup.retry")}
-              </button>
-            ) : (
-              <p className="text-muted" role="status">
-                {t("setup.preparing")}
-              </p>
-            )}
-            <p className="flex items-start gap-2.5 text-sm text-muted">
-              <PhoneIcon />
-              {t("setup.adminOnly")}
-            </p>
-            <CodeField label={t("setup.label")} value={code} onChange={setCode} invalid={!!error} />
-            <ErrorText error={error} detail={errorDetail} />
-            <Submit busy={busy || leaving || !totp}>{t("setup.submit")}</Submit>
-            <p className="text-sm text-muted">
-              <button type="button" onClick={switchAccount} disabled={busy} className="min-h-11 font-semibold text-night underline hover:text-coral-dark">
-                {t("setup.otherAccount")}
-              </button>
-            </p>
-          </form>
+          <AuthenticatorSetupForm
+            totp={totp}
+            code={code}
+            onCodeChange={setCode}
+            onSubmit={submitAuthenticatorCode}
+            onRetry={() => setTotpAttempt((n) => n + 1)}
+            onlyNote={t("setup.adminOnly")}
+            error={error}
+            errorDetail={errorDetail}
+            onCopyFailed={() => setError("copyFailed")}
+            busy={busy || leaving}
+            otherAccount={{ label: t("setup.otherAccount"), onClick: switchAccount }}
+          />
         ) : (
-          <form onSubmit={submitBackup} noValidate className="flex flex-col gap-4">
-            <div className="flex flex-col gap-3 rounded-[14px] border border-border p-4">
-              <p className="font-heading text-[11px] font-medium uppercase tracking-[.24em]">{t("backup.heading")}</p>
-              {/* Monospace: Clerk's codes mix l, 1, 0 and o. */}
-              <ol className="grid grid-cols-2 gap-x-3 gap-y-2 font-mono text-base font-semibold tracking-[.06em] whitespace-nowrap">
-                {backupCodes.map((backupCode) => (
-                  <li key={backupCode}>{backupCode}</li>
-                ))}
-              </ol>
-              {backupCodes.length === 0 ? (
-                <button type="button" onClick={() => run(replaceBackupCodes)} disabled={busy} className={secondaryButton}>
-                  {t("setup.retry")}
-                </button>
-              ) : null}
-              <div className={`flex flex-wrap gap-2 ${backupCodes.length === 0 ? "hidden" : ""}`}>
-                <button type="button" onClick={() => copy(backupCodes.join("\n"), "codes")} className={secondaryButton}>
-                  <CopyIcon />
-                  {copied === "codes" ? t("backup.copied") : t("backup.copy")}
-                </button>
-                <button type="button" onClick={downloadCodes} className={secondaryButton}>
-                  <DownloadIcon />
-                  {copied === "file" ? t("backup.downloaded") : t("backup.download")}
-                </button>
-              </div>
-            </div>
-            <Note>{t("backup.note")}</Note>
-            <label className="flex min-h-11 items-center gap-2.5 py-1 text-sm font-semibold">
-              <input
-                type="checkbox"
-                checked={saved}
-                onChange={(e) => setSaved(e.target.checked)}
-                aria-invalid={error === "mustConfirm"}
-                aria-describedby={error ? ids.error : undefined}
-                className="size-5 shrink-0 accent-night"
-              />
-              {t("backup.confirm")}
-            </label>
-            <ErrorText error={error} detail={errorDetail} />
-            <Submit busy={busy || leaving}>{t("backup.submit")}</Submit>
-          </form>
+          <BackupCodesForm
+            codes={backupCodes}
+            saved={saved}
+            onSavedChange={setSaved}
+            onSubmit={submitBackup}
+            onRetry={() => run(replaceBackupCodes)}
+            fileHeader={t("backup.fileHeader")}
+            error={error}
+            errorDetail={errorDetail}
+            errorId={ids.error}
+            onCopyFailed={() => setError("copyFailed")}
+            busy={busy || leaving}
+          />
         )}
     </SignInFrame>
   );
-}
-
-function groupsOfFour(secret: string) {
-  return secret.match(/.{1,4}/g) ?? [];
 }

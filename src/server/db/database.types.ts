@@ -43,6 +43,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"captain_applications": {
+                  Row: {
+                    "barangay_id": string,"created_at": string,"id": string,"invite_id": string,"status": Database["public"]['Enums']["captain_application_status"],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "barangay_id": string,"created_at"?: string,"id"?: string,"invite_id": string,"status"?: Database["public"]['Enums']["captain_application_status"],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "barangay_id"?: string,"created_at"?: string,"id"?: string,"invite_id"?: string,"status"?: Database["public"]['Enums']["captain_application_status"],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "captain_applications_barangay_id_fkey"
+      columns: ["barangay_id"]
+isOneToOne: false
+      referencedRelation: "barangays"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "captain_applications_invite_id_fkey"
+      columns: ["invite_id"]
+isOneToOne: true
+      referencedRelation: "captain_invites"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "captain_applications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"captain_invite_events": {
                   Row: {
                     "action": Database["public"]['Enums']["captain_invite_action"],"admin_id": string,"created_at": string,"id": string,"invite_id": string
@@ -258,14 +290,22 @@ isOneToOne: false
 "admin_revoke_captain_invite":
 { Args: { "p_invite_id": string }; Returns: undefined
                            },
+"begin_captain_join":
+{ Args: { "p_code": string,"p_ip_hash": string }; Returns: {
+              "email": string,"outcome": string
+            }[]
+                           },
 "check_captain_invite_code":
 { Args: { "p_code": string,"p_ip_hash": string }; Returns: {
               "barangay_name": string,"city_name": string,"expires_at": string,"full_name": string,"outcome": string
             }[]
+                           },
+"claim_captain_invite":
+{ Args: { "p_code": string,"p_email": string }; Returns: string
                            }
           }
           Enums: {
-            "app_role": "resident"|"worker"|"captain"|"mayor"|"admin","captain_invite_action": "created"|"resent"|"revoked","captain_invite_status": "not_sent"|"sent"|"used"|"expired"|"revoked","city_kind": "city"|"municipality","user_status": "active"|"disabled"
+            "app_role": "resident"|"worker"|"captain"|"mayor"|"admin","captain_application_status": "unfinished"|"awaiting_check"|"returned"|"rejected"|"activated","captain_invite_action": "created"|"resent"|"revoked","captain_invite_status": "not_sent"|"sent"|"used"|"expired"|"revoked","city_kind": "city"|"municipality","user_status": "active"|"disabled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -385,7 +425,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["resident", "worker", "captain", "mayor", "admin"],"captain_invite_action": ["created", "resent", "revoked"],"captain_invite_status": ["not_sent", "sent", "used", "expired", "revoked"],"city_kind": ["city", "municipality"],"user_status": ["active", "disabled"]
+            "app_role": ["resident", "worker", "captain", "mayor", "admin"],"captain_application_status": ["unfinished", "awaiting_check", "returned", "rejected", "activated"],"captain_invite_action": ["created", "resent", "revoked"],"captain_invite_status": ["not_sent", "sent", "used", "expired", "revoked"],"city_kind": ["city", "municipality"],"user_status": ["active", "disabled"]
           }
         }
 } as const

@@ -8,7 +8,7 @@ const dev = process.env.NODE_ENV === "development";
 const csp = contentSecurityPolicy({ dev });
 // Sign-in pages only: the same policy plus the hosts Clerk needs (story 1.3).
 const clerkFrontendApi = clerkFrontendApiHost(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
-// A Vercel deploy without the key would ship admin pages whose CSP blocks Clerk
+// A Vercel deploy without the key would ship sign-in pages whose CSP blocks Clerk
 // (a "Loading…" that never ends): fail the build instead. CI's plain build has no key on purpose.
 if (process.env.VERCEL_ENV && !clerkFrontendApi) {
   throw new Error("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY is missing or invalid in this Vercel environment.");
@@ -25,7 +25,8 @@ const supabaseProblem = vercelBuild
   : null;
 if (supabaseProblem) throw new Error(supabaseProblem);
 const signInCsp = contentSecurityPolicy({ dev, clerkFrontendApi });
-const signInArea = `/:locale(${routing.locales.join("|")})/admin/:path*`;
+// Pages that load Clerk: the admin area and the captain join (story 2.2, it signs captains up).
+const signInAreas = ["admin", "join"].map((area) => `/:locale(${routing.locales.join("|")})/${area}/:path*`);
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -54,15 +55,15 @@ const nextConfig: NextConfig = {
           },
         ],
       },
-      {
-        // Listed after the rule above, so its CSP replaces the public one here.
-        source: signInArea,
+      // Listed after the rule above, so their CSP replaces the public one there.
+      ...signInAreas.map((source) => ({
+        source,
         headers: [
           { key: "Content-Security-Policy", value: signInCsp },
-          // Admin pages never appear in search results (also set as <meta robots>).
+          // Sign-in pages never appear in search results (also set as <meta robots>).
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
-      },
+      })),
     ];
   },
   turbopack: {

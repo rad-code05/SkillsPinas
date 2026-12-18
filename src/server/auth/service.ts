@@ -2,7 +2,7 @@
 // Built from small dependencies so tests can use fakes; the real ones (Clerk,
 // Supabase, Next redirects) are wired in ./index.ts.
 
-import { decideAccess, type AccountFacts } from "./access";
+import { decideAccess, isApplicant, type AccountFacts, type ApplicationStatus } from "./access";
 import type { AppRole, CurrentUser } from "./types";
 import type { UserDirectory } from "@/server/users/directory";
 
@@ -21,6 +21,8 @@ export type AuthDeps = {
   readAccount(externalId: string): Promise<AccountFacts>;
   endSession(sessionId: string): Promise<void>;
   directoryFor(session: SignedInSession): UserDirectory;
+  /** The signed-in person's own captain application (RLS: own row, 2-step only), or null. */
+  readOwnApplication(session: SignedInSession): Promise<{ status: ApplicationStatus } | null>;
   /** Sends the browser to the role's sign-in page; never returns. */
   redirectToLogin(role: AppRole, reason?: "not-allowed"): Promise<never>;
   /** Our user id and a reason only: never names, emails or tokens. */
@@ -83,5 +85,16 @@ export function createAuth(deps: AuthDeps) {
     return false;
   }
 
-  return { getCurrentUser, requireRole, mayHaveRole };
+  /** The signed-in captain applicant (story 2.2), or null for anyone else. */
+  async function getApplicant(): Promise<(CurrentUser & { applicationStatus: Exclude<ApplicationStatus, "activated"> }) | null> {
+    const session = await deps.readSession();
+    if (!session) return null;
+    const user = await deps.directoryFor(session).findByExternalId("clerk", session.externalId);
+    if (!user) return null;
+    const application = await deps.readOwnApplication(session);
+    if (!isApplicant(user, session, application)) return null;
+    return { id: user.id, displayName: user.displayName, roles: user.roles, applicationStatus: application.status };
+  }
+
+  return { getCurrentUser, requireRole, mayHaveRole, getApplicant };
 }

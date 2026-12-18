@@ -1,18 +1,28 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useClerk, useSession, useSignUp } from "@clerk/nextjs";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
-import { AlertIcon, Field, inputClass, linkButton, SignInFrame, Submit, useSignInIds } from "@/components/auth/sign-in-ui";
+import { signInError, SIX_DIGITS, type SignInError } from "@/components/auth/sign-in-errors";
+import { AlertIcon, ErrorText, Field, inputClass, linkButton, Note, SignInFrame, Submit, useSignInIds } from "@/components/auth/sign-in-ui";
+import { AuthenticatorSetupForm, BackupCodesForm, type Totp } from "@/components/auth/TwoStepSetup";
+import { getPathname } from "@/i18n/navigation";
+import { PASSWORD_MIN_LENGTH, passwordLongEnough, passwordTooLong } from "@/lib/password-policy";
+import type { BeginResult, ClaimResult } from "@/server/join/captain-join";
 import type { CodeCheckResult, InviteCard } from "@/server/join/invite-code";
+import { emailAlreadyHasAccount } from "./join-errors";
 
-// Canvas Join (role=captain, phase=2), step 1: the invite code. Slice 2.2.0 ends at
-// the invite card; 2.2.1 adds the password step after it. The code can come from
-// the email's link (`#code=…`, read here in the browser and never sent in a URL)
-// or be typed. The server decides everything; this only shows the answer.
+// Canvas Join (role=captain, phase=2). Code (2.2.0) → invite card → password, which
+// creates the sign-in account with a Clerk ticket and claims the invite (2.2.1) →
+// authenticator app → backup codes → documents (2.2.2; until then a note).
+// The code can come from the email's link (`#code=…`, read here in the browser and
+// never sent in a URL) or be typed. The server decides everything; this shows it.
 
 const STEPS = ["invite", "password", "authenticator", "backup", "documents", "sent"] as const;
+type Screen = "code" | "found" | "password" | "authenticator" | "backup" | "documents";
+const STEP_OF: Record<Screen, number> = { code: 0, found: 0, password: 1, authenticator: 2, backup: 3, documents: 4 };
 
-type ErrorKind = Exclude<CodeCheckResult["kind"], "valid">;
+type JoinError = Exclude<CodeCheckResult["kind"], "valid"> | "taken" | "exists";
 const ERROR_KEY = {
   wrong: "wrong",
   used: "used",
@@ -20,35 +30,77 @@ const ERROR_KEY = {
   revoked: "revoked",
   "rate-limited": "rateLimited",
   failed: "failed",
-} as const satisfies Record<ErrorKind, string>;
+  taken: "taken",
+  exists: "exists",
+} as const satisfies Record<JoinError, string>;
 
-export function JoinCaptain({ checkCode }: { checkCode: (code: string) => Promise<CodeCheckResult> }) {
+export function JoinCaptain({
+  checkCode,
+  beginJoin,
+  claimJoin,
+  applicantReady,
+}: {
+  checkCode: (code: string) => Promise<CodeCheckResult>;
+  /** "Continue": the code again and a sign-up ticket for the invite's email. */
+  beginJoin: (code: string) => Promise<BeginResult>;
+  /** Right after the sign-up: the new account claims the invite. */
+  claimJoin: (code: string) => Promise<ClaimResult>;
+  /** After 2-step: is this session a captain applicant? */
+  applicantReady: () => Promise<boolean>;
+}) {
   const t = useTranslations("JoinCaptain");
   const format = useFormatter();
+  const locale = useLocale();
+  const clerk = useClerk();
+  const { signUp } = useSignUp();
+  const { session } = useSession();
   const ids = useSignInIds();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [code, setCode] = useState("");
-  const [error, setError] = useState<ErrorKind | null>(null);
-  const [invite, setInvite] = useState<InviteCard | null>(null);
-  const [pending, startTransition] = useTransition();
 
-  function check(value: string) {
+  const [screen, setScreen] = useState<Screen>("code");
+  const [code, setCode] = useState("");
+  const [error, setError] = useState<JoinError | null>(null);
+  const [authError, setAuthError] = useState<SignInError | null>(null);
+  const [invite, setInvite] = useState<InviteCard | null>(null);
+  // Kept in memory only: the ticket is as good as the code.
+  const [account, setAccount] = useState<{ email: string; ticket: string } | null>(null);
+  const [password, setPassword] = useState("");
+  const [signedUp, setSignedUp] = useState(false);
+  const [totp, setTotp] = useState<Totp | null>(null);
+  const [totpAttempt, setTotpAttempt] = useState(0);
+  const [authCode, setAuthCode] = useState("");
+  const [backupCodes, setBackupCodes] = useState<string[]>([]);
+  const [saved, setSaved] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const totpRequested = useRef(false);
+
+  function moveTo(next: Screen) {
+    setError(null);
+    setAuthError(null);
+    setScreen(next);
+  }
+
+  /** Runs one step; a thrown error (network, Clerk) shows the general message. */
+  function run(step: () => Promise<void>) {
     // Cleared first, so the same message is announced again after a new try.
     setError(null);
+    setAuthError(null);
     startTransition(async () => {
-      let result: CodeCheckResult;
       try {
-        result = await checkCode(value);
-      } catch {
-        result = { kind: "failed" };
+        await step();
+      } catch (err) {
+        setAuthError(signInError(err));
       }
-      if (result.kind === "valid") {
-        setError(null);
-        setInvite(result.invite);
-      } else {
-        setError(result.kind);
-      }
+    });
+  }
+
+  function check(value: string) {
+    run(async () => {
+      const result = await checkCode(value).catch((): CodeCheckResult => ({ kind: "failed" }));
+      if (result.kind !== "valid") return setError(result.kind);
+      setInvite(result.invite);
+      moveTo("found");
     });
   }
 
@@ -75,18 +127,40 @@ export function JoinCaptain({ checkCode }: { checkCode: (code: string) => Promis
   }, []);
 
   // A new screen moves focus to its title so screen readers announce it; back on
-  // the code screen, focus goes to the box.
+  // the code screen, focus goes to the box. Not on the first render.
   const firstRender = useRef(true);
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
     }
-    if (invite) titleRef.current?.focus();
-    else inputRef.current?.focus();
-  }, [invite]);
+    if (screen === "code") inputRef.current?.focus();
+    else titleRef.current?.focus();
+  }, [screen]);
 
-  function submit(event: FormEvent) {
+  // Once the account exists, leaving loses the step (the code is Used by then):
+  // the browser asks first. Signing in later to finish comes in slice 2.2.3.
+  useEffect(() => {
+    if (screen !== "authenticator" && screen !== "backup") return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [screen]);
+
+  // The authenticator step: ask Clerk for a new secret, once.
+  useEffect(() => {
+    if (screen !== "authenticator" || !session?.user || totpRequested.current) return;
+    totpRequested.current = true;
+    session.user
+      .createTOTP()
+      .then((created) => setTotp({ uri: created.uri ?? "", secret: created.secret ?? "" }))
+      .catch((err: unknown) => {
+        totpRequested.current = false;
+        setAuthError(signInError(err));
+      });
+  }, [screen, session, totpAttempt]);
+
+  function submitCode(event: FormEvent) {
     event.preventDefault();
     if (pending) return;
     check(code);
@@ -94,11 +168,114 @@ export function JoinCaptain({ checkCode }: { checkCode: (code: string) => Promis
 
   function useOtherCode() {
     setInvite(null);
+    setAccount(null);
     setCode("");
-    setError(null);
+    moveTo("code");
   }
 
-  const screen = invite ? "found" : "code";
+  const continueJoin = () =>
+    run(async () => {
+      const result = await beginJoin(code).catch((): BeginResult => ({ kind: "failed" }));
+      if (result.kind !== "ready") return setError(result.kind);
+      setAccount({ email: result.email, ticket: result.ticket });
+      moveTo("password");
+    });
+
+  function createAccount(event: FormEvent) {
+    event.preventDefault();
+    if (pending || !account) return;
+    if (!signedUp) {
+      if (!passwordLongEnough(password)) return setAuthError({ key: "passwordTooShort" });
+      if (passwordTooLong(password)) return setAuthError({ key: "passwordTooLong" });
+    }
+    run(async () => {
+      if (!signedUp) {
+        // The password goes from here to Clerk only, never to our server.
+        const { error: signUpError } = await signUp.create({ strategy: "ticket", ticket: account.ticket, password });
+        if (signUpError) {
+          if (emailAlreadyHasAccount(signUpError)) return setError("exists");
+          return setAuthError(signInError(signUpError));
+        }
+        if (signUp.status !== "complete") return setAuthError({ key: "generic" });
+        // Stay here: the new session's "set up 2-step" task is this page's next step.
+        // Without navigate, Clerk itself would go to the task's page and never return.
+        const { error: finalizeError } = await signUp.finalize({ navigate: () => undefined });
+        if (finalizeError) return setAuthError(signInError(finalizeError));
+        setSignedUp(true);
+        setPassword("");
+      }
+      // A retry after "failed" runs only this part again (it is safe to repeat).
+      const claim = await claimJoin(code).catch((): ClaimResult => ({ kind: "failed" }));
+      if (claim.kind === "claimed") return moveTo("authenticator");
+      if (claim.kind === "failed" || claim.kind === "not-signed-in") return setError("failed");
+      // Refused: the server deleted the new account; end its session here too.
+      setSignedUp(false);
+      setAccount(null);
+      setInvite(null);
+      setScreen("code");
+      setError(claim.kind);
+      await clerk.signOut({ redirectUrl: getPathname({ href: "/join", locale }) }).catch(() => undefined);
+    });
+  }
+
+  function submitAuthenticatorCode(event: FormEvent) {
+    event.preventDefault();
+    if (pending) return;
+    if (!SIX_DIGITS.test(authCode)) return setAuthError({ key: "codeFormat" });
+    const user = session?.user;
+    if (!user) return setAuthError({ key: "generic" });
+    run(async () => {
+      const verified = await user.verifyTOTP({ code: authCode });
+      setAuthCode("");
+      // Clerk returns backup codes only here, once.
+      const codes = verified.backupCodes ?? [];
+      if (codes.length === 0) return finish();
+      setBackupCodes(codes);
+      moveTo("backup");
+    });
+  }
+
+  async function replaceBackupCodes() {
+    const user = session?.user;
+    if (!user) return setAuthError({ key: "generic" });
+    const created = await user.createBackupCode();
+    setBackupCodes(created.codes);
+  }
+
+  function submitBackup(event: FormEvent) {
+    event.preventDefault();
+    if (pending || backupCodes.length === 0) return;
+    if (!saved) return setAuthError({ key: "mustConfirm" });
+    run(finish);
+  }
+
+  async function finish() {
+    // Clerk usually ends the "set up 2-step" task when the code is accepted;
+    // otherwise re-activating the session ends it.
+    if (session?.currentTask) await clerk.setActive({ session: session.id });
+    if (!(await applicantReady())) return setError("failed");
+    moveTo("documents");
+  }
+
+  const step = STEP_OF[screen];
+  const titles: Record<Screen, [string, string]> = {
+    code: [t("code.title"), t("code.lead")],
+    found: [t("found.title"), t("found.lead")],
+    password: [t("password.title"), t("password.lead")],
+    authenticator: [t("authenticator.title"), t("authenticator.lead")],
+    backup: [t("backup.title"), t("backup.lead")],
+    documents: [t("documents.title"), t("documents.lead")],
+  };
+  // One error line per screen (one id): the join's own message, or a sign-in one.
+  const errorLine = error ? (
+    <p id={ids.error} role="alert" className="flex items-start gap-1.5 text-[13px] font-semibold text-error">
+      <AlertIcon />
+      {t(`error.${ERROR_KEY[error]}`)}
+    </p>
+  ) : (
+    <ErrorText error={authError?.key ?? null} detail={authError ?? { key: "generic" }} />
+  );
+
   return (
     <SignInFrame
       ids={ids}
@@ -108,15 +285,23 @@ export function JoinCaptain({ checkCode }: { checkCode: (code: string) => Promis
       intro={t("intro")}
       stepsLabel={t("stepsLabel")}
       steps={STEPS.map((id) => ({ id, label: t(`steps.${id}`) }))}
-      current={0}
+      current={step}
       rule={t("rule")}
-      stepOf={t("stepOf", { current: 1, total: STEPS.length })}
-      title={t(`${screen}.title`)}
+      stepOf={t("stepOf", { current: step + 1, total: STEPS.length })}
+      title={titles[screen][0]}
       titleRef={titleRef}
-      lead={t(`${screen}.lead`)}
+      lead={titles[screen][1]}
     >
-      {invite ? (
-        <div className="flex flex-col gap-4">
+      {screen === "found" && invite ? (
+        <form
+          method="post"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!pending) continueJoin();
+          }}
+          noValidate
+          className="flex flex-col gap-4"
+        >
           <div className="flex items-center gap-3 rounded-[14px] border border-night bg-field px-3.5 py-3">
             <span
               aria-hidden="true"
@@ -134,15 +319,83 @@ export function JoinCaptain({ checkCode }: { checkCode: (code: string) => Promis
               </span>
             </span>
           </div>
-          <p className="text-sm text-muted">{t("found.next")}</p>
-          <button type="button" onClick={useOtherCode} className={linkButton}>
+          {errorLine}
+          <Submit busy={pending}>{t("found.continue")}</Submit>
+          <button type="button" onClick={useOtherCode} disabled={pending} className={linkButton}>
             {t("found.other")}
           </button>
-        </div>
+        </form>
+      ) : screen === "password" && account ? (
+        <form method="post" onSubmit={createAccount} noValidate className="flex flex-col gap-4">
+          <Field label={t("password.email")}>
+            <input
+              type="email"
+              name="email"
+              value={account.email}
+              readOnly
+              autoComplete="username"
+              aria-describedby="join-email-note"
+              className={`${inputClass(false)} text-muted`}
+            />
+          </Field>
+          <p id="join-email-note" className="-mt-2 text-[13px] text-muted">
+            {t("password.emailNote")}
+          </p>
+          <Field label={t("password.label")}>
+            <input
+              type="password"
+              name="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="new-password"
+              readOnly={pending || signedUp}
+              aria-invalid={authError?.key.startsWith("password") ? true : undefined}
+              aria-describedby={`join-password-hint${authError || error ? ` ${ids.error}` : ""}`}
+              className={inputClass(authError?.key.startsWith("password") ?? false)}
+            />
+          </Field>
+          <p id="join-password-hint" className="-mt-2 text-[13px] text-muted">
+            {t("password.hint", { min: PASSWORD_MIN_LENGTH })}
+          </p>
+          {/* Clerk's bot check (CAPTCHA) shows here when it needs a person to prove it;
+              without this placeholder it falls back to an invisible check that can't be passed. */}
+          <div id="clerk-captcha" />
+          {errorLine}
+          <Submit busy={pending}>{pending ? t("password.preparing") : t("password.submit")}</Submit>
+        </form>
+      ) : screen === "authenticator" ? (
+        <AuthenticatorSetupForm
+          totp={totp}
+          code={authCode}
+          onCodeChange={setAuthCode}
+          onSubmit={submitAuthenticatorCode}
+          onRetry={() => setTotpAttempt((n) => n + 1)}
+          onlyNote={t("authenticator.only")}
+          error={authError?.key ?? (error ? "generic" : null)}
+          errorDetail={authError ?? { key: "generic" }}
+          onCopyFailed={() => setAuthError({ key: "copyFailed" })}
+          busy={pending}
+        />
+      ) : screen === "backup" ? (
+        <BackupCodesForm
+          codes={backupCodes}
+          saved={saved}
+          onSavedChange={setSaved}
+          onSubmit={submitBackup}
+          onRetry={() => run(replaceBackupCodes)}
+          fileHeader={t("backup.fileHeader")}
+          error={authError?.key ?? (error ? "generic" : null)}
+          errorDetail={authError ?? { key: "generic" }}
+          errorId={ids.error}
+          onCopyFailed={() => setAuthError({ key: "copyFailed" })}
+          busy={pending}
+        />
+      ) : screen === "documents" ? (
+        <Note>{t("documents.next")}</Note>
       ) : (
         // method="post" and no name on the box: a click before React loads must never
         // put the code in a URL (server logs, history).
-        <form method="post" onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <form method="post" onSubmit={submitCode} noValidate className="flex flex-col gap-4">
           <Field label={t("code.label")}>
             <input
               ref={inputRef}
@@ -163,14 +416,7 @@ export function JoinCaptain({ checkCode }: { checkCode: (code: string) => Promis
               className={`${inputClass(error !== null)} font-heading text-lg font-semibold tracking-[.12em] uppercase`}
             />
           </Field>
-          <p id={ids.error} role="alert" className="empty:hidden flex items-start gap-1.5 text-[13px] font-semibold text-error">
-            {error ? (
-              <>
-                <AlertIcon />
-                {t(`error.${ERROR_KEY[error]}`)}
-              </>
-            ) : null}
-          </p>
+          {errorLine}
           <Submit busy={pending}>{pending ? t("code.checking") : t("code.submit")}</Submit>
         </form>
       )}

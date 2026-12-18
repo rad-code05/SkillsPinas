@@ -24,6 +24,7 @@ function fakeDeps(overrides: Partial<AuthDeps> & { user?: DirectoryUser | null }
     readAccount: async () => ({ authenticatorOn: true, hasPhoneNumber: false }),
     endSession: vi.fn(async () => {}),
     directoryFor: () => ({ findByExternalId: async () => user }),
+    readOwnApplication: async () => null,
     redirectToLogin: async (role, reason) => {
       throw new Redirected(`${role}:${reason ?? "signed-out"}`);
     },
@@ -145,5 +146,27 @@ describe("mayHaveRole", () => {
     const deps = fakeDeps({ readSessionIncludingPending: async () => null });
     await expect(createAuth(deps).mayHaveRole("admin")).resolves.toBe(false);
     expect(deps.endSession).not.toHaveBeenCalled();
+  });
+});
+
+describe("getApplicant", () => {
+  const applicant: DirectoryUser = { id: "u-2", displayName: "Juana Captain", status: "active", roles: [] };
+
+  it("returns the applicant with their application status", async () => {
+    const { getApplicant } = createAuth(fakeDeps({ user: applicant, readOwnApplication: async () => ({ status: "unfinished" }) }));
+    await expect(getApplicant()).resolves.toEqual({ id: "u-2", displayName: "Juana Captain", roles: [], applicationStatus: "unfinished" });
+  });
+
+  it("is null when signed out, unknown, holding a role, without an application or 2-step", async () => {
+    const open = async () => ({ status: "unfinished" as const });
+    for (const deps of [
+      fakeDeps({ readSession: async () => null, readOwnApplication: open }),
+      fakeDeps({ user: null, readOwnApplication: open }),
+      fakeDeps({ user: adminUser, readOwnApplication: open }),
+      fakeDeps({ user: applicant }),
+      fakeDeps({ user: applicant, readOwnApplication: open, readSession: async () => ({ ...session, secondFactorAgeMinutes: null }) }),
+    ]) {
+      await expect(createAuth(deps).getApplicant()).resolves.toBeNull();
+    }
   });
 });

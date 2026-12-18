@@ -61,30 +61,13 @@
     "setup": {
       "title": "Set up your authenticator app",
       "lead": "You’ll enter a code from this app every time you sign in.",
-      "preparing": "Preparing your authenticator key…",
-      "qrLabel": "QR code for your authenticator app",
-      "scan": "Scan with Google Authenticator",
-      "scanMore": "Or Microsoft Authenticator. Can’t scan? Type this key in the app:",
-      "copyKey": "Copy key",
-      "copied": "Copied",
       "adminOnly": "Admins use an authenticator app only. Text-message codes aren’t allowed for admin accounts.",
-      "label": "6-digit code from the app",
-      "submit": "Turn on 2-step login",
-      "retry": "Try again",
       "otherAccount": "Not you? Sign out and use another account"
     },
     "backup": {
       "title": "Save your backup codes",
       "lead": "If you lose your phone, a backup code lets you sign in. Another admin can also reset your 2-step login.",
-      "heading": "Your backup codes",
-      "copy": "Copy codes",
-      "copied": "Copied",
-      "download": "Download as a file",
-      "downloaded": "Downloaded",
-      "fileHeader": "SkillsPinas admin backup codes. Each code works once. Keep this file somewhere safe.",
-      "note": "Each code works once. Keep them somewhere safe away from this phone, like a password manager or on paper. You won’t see them again.",
-      "confirm": "I’ve saved these backup codes",
-      "submit": "Continue"
+      "fileHeader": "SkillsPinas admin backup codes. Each code works once. Keep this file somewhere safe."
     },
     "errors": {
       "emailFormat": "Enter your work email.",
@@ -129,6 +112,29 @@
     },
     "passwordChanged": "Your new password is saved. Sign in with it to finish.",
     "authenticatorSetUp": "Your authenticator is set up. Log in again with a code from it."
+  },
+  "TwoStepSetup": {
+    "setup": {
+      "preparing": "Preparing your authenticator key…",
+      "qrLabel": "QR code for your authenticator app",
+      "scan": "Scan with Google Authenticator",
+      "scanMore": "Or Microsoft Authenticator. Can’t scan? Type this key in the app:",
+      "copyKey": "Copy key",
+      "copied": "Copied",
+      "label": "6-digit code from the app",
+      "submit": "Turn on 2-step login",
+      "retry": "Try again"
+    },
+    "backup": {
+      "heading": "Your backup codes",
+      "copy": "Copy codes",
+      "copied": "Copied",
+      "download": "Download as a file",
+      "downloaded": "Downloaded",
+      "note": "Each code works once. Keep them somewhere safe away from this phone, like a password manager or on paper. You won’t see them again.",
+      "confirm": "I’ve saved these backup codes",
+      "submit": "Continue"
+    }
   },
   "AdminRecover": {
     "metaTitle": "Reset admin password",
@@ -402,8 +408,8 @@
       "lead": "This invite is for:",
       "role": "Punong barangay · {barangay}, {city}",
       "until": "The code works until {date}.",
-      "next": "Setting up your sign-in comes next. That part opens soon: keep the email, the admin will tell you when.",
-      "other": "Use a different code"
+      "other": "Use a different code",
+      "continue": "Continue"
     },
     "error": {
       "wrong": "That code is wrong. Check it in the email from SkillsPinas.",
@@ -411,7 +417,34 @@
       "expired": "This invite has expired. Ask the SkillsPinas admin to send a new code.",
       "revoked": "This invite was cancelled. Ask the SkillsPinas admin if you think that’s a mistake.",
       "rateLimited": "Too many tries. Wait an hour, then try again.",
-      "failed": "Something went wrong on our side. Try again in a minute."
+      "failed": "Something went wrong on our side. Try again in a minute.",
+      "taken": "You’re signed in with another account. Sign out first, then use your invite.",
+      "exists": "An account with this email already exists. Contact SkillsPinas."
+    },
+    "password": {
+      "title": "Choose your password",
+      "lead": "You’ll sign in with your email and this password.",
+      "email": "Email",
+      "emailNote": "Your invite was sent here. It can’t be changed.",
+      "label": "Password",
+      "hint": "At least {min} characters. A short sentence you’ll remember works well.",
+      "submit": "Create my account",
+      "preparing": "Getting your sign-in ready…"
+    },
+    "authenticator": {
+      "title": "Set up your authenticator app",
+      "lead": "You’ll enter a code from this app every time you sign in.",
+      "only": "Captains use an authenticator app only. Text-message codes aren’t allowed for captain accounts."
+    },
+    "backup": {
+      "title": "Save your backup codes",
+      "lead": "If you lose your phone, a backup code lets you sign in. The SkillsPinas admin can also reset your 2-step login.",
+      "fileHeader": "SkillsPinas captain backup codes. Each code works once. Keep this file somewhere safe."
+    },
+    "documents": {
+      "title": "Your documents",
+      "lead": "Your account is ready.",
+      "next": "Uploading your documents opens soon. Keep the invite email: the SkillsPinas admin will tell you when."
     }
   }
 }

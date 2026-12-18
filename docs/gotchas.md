@@ -38,6 +38,11 @@ Traps we already fell into, so the next session doesn't. Read the section that m
 - **Every `clerk.signOut()` needs a `redirectUrl`** (Clerk's default goes to `/`).
 - **The Clerk development instance is shared** by local e2e, previews and production: throwaway `+clerk_test` accounts, emailed test code `424242`, lockout 5 tries / 1 hour. Parallel sign-ins (e2e plus a design check) can make sign-in tests flaky; run one at a time.
 
+- **Clerk invitation `url` carries the ticket as `ticket`** (`…/v1/tickets/accept?ticket=…`, seen 2026-12-18), not `__clerk_ticket` (that name is on the redirect after the accept endpoint). `src/server/auth/clerk.ts` reads both.
+- **Pages that use Clerk need the sign-in CSP**: `next.config.ts` lists them (`signInAreas`: admin, join). A page outside the list blocks Clerk's script and every Clerk call waits forever (no error in the UI).
+- **Custom sign-up forms need `<div id="clerk-captcha" />`** (bot protection) and e2e needs `setupClerkTestingToken({ page })` before the sign-up.
+- **`signUp.finalize()` with a pending task (setup-mfa) navigates to the task's URL itself** unless given `navigate`; pass `navigate: () => undefined` when the page runs the task.
+
 ## Tests and tools
 - **e2e:** the local stack must run and `npm run build` must come first; the full suite takes about 8 minutes.
 - **Run Semgrep after the last code change**, not before the review fixes: a fix commit in #40 added a `new RegExp(...)` built from a URL value in a test and CI's Semgrep blocked it (rule `detect-non-literal-regexp`, test code too). Use a plain value check instead.

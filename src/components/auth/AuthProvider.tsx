@@ -1,6 +1,7 @@
 import { ClerkProvider } from "@clerk/nextjs";
 
-// Clerk is loaded only on the pages that sign people in (the admin area for now),
+// Clerk is loaded only on the pages that sign people in (the admin area and the
+// captain join),
 // never on public pages. `dynamic` gives the browser the session on first render.
 export function AuthProvider({ loginPath, children }: { loginPath: string; children: React.ReactNode }) {
   return (

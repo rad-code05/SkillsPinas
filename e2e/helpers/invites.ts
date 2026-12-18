@@ -93,7 +93,9 @@ export type SeededInvite = { code: string; fullName: string; barangay: string; c
  * barangay with no captain and no open invite, made by a throwaway user row (no
  * Clerk account; nobody signs in as it). Remove it with deleteSeededInvite.
  */
-export const seedInvite = (opts: { status?: "sent" | "not_sent" | "used" | "revoked" | "expired"; expiresInHours?: number } = {}) =>
+export const seedInvite = (
+  opts: { status?: "sent" | "not_sent" | "used" | "revoked" | "expired"; expiresInHours?: number; email?: string } = {},
+) =>
   withDb(async (sql) => {
     const code = randomCode();
     const fullName = `Juana Join-Test ${code.slice(0, 4)}`;
@@ -110,7 +112,7 @@ export const seedInvite = (opts: { status?: "sent" | "not_sent" | "used" | "revo
             order by random() limit 1
           ), made as (
             insert into public.captain_invites (barangay_id, full_name, email, language, code_hash, status, expires_at, created_by, send_id)
-            select pick.id, ${fullName}, ${`join-${code.toLowerCase()}@example.com`}, 'en',
+            select pick.id, ${fullName}, ${opts.email ?? `join-${code.toLowerCase()}@example.com`}, 'en',
                    encode(extensions.digest(${code}, 'sha256'), 'hex'), ${opts.status ?? "sent"},
                    now() + make_interval(hours => ${opts.expiresInHours ?? 168}), ${owner!.id}, gen_random_uuid()
             from pick returning barangay_id
@@ -127,6 +129,10 @@ export const seedInvite = (opts: { status?: "sent" | "not_sent" | "used" | "revo
 export const deleteSeededInvite = (invite: SeededInvite | undefined) =>
   invite
     ? withDb(async (sql) => {
+        // A captain who joined with it (slice 2.2.1): their user row (the application goes with it).
+        await sql`delete from public.users where id in (
+          select a.user_id from public.captain_applications a
+          join public.captain_invites ci on ci.id = a.invite_id where ci.created_by = ${invite.ownerId})`;
         await sql`delete from public.captain_invites where created_by = ${invite.ownerId}`;
         await sql`delete from public.users where id = ${invite.ownerId}`;
       })
@@ -143,3 +149,20 @@ export function testIp(): string {
   const b = crypto.getRandomValues(new Uint8Array(2));
   return `198.18.${b[0]}.${b[1]}`;
 }
+
+/** The invite's application and the joined user, as the database has them (slice 2.2.1). */
+export const joinedApplication = (code: string) =>
+  withDb(async (sql) => {
+    const rows = await sql<{ invite_status: string; application_status: string | null; display_name: string | null }[]>`
+      select ci.status::text as invite_status, a.status::text as application_status, u.display_name
+      from public.captain_invites ci
+      left join public.captain_applications a on a.invite_id = ci.id
+      left join public.users u on u.id = a.user_id
+      where ci.code_hash = encode(extensions.digest(${code}, 'sha256'), 'hex')`;
+    return rows[0];
+  });
+
+/** Sets a seeded invite's status, e.g. revoked while the captain is on the password step. */
+export const setInviteStatus = (code: string, status: "revoked" | "sent") =>
+  withDb((sql) => sql`update public.captain_invites set status = ${status}
+                      where code_hash = encode(extensions.digest(${code}, 'sha256'), 'hex')`);

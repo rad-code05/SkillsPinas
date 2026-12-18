@@ -1,0 +1,115 @@
+import { setupClerkTestingToken } from "@clerk/testing/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { captainTestEmail, clerkUserIds, deleteClerkUsers } from "./helpers/accounts";
+import { authenticatorCode, backupCodeItems, readAuthenticatorKey } from "./helpers/admin-sign-in";
+import { deleteSeededInvite, joinedApplication, seedInvite, setInviteStatus, testIp, type SeededInvite } from "./helpers/invites";
+
+// Slice 2.2.1 (story 2.2, #45): after a valid code the captain creates their account
+// (Clerk invitation ticket, password 15+), which claims the invite, then sets up the
+// authenticator app and saves the backup codes. Each test is its own visitor
+// (x-real-ip) and makes one Clerk ticket (Clerk allows 100 an hour per instance).
+
+test.describe.configure({ timeout: 120_000 });
+
+const made: { invite: SeededInvite; email: string }[] = [];
+test.afterEach(async () => {
+  for (const { invite, email } of made.splice(0)) {
+    await deleteClerkUsers(email);
+    await deleteSeededInvite(invite);
+  }
+});
+
+async function seedCaptainInvite() {
+  const email = captainTestEmail();
+  const invite = await seedInvite({ email });
+  made.push({ invite, email });
+  return { invite, email };
+}
+
+const errorLine = (page: Page) => page.getByRole("alert").filter({ hasText: /\S/ });
+const passwordBox = (page: Page) => page.getByLabel("Password", { exact: true });
+const GOOD_PASSWORD = `Kapitan e2e ${Math.random().toString(36).slice(2)} 2026`;
+
+async function openInvite(page: Page, code: string) {
+  // Clerk's testing token lets the sign-up past its bot check (as in the admin tests).
+  await setupClerkTestingToken({ page });
+  await page.setExtraHTTPHeaders({ "x-real-ip": testIp() });
+  await page.goto(`/en/join#code=${code}`);
+  await expect(page.getByRole("heading", { name: "Your invite." })).toBeFocused();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Choose your password." })).toBeFocused();
+}
+
+const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+test("a captain creates the account: password, authenticator, backup codes; the invite is claimed", async ({ page, browser }) => {
+  const { invite, email } = await seedCaptainInvite();
+  await openInvite(page, invite.code);
+
+  // The invite's email, fixed; step 2 of 6.
+  await expect(page.getByLabel("Email")).toHaveValue(email);
+  await expect(page.getByLabel("Email")).not.toBeEditable();
+  await expect(page.getByText("Step 2 of 6")).toBeVisible();
+  expect(await fits(page)).toBe(true);
+
+  // 14 characters is one short; nothing reaches Clerk.
+  await passwordBox(page).fill("a".repeat(14));
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(errorLine(page)).toHaveText("Use at least 15 characters.");
+  expect(await clerkUserIds(email)).toEqual([]);
+
+  await passwordBox(page).fill(GOOD_PASSWORD);
+  await page.getByRole("button", { name: "Create my account" }).click();
+
+  // Authenticator only: the note says so, the code comes from the secret.
+  await expect(page.getByRole("heading", { name: "Set up your authenticator app." })).toBeFocused({ timeout: 30_000 });
+  await expect(page.getByText("Captains use an authenticator app only.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Step 3 of 6")).toBeVisible();
+  expect(await joinedApplication(invite.code)).toEqual({ invite_status: "used", application_status: "unfinished", display_name: invite.fullName });
+
+  const key = await readAuthenticatorKey(page);
+  await page.getByLabel("6-digit code from the app").fill(authenticatorCode(key));
+  await page.getByRole("button", { name: "Turn on 2-step login" }).click();
+
+  await expect(page.getByRole("heading", { name: "Save your backup codes." })).toBeFocused({ timeout: 30_000 });
+  await expect(backupCodeItems(page)).not.toHaveCount(0);
+  expect(await fits(page)).toBe(true);
+  // The tick is required.
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(errorLine(page)).toHaveText("Tick the box to confirm you’ve saved your backup codes.");
+  await page.getByLabel("I’ve saved these backup codes").check();
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  // Signed in as an applicant with 2-step: the documents step (opens in 2.2.2).
+  await expect(page.getByRole("heading", { name: "Your documents." })).toBeFocused({ timeout: 30_000 });
+  await expect(page.getByText("Uploading your documents opens soon.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Step 5 of 6")).toBeVisible();
+  expect(await fits(page)).toBe(true);
+
+  // An applicant has no role: the admin console refuses them (and ends the session).
+  await page.goto("/en/admin");
+  await expect(page).toHaveURL(/\/en\/admin\/login\?reason=not-allowed$/, { timeout: 15_000 });
+
+  // The code is spent: a second use (another visitor) is refused.
+  const other = await browser.newPage({ extraHTTPHeaders: { "x-real-ip": testIp() } });
+  await other.goto(`/en/join#code=${invite.code}`);
+  await expect(errorLine(other)).toHaveText("This invite has already been used. If that wasn’t you, contact SkillsPinas.");
+  await other.close();
+});
+
+test("an invite revoked before the account is made: the new account is deleted and the captain is told", async ({ page }) => {
+  const { invite, email } = await seedCaptainInvite();
+  await openInvite(page, invite.code);
+  // The admin revokes it while the captain chooses a password.
+  await setInviteStatus(invite.code, "revoked");
+
+  await passwordBox(page).fill(GOOD_PASSWORD);
+  await page.getByRole("button", { name: "Create my account" }).click();
+
+  await expect(errorLine(page)).toHaveText("This invite was cancelled. Ask the SkillsPinas admin if you think that’s a mistake.", {
+    timeout: 30_000,
+  });
+  await expect(page.getByRole("textbox", { name: "Invite code" })).toBeVisible();
+  await expect.poll(() => clerkUserIds(email), { timeout: 15_000 }).toEqual([]);
+  expect(await joinedApplication(invite.code)).toEqual({ invite_status: "revoked", application_status: null, display_name: null });
+});
