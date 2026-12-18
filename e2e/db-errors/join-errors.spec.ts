@@ -54,7 +54,7 @@ test("the claim can't run after the sign-up: a helpful message, the account is k
   await page.goto(`/en/join#code=${invite.code}`);
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Choose your password." })).toBeFocused();
-  await page.getByLabel("Password", { exact: true }).fill(`Kapitan e2e ${Math.random().toString(36).slice(2)} 2026`);
+  await page.getByLabel("Password", { exact: true }).fill(`Kapitan e2e ${crypto.randomUUID()} 2026`);
 
   await breakGrant("joinClaim");
   try {

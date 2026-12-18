@@ -33,7 +33,7 @@ async function seedCaptainInvite() {
 // In <main>: Next's route announcer (outside it) is an alert too, filled after a refresh.
 const errorLine = (page: Page) => page.getByRole("main").getByRole("alert").filter({ hasText: /\S/ });
 const passwordBox = (page: Page) => page.getByLabel("Password", { exact: true });
-const GOOD_PASSWORD = `Kapitan e2e ${Math.random().toString(36).slice(2)} 2026`;
+const GOOD_PASSWORD = `Kapitan e2e ${crypto.randomUUID()} 2026`;
 
 async function openInvite(page: Page, code: string) {
   // Clerk's testing token lets the sign-up past its bot check (as in the admin tests).

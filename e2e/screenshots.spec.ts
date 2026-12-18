@@ -92,7 +92,7 @@ test.describe("captain account", () => {
     await expect(page.getByRole("heading", { name: "Choose your password." })).toBeFocused();
     await shot(page, "join-password", [page.getByRole("group", { name: "Email" })]);
 
-    await page.getByLabel("Password", { exact: true }).fill(`Kapitan shot ${Math.random().toString(36).slice(2)} 2026`);
+    await page.getByLabel("Password", { exact: true }).fill(`Kapitan shot ${crypto.randomUUID()} 2026`);
     await page.getByRole("button", { name: "Create my account" }).click();
     await expect(page.getByRole("heading", { name: "Set up your authenticator app." })).toBeFocused({ timeout: 30_000 });
     const key = await readAuthenticatorKey(page);
