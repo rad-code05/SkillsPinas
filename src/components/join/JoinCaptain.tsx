@@ -1,12 +1,12 @@
 "use client";
 
 import { useClerk, useSession, useSignUp } from "@clerk/nextjs";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useFormatter, useTranslations } from "next-intl";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { signInError, SIX_DIGITS, type SignInError } from "@/components/auth/sign-in-errors";
-import { AlertIcon, ErrorText, Field, inputClass, linkButton, Note, SignInFrame, Submit, useSignInIds } from "@/components/auth/sign-in-ui";
+import { AlertIcon, CodeField, ErrorText, Field, inputClass, linkButton, Note, SignInFrame, Submit, useSignInIds } from "@/components/auth/sign-in-ui";
+import { afterSetup } from "@/components/auth/after-setup";
 import { AuthenticatorSetupForm, BackupCodesForm, type Totp } from "@/components/auth/TwoStepSetup";
-import { getPathname } from "@/i18n/navigation";
 import { PASSWORD_MIN_LENGTH, passwordLongEnough, passwordTooLong } from "@/lib/password-policy";
 import type { BeginResult, ClaimResult } from "@/server/join/captain-join";
 import type { CodeCheckResult, InviteCard } from "@/server/join/invite-code";
@@ -14,13 +14,14 @@ import { emailAlreadyHasAccount } from "./join-errors";
 
 // Canvas Join (role=captain, phase=2). Code (2.2.0) → invite card → password, which
 // creates the sign-in account with a Clerk ticket and claims the invite (2.2.1) →
-// authenticator app → backup codes → documents (2.2.2; until then a note).
+// authenticator app → backup codes → one fresh code from the app (confirm) →
+// documents (2.2.2; until then a note).
 // The code can come from the email's link (`#code=…`, read here in the browser and
 // never sent in a URL) or be typed. The server decides everything; this shows it.
 
 const STEPS = ["invite", "password", "authenticator", "backup", "documents", "sent"] as const;
-type Screen = "code" | "found" | "password" | "authenticator" | "backup" | "documents";
-const STEP_OF: Record<Screen, number> = { code: 0, found: 0, password: 1, authenticator: 2, backup: 3, documents: 4 };
+type Screen = "code" | "found" | "password" | "authenticator" | "backup" | "confirm" | "documents";
+const STEP_OF: Record<Screen, number> = { code: 0, found: 0, password: 1, authenticator: 2, backup: 3, confirm: 3, documents: 4 };
 
 type JoinError = Exclude<CodeCheckResult["kind"], "valid"> | "taken" | "exists";
 const ERROR_KEY = {
@@ -49,8 +50,8 @@ export function JoinCaptain({
   applicantReady: () => Promise<boolean>;
 }) {
   const t = useTranslations("JoinCaptain");
+  const tSetup = useTranslations("TwoStepSetup");
   const format = useFormatter();
-  const locale = useLocale();
   const clerk = useClerk();
   const { signUp } = useSignUp();
   const { session } = useSession();
@@ -72,7 +73,11 @@ export function JoinCaptain({
   const [authCode, setAuthCode] = useState("");
   const [backupCodes, setBackupCodes] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
-  const [pending, startTransition] = useTransition();
+  // Plain state, not useTransition: Clerk's own navigation (setActive, signOut) waits
+  // for a React transition of its own to end, which can't happen while it runs inside
+  // ours, so a step that navigates would hang for ever (docs/gotchas.md).
+  const [pending, setPending] = useState(false);
+  const running = useRef(false);
   const totpRequested = useRef(false);
 
   function moveTo(next: Screen) {
@@ -83,16 +88,23 @@ export function JoinCaptain({
 
   /** Runs one step; a thrown error (network, Clerk) shows the general message. */
   function run(step: () => Promise<void>) {
+    // One step at a time (the ref also stops a second click before the re-render).
+    if (running.current) return;
+    running.current = true;
     // Cleared first, so the same message is announced again after a new try.
     setError(null);
     setAuthError(null);
-    startTransition(async () => {
+    setPending(true);
+    void (async () => {
       try {
         await step();
       } catch (err) {
         setAuthError(signInError(err));
+      } finally {
+        running.current = false;
+        setPending(false);
       }
-    });
+    })();
   }
 
   function check(value: string) {
@@ -141,7 +153,7 @@ export function JoinCaptain({
   // Once the account exists, leaving loses the step (the code is Used by then):
   // the browser asks first. Signing in later to finish comes in slice 2.2.3.
   useEffect(() => {
-    if (screen !== "authenticator" && screen !== "backup") return;
+    if (screen !== "authenticator" && screen !== "backup" && screen !== "confirm") return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
@@ -198,7 +210,8 @@ export function JoinCaptain({
         }
         if (signUp.status !== "complete") return setAuthError({ key: "generic" });
         // Stay here: the new session's "set up 2-step" task is this page's next step.
-        // Without navigate, Clerk itself would go to the task's page and never return.
+        // The join sets no taskUrls (AuthProvider), so Clerk calls this no-op instead
+        // of navigating to a task page.
         const { error: finalizeError } = await signUp.finalize({ navigate: () => undefined });
         if (finalizeError) return setAuthError(signInError(finalizeError));
         setSignedUp(true);
@@ -214,7 +227,8 @@ export function JoinCaptain({
       setInvite(null);
       setScreen("code");
       setError(claim.kind);
-      await clerk.signOut({ redirectUrl: getPathname({ href: "/join", locale }) }).catch(() => undefined);
+      // A callback, not a redirect: this page has already gone back to the code step.
+      await clerk.signOut(() => undefined).catch(() => undefined);
     });
   }
 
@@ -229,7 +243,7 @@ export function JoinCaptain({
       setAuthCode("");
       // Clerk returns backup codes only here, once.
       const codes = verified.backupCodes ?? [];
-      if (codes.length === 0) return finish();
+      if (codes.length === 0) return afterBackup();
       setBackupCodes(codes);
       moveTo("backup");
     });
@@ -246,13 +260,40 @@ export function JoinCaptain({
     event.preventDefault();
     if (pending || backupCodes.length === 0) return;
     if (!saved) return setAuthError({ key: "mustConfirm" });
-    run(finish);
+    run(afterBackup);
+  }
+
+  // Clerk counts setting up the authenticator as setup, not as a 2-step login: the
+  // session has no verified second factor, and our database (RLS) and getApplicant
+  // refuse it. So one fresh code from the app verifies it, unless Clerk already
+  // counts one (decision 2026-12-18, like the admins' after-setup.ts).
+  async function afterBackup() {
+    const fresh = await session?.reload();
+    if (afterSetup(fresh?.factorVerificationAge) === "console") return finish();
+    moveTo("confirm");
+  }
+
+  function submitConfirm(event: FormEvent) {
+    event.preventDefault();
+    if (pending) return;
+    if (!SIX_DIGITS.test(authCode)) return setAuthError({ key: "codeFormat" });
+    const current = session;
+    if (!current) return setAuthError({ key: "generic" });
+    run(async () => {
+      await current.startVerification({ level: "second_factor" });
+      const attempt = await current.attemptSecondFactorVerification({ strategy: "totp", code: authCode });
+      setAuthCode("");
+      if (attempt.status !== "complete") return setAuthError({ key: "generic" });
+      // The new token (with the verified second factor) before the server reads it.
+      await current.reload();
+      await finish();
+    });
   }
 
   async function finish() {
     // Clerk usually ends the "set up 2-step" task when the code is accepted;
     // otherwise re-activating the session ends it.
-    if (session?.currentTask) await clerk.setActive({ session: session.id });
+    if (session?.currentTask) await clerk.setActive({ session: session.id, navigate: () => undefined });
     if (!(await applicantReady())) return setError("failed");
     moveTo("documents");
   }
@@ -264,6 +305,7 @@ export function JoinCaptain({
     password: [t("password.title"), t("password.lead")],
     authenticator: [t("authenticator.title"), t("authenticator.lead")],
     backup: [t("backup.title"), t("backup.lead")],
+    confirm: [t("confirm.title"), t("confirm.lead")],
     documents: [t("documents.title"), t("documents.lead")],
   };
   // One error line per screen (one id): the join's own message, or a sign-in one.
@@ -390,6 +432,12 @@ export function JoinCaptain({
           onCopyFailed={() => setAuthError({ key: "copyFailed" })}
           busy={pending}
         />
+      ) : screen === "confirm" ? (
+        <form method="post" onSubmit={submitConfirm} noValidate className="flex flex-col gap-4">
+          <CodeField label={tSetup("setup.label")} value={authCode} onChange={setAuthCode} invalid={authError !== null || error !== null} />
+          {errorLine}
+          <Submit busy={pending}>{pending ? t("confirm.checking") : t("confirm.submit")}</Submit>
+        </form>
       ) : screen === "documents" ? (
         <Note>{t("documents.next")}</Note>
       ) : (

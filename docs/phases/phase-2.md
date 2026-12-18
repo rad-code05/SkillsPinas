@@ -40,7 +40,7 @@ Every story also meets the shared definition of done in [phase-1-stories.md](pha
 ### 2.0 Canvas pass (design) (#43)
 - [ ] One admin gate on the canvas: "Check documents and activate" (AdminInvites / AdminBarangays / BarangaySetup agree); the second gate is gone.
 - [ ] The activate step has a required tick "Office confirmed with DILG on (date)" with a date field; the activated record shows who ticked it and when. Next to Activate and Return: **Reject** (ends the application; see 2.3).
-- [ ] Captain's join, in this order: code → password → authenticator (QR + typed key) → backup codes with "I've saved these" (the admin's step reused) → documents: government ID required (no selfie), oath of office and certificate of proclamation optional, + attestation → "Sent for checking".
+- [ ] Captain's join, in this order: code → password → authenticator (QR + typed key) → backup codes with "I've saved these" (the admin's step reused) → one fresh code from the app (added 2026-12-18: setting up the app is not a 2-step login in Clerk) → documents: government ID required (no selfie), oath of office and certificate of proclamation optional, + attestation → "Sent for checking".
 - [ ] Captain's screens after sign-in: finish your application (documents not uploaded yet), waiting ("Sent for checking"), returned (reasons + note, re-upload), rejected, activated (go to setup).
 - [ ] Return reasons, one or more: the name doesn't match the ID; a document is unreadable or cut off; not the current office holder; other (note required).
 - [ ] BarangaySetup: officials are cards (name, position, committee, photo with consent); "reviewers", permissions and "+ Invite an official" are gone.

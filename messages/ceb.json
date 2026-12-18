@@ -441,6 +441,12 @@
       "lead": "Kung mawala ang imong phone, maka-sign in ka gamit ang backup code. Mahimo usab nga i-reset sa SkillsPinas admin ang imong 2-step login.",
       "fileHeader": "Mga backup code sa kapitan sa SkillsPinas. Kausa ra magamit ang matag code. Tipigi kining file sa luwas nga dapit."
     },
+    "confirm": {
+      "title": "Susiha ang imong authenticator app",
+      "lead": "Usa ka katapusang pagsusi nga molihok ang imong app. Isulod ang code nga gipakita niini karon. Kung kini ang code nga bag-o lang nimo gigamit, hulata ang sunod.",
+      "submit": "Humana ang pag-set up",
+      "checking": "Gisusi..."
+    },
     "documents": {
       "title": "Imong mga dokumento",
       "lead": "Andam na ang imong account.",

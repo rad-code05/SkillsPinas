@@ -28,6 +28,11 @@ const BREAKS = {
     revoke: "revoke execute on function public.check_captain_invite_code(text, text) from anon",
     grant: "grant execute on function public.check_captain_invite_code(text, text) to anon",
   },
+  /** The join's claim right after the sign-up (slice 2.2.1): "Something went wrong", the account is kept. */
+  joinClaim: {
+    revoke: "revoke execute on function public.claim_captain_invite(text, text) from authenticated",
+    grant: "grant execute on function public.claim_captain_invite(text, text) to authenticated",
+  },
   /** requireRole()'s user lookup: every console page shows the console error page. */
   userLookup: {
     revoke: "revoke select on public.user_identities from authenticated",

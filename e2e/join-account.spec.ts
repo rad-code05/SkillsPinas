@@ -1,7 +1,7 @@
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { captainTestEmail, clerkUserIds, deleteClerkUsers } from "./helpers/accounts";
-import { authenticatorCode, backupCodeItems, readAuthenticatorKey } from "./helpers/admin-sign-in";
+import { authenticatorCode, backupCodeItems, nextAuthenticatorCode, readAuthenticatorKey } from "./helpers/admin-sign-in";
 import { deleteSeededInvite, joinedApplication, seedInvite, setInviteStatus, testIp, type SeededInvite } from "./helpers/invites";
 
 // Slice 2.2.1 (story 2.2, #45): after a valid code the captain creates their account
@@ -14,8 +14,12 @@ test.describe.configure({ timeout: 120_000 });
 const made: { invite: SeededInvite; email: string }[] = [];
 test.afterEach(async () => {
   for (const { invite, email } of made.splice(0)) {
-    await deleteClerkUsers(email);
-    await deleteSeededInvite(invite);
+    // The local rows first: a Clerk hiccup must not leave them behind (pgTAP counts rows).
+    try {
+      await deleteSeededInvite(invite);
+    } finally {
+      await deleteClerkUsers(email);
+    }
   }
 });
 
@@ -26,7 +30,8 @@ async function seedCaptainInvite() {
   return { invite, email };
 }
 
-const errorLine = (page: Page) => page.getByRole("alert").filter({ hasText: /\S/ });
+// In <main>: Next's route announcer (outside it) is an alert too, filled after a refresh.
+const errorLine = (page: Page) => page.getByRole("main").getByRole("alert").filter({ hasText: /\S/ });
 const passwordBox = (page: Page) => page.getByLabel("Password", { exact: true });
 const GOOD_PASSWORD = `Kapitan e2e ${Math.random().toString(36).slice(2)} 2026`;
 
@@ -68,7 +73,8 @@ test("a captain creates the account: password, authenticator, backup codes; the 
   expect(await joinedApplication(invite.code)).toEqual({ invite_status: "used", application_status: "unfinished", display_name: invite.fullName });
 
   const key = await readAuthenticatorKey(page);
-  await page.getByLabel("6-digit code from the app").fill(authenticatorCode(key));
+  const setupCode = authenticatorCode(key);
+  await page.getByLabel("6-digit code from the app").fill(setupCode);
   await page.getByRole("button", { name: "Turn on 2-step login" }).click();
 
   await expect(page.getByRole("heading", { name: "Save your backup codes." })).toBeFocused({ timeout: 30_000 });
@@ -79,6 +85,16 @@ test("a captain creates the account: password, authenticator, backup codes; the 
   await expect(errorLine(page)).toHaveText("Tick the box to confirm you’ve saved your backup codes.");
   await page.getByLabel("I’ve saved these backup codes").check();
   await page.getByRole("button", { name: "Continue" }).click();
+
+  // Setting up the app is not a 2-step login (Clerk): one fresh code verifies this session.
+  await expect(page.getByRole("heading", { name: "Check your authenticator app." })).toBeFocused({ timeout: 30_000 });
+  await expect(page.getByText("Step 4 of 6")).toBeVisible();
+  expect(await fits(page)).toBe(true);
+  await page.getByLabel("6-digit code from the app").fill("000000");
+  await page.getByRole("button", { name: "Finish setting up" }).click();
+  await expect(errorLine(page)).toHaveText("That code is wrong or expired. Try again.");
+  await page.getByLabel("6-digit code from the app").fill(await nextAuthenticatorCode(key, setupCode));
+  await page.getByRole("button", { name: "Finish setting up" }).click();
 
   // Signed in as an applicant with 2-step: the documents step (opens in 2.2.2).
   await expect(page.getByRole("heading", { name: "Your documents." })).toBeFocused({ timeout: 30_000 });

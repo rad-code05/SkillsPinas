@@ -138,7 +138,21 @@ export const deleteSeededInvite = (invite: SeededInvite | undefined) =>
       })
     : Promise.resolve();
 
-const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+/**
+ * Seeded invites older than an hour that an interrupted run left behind: their owner
+ * ("e2e invite owner") and a captain who joined with one. Never touches other rows.
+ */
+export const deleteLeftoverSeededInvites = () =>
+  withDb(async (sql) => {
+    const owners = sql`select id from public.users where display_name = 'e2e invite owner' and created_at < now() - interval '1 hour'`;
+    await sql`delete from public.users where id in (
+      select a.user_id from public.captain_applications a
+      join public.captain_invites ci on ci.id = a.invite_id where ci.created_by in (${owners}))`;
+    await sql`delete from public.captain_invites where created_by in (${owners})`;
+    await sql`delete from public.users where id in (${owners})`;
+  });
+
+const ALPHABET ="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 function randomCode(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(10));
   return Array.from(bytes, (b) => ALPHABET[b % 32]).join("");

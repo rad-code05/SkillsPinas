@@ -36,6 +36,7 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 - AdminBarangays at 360 px: the table's Captain column sits off-screen and scrolls sideways in its box (drawn so since Phase 1). The app's own list (story 1.6) uses phone cards; 2.3 builds the status screen the same way, so the canvas stays as it is unless the user wants it redrawn.
 - Dead buttons kept on purpose: Messages (Confirm booking, Mark job done, Report a problem), Settings (Change photo, Save changes, Change password), "Save draft" (PostIssue, Register), "Save to my list" (Profile), "Use my location" (GetHelp). Wire them only if the user wants them before the 29 January presentation.
 - Redraw the `Recover` choice cards with a radio circle.
+- JoinCaptain: draw the "Check your authenticator app" screen after the backup codes (step 4 of 6, one 6-digit code box, "Finish setting up"; slice 2.2.1, decided 2026-12-18).
 - AdminHome / m-AdminHome still show the Phase 1 console (no Invites card; slice 2.1.0 added one in the app). Redraw in the next canvas pass, with the user's OK.
 
 ## Tooling

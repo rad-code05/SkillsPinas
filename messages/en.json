@@ -441,6 +441,12 @@
       "lead": "If you lose your phone, a backup code lets you sign in. The SkillsPinas admin can also reset your 2-step login.",
       "fileHeader": "SkillsPinas captain backup codes. Each code works once. Keep this file somewhere safe."
     },
+    "confirm": {
+      "title": "Check your authenticator app",
+      "lead": "One last check that your app works. Enter the code it shows now. If it is the code you just used, wait for the next one.",
+      "submit": "Finish setting up",
+      "checking": "Checking..."
+    },
     "documents": {
       "title": "Your documents",
       "lead": "Your account is ready.",

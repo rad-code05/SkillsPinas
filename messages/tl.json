@@ -441,6 +441,12 @@
       "lead": "Kapag nawala ang phone mo, makakapag-sign in ka gamit ang backup code. Puwede ring i-reset ng SkillsPinas admin ang 2-step login mo.",
       "fileHeader": "Mga backup code ng kapitan sa SkillsPinas. Isang beses lang gumagana ang bawat code. Itago ang file na ito sa ligtas na lugar."
     },
+    "confirm": {
+      "title": "Suriin ang authenticator app mo",
+      "lead": "Isang huling pagsusuri na gumagana ang app mo. Ilagay ang code na ipinapakita nito ngayon. Kung ito ang code na kagagamit mo lang, hintayin ang susunod.",
+      "submit": "Tapusin ang pag-set up",
+      "checking": "Sinusuri..."
+    },
     "documents": {
       "title": "Mga dokumento mo",
       "lead": "Handa na ang account mo.",

@@ -18,5 +18,10 @@ export default function AdminLayout({ children }: LayoutProps<"/[locale]/admin">
 
 async function SignInArea({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
-  return <AuthProvider loginPath={getPathname({ href: "/admin/login", locale })}>{children}</AuthProvider>;
+  const login = getPathname({ href: "/admin/login", locale });
+  return (
+    <AuthProvider loginPath={login} setupPath={login}>
+      {children}
+    </AuthProvider>
+  );
 }
