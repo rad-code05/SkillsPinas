@@ -113,7 +113,7 @@ test.describe("first admin sign-in", () => {
     await expect(codeItems).not.toHaveCount(0);
     expect(await codeItems.allTextContents()).not.toEqual(firstCodes);
     await page.getByRole("button", { name: "Continue" }).click();
-    await expect(formAlert(page)).toHaveText("Tick the box to confirm you’ve saved your backup codes.");
+    await expect(formAlert(page)).toHaveText("Tick the box to confirm you've saved your backup codes.");
     await page.getByLabel("I've saved these backup codes").check();
     await page.getByRole("button", { name: "Continue" }).click();
 

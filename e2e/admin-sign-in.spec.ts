@@ -15,7 +15,7 @@ async function signInWithPassword(page: Page, admin: TestAccount) {
 }
 
 async function signOut(page: Page) {
-  // Enabled, not still "Signing out…" from an earlier visit (Next keeps the hidden console).
+  // Enabled, not still "Signing out..." from an earlier visit (Next keeps the hidden console).
   const button = page.getByRole("button", { name: "Sign out" });
   await expect(button).toBeEnabled();
   await button.click();
@@ -70,7 +70,7 @@ test.describe("returning admin sign-in", () => {
     await expect(page.getByText("Signed in as E2E Admin.")).toBeVisible();
 
     // Signing out a second time in the same tab works: Next kept the console from
-    // the first visit hidden, and its button must not still be "Signing out…".
+    // the first visit hidden, and its button must not still be "Signing out...".
     await signOut(page);
   });
 
@@ -96,7 +96,7 @@ test.describe("returning admin sign-in", () => {
     await expect(formAlert(page)).toHaveText("Enter one of your backup codes.");
     await codeBox.fill("zzzz9999");
     await signInButton(page).click();
-    await expect(formAlert(page)).toHaveText("That code didn’t work. Check it, or try another backup code.");
+    await expect(formAlert(page)).toHaveText("That code didn't work. Check it, or try another backup code.");
 
     // Switching modes and back clears the box and the message.
     await page.getByRole("button", { name: "Use your authenticator code instead" }).click();
@@ -117,7 +117,7 @@ test.describe("returning admin sign-in", () => {
     await page.getByRole("button", { name: "Use a backup code instead" }).click();
     await codeBox.fill(backupCode);
     await signInButton(page).click();
-    await expect(formAlert(page)).toHaveText("That code didn’t work. Check it, or try another backup code.");
+    await expect(formAlert(page)).toHaveText("That code didn't work. Check it, or try another backup code.");
     await expect(page).toHaveURL(/\/en\/admin\/login$/);
 
     // Back starts over in the authenticator mode.
@@ -234,7 +234,7 @@ test.describe("a non-admin at the admin sign-in", () => {
     await page.getByLabel(/6-digit code sent to/).fill(EMAIL_TEST_CODE);
     await page.getByRole("button", { name: "Confirm" }).click();
     await expectUrlAfterClerk(page, /\/en\/admin\/login\?reason=not-allowed$/);
-    await expect(formAlert(page)).toHaveText("This account can’t open the admin console.");
+    await expect(formAlert(page)).toHaveText("This account can't open the admin console.");
   }
 
   test("then an admin in the same tab can reload during setup (slice 1.4.2)", async ({ page }) => {
@@ -269,7 +269,7 @@ test.describe("a non-admin at the admin sign-in", () => {
 
     // Signed out, staying on the login page with the reason (not sent to the home page).
     await expectUrlAfterClerk(page, /\/en\/admin\/login\?reason=not-allowed$/);
-    await expect(formAlert(page)).toHaveText("This account can’t open the admin console.");
+    await expect(formAlert(page)).toHaveText("This account can't open the admin console.");
     await expect(page.getByText("Step 1 of 3")).toBeVisible();
     await expect(page.getByRole("img", { name: "QR code for your authenticator app" })).toHaveCount(0);
 

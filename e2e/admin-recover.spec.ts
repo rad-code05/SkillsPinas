@@ -76,8 +76,8 @@ test.describe("admin password reset", () => {
 
       // 3. New password: 15 characters at least (Clerk's setting).
       await expect(title(page, "Choose a new password.")).toBeVisible();
-      await expect(page.getByText("At least 15 characters. Don’t reuse a password from another site.")).toBeVisible();
-      await expect(page.getByText("You’ll be signed out on every other device.")).toBeVisible();
+      await expect(page.getByText("At least 15 characters. Don't reuse a password from another site.")).toBeVisible();
+      await expect(page.getByText("You'll be signed out on every other device.")).toBeVisible();
       await expectStepFits(page, "Save password");
       const passwordBox = page.getByLabel("New password (15 or more characters)");
       await expect(passwordBox).toHaveAttribute("autocomplete", "new-password");
@@ -99,7 +99,7 @@ test.describe("admin password reset", () => {
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
 
       // 5. Back in, then on to the page first asked for.
-      await expect(title(page, "You’re back in.")).toBeVisible();
+      await expect(title(page, "You're back in.")).toBeVisible();
       await expect(page.getByText("Signed in · 2-step verified")).toBeVisible();
       await expect(page.getByText("Step 5 of 5")).toBeVisible();
       await page.getByRole("button", { name: "Go to the admin console" }).click();

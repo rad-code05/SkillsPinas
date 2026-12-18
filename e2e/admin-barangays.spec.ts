@@ -220,7 +220,7 @@ test.describe("admin barangay list", () => {
 
     await page.goto("/en/admin/barangays");
     await expect(page).toHaveURL(/\/en\/admin\/login\?reason=not-allowed$/);
-    await expect(formAlert(page)).toHaveText("This account can’t open the admin console.");
+    await expect(formAlert(page)).toHaveText("This account can't open the admin console.");
     await expect(page.getByText("Showing")).toHaveCount(0);
   });
 });

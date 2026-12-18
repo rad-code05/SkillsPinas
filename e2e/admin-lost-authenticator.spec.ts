@@ -138,7 +138,7 @@ test.describe("lost authenticator with a real account", () => {
     // sees no authenticator on the account: it ends the session and explains.
     await page.reload();
     await expect(page).toHaveURL(/\/en\/admin\/login\?reason=not-allowed$/);
-    await expect(formAlert(page)).toHaveText("This account can’t open the admin console.");
+    await expect(formAlert(page)).toHaveText("This account can't open the admin console.");
     // Signed out: the console sends you to the login ("Please sign in again" too, since
     // this browser had a session).
     await page.goto("/en/admin");

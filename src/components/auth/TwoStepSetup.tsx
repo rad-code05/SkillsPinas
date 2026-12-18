@@ -196,7 +196,7 @@ export function BackupCodesForm({
           onChange={(e) => onSavedChange(e.target.checked)}
           aria-invalid={error === "mustConfirm"}
           aria-describedby={error ? errorId : undefined}
-          className="size-5 shrink-0 accent-night"
+          className="size-5 shrink-0 accent-night aria-invalid:outline-2 aria-invalid:outline-offset-2 aria-invalid:outline-error"
         />
         {t("backup.confirm")}
       </label>

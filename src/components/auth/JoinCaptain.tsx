@@ -181,6 +181,7 @@ export function JoinCaptain({
   function useOtherCode() {
     setInvite(null);
     setAccount(null);
+    setPassword("");
     setCode("");
     moveTo("code");
   }
@@ -403,6 +404,12 @@ export function JoinCaptain({
           <div id="clerk-captcha" />
           {errorLine}
           <Submit busy={pending}>{pending ? t("password.preparing") : t("password.submit")}</Submit>
+          {/* The way back before the account exists (2.2.1 review): the code is still unused. */}
+          {signedUp ? null : (
+            <button type="button" onClick={useOtherCode} disabled={pending} className={linkButton}>
+              {t("found.other")}
+            </button>
+          )}
         </form>
       ) : screen === "authenticator" ? (
         <AuthenticatorSetupForm

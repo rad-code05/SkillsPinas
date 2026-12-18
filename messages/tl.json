@@ -13,9 +13,6 @@
     "lead": "Maghanap ng tubero, karpintero, elektrisyan o alinman sa mahigit 70 hanapbuhay. Bawat isa ay nakarehistro sa kanilang barangay at may balidong barangay clearance.",
     "status": "Binubuo pa namin ang SkillsPinas. Magsisimula ang pilot sa Surigao City."
   },
-  "Footer": {
-    "tagline": "Bayanihan, beripikado."
-  },
   "NotFound": {
     "title": "Hindi namin mahanap ang pahinang iyan",
     "body": "Maaaring luma o mali ang pagkaka-type ng link. Bumalik sa home page para magsimulang muli.",
@@ -30,7 +27,7 @@
     "rule": "Laging naka-on ang 2-step login para sa mga admin. Walang pampublikong sign-up.",
     "stepsLabel": "Mga hakbang sa pag-sign in",
     "stepOf": "Hakbang {current} sa {total}",
-    "loading": "Naglo-load…",
+    "loading": "Naglo-load...",
     "expired": "Natapos na ang iyong session. Paki-sign in ulit.",
     "back": "Bumalik",
     "steps": {
@@ -232,7 +229,7 @@
     "signedInAs": "Naka-sign in bilang {name}.",
     "chip": "Admin · beripikado ang 2-step",
     "signOut": "Mag-sign out",
-    "signingOut": "Nagsa-sign out…",
+    "signingOut": "Nagsa-sign out...",
     "barangaysTitle": "Mga barangay",
     "barangaysText": "Lahat ng barangay sa app. Maghanap ayon sa pangalan, o salain ayon sa lalawigan at lungsod o munisipalidad.",
     "openList": "Buksan ang listahan",
@@ -247,7 +244,7 @@
     "label": "Admin",
     "nav": "Admin",
     "barangays": "Mga barangay",
-    "loading": "Naglo-load…",
+    "loading": "Naglo-load...",
     "invites": "Mga imbitasyon"
   },
   "AdminBarangays": {
@@ -308,7 +305,7 @@
     },
     "languageLabel": "Wika ng email",
     "send": "Ipadala ang imbitasyon",
-    "sending": "Ipinapadala…",
+    "sending": "Ipinapadala...",
     "error": {
       "fullName": "Ilagay ang buong pangalan ng kapitan.",
       "email": "Maglagay ng tamang email, gaya ng juan@gmail.com.",
@@ -351,7 +348,7 @@
     "confirmResend": "Ipadala ang bagong code",
     "confirmRevoke": "Bawiin ang imbitasyon",
     "cancel": "Kanselahin",
-    "revoking": "Binabawi…",
+    "revoking": "Binabawi...",
     "resent": "Naipadala ang bagong code sa {email} sa {language}. Gumagana ito nang 7 araw; hindi na gumagana ang lumang code.",
     "resendNotSent": "Na-save ang bagong code, pero hindi naipadala ang email sa {email}. Makikita itong Hindi naipadala; subukan ulit ang Ipadala ulit.",
     "revoked": "Nabawi ang imbitasyon. Hindi na gumagana ang code nito.",
@@ -404,7 +401,7 @@
       "lead": "Nasa email ito mula sa SkillsPinas.",
       "label": "Invite code",
       "submit": "Suriin ang imbitasyon",
-      "checking": "Sinusuri…"
+      "checking": "Sinusuri..."
     },
     "found": {
       "title": "Ang imbitasyon mo",

@@ -2,6 +2,8 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { createContext, useContext, useId, type Ref } from "react";
+import { LogoMark } from "@/components/brand/LogoMark";
+import { splitKeepTogether } from "@/lib/keep-together";
 import { PASSWORD_MAX_BYTES, PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
 import type { SignInError, SignInErrorKey } from "./sign-in-errors";
 
@@ -21,6 +23,27 @@ export function useSignInIds(): SignInIds {
 }
 
 export const SignInIdsContext = createContext<SignInIds>({ title: "sign-in-title", error: "sign-in-error" });
+
+/** Plain text where "2-step" and "6-digit" never break at their hyphen (one span,
+ * so it stays a single item inside the flex rows below). Other children pass through. */
+export function KeepTogether({ children }: { children: React.ReactNode }) {
+  if (typeof children !== "string") return children;
+  const parts = splitKeepTogether(children);
+  if (!parts.some((part) => part.keep)) return children;
+  return (
+    <span>
+      {parts.map((part, index) =>
+        part.keep ? (
+          <span key={index} className="whitespace-nowrap">
+            {part.text}
+          </span>
+        ) : (
+          part.text
+        ),
+      )}
+    </span>
+  );
+}
 
 /**
  * The hero on the left (kicker, title, intro, numbered steps, rule) and the white
@@ -67,8 +90,11 @@ export function SignInFrame({
   // A title ends with a coral full stop, or its own question mark in coral.
   const question = title.endsWith("?");
   return (
-    <div className="grid w-full grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-16">
-      <section className="flex flex-col gap-4 lg:pt-6">
+    // Below 1024 px the card comes right after the title, the steps under it (user,
+    // 2026-12-18: the form stays above the fold on tablets); from 1024 px two columns.
+    <div className="grid w-full grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:grid-rows-[auto_1fr] lg:gap-x-16">
+      <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1 lg:pt-6">
+        <LogoMark className="mb-2 hidden h-auto w-24 lg:block" />
         <p className="font-heading text-xs font-medium uppercase tracking-[.28em] text-mist">{kicker}</p>
         <h1 className="font-heading text-[clamp(1.75rem,8.5vw,2rem)] font-bold leading-[1.02] tracking-[-0.03em] sm:text-6xl">
           <span className="text-mist/80">{titleStart}</span>{" "}
@@ -78,7 +104,31 @@ export function SignInFrame({
             <span className="text-coral">.</span>
           </span>
         </h1>
-        <p className="hidden max-w-xl text-lg text-white md:block">{intro}</p>
+        <p className="hidden max-w-xl text-lg text-white md:block">
+          <KeepTogether>{intro}</KeepTogether>
+        </p>
+      </div>
+
+      <section
+        aria-labelledby={ids.title}
+        className="on-light flex w-full max-w-[30rem] flex-col gap-5 rounded-[20px] bg-surface p-6 text-ink shadow-[0_24px_60px_rgba(11,43,54,.35)] sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+      >
+        {tabs}
+        <p className="font-heading text-[11px] font-medium uppercase tracking-[.24em] text-muted">{stepOf}</p>
+        <div className="flex flex-col gap-2">
+          <h2 id={ids.title} ref={titleRef} tabIndex={-1} className="outline-none font-heading text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] text-balance sm:text-[2rem]">
+            <KeepTogether>{question ? title.slice(0, -1) : title}</KeepTogether>
+            <span className="text-coral">{question ? "?" : "."}</span>
+          </h2>
+          <p className="text-muted">
+            <KeepTogether>{lead}</KeepTogether>
+          </p>
+          {notice}
+        </div>
+        <SignInIdsContext value={ids}>{children}</SignInIdsContext>
+      </section>
+
+      <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-2">
         <ol aria-label={stepsLabel} className="hidden max-w-xl border-t border-white/25 md:block">
           {steps.map(({ id, label }, index) => {
             const done = index < current;
@@ -102,23 +152,9 @@ export function SignInFrame({
         </ol>
         <p className="flex max-w-xl items-start gap-2.5 text-sm text-mist">
           <ShieldIcon />
-          {rule}
+          <KeepTogether>{rule}</KeepTogether>
         </p>
-      </section>
-
-      <section aria-labelledby={ids.title} className="on-light flex flex-col gap-5 rounded-[20px] bg-surface p-6 text-ink shadow-[0_24px_60px_rgba(11,43,54,.35)] sm:p-8">
-        {tabs}
-        <p className="font-heading text-[11px] font-medium uppercase tracking-[.24em] text-muted">{stepOf}</p>
-        <div className="flex flex-col gap-2">
-          <h2 id={ids.title} ref={titleRef} tabIndex={-1} className="outline-none font-heading text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] text-balance sm:text-[2rem]">
-            {question ? title.slice(0, -1) : title}
-            <span className="text-coral">{question ? "?" : "."}</span>
-          </h2>
-          <p className="text-muted">{lead}</p>
-          {notice}
-        </div>
-        <SignInIdsContext value={ids}>{children}</SignInIdsContext>
-      </section>
+      </div>
     </div>
   );
 }
@@ -148,7 +184,7 @@ export const smallButton =
 export function Field({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
-      {label}
+      <KeepTogether>{label}</KeepTogether>
       {children}
     </label>
   );
@@ -178,7 +214,7 @@ export function Note({ children }: { children: React.ReactNode }) {
   return (
     <p className="flex items-start gap-2.5 rounded-xl bg-field px-3 py-2.5 text-sm text-muted">
       <InfoIcon />
-      {children}
+      <KeepTogether>{children}</KeepTogether>
     </p>
   );
 }
@@ -205,7 +241,7 @@ export function ErrorText({ error, detail }: { error: SignInErrorKey | null; det
       {error ? (
         <>
           <AlertIcon />
-          {t(error, { time, seconds, min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_BYTES })}
+          <KeepTogether>{t(error, { time, seconds, min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_BYTES })}</KeepTogether>
         </>
       ) : null}
     </p>
@@ -220,7 +256,7 @@ export function Submit({ busy, children, className = "" }: { busy: boolean; chil
       aria-busy={busy}
       className={`h-[52px] min-w-40 shrink-0 rounded-full bg-coral px-6 font-heading text-[15px] font-semibold text-night hover:brightness-95 disabled:opacity-60 ${className}`}
     >
-      {children}
+      <KeepTogether>{children}</KeepTogether>
     </button>
   );
 }

@@ -7,7 +7,8 @@ import { beforeAdminSignOut } from "@/server/auth/admin-actions";
 
 // Canvas AdminBar with phase=2: only the sections that exist (no dead links),
 // the language switch and Sign out. More sections join as their phases ship.
-// Phones (m-* frames, ≤480 px): logo on row 1, languages + Sign out (right) on row 2,
+// Below 768 px (phones, m-* frames; one rule with the sky header, user 2026-12-18):
+// logo on row 1, languages + Sign out (right) on row 2,
 // the sections on row 3 (canvas 1797424318-7d09).
 const SECTIONS = [
   { key: "barangays", href: "/admin/barangays" },
@@ -21,7 +22,7 @@ export async function AdminBar({ active, languageHref }: { active: AdminSection;
 
   return (
     <header className="on-dark border-b border-white/14 bg-night text-white">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2.5 min-[481px]:gap-x-[22px] min-[481px]:gap-y-2 min-[481px]:px-4 min-[481px]:py-2 sm:px-6">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2.5 md:gap-x-[22px] md:gap-y-2 md:py-2 sm:px-6">
         <Link
           href="/admin"
           aria-label={`skillspinas. ${t("home")}`}
@@ -35,7 +36,7 @@ export async function AdminBar({ active, languageHref }: { active: AdminSection;
         <span className="border-l border-white/28 pl-3.5 font-heading text-[11px] font-medium uppercase tracking-[.24em] text-mist">
           {t("label")}
         </span>
-        <nav aria-label={t("nav")} className="flex flex-1 flex-wrap gap-x-[18px] min-[481px]:flex-nowrap font-heading text-[13px] font-medium max-[480px]:order-3 max-[480px]:basis-full">
+        <nav aria-label={t("nav")} className="flex flex-1 flex-wrap gap-x-[18px] md:flex-nowrap font-heading text-[13px] font-medium max-md:order-3 max-md:basis-full">
           {SECTIONS.map((s) => {
             const current = s.key === active;
             return (
@@ -52,10 +53,10 @@ export async function AdminBar({ active, languageHref }: { active: AdminSection;
             );
           })}
         </nav>
-        {/* Phones: a forced break, so languages + Sign out always share row 2 at every width up to 480 px. */}
-        <span aria-hidden="true" className="hidden h-0 basis-full max-[480px]:block" />
+        {/* Below 768 px: a forced break, so languages + Sign out always share row 2. */}
+        <span aria-hidden="true" className="hidden h-0 basis-full max-md:block" />
         <LanguageSwitch href={languageHref} />
-        <div className="flex max-[480px]:ml-auto">
+        <div className="flex max-md:ml-auto">
           <SignOutButton beforeSignOut={beforeAdminSignOut} tone="dark" />
         </div>
       </div>

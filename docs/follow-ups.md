@@ -21,15 +21,11 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 - e2e: coming back to the reset page after leaving it.
 - The four reset e2e gaps above: planned in slice 2.2 (captains use the same reset).
 
-## Design nits (from slice 1.5.0)
-- Admin login (sign-in shell, story 1.3): the language switch sits on row 1 at 430 px but on row 2 at 360 px (seen in the 1.6.1 screenshot baselines). Decide one rule, like the admin bar's.
-- At 360 px a long email in the reset's step-2 lead breaks at its hyphens.
-- The Bisaya "done" chip wraps at 360 px.
-- These three nits, plus the sign-in hero vs the canvas (full logo mark, drawn skyline, first-sign-in kicker; was an open question): planned in slice 2.2.4 (right after 2.2.1, decided 2026-12-18), before captains see more of the sign-in shell.
-- From 2.2.0's design check (planned: slice 2.2.4, same screens): since the plain-hyphen fix, "2-step" and "6-digit" break at their hyphen on some widths of the password reset (en 375–440, tl 375–393 and 1280–1440, ceb 360–412): keep them on one line with a no-wrap tag in the message texts (e.g. `<nw>2-step</nw>` rendered `whitespace-nowrap`, no special Unicode). On tablet (768 px) the sign-in frame's step list pushes the card (and the join's code box) below the fold: put the card first, or show the steps only from `lg`. With the no-wrap fix, correct the decision line in `changes/feat-2.2.0-join-code.md` that calls these breaks "harmless and allowed".
+## Design nits (from slice 1.5.0, and 2.2.0's design check)
+- Built on branch `feat/2.2.4-sign-in-design` (session 24, not merged yet): language switch row rule, hyphen breaks kept together, Bisaya done chip as a rounded box, sign-in hero to the canvas (logo mark, skyline, width), card first below 1024 px, the 2.2.0 decision line corrected; the long reset email is accepted as is (decision in that branch's changes file). Still to do in 2.2.4: check every sign-in screen at all sizes and languages (design check), then remove this section.
 
 ## Admin bar (from slice 2.1.1's design check)
-- At 768 px in Tagalog and Bisaya, "Mag-sign out" drops to its own row under the logo. Decide the bar's wrap rule together with the admin login's language-switch nit. Planned: slice 2.2.4 (with the sign-in design nits).
+- At 768 px in Tagalog and Bisaya, "Mag-sign out" dropped to its own row under the logo. Rule decided (row 2 below 768 px) and built on the 2.2.4 branch; still to check: does one row fit at exactly 768 px in Tagalog and Bisaya? If not, move the admin bar's break to 1024 px and tell the user. Planned: slice 2.2.4.
 
 ## Design canvas
 All items below: planned in a canvas pass after slice 2.3 (user's OK before publishing).
@@ -55,13 +51,11 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 - `claim_captain_invite` takes the email as an argument (defence in depth only: our server reads it from Clerk). Put the email in the Clerk session token (dashboard step for the user, with its link; dev instance, production later) and read `auth.jwt()` in the database instead. Planned: slice 2.2.3 (decided 2026-12-18; the per-account tries come in 2.2.1).
 - Each "Continue" makes a Clerk invitation (about 100 an hour per instance) while our global cap is 1,000 code checks an hour: one holder of a valid code with 10 IPs could use up Clerk's quota. Cap `begin_captain_join` per invite, or reuse the ticket until it expires. Planned: slice 2.2.3.
 - `captain_applications.updated_at` has no trigger; add it when 2.2.3 writes status changes. Planned: slice 2.2.3.
-- No way back from the password step ("Use a different code"): only a reload. Planned: slice 2.2.4 (join screens).
 - The documents step has no "Sign out for now" (a shared phone keeps the session). Planned: slice 2.2.2 (it replaces that screen).
-- The backup tick box has no error look on the box itself (only the error line; admin flow too), and the two backup-code columns spread wide at 768 px. Planned: slice 2.2.4.
+- The backup tick box error outline and the card width at 768 px (which narrows the backup-code columns) are built on the 2.2.4 branch; still to check in its design check. Planned: slice 2.2.4.
 - On the confirm screen the step list marks "Backup codes" current while the screen is about the app: decide with the canvas drawing (rename step 4, or tick it). Planned: the canvas pass after 2.3.
 - Bisaya title "Pagpili og imong password" is a noun; "Pilia ang imong password" would match the other titles. Planned: mid-January translation review.
-- en.json still uses the curly apostrophe (U+2019, 53 strings) and tl/ceb the ellipsis character (U+2026) from before the no-special-punctuation rule; new strings use plain characters. Both glyphs are in the Latin font subsets, so nothing renders wrong; replace them all in one go. Planned: slice 2.2.4 (texts and design of the sign-in screens).
-- The design check could not compare the join with the canvas (the artifact connector failed to connect, 2026-12-18). Planned: slice 2.2.4's design check.
+- The design check could not compare the join with the canvas (2026-12-18). Session 24 compared the code step (JoinCaptain) and AdminLogin by eye; the full comparison of every join step stays for slice 2.2.4's design check.
 
 ## Places (from slice 1.6.1's review)
 - Barangay centre points for the radius search (decided 2026-12-17): PSGC has no coordinates, so `barangays` has none yet. Pick a source with a licence that allows our use (e.g. OpenStreetMap place nodes, ODbL with attribution, or the HDX/NAMRIA boundaries and their centroids), record it in `docs/data/places.md`, and load it by migration into a PostGIS `geography(Point)` column. Planned: the Phase 4 kickoff (Places pages) or at the latest 5a's first slice.
