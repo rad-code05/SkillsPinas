@@ -76,3 +76,6 @@ Traps we already fell into, so the next session doesn't. Read the section that m
 - Don't name a hole like an existing prop or object (`members` drew "[object Object]").
 - In Python on Windows, set `PYTHONIOENCODING=utf-8` before printing canvas text.
 - **Python on Windows writes CRLF in text mode**: open files with `newline=''` when editing repo files (seen 2026-12-16). `SKILLSPINAS_NOTES.md` is CRLF in the working copy: match its endings.
+
+## Supabase CLI 3.5 splits a migration wrongly at `case … end` inside a PL/pgSQL body (2.2.2)
+`db reset` failed with "syntax error at end of input" and showed the statement cut just after `… end then`: the CLI's statement splitter took the `end` of a `case` expression inside a `$$` function body as the end of the block. Use a lookup instead (e.g. a `jsonb` map, `->>`), or a separate `if`. `db push` uses the same splitter, so CI's `db reset` catches it before the hosted deploy.

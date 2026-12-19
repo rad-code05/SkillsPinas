@@ -14,9 +14,11 @@ set -euo pipefail
 : "${SUPABASE_SECRET_KEY:?SUPABASE_SECRET_KEY is missing}"
 url=${SUPABASE_URL%/}
 
-# JSON on stdin → the list of paths as a JSON array; its length.
+# JSON on stdin (never argv: 1,000 paths are too long for a command line) → the list
+# of paths as a JSON array; the length of a JSON array; its first item.
 paths_of() { node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.stringify(JSON.parse(s).map(r=>r.path))))'; }
-length_of() { node -e 'console.log(JSON.parse(process.argv[1]).length)' "$1"; }
+length_of() { node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).length))'; }
+first_of() { node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.stringify(JSON.parse(s)[0] ?? null)))'; }
 
 api() {
   curl -sS --fail-with-body --max-time 60 \
@@ -24,13 +26,26 @@ api() {
 }
 
 deleted=0
-# At most 20 rounds of 1,000: a Storage delete that keeps failing can't loop for ever.
+previous_first=""
+# At most 20 rounds of 1,000. A round that deletes nothing, or gets the same list again,
+# stops the job with an error (the run goes red in Actions) instead of looping.
 for _ in $(seq 1 20); do
   paths=$(api -X POST "$url/rest/v1/rpc/cleanup_daily" -d '{}' | paths_of)
-  count=$(length_of "$paths")
+  count=$(printf '%s' "$paths" | length_of)
   [ "$count" -eq 0 ] && break
-  api -X DELETE "$url/storage/v1/object/proof-of-office" -d "{\"prefixes\":$paths}" >/dev/null
-  deleted=$((deleted + count))
+  first=$(printf '%s' "$paths" | first_of)
+  if [ "$first" = "$previous_first" ]; then
+    echo "::error::cleanup: Storage returned the same files again; stopping after $deleted deleted"
+    exit 1
+  fi
+  previous_first=$first
+  removed=$(printf '{"prefixes":%s}' "$paths" \
+    | api -X DELETE "$url/storage/v1/object/proof-of-office" --data-binary @- | length_of)
+  if [ "$removed" -eq 0 ]; then
+    echo "::error::cleanup: Storage deleted none of $count file(s); stopping after $deleted deleted"
+    exit 1
+  fi
+  deleted=$((deleted + removed))
   [ "$count" -lt 1000 ] && break
 done
 

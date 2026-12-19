@@ -74,6 +74,7 @@ export function JoinCaptain({
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [screen, setScreen] = useState<Screen>("code");
+  const [uploading, setUploading] = useState(false);
   const [code, setCode] = useState("");
   const [error, setError] = useState<JoinError | null>(null);
   const [authError, setAuthError] = useState<SignInError | null>(null);
@@ -168,12 +169,14 @@ export function JoinCaptain({
 
   // Once the account exists, leaving loses the step (the code is Used by then):
   // the browser asks first. Signing in later to finish comes in slice 2.2.3.
+  // On the documents step, only while a file is uploading.
   useEffect(() => {
-    if (screen !== "authenticator" && screen !== "backup" && screen !== "confirm") return;
+    const setupStep = screen === "authenticator" || screen === "backup" || screen === "confirm";
+    if (!setupStep && !(screen === "documents" && uploading)) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [screen]);
+  }, [screen, uploading]);
 
   // The authenticator step: ask Clerk for a new secret, once.
   useEffect(() => {
@@ -465,18 +468,19 @@ export function JoinCaptain({
         </form>
       ) : screen === "documents" ? (
         <div className="flex flex-col gap-4">
-        <JoinDocuments
-          startUpload={startDocumentUpload}
-          finishUpload={finishDocumentUpload}
-          signingOut={pending}
-          onSignOut={() =>
-            // A shared phone must not keep the session (2.2.1 review). Clerk navigates when done.
-            run(async () => {
-              await clerk.signOut({ redirectUrl: homeHref });
-            })
-          }
-        />
-        {error || authError ? errorLine : null}
+          <JoinDocuments
+            startUpload={startDocumentUpload}
+            finishUpload={finishDocumentUpload}
+            signingOut={pending}
+            onBusyChange={setUploading}
+            onSignOut={() =>
+              // A shared phone must not keep the session (2.2.1 review). Clerk navigates when done.
+              run(async () => {
+                await clerk.signOut({ redirectUrl: homeHref });
+              })
+            }
+          />
+          {error || authError ? errorLine : null}
         </div>
       ) : (
         // method="post" and no name on the box: a click before React loads must never

@@ -1,9 +1,10 @@
 -- Slice 2.2.2 (story 2.2, #45): the proof-of-office bucket, its storage policies,
 -- application_documents, record_proof_document and the daily cleanup functions.
+-- Also the upload reservations (the rate limit: reserve_proof_upload).
 -- Run with `npx supabase test db`. One transaction, rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(40);
+select plan(52);
 
 -- ── Fixtures (as the owner, which bypasses RLS) ───────────────────────────────
 insert into public.users (id, display_name, status) values
@@ -82,7 +83,9 @@ select ok(
    from pg_proc p where p.oid in ('public.record_proof_document(public.proof_document_kind, text)'::regprocedure,
                                   'public.cleanup_daily()'::regprocedure,
                                   'public.forget_deleted_documents()'::regprocedure,
-                                  'app.own_open_proof_path(text)'::regprocedure)),
+                                  'public.reserve_proof_upload(public.proof_document_kind, text)'::regprocedure,
+                                  'app.own_open_proof_path(text)'::regprocedure,
+                                  'app.proof_path_reserved(text)'::regprocedure)),
   'the new functions are security definer with an empty search_path');
 select ok(
   (select bool_and(not has_function_privilege(r, f, 'execute'))
@@ -93,8 +96,16 @@ select ok(
   'only the service role runs the cleanup functions');
 select ok(
   has_function_privilege('authenticated', 'public.record_proof_document(public.proof_document_kind, text)', 'execute')
-  and not has_function_privilege('anon', 'public.record_proof_document(public.proof_document_kind, text)', 'execute'),
-  'only signed-in accounts may record a document');
+  and not has_function_privilege('anon', 'public.record_proof_document(public.proof_document_kind, text)', 'execute')
+  and has_function_privilege('authenticated', 'public.reserve_proof_upload(public.proof_document_kind, text)', 'execute')
+  and not has_function_privilege('anon', 'public.reserve_proof_upload(public.proof_document_kind, text)', 'execute'),
+  'only signed-in accounts may reserve and record a document');
+select ok(
+  (select relrowsecurity from pg_class where oid = 'app.proof_upload_reservations'::regclass)
+  and (select bool_and(not has_table_privilege(r, 'app.proof_upload_reservations', p))
+       from unnest(array['anon', 'authenticated', 'service_role']) r,
+            unnest(array['select', 'insert', 'update', 'delete']) p),
+  'upload reservations: RLS on, no direct access for anyone');
 select is(
   (select count(*)::integer from pg_policies where schemaname = 'storage' and tablename = 'objects'
      and policyname like 'proof-of-office:%' and cmd = 'UPDATE'),
@@ -104,10 +115,38 @@ select is(
      and policyname like 'proof-of-office:%' and roles = '{authenticated}'),
   '{DELETE,INSERT,SELECT}', 'insert, read and delete, for signed-in accounts only');
 
+-- ── Reservations (reserve_proof_upload) ───────────────────────────────────────
+select pg_temp.as_user('user_a');
+select is(public.reserve_proof_upload('id', pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 1)), 'reserved',
+  'an applicant reserves a path in their own folder');
+select throws_ok($$ select public.reserve_proof_upload('id', pg_temp.p('bbbbbbbb-0000-4000-8000-000000000002', 'id', 20)) $$,
+  '22023', null, 'not in another applicant''s folder');
+select throws_ok($$ select public.reserve_proof_upload('oath', pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 21)) $$,
+  '22023', null, 'not a path of another kind');
+select pg_temp.as_user('user_a', '[0, -1]');
+select throws_ok($$ select public.reserve_proof_upload('id', pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 22)) $$,
+  '42501', null, 'not without a verified second factor');
+select pg_temp.as_user('user_c');
+select is(public.reserve_proof_upload('id', pg_temp.p('cccccccc-0000-4000-8000-000000000003', 'id', 23)), 'not_open',
+  'not_open once the application was sent for checking');
+select pg_temp.as_owner();
+insert into app.proof_upload_reservations (path, application_id)
+  select pg_temp.p('bbbbbbbb-0000-4000-8000-000000000002', 'id', 100 + g), 'bbbbbbbb-0000-4000-8000-000000000002'
+  from generate_series(1, 15) g;
+insert into app.proof_upload_reservations (path, application_id, reserved_at) values
+  (pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 24), 'aaaaaaaa-0000-4000-8000-000000000001', now() - interval '3 hours');
+select pg_temp.as_user('user_b');
+select is(public.reserve_proof_upload('id', pg_temp.p('bbbbbbbb-0000-4000-8000-000000000002', 'id', 25)), 'rate_limited',
+  'the 16th reservation within an hour is refused');
+
 -- ── Uploads (storage.objects INSERT policy) ───────────────────────────────────
 select pg_temp.as_user('user_a');
 select lives_ok($$ select pg_temp.put(pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 1)) $$,
-  'an applicant uploads to their own unfinished application''s folder');
+  'an applicant uploads a reserved path to their own unfinished application''s folder');
+select throws_ok($$ select pg_temp.put(pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 26)) $$,
+  '42501', null, 'not a path nobody reserved');
+select throws_ok($$ select pg_temp.put(pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 24)) $$,
+  '42501', null, 'not with a reservation older than the signed URL''s 2 hours');
 select throws_ok($$ select pg_temp.put(pg_temp.p('bbbbbbbb-0000-4000-8000-000000000002', 'id', 2)) $$,
   '42501', null, 'not into another applicant''s folder');
 select throws_ok($$ select pg_temp.put('aaaaaaaa-0000-4000-8000-000000000001/id.exe') $$,
@@ -151,6 +190,7 @@ select is(
 select is(
   (select row(kind, mime_type, size_bytes)::text from public.application_documents),
   row('id', 'image/jpeg', 2048)::text, 'the applicant reads the row; type and size come from Storage');
+select public.reserve_proof_upload('id', pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 10));
 select pg_temp.put(pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 10));
 select is(
   (select row(outcome, previous_path)::text from public.record_proof_document('id', pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 10))),
@@ -159,15 +199,23 @@ select is(
 select is((select count(*)::integer from public.application_documents), 1, 'still one row per kind');
 select throws_ok($$ select * from public.record_proof_document('id', pg_temp.p('bbbbbbbb-0000-4000-8000-000000000002', 'id', 11)) $$,
   '22023', null, 'refuses another application''s path');
+select public.reserve_proof_upload('oath', pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'oath', 12, 'pdf'));
 select pg_temp.put(pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'oath', 12, 'pdf'), '0', 'application/pdf');
 select throws_ok($$ select * from public.record_proof_document('id', pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'oath', 12, 'pdf')) $$,
   '22023', null, 'refuses a path of another kind');
 select is(
   (select outcome from public.record_proof_document('proclamation', pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'proclamation', 13, 'pdf'))),
   'missing', 'answers missing when the file isn''t in the bucket');
+select public.reserve_proof_upload('id', pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 18, 'png'));
+select pg_temp.put(pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 18, 'png'));
+select throws_ok($$ select * from public.record_proof_document('id', pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 18, 'png')) $$,
+  '22023', null, 'refuses a file whose stored type isn''t its extension''s (JPEG named .png)');
 select pg_temp.as_user('user_a', '[0, -1]');
 select throws_ok($$ select * from public.record_proof_document('id', pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 10)) $$,
   '42501', null, 'needs a verified second factor');
+select pg_temp.as_user('user_a', '[0, 0]', 'pending');
+select throws_ok($$ select * from public.record_proof_document('id', pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 10)) $$,
+  '42501', null, 'needs an active session');
 select pg_temp.as_user('user_c');
 select is(
   (select outcome from public.record_proof_document('id', pg_temp.p('cccccccc-0000-4000-8000-000000000003', 'id', 14))),
@@ -185,6 +233,8 @@ insert into app.join_code_tries (bucket, hour, tries) values
   (repeat('1', 64), date_trunc('hour', now()) - interval '1 hour', 3),
   (repeat('2', 64), date_trunc('hour', now()) - interval '30 days', 1),
   (repeat('3', 64), date_trunc('hour', now()), 2);
+insert into app.proof_upload_reservations (path, application_id, reserved_at) values
+  (pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 27), 'aaaaaaaa-0000-4000-8000-000000000001', now() - interval '2 days');
 -- A's recorded file and its spare oath upload made 25 hours ago (still unfinished);
 -- C's recorded file 25 hours ago (sent for checking) and an orphan beside it; B's fresh upload.
 update storage.objects set created_at = now() - interval '25 hours'
@@ -205,6 +255,7 @@ select is(
   (select array_agg(path order by path) from swept),
   array[pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 1),
         pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 10),
+        pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 18, 'png'),
         pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'oath', 12, 'pdf'),
         pg_temp.p('cccccccc-0000-4000-8000-000000000003', 'oath', 16)],
   'returns old files of unfinished applications and old orphans; keeps sent ones, fresh ones and other buckets');
@@ -213,6 +264,10 @@ select ok(
   not exists (select 1 from app.join_code_tries where hour < date_trunc('hour', now()))
   and exists (select 1 from app.join_code_tries where bucket = repeat('3', 64)),
   'deletes the join-code tries of past hours and keeps this hour''s');
+select ok(
+  not exists (select 1 from app.proof_upload_reservations where path = pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 27))
+  and exists (select 1 from app.proof_upload_reservations where path = pg_temp.p('aaaaaaaa-0000-4000-8000-000000000001', 'id', 10)),
+  'deletes upload reservations older than a day and keeps fresh ones');
 
 -- The Storage API deletes A's files (simulated: the flag Storage itself sets).
 select set_config('storage.allow_delete_query', 'true', true);

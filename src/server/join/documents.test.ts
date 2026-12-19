@@ -19,7 +19,10 @@ function deps(over: Partial<ProofDeps> = {}): ProofDeps & { logs: Logs } {
       readHead: vi.fn(async () => ({ bytes: JPEG })),
       remove: vi.fn(async () => true),
     },
-    store: { record: vi.fn(async () => ({ data: [{ outcome: "recorded", previous_path: null }], error: null })) },
+    store: {
+      reserve: vi.fn(async () => ({ data: "reserved", error: null })),
+      record: vi.fn(async () => ({ data: [{ outcome: "recorded", previous_path: null }], error: null })),
+    },
     log: (message, detail) => logs.push([message, detail]),
     logs,
     ...over,
@@ -34,7 +37,32 @@ describe("startProofUpload", () => {
       path: PATH,
       uploadUrl: `https://store.example/upload/${PATH}?token=t`,
     });
+    expect(d.store.reserve).toHaveBeenCalledWith("id", PATH);
     expect(d.storage.signUpload).toHaveBeenCalledWith(PATH);
+  });
+
+  it("answers rate-limited, signing nothing, after too many uploads in an hour", async () => {
+    const d = deps();
+    d.store.reserve = vi.fn(async () => ({ data: "rate_limited", error: null }));
+    expect(await startProofUpload({ kind: "id", type: "image/jpeg", size: 10 }, d)).toEqual({ kind: "rate-limited" });
+    expect(d.storage.signUpload).not.toHaveBeenCalled();
+  });
+
+  it("answers not-open when the database says the application is closed", async () => {
+    const d = deps();
+    d.store.reserve = vi.fn(async () => ({ data: "not_open", error: null }));
+    expect(await startProofUpload({ kind: "id", type: "image/jpeg", size: 10 }, d)).toEqual({ kind: "not-open" });
+    expect(d.storage.signUpload).not.toHaveBeenCalled();
+  });
+
+  it("fails, logging only the code, when the reservation errs or answers oddly", async () => {
+    for (const answer of [{ data: null, error: { code: "42501" } }, { data: "maybe", error: null }]) {
+      const d = deps();
+      d.store.reserve = vi.fn(async () => answer);
+      expect(await startProofUpload({ kind: "id", type: "image/jpeg", size: 10 }, d)).toEqual({ kind: "failed" });
+      expect(d.storage.signUpload).not.toHaveBeenCalled();
+      expect(JSON.stringify(d.logs)).not.toContain(APP);
+    }
   });
 
   it("names the file by its type", async () => {
@@ -85,14 +113,14 @@ describe("finishProofUpload", () => {
 
   it("deletes the file it replaces", async () => {
     const old = `${APP}/id-22222222-2222-4222-8222-222222222222.png`;
-    const d = deps({ store: { record: vi.fn(async () => ({ data: [{ outcome: "recorded", previous_path: old }], error: null })) } });
+    const d = deps({ store: { ...deps().store, record: vi.fn(async () => ({ data: [{ outcome: "recorded", previous_path: old }], error: null })) } });
     expect(await finishProofUpload({ kind: "id", path: PATH }, d)).toEqual({ kind: "recorded", type: "image/jpeg" });
     expect(d.storage.remove).toHaveBeenCalledWith([old]);
   });
 
   it("still answers recorded when deleting the old file fails (the daily job finds it)", async () => {
     const old = `${APP}/id-22222222-2222-4222-8222-222222222222.png`;
-    const d = deps({ store: { record: vi.fn(async () => ({ data: [{ outcome: "recorded", previous_path: old }], error: null })) } });
+    const d = deps({ store: { ...deps().store, record: vi.fn(async () => ({ data: [{ outcome: "recorded", previous_path: old }], error: null })) } });
     d.storage.remove = vi.fn(async () => false);
     expect(await finishProofUpload({ kind: "id", path: PATH }, d)).toEqual({ kind: "recorded", type: "image/jpeg" });
     expect(d.logs.map(([m]) => m)).toContain("join: replaced document not deleted");
@@ -134,7 +162,7 @@ describe("finishProofUpload", () => {
     ["missing", "missing"],
     ["not_open", "not-open"],
   ])("passes on the database's %s", async (outcome, kind) => {
-    const d = deps({ store: { record: vi.fn(async () => ({ data: [{ outcome, previous_path: null }], error: null })) } });
+    const d = deps({ store: { ...deps().store, record: vi.fn(async () => ({ data: [{ outcome, previous_path: null }], error: null })) } });
     expect(await finishProofUpload({ kind: "id", path: PATH }, d)).toEqual({ kind });
   });
 
@@ -144,7 +172,7 @@ describe("finishProofUpload", () => {
       { data: [{ outcome: "something" }], error: null },
       { data: [], error: null },
     ]) {
-      const d = deps({ store: { record: vi.fn(async () => answer) } });
+      const d = deps({ store: { ...deps().store, record: vi.fn(async () => answer) } });
       expect(await finishProofUpload({ kind: "id", path: PATH }, d)).toEqual({ kind: "failed" });
       expect(JSON.stringify(d.logs)).not.toContain(APP);
     }

@@ -335,6 +335,9 @@ isOneToOne: false
 { Args: { "p_kind": Database["public"]['Enums']["proof_document_kind"],"p_path": string }; Returns: {
               "outcome": string,"previous_path": string
             }[]
+                           },
+"reserve_proof_upload":
+{ Args: { "p_kind": Database["public"]['Enums']["proof_document_kind"],"p_path": string }; Returns: string
                            }
           }
           Enums: {

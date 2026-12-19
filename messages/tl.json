@@ -484,12 +484,14 @@
         "notReal": "Hindi totoong JPG, PNG o PDF ang file na ito, kaya binura namin ito. Pumili ng iba.",
         "failed": "Hindi gumana ang pag-upload. Tingnan ang koneksyon mo at subukan ulit.",
         "stalled": "Huminto ang pag-upload. Tingnan ang koneksyon mo at subukan ulit.",
-        "notOpen": "Hindi na makakatanggap ng dokumento ang aplikasyon mo ngayon. Makipag-ugnayan sa SkillsPinas."
+        "notOpen": "Hindi na makakatanggap ng dokumento ang aplikasyon mo ngayon. Makipag-ugnayan sa SkillsPinas.",
+        "rateLimited": "Masyadong maraming upload sa nakaraang oras. Maghintay muna, saka subukan ulit."
       },
       "announce": {
         "uploading": "{doc}: nag-a-upload",
         "done": "{doc}: na-upload",
-        "error": "{doc}: {message}"
+        "error": "{doc}: {message}",
+        "progress": "{doc}: {percent}%"
       },
       "signOut": "Mag-sign out muna",
       "signOutNote": "Itinatago ang mga file na ina-upload mo nang 24 oras hanggang ipadala mo ang mga ito para suriin."

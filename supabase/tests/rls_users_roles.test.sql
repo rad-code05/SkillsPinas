@@ -39,7 +39,7 @@ select is(
 select is(
   (select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'app' and p.prosecdef and p.proconfig = array['search_path=""']),
-  9, 'all nine app helpers are security definer with an empty search_path');
+  10, 'all ten app helpers are security definer with an empty search_path');
 select is(
   (select count(*)::int from pg_policies where schemaname = 'public' and cmd <> 'SELECT'),
   0, 'no insert, update or delete policies for clients');

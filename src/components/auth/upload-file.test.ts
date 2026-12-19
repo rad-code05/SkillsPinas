@@ -1,16 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { putFile, STALL_MS } from "./upload-file";
+import { putFile, RESPONSE_MS, STALL_MS } from "./upload-file";
 
 // A stand-in XMLHttpRequest: the test drives its events.
 class FakeXhr {
   static last: FakeXhr;
   status = 0;
+  responseText = "";
   headers: Record<string, string> = {};
   method = "";
   url = "";
   body: unknown;
   aborted = false;
-  upload: { onprogress: ((e: { lengthComputable: boolean; loaded: number; total: number }) => void) | null } = { onprogress: null };
+  upload: {
+    onprogress: ((e: { lengthComputable: boolean; loaded: number; total: number }) => void) | null;
+    onload: (() => void) | null;
+  } = { onprogress: null, onload: null };
   onload: (() => void) | null = null;
   onerror: (() => void) | null = null;
   onabort: (() => void) | null = null;
@@ -31,8 +35,9 @@ class FakeXhr {
     this.aborted = true;
     this.onabort?.();
   }
-  finish(status: number) {
+  finish(status: number, responseText = "") {
     this.status = status;
+    this.responseText = responseText;
     this.onload?.();
   }
 }
@@ -67,10 +72,20 @@ describe("putFile", () => {
     expect(progress).toEqual([25, 100]);
   });
 
-  it("answers refused for a 4xx (the bucket refused the type or size) and failed for a 5xx or a network error", async () => {
-    const refused = putFile("u", file, "image/jpeg", () => undefined);
-    FakeXhr.last.finish(400);
-    expect(await refused).toBe("refused");
+  it.each([
+    [413, "", "too-big"],
+    [415, "", "wrong-type"],
+    [400, '{"statusCode":"413","error":"Payload too large"}', "too-big"],
+    [400, '{"statusCode":"415","error":"invalid_mime_type"}', "wrong-type"],
+    [400, "not json", "failed"],
+    [403, '{"statusCode":"403","error":"Unauthorized"}', "failed"],
+  ])("maps HTTP %i %s to %s", async (status, body, outcome) => {
+    const result = putFile("u", file, "image/jpeg", () => undefined);
+    FakeXhr.last.finish(status, body);
+    expect(await result).toBe(outcome);
+  });
+
+  it("answers failed for a 5xx or a network error", async () => {
     const serverError = putFile("u", file, "image/jpeg", () => undefined);
     FakeXhr.last.finish(503);
     expect(await serverError).toBe("failed");
@@ -87,6 +102,18 @@ describe("putFile", () => {
     vi.advanceTimersByTime(STALL_MS - 1);
     expect(xhr.aborted).toBe(false);
     vi.advanceTimersByTime(1);
+    expect(xhr.aborted).toBe(true);
+    expect(await result).toBe("stalled");
+  });
+
+  it("waits for the answer, not for progress, once every byte is sent", async () => {
+    const result = putFile("u", file, "image/jpeg", () => undefined);
+    const xhr = FakeXhr.last;
+    xhr.upload.onprogress?.({ lengthComputable: true, loaded: 4, total: 4 });
+    xhr.upload.onload?.();
+    vi.advanceTimersByTime(STALL_MS + 1);
+    expect(xhr.aborted).toBe(false);
+    vi.advanceTimersByTime(RESPONSE_MS - STALL_MS);
     expect(xhr.aborted).toBe(true);
     expect(await result).toBe("stalled");
   });

@@ -484,12 +484,14 @@
         "notReal": "Dili tinuod nga JPG, PNG o PDF kini nga file, busa among gipapas. Pagpili og lain.",
         "failed": "Wala molampos ang pag-upload. Susiha ang imong koneksyon ug sulayi pag-usab.",
         "stalled": "Mihunong ang pag-upload. Susiha ang imong koneksyon ug sulayi pag-usab.",
-        "notOpen": "Dili na makadawat og dokumento ang imong aplikasyon karon. Kontaka ang SkillsPinas."
+        "notOpen": "Dili na makadawat og dokumento ang imong aplikasyon karon. Kontaka ang SkillsPinas.",
+        "rateLimited": "Daghan na kaayo nga upload sulod sa miaging oras. Paghulat una, dayon sulayi pag-usab."
       },
       "announce": {
         "uploading": "{doc}: nag-upload",
         "done": "{doc}: na-upload",
-        "error": "{doc}: {message}"
+        "error": "{doc}: {message}",
+        "progress": "{doc}: {percent}%"
       },
       "signOut": "Mag-sign out sa karon",
       "signOutNote": "Tipigan ang mga file nga imong i-upload sulod sa 24 ka oras hangtod imong ipadala aron susihon."

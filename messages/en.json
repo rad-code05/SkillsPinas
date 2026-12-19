@@ -484,12 +484,14 @@
         "notReal": "This file isn't a real JPG, PNG or PDF, so we deleted it. Choose another one.",
         "failed": "The upload didn't work. Check your connection and try again.",
         "stalled": "The upload stopped. Check your connection and try again.",
-        "notOpen": "Your application can't take documents now. Contact SkillsPinas."
+        "notOpen": "Your application can't take documents now. Contact SkillsPinas.",
+        "rateLimited": "Too many uploads in the last hour. Wait a while, then try again."
       },
       "announce": {
         "uploading": "{doc}: uploading",
         "done": "{doc}: uploaded",
-        "error": "{doc}: {message}"
+        "error": "{doc}: {message}",
+        "progress": "{doc}: {percent}%"
       },
       "signOut": "Sign out for now",
       "signOutNote": "Files you upload are kept for 24 hours until you send them for checking."

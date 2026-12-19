@@ -4,10 +4,12 @@ import { SNIFF_BYTES, sniffFileType } from "@/server/files/file-type";
 import { PROOF_KINDS, PROOF_MAX_BYTES, PROOF_TYPES, type ProofKind, type ProofType } from "@/lib/proof-files";
 
 // Proof of office uploads on the join's documents step (story 2.2, slice 2.2.2).
-// 1. start: the browser says what it will send (kind, type, size); we sign an upload
-//    to `<application id>/<kind>-<new uuid>.<ext>` with the captain's own session
-//    (Storage checks the folder policy then). The file goes from the browser straight
-//    to the private bucket: never through our functions.
+// 1. start: the browser says what it will send (kind, type, size); we reserve the path
+//    `<application id>/<kind>-<new uuid>.<ext>` (reserve_proof_upload: at most 15 an
+//    hour per application, the rate limit) and sign an upload to it with the captain's
+//    own session (Storage checks the folder policy, which needs the reservation, then).
+//    The file goes from the browser straight to the private bucket: never through our
+//    functions.
 // 2. finish: we read the stored file's first bytes; a file that isn't the type its
 //    name says is deleted, a real one is recorded (record_proof_document), and the
 //    file it replaces is deleted.
@@ -27,6 +29,7 @@ export interface ProofStorage {
 }
 
 export interface ProofStore {
+  reserve(kind: ProofKind, path: string): Promise<{ data: unknown; error: DbError }>;
   record(kind: ProofKind, path: string): Promise<{ data: unknown; error: DbError }>;
 }
 
@@ -39,7 +42,9 @@ export type ProofDeps = {
   log: (message: string, detail: Record<string, string>) => void;
 };
 
-export type StartResult = { kind: "ready"; path: string; uploadUrl: string } | { kind: "invalid" | "not-open" | "failed" };
+export type StartResult =
+  | { kind: "ready"; path: string; uploadUrl: string }
+  | { kind: "invalid" | "not-open" | "rate-limited" | "failed" };
 export type FinishResult = { kind: "recorded"; type: ProofType } | { kind: "invalid" | "not-real" | "missing" | "not-open" | "failed" };
 
 const kind = z.enum(PROOF_KINDS);
@@ -55,6 +60,7 @@ const recordRow = z.object({
   outcome: z.enum(["recorded", "missing", "not_open"]),
   previous_path: z.string().nullable(),
 });
+const reserveAnswer = z.enum(["reserved", "rate_limited", "not_open"]);
 const TYPE_BY_EXTENSION = Object.fromEntries(Object.entries(PROOF_TYPES).map(([type, ext]) => [ext, type])) as Record<string, ProofType>;
 
 export async function startProofUpload(input: unknown, deps: ProofDeps): Promise<StartResult> {
@@ -64,6 +70,18 @@ export async function startProofUpload(input: unknown, deps: ProofDeps): Promise
     const appId = await deps.applicationId();
     if (!appId) return { kind: "not-open" };
     const path = `${appId}/${parsed.data.kind}-${deps.newId()}.${PROOF_TYPES[parsed.data.type]}`;
+    const { data, error } = await deps.store.reserve(parsed.data.kind, path);
+    if (error) {
+      deps.log("join: upload not reserved", { code: error.code ?? "unknown" });
+      return { kind: "failed" };
+    }
+    const answer = reserveAnswer.safeParse(data);
+    if (!answer.success) {
+      deps.log("join: reserve returned an unexpected answer", {});
+      return { kind: "failed" };
+    }
+    if (answer.data === "rate_limited") return { kind: "rate-limited" };
+    if (answer.data === "not_open") return { kind: "not-open" };
     const signed = await deps.storage.signUpload(path);
     if (!signed) {
       deps.log("join: upload not signed", {});
@@ -148,7 +166,10 @@ export function supabaseProofStorage(db: Db): ProofStorage {
 }
 
 export function supabaseProofStore(db: Db): ProofStore {
-  return { record: async (docKind, path) => db.rpc("record_proof_document", { p_kind: docKind, p_path: path }) };
+  return {
+    reserve: async (docKind, path) => db.rpc("reserve_proof_upload", { p_kind: docKind, p_path: path }),
+    record: async (docKind, path) => db.rpc("record_proof_document", { p_kind: docKind, p_path: path }),
+  };
 }
 
 function isNotFound(error: unknown): boolean {
