@@ -1,0 +1,57 @@
+name: Daily cleanup (dev)
+
+# Deletes what must not be kept (slice 2.2.2, decided 2026-12-19):
+# - proof-of-office files of a join left unfinished, 24 hours after upload, and files
+#   no document row points to (an upload whose check never ran);
+# - join-code tries of past hours (a keyed IP hash is pseudonymous personal data).
+# Files can only be deleted through the Storage API, with a key that bypasses RLS:
+# the secret key lives only in the GitHub Environment "dev-database" (main only),
+# never in the app or on Vercel. scripts/cleanup/daily.sh does the work; CI tests it
+# against the local stack (scripts/cleanup/daily.test.sh).
+#
+# Daily at 18:00 UTC = 02:00 in the Philippines. GitHub may start a scheduled run late,
+# and turns schedules off on a public repo after 60 days without commits: then files
+# wait longer than 24 hours, never less.
+
+on:
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: Delete unfinished uploads and past join-code tries
+    # Belt and braces with the environment's branch rule.
+    if: github.ref == 'refs/heads/main'
+    environment: dev-database
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No `npm ci` here: no dependency install script ever runs next to the secret key.
+      - name: Check the secrets are set
+        env:
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          for name in SUPABASE_PROJECT_ID SUPABASE_SECRET_KEY; do
+            [ -n "${!name}" ] || { echo "::error::Secret $name is missing in environment dev-database (docs/setup/accounts.md, daily cleanup)."; exit 1; }
+          done
+          case "$SUPABASE_SECRET_KEY" in
+            sb_secret_*) ;;
+            *) echo "::error::SUPABASE_SECRET_KEY must be a secret key (sb_secret_...) of skillspinas-dev."; exit 1 ;;
+          esac
+      - name: Run the cleanup
+        env:
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: SUPABASE_URL="https://${SUPABASE_PROJECT_ID}.supabase.co" bash scripts/cleanup/daily.sh

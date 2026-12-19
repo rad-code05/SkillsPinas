@@ -1,11 +1,12 @@
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
 import { expect, test } from "@playwright/test";
-import { captainTestEmail, clerkUserIds, deleteClerkUsers } from "../helpers/accounts";
-import { deleteSeededInvite, joinedApplication, seedInvite, testIp, type SeededInvite } from "../helpers/invites";
+import { captainTestEmail, clerkUserIds, deleteClerkUsers, localStack } from "../helpers/accounts";
+import { applicationDocuments, deleteApplicationFiles, deleteSeededInvite, joinedApplication, seedInvite, testIp, type SeededInvite } from "../helpers/invites";
+import { joinToDocuments } from "../helpers/join";
 import { breakGrant, repairAllGrants, repairGrant } from "../helpers/local-db";
 
-// Slices 2.2.0 and 2.2.1 (story 2.2, #45): the join page when the database refuses
-// the code check or the claim. Runs in the db-errors project (after the others, one test at a time).
+// Slices 2.2.0, 2.2.1 and 2.2.2 (story 2.2, #45): the join page when the database refuses
+// the code check, the claim or a document's record. Runs in the db-errors project (after the others, one test at a time).
 
 test.describe.configure({ mode: "serial", timeout: 120_000 });
 
@@ -16,6 +17,7 @@ test.afterAll(repairAllGrants);
 test.afterEach(async () => {
   // The local rows first: a Clerk hiccup must not leave them behind (pgTAP counts rows).
   try {
+    if (invite) await deleteApplicationFiles(invite.code, localStack());
     await deleteSeededInvite(invite);
     invite = undefined;
   } finally {
@@ -75,4 +77,26 @@ test("the claim can't run after the sign-up: a helpful message, the account is k
   await expect(page.getByRole("heading", { name: "Set up your authenticator app." })).toBeFocused({ timeout: 30_000 });
   expect(await clerkUserIds(email)).toHaveLength(1);
   expect(await joinedApplication(invite.code)).toEqual({ invite_status: "used", application_status: "unfinished", display_name: invite.fullName });
+});
+
+test("a document can't be recorded: a helpful message, and Try again records it once it can (slice 2.2.2)", async ({ page }) => {
+  const email = captainTestEmail();
+  invite = await seedInvite({ email });
+  emails.push(email);
+  await joinToDocuments(page, invite.code);
+  const idRow = page.getByRole("listitem").filter({ has: page.getByText("Government ID", { exact: true }) });
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]);
+
+  await breakGrant("recordDocument");
+  try {
+    await page.getByLabel("Upload Government ID").setInputFiles({ name: "id.jpg", mimeType: "image/jpeg", buffer: jpeg });
+    await expect(idRow).toContainText("The upload didn't work. Check your connection and try again.", { timeout: 30_000 });
+    expect(await applicationDocuments(invite.code)).toEqual([]);
+  } finally {
+    await repairGrant("recordDocument");
+  }
+
+  await idRow.getByRole("button", { name: "Try again Government ID" }).click();
+  await expect(idRow).toContainText("Uploaded · JPG", { timeout: 30_000 });
+  expect((await applicationDocuments(invite.code)).map((d) => d.kind)).toEqual(["id"]);
 });

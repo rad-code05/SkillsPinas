@@ -2,7 +2,6 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { Fragment, createContext, useContext, useId, type Ref } from "react";
-import { LogoMark } from "@/components/brand/LogoMark";
 import { splitKeepTogether } from "@/lib/keep-together";
 import { PASSWORD_MAX_BYTES, PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
 import type { SignInError, SignInErrorKey } from "./sign-in-errors";
@@ -76,9 +75,12 @@ export function SignInFrame({
   notice,
   tabs,
   ids,
+  logo,
   children,
 }: {
   ids: SignInIds;
+  /** The full logo (`<SignInLogo />`), rendered by the server page: kept out of the browser bundle. */
+  logo: React.ReactNode;
   kicker: string;
   titleStart: string;
   titleEnd: string;
@@ -105,7 +107,7 @@ export function SignInFrame({
     // 2026-12-18: the form stays above the fold on tablets); from 1024 px two columns.
     <div className="grid w-full grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:grid-rows-[auto_1fr] lg:gap-x-16">
       <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1 lg:pt-6">
-        <LogoMark className="mb-2 hidden h-auto w-24 lg:block" />
+        {logo}
         <p className="font-heading text-xs font-medium uppercase tracking-[.28em] text-mist">{kicker}</p>
         <h1 className="font-heading text-[clamp(1.75rem,8.5vw,2rem)] font-bold leading-[1.02] tracking-[-0.03em] sm:text-6xl">
           <span className="text-mist/80">{titleStart}</span>{" "}

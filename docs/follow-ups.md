@@ -7,15 +7,12 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 - [ ] `src/server/places/` has a service and a fake source but no real data source; the admin list calls `admin_list_barangays` directly. Phase 4 (public places pages) either uses it with a real Supabase source or removes it.
 
 ## Captain invites (slice 2.1.0)
-- The invite form picks barangays in the first province only (only Surigao del Norte is loaded). Before a second province: a province choice on the form (`inviteFormData`, `src/server/admin/invites.ts`).
-- The picker sends all of a province's barangays to the browser (335 rows, about 30 KB in the page). Fine for one province; with a much larger one, search on the server instead.
+- The invite form picks barangays in the first province only (only Surigao del Norte is loaded). Before a second province: a province choice on the form (`inviteFormData`, `src/server/admin/invites.ts`). Planned: the Bukidnon test-data slice (it loads the second province; session 26).
+- The picker sends all of a province's barangays to the browser (335 rows, about 30 KB in the page). Fine for one province; with a much larger one, search on the server instead. Planned: checked in the Bukidnon test-data slice (session 26).
 - Previews and production send no real email until the domain is verified (23 December): every send fails there and the invite stays Not sent (no outbox on Vercel: previews share the database with production). Steps in [docs/setup/domain-and-email.md](setup/domain-and-email.md). Planned: 23 December session.
 
 ## Flaky test: watch after slice 2.2.4 (from 2.2.4's review)
 - Slice 2.2.4 fixed the likely cause of the flaky "filters and search" test in `admin-barangays.spec.ts` (an unrefreshed Clerk token sent to "expired"; `docs/gotchas.md`), proven by `e2e/admin-session-refresh.spec.ts`, but not proven to be the cause of the CI failures. Watch that test in the next 5 CI runs on `main` and PRs; close this when it passes first time in all of them, else investigate again. Planned: checked at the end of slice 2.2.3.
-
-## Sign-in page weight (from 2.2.4's review)
-- `LogoMark` (about 4 KB of JSX) ships in the browser bundle as well as the HTML, because `sign-in-ui.tsx` is a client component. Render it in the server pages and pass it into `SignInFrame` as a slot. Planned: slice 2.2.2 (it touches the join frame).
 
 ## Tests missing (from slice 1.5.0's review)
 - e2e: the `password-changed` hand-over from the reset to the login.
@@ -42,21 +39,28 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 ## Join page (slice 2.2.0)
 - A Clerk account made by the join's sign-up whose claim never ran (the browser closed or lost the network between the two) blocks the email: a new ticket for it fails with "email already taken", and the captain sees a "contact SkillsPinas" message. Planned: slice 2.2.3 (later sign-ins): signing in with that email and password runs the claim (it is safe to retry), with an e2e test.
 - Reloading or leaving the join after the account is made (authenticator or backup step) loses the step: the code is Used by then, so the captain can only go on by signing in later. The page asks before leaving. Planned: slice 2.2.3 (later sign-ins: "finish your application" runs the authenticator and backup steps), with an e2e test.
-- The 24-hour cleanup job (slice 2.2.2) also deletes `app.join_code_tries` rows of past hours: today the next code check deletes them, so with no visitors a keyed IP hash (pseudonymous personal data) could stay for weeks. Planned: slice 2.2.2, with a pgTAP test.
 
 ## Captain account (from slice 2.2.1's review and design check, 2026-12-18)
 - Someone already signed in who opens the join (e.g. an admin testing an invite in the same browser) gets a generic error at "Create my account". Show "You're signed in with another account" with a Sign out button, with an e2e using a signed-in admin. Planned: slice 2.2.3 (decided with the user 2026-12-18).
 - `claim_captain_invite` takes the email as an argument (defence in depth only: our server reads it from Clerk). Put the email in the Clerk session token (dashboard step for the user, with its link; dev instance, production later) and read `auth.jwt()` in the database instead. Planned: slice 2.2.3 (decided 2026-12-18; the per-account tries come in 2.2.1).
 - Each "Continue" makes a Clerk invitation (about 100 an hour per instance) while our global cap is 1,000 code checks an hour: one holder of a valid code with 10 IPs could use up Clerk's quota. Cap `begin_captain_join` per invite, or reuse the ticket until it expires. Planned: slice 2.2.3.
 - `captain_applications.updated_at` has no trigger; add it when 2.2.3 writes status changes. Planned: slice 2.2.3.
-- The documents step has no "Sign out for now" (a shared phone keeps the session). Planned: slice 2.2.2 (it replaces that screen).
 - On the confirm screen the step list marks "Backup codes" current while the screen is about the app: decide with the canvas drawing (rename step 4, or tick it). Planned: the canvas pass after 2.3.
 - Dates in Tagalog and Bisaya show English month names (the join's invite card: "Dec 25, 2026"); found by 2.2.4's design check, older than that slice. Check what the `tl`/`ceb` date formats give and choose the month names with the translator. Planned: mid-January translation review.
 - Bisaya title "Pagpili og imong password" is a noun; "Pilia ang imong password" would match the other titles. Planned: mid-January translation review.
 
+## Proof of office (slice 2.2.2)
+- The database can't read file bytes, so `record_proof_document` trusts that our server checked them; a captain calling it directly could record a mislabelled file of their own. The admin's application screen reads each file's first bytes again before showing it (`sniffFileType`), and serves it with the checked type. Planned: slice 2.3 (the application screen).
+- First run of the daily cleanup on the hosted project: after the merge, the user adds `SUPABASE_SECRET_KEY` to the `dev-database` environment, then the workflow is started once by hand (with the user's go-ahead) and its counts checked. Also confirms that the security-definer functions read `storage.objects` on the hosted project as they do locally. Planned: right after 2.2.2's merge.
+- A real iPhone photo (HEIC) tried by hand once: expected that the picker sends JPEG. Planned: slice 2.2.3's manual checks.
+- The daily cleanup and "Send for checking" can cross: a file uploaded 23h59m ago may be deleted while the captain sends. "Send for checking" refuses (and asks for a new upload) when a recorded file is older than about 23 hours, and the pgTAP test covers it. Planned: slice 2.2.3 (from 2.2.2's review).
+- Files expire one by one (24 hours after each upload), so a captain who comes back to finish may find some documents gone and others not. The "finish your application" screen shows each document's state from `application_documents` and asks again for the missing ones. Planned: slice 2.2.3 (from 2.2.2's review).
+- Canvas: the Join `proof` step's Upload button is drawn 40 px tall; the app uses 44 px (our tap-target rule, 2.2.2 design check). Update the canvas to match. Planned: the canvas pass after 2.3.
+- A session that ended between pages (signed out in another tab, session expired) gets "Your application can't take documents now. Contact SkillsPinas." (not-open), which is wrong for that case: tell "signed out" apart from "not open" and send the captain to sign in again. Planned: slice 2.2.3, with sign-in to finish (from 2.2.2's review).
+
 ## Places (from slice 1.6.1's review)
 - Barangay centre points for the radius search (decided 2026-12-17): PSGC has no coordinates, so `barangays` has none yet. Pick a source with a licence that allows our use (e.g. OpenStreetMap place nodes, ODbL with attribution, or the HDX/NAMRIA boundaries and their centroids), record it in `docs/data/places.md`, and load it by migration into a PostGIS `geography(Point)` column. Planned: the Phase 4 kickoff (Places pages) or at the latest 5a's first slice.
-- `placeOptions` (`src/server/admin/barangays.ts`) reads every city in one query; Supabase returns at most 1000 rows (`max_rows`), so with more provinces loaded (about 1,640 cities and municipalities nationwide) the city dropdown would lose cities and bookmarked city filters would be dropped. Before a second large province: load only the chosen province's cities (or an RPC), and unit-test `placeOptions`' error and unknown-province paths.
+- `placeOptions` (`src/server/admin/barangays.ts`) reads every city in one query; Supabase returns at most 1000 rows (`max_rows`), so with more provinces loaded (about 1,640 cities and municipalities nationwide) the city dropdown would lose cities and bookmarked city filters would be dropped. Before a second large province: load only the chosen province's cities (or an RPC), and unit-test `placeOptions`' error and unknown-province paths. Planned: the Bukidnon test-data slice (session 26).
 - The admin barangay list's search box matches barangay names only: "Claver" finds nothing. Decided (user, 2026-12-17): every typed word must match the barangay or its city or municipality, accent-free, like the invite picker ("san isidro claver"); label "Search barangay, city or municipality" in en/tl/ceb; cities need an accent-free search form (as `barangays.search_name`). Planned: slice 2.3.0, with unit, pgTAP and e2e tests.
 - Natural sort for numbered barangays ("Barangay 1, 2 … 10" instead of "1, 10, 11 … 2"): decided yes (user, 2026-12-17); planned: slice 2.3.0, with the Status column (database `order by` with a numeric collation, plus a test).
 - Two "Clear filters" links while the no-match card shows (the form's and the card's); both go to the same place. Planned: slice 2.3.0 (drop the form's one).

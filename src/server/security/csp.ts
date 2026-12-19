@@ -12,9 +12,11 @@ export type CspOptions = {
   dev: boolean;
   /** Clerk's Frontend API host (from the publishable key), for sign-in pages only. */
   clerkFrontendApi?: string;
+  /** The Supabase origin, on the captain join only: the browser uploads documents there (story 2.2). */
+  supabaseOrigin?: string;
 };
 
-export function contentSecurityPolicy({ dev, clerkFrontendApi }: CspOptions): string {
+export function contentSecurityPolicy({ dev, clerkFrontendApi, supabaseOrigin }: CspOptions): string {
   // Clerk's documented list (clerk.com/docs/guides/secure/best-practices/csp-headers),
   // minus telemetry: it is turned off in ClerkProvider.
   const clerk = clerkFrontendApi
@@ -35,7 +37,7 @@ export function contentSecurityPolicy({ dev, clerkFrontendApi }: CspOptions): st
     "img-src": ["'self'", "data:", "blob:", ...(clerk?.img ?? [])],
     // next/font self-hosts the fonts, so no font CDN is needed.
     "font-src": ["'self'"],
-    "connect-src": ["'self'", ...(clerk?.connect ?? [])],
+    "connect-src": ["'self'", ...(clerk?.connect ?? []), ...(supabaseOrigin ? [supabaseOrigin] : [])],
     ...(clerk ? { "frame-src": ["'self'", ...clerk.frame], "worker-src": ["'self'", "blob:"] } : {}),
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
@@ -62,4 +64,19 @@ export function clerkFrontendApiHost(publishableKey: string | undefined): string
   const decoded = Buffer.from(match[1], "base64").toString("utf8");
   const host = decoded.endsWith("$") ? decoded.slice(0, -1) : "";
   return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) ? host : undefined;
+}
+
+/**
+ * The origin of the Supabase project URL (scheme, host, port), or undefined for
+ * anything that isn't a plain http(s) URL. http is for the local stack (CI builds
+ * against it); Vercel builds refuse non-https values (deploy-env.ts).
+ */
+export function supabaseOrigin(url: string | undefined): string | undefined {
+  if (!url || /[\s;,'"]/.test(url)) return undefined;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.origin : undefined;
+  } catch {
+    return undefined;
+  }
 }

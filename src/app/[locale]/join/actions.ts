@@ -1,8 +1,9 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { createAnonDb } from "@/server/db/supabase";
-import { getApplicant, issueSignUpTicket, newAccountSession } from "@/server/auth";
+import { currentUserDb, getApplicant, issueSignUpTicket, newAccountSession } from "@/server/auth";
 import { checkInviteCode, supabaseInviteCodeStore, type CodeCheckResult } from "@/server/join/invite-code";
 import {
   beginCaptainJoin,
@@ -12,6 +13,15 @@ import {
   type BeginResult,
   type ClaimResult,
 } from "@/server/join/captain-join";
+import {
+  finishProofUpload,
+  startProofUpload,
+  supabaseProofStorage,
+  supabaseProofStore,
+  type FinishResult,
+  type ProofDeps,
+  type StartResult,
+} from "@/server/join/documents";
 
 /**
  * The join page's code check. A thin wrapper: the rules live in src/server/join and
@@ -60,5 +70,46 @@ export async function applicantReady(): Promise<boolean> {
   } catch (err) {
     console.error("join: applicant check failed", { error: err instanceof Error ? err.name : "unknown" });
     return false;
+  }
+}
+
+/** Documents step: a signed upload for one file (its kind, type and size). */
+export async function startDocumentUpload(input: unknown): Promise<StartResult> {
+  const deps = await proofDeps();
+  return typeof deps === "string" ? { kind: deps } : startProofUpload(input, deps);
+}
+
+/** Documents step: after the upload, the byte check and the record. */
+export async function finishDocumentUpload(input: unknown): Promise<FinishResult> {
+  const deps = await proofDeps();
+  return typeof deps === "string" ? { kind: deps } : finishProofUpload(input, deps);
+}
+
+/** The applicant's own session (2-step, unfinished application): never the secret key. */
+async function proofDeps(): Promise<ProofDeps | "not-open" | "failed"> {
+  const log = (message: string, detail: Record<string, string>) => console.error(message, detail);
+  try {
+    const applicant = await getApplicant();
+    const db = applicant?.applicationStatus === "unfinished" ? await currentUserDb() : null;
+    if (!applicant || !db) return "not-open";
+    return {
+      async applicationId() {
+        const { data, error } = await db
+          .from("captain_applications")
+          .select("id")
+          .eq("user_id", applicant.id)
+          .eq("status", "unfinished")
+          .maybeSingle();
+        if (error) throw new Error(`application read failed (${error.code})`);
+        return data?.id ?? null;
+      },
+      newId: randomUUID,
+      storage: supabaseProofStorage(db),
+      store: supabaseProofStore(db),
+      log,
+    };
+  } catch (err) {
+    log("join: applicant check failed", { error: err instanceof Error ? err.name : "unknown" });
+    return "failed";
   }
 }

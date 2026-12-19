@@ -27,11 +27,14 @@ const FLOW = ["find", "resetCode", "newPassword", "totp", "done"] as const;
 type Step = (typeof FLOW)[number];
 
 export function AdminRecover({
+  logo,
   back,
   returnPath,
   afterSignIn,
   tabs,
 }: {
+  /** `<SignInLogo />` from the server page. */
+  logo: React.ReactNode;
   /** The admin page to return to afterwards (checked on the server), or null. */
   back: string | null;
   /** Where "Go to the admin console" leads: `back`, or the console. */
@@ -265,6 +268,7 @@ export function AdminRecover({
 
   return (
     <SignInFrame
+      logo={logo}
       ids={ids}
       tabs={tabs}
       kicker={t("kicker")}

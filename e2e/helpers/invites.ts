@@ -180,3 +180,41 @@ export const joinedApplication = (code: string) =>
 export const setInviteStatus = (code: string, status: "revoked" | "sent") =>
   withDb((sql) => sql`update public.captain_invites set status = ${status}
                       where code_hash = encode(extensions.digest(${code}, 'sha256'), 'hex')`);
+
+/** The application's proof-of-office rows (slice 2.2.2), oldest first. */
+export const applicationDocuments = (code: string) =>
+  withDb((sql) => sql<{ kind: string; mime_type: string; storage_path: string }[]>`
+      select d.kind::text as kind, d.mime_type, d.storage_path
+      from public.application_documents d
+      join public.captain_applications a on a.id = d.application_id
+      join public.captain_invites ci on ci.id = a.invite_id
+      where ci.code_hash = encode(extensions.digest(${code}, 'sha256'), 'hex')
+      order by d.created_at`);
+
+/** The names of the files in the application's folder of the proof-of-office bucket. */
+export const applicationFiles = (code: string) =>
+  withDb(async (sql) => {
+    const rows = await sql<{ name: string }[]>`
+      select o.name from storage.objects o
+      join public.captain_applications a on a.id::text = split_part(o.name, '/', 1)
+      join public.captain_invites ci on ci.id = a.invite_id
+      where o.bucket_id = 'proof-of-office'
+        and ci.code_hash = encode(extensions.digest(${code}, 'sha256'), 'hex')
+      order by o.name`;
+    return rows.map((row) => row.name);
+  });
+
+/**
+ * Deletes the application's files through the local Storage API (a SQL delete is
+ * refused: it would leave the file behind). Run before deleteSeededInvite.
+ */
+export async function deleteApplicationFiles(code: string, stack: { url: string; secretKey: string }): Promise<void> {
+  const names = await applicationFiles(code);
+  if (names.length === 0) return;
+  const response = await fetch(`${stack.url}/storage/v1/object/proof-of-office`, {
+    method: "DELETE",
+    headers: { apikey: stack.secretKey, "content-type": "application/json" },
+    body: JSON.stringify({ prefixes: names }),
+  });
+  if (!response.ok) throw new Error(`deleteApplicationFiles: Storage answered ${response.status}`);
+}

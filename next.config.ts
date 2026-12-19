@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
-import { clerkFrontendApiHost, contentSecurityPolicy } from "./src/server/security/csp";
+import { clerkFrontendApiHost, contentSecurityPolicy, supabaseOrigin } from "./src/server/security/csp";
 import { routing } from "./src/i18n/routing";
 import { deploySupabaseEnvProblem } from "./src/server/db/deploy-env";
 
@@ -25,8 +25,14 @@ const supabaseProblem = vercelBuild
   : null;
 if (supabaseProblem) throw new Error(supabaseProblem);
 const signInCsp = contentSecurityPolicy({ dev, clerkFrontendApi });
+// The captain join also uploads proof of office from the browser straight to Supabase Storage (story 2.2).
+const joinCsp = contentSecurityPolicy({ dev, clerkFrontendApi, supabaseOrigin: supabaseOrigin(process.env.NEXT_PUBLIC_SUPABASE_URL) });
 // Pages that load Clerk: the admin area and the captain join (story 2.2, it signs captains up).
-const signInAreas = ["admin", "join"].map((area) => `/:locale(${routing.locales.join("|")})/${area}/:path*`);
+const area = (name: string) => `/:locale(${routing.locales.join("|")})/${name}/:path*`;
+const signInAreas = [
+  { source: area("admin"), csp: signInCsp },
+  { source: area("join"), csp: joinCsp },
+];
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -56,10 +62,10 @@ const nextConfig: NextConfig = {
         ],
       },
       // Listed after the rule above, so their CSP replaces the public one there.
-      ...signInAreas.map((source) => ({
+      ...signInAreas.map(({ source, csp: areaCsp }) => ({
         source,
         headers: [
-          { key: "Content-Security-Policy", value: signInCsp },
+          { key: "Content-Security-Policy", value: areaCsp },
           // Sign-in pages never appear in search results (also set as <meta robots>).
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
