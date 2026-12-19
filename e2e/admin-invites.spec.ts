@@ -34,7 +34,7 @@ const listMessage = (page: Page) => page.locator('[role="status"][data-focus="me
 
 /** Fills and sends the invite form; returns when the answer shows. */
 async function sendInvite(page: Page, a: { name: string; email: string; barangay: string }) {
-  await page.getByLabel("Captain’s full name").fill(a.name);
+  await page.getByLabel("Captain's full name").fill(a.name);
   await page.getByLabel("Email", { exact: true }).fill(a.email);
   await pickBarangay(page, a.barangay, /^Barangay \(Surigao del Norte\)/);
   await page.getByRole("button", { name: "Send invite" }).click();
@@ -86,15 +86,15 @@ test.describe("admin invites a captain", () => {
 
     // Nothing filled: the first missing field is named and marked.
     await page.getByRole("button", { name: "Send invite" }).click();
-    await expect(formAlert(page)).toHaveText("Enter the captain’s full name.");
-    await expect(page.getByLabel("Captain’s full name")).toHaveAttribute("aria-invalid", "true");
+    await expect(formAlert(page)).toHaveText("Enter the captain's full name.");
+    await expect(page.getByLabel("Captain's full name")).toHaveAttribute("aria-invalid", "true");
 
-    await page.getByLabel("Captain’s full name").fill("  E2E   Captain ");
+    await page.getByLabel("Captain's full name").fill("  E2E   Captain ");
     await page.getByLabel("Email", { exact: true }).fill("not-an-email");
     await page.getByRole("button", { name: "Send invite" }).click();
     await expect(formAlert(page)).toHaveText("Enter a valid email, like juan@gmail.com.");
     // Typed values survive an error.
-    await expect(page.getByLabel("Captain’s full name")).toHaveValue("  E2E   Captain ");
+    await expect(page.getByLabel("Captain's full name")).toHaveValue("  E2E   Captain ");
 
     await page.getByLabel("Email", { exact: true }).fill(email);
     await page.getByRole("button", { name: "Send invite" }).click();
@@ -140,7 +140,7 @@ test.describe("admin invites a captain", () => {
     // Slice 2.2.0: "the join page" opens the captain join in the admin's language.
     await expect(page.getByRole("status").getByRole("link", { name: "the join page" })).toHaveAttribute("href", "/en/join");
     // The form is cleared for the next invite.
-    await expect(page.getByLabel("Captain’s full name")).toHaveValue("");
+    await expect(page.getByLabel("Captain's full name")).toHaveValue("");
 
     // The email: in Tagalog, with the code and the join link (code after #).
     await expect.poll(async () => (await outboxFor(email)).length).toBe(1);
@@ -163,7 +163,7 @@ test.describe("admin invites a captain", () => {
 
     // The picker now says so, and a second invite for the barangay is refused.
     await expect((await pickBarangay(page, barangay, searchLabel))).toContainText("Invite sent");
-    await page.getByLabel("Captain’s full name").fill("Someone Else");
+    await page.getByLabel("Captain's full name").fill("Someone Else");
     await page.getByLabel("Email", { exact: true }).fill(`other-${email}`);
     await page.getByRole("button", { name: "Send invite" }).click();
     await expect(formAlert(page)).toHaveText(`${barangay} already has an open invite. Resend or revoke it in Sent invites.`);
@@ -305,12 +305,12 @@ test.describe("admin invites a captain", () => {
 
     // The 21st, an invite or a resend, is refused with the translated message.
     await sendInvite(page, { name: "Second Captain-Test", email: `second-${email}`, barangay: "Togbongon" });
-    await expect(formAlert(page)).toHaveText("You’ve sent 20 invites or new codes in the last hour. Wait a while, then try again.");
+    await expect(formAlert(page)).toHaveText("You've sent 20 invites or new codes in the last hour. Wait a while, then try again.");
     expect(await outboxFor(`second-${email}`)).toEqual([]);
 
     await row.getByRole("button", { name: "Resend the invite for Limit Captain-Test" }).click();
     await page.getByRole("button", { name: "Send new code" }).locator("visible=true").click();
-    await expect(listMessage(page)).toHaveText("You’ve sent 20 invites or new codes in the last hour. Wait a while, then try again.");
+    await expect(listMessage(page)).toHaveText("You've sent 20 invites or new codes in the last hour. Wait a while, then try again.");
     expect(await outboxFor(email)).toHaveLength(2);
   });
 });

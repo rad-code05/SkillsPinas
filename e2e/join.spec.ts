@@ -87,10 +87,10 @@ test("wrong, partial, used, expired and revoked codes each get their message", a
   await expectError(open.code.slice(0, 9), wrong);
   await expectError(open.code.slice(0, 9) + (open.code[9] === "A" ? "B" : "A"), wrong);
   await expectError("", wrong);
-  await expectError(used.code, "This invite has already been used. If that wasn’t you, contact SkillsPinas.");
+  await expectError(used.code, "This invite has already been used. If that wasn't you, contact SkillsPinas.");
   await expectError(expired.code, "This invite has expired. Ask the SkillsPinas admin to send a new code.");
   await expectError(pastDate.code, "This invite has expired. Ask the SkillsPinas admin to send a new code.");
-  await expectError(revoked.code, "This invite was cancelled. Ask the SkillsPinas admin if you think that’s a mistake.");
+  await expectError(revoked.code, "This invite was cancelled. Ask the SkillsPinas admin if you think that's a mistake.");
   // None of them shows whose invite it was.
   for (const invite of [used, expired, pastDate, revoked]) await expect(page.getByText(invite.fullName)).toHaveCount(0);
 

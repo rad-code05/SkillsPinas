@@ -13,9 +13,6 @@
     "lead": "Find a plumber, carpenter, electrician or any of 70+ trades. Each one is registered with their barangay and holds a valid barangay clearance.",
     "status": "We're building SkillsPinas. The pilot starts in Surigao City."
   },
-  "Footer": {
-    "tagline": "Bayanihan, verified."
-  },
   "NotFound": {
     "title": "We can't find that page",
     "body": "The link may be old or mistyped. Go back to the home page to start again.",
@@ -30,7 +27,7 @@
     "rule": "2-step login is always on for admins. There is no public sign-up.",
     "stepsLabel": "Sign-in steps",
     "stepOf": "Step {current} of {total}",
-    "loading": "Loading…",
+    "loading": "Loading...",
     "expired": "Your session has ended. Please sign in again.",
     "back": "Back",
     "steps": {
@@ -52,7 +49,7 @@
     },
     "email": {
       "title": "Check your email",
-      "lead": "This is a new device, so we emailed you a 6-digit code to confirm it’s you.",
+      "lead": "This is a new device, so we emailed you a 6-digit code to confirm it's you.",
       "label": "6-digit code sent to {email}",
       "resend": "Send a new code",
       "resent": "New code sent",
@@ -60,8 +57,8 @@
     },
     "setup": {
       "title": "Set up your authenticator app",
-      "lead": "You’ll enter a code from this app every time you sign in.",
-      "adminOnly": "Admins use an authenticator app only. Text-message codes aren’t allowed for admin accounts.",
+      "lead": "You'll enter a code from this app every time you sign in.",
+      "adminOnly": "Admins use an authenticator app only. Text-message codes aren't allowed for admin accounts.",
       "otherAccount": "Not you? Sign out and use another account"
     },
     "backup": {
@@ -80,25 +77,25 @@
       "locked": "Too many wrong tries, so this account is locked. Try again after {time}.",
       "lockedNoExpiry": "Too many wrong tries, so this account is locked. Ask another admin to unlock it.",
       "sessionExpired": "This sign-in took too long. Enter your email and password again.",
-      "mustConfirm": "Tick the box to confirm you’ve saved your backup codes.",
-      "notAllowed": "This account can’t open the admin console.",
-      "copyFailed": "Couldn’t copy. Select the text and copy it yourself.",
+      "mustConfirm": "Tick the box to confirm you've saved your backup codes.",
+      "notAllowed": "This account can't open the admin console.",
+      "copyFailed": "Couldn't copy. Select the text and copy it yourself.",
       "generic": "Something went wrong. Try again in a moment.",
       "backupCodeFormat": "Enter one of your backup codes.",
-      "wrongBackupCode": "That code didn’t work. Check it, or try another backup code.",
+      "wrongBackupCode": "That code didn't work. Check it, or try another backup code.",
       "passwordTooShort": "Use at least {min} characters.",
       "passwordTooLong": "That password is too long. Use {max} characters or fewer.",
       "passwordCompromised": "That password has appeared in a data leak on another site. Choose a different one.",
-      "passwordRejected": "That password can’t be used. Choose a different one.",
+      "passwordRejected": "That password can't be used. Choose a different one.",
       "passwordLeaked": "Your password has appeared in a data leak on another site. Use “Forgot?” to choose a new one.",
       "resetExpired": "This took too long. Enter your work email again.",
       "chooseWay": "Choose how to get back in."
     },
     "totp": {
       "title": "Enter your authenticator code",
-      "lead": "This proves it’s really you.",
+      "lead": "This proves it's really you.",
       "label": "Code from your authenticator app",
-      "note": "<lost>Lost your authenticator?</lost> Use one of your backup codes. Then ask another admin to reset your 2-step login; admins can’t reset their own.",
+      "note": "<lost>Lost your authenticator?</lost> Use one of your backup codes. Then ask another admin to reset your 2-step login; admins can't reset their own.",
       "submit": "Sign in",
       "useBackup": "Use a backup code instead"
     },
@@ -142,7 +139,7 @@
     "titleStart": "Get back",
     "titleEnd": "in",
     "intro": "Forgot your password or lost your authenticator? 2-step login always stays on: recovery never skips it.",
-    "rule": "Admins can’t recover their own 2-step login. Another admin must reset it.",
+    "rule": "Admins can't recover their own 2-step login. Another admin must reset it.",
     "stepsLabel": "Recovery steps",
     "steps": {
       "find": "Find your account",
@@ -153,7 +150,7 @@
     },
     "find": {
       "title": "Reset your password",
-      "lead": "Enter your work email. We’ll email you a 6-digit code.",
+      "lead": "Enter your work email. We'll email you a 6-digit code.",
       "email": "Work email",
       "submit": "Send code"
     },
@@ -167,9 +164,9 @@
     },
     "newPassword": {
       "title": "Choose a new password",
-      "lead": "At least {min} characters. Don’t reuse a password from another site.",
+      "lead": "At least {min} characters. Don't reuse a password from another site.",
       "label": "New password ({min} or more characters)",
-      "note": "You’ll be signed out on every other device.",
+      "note": "You'll be signed out on every other device.",
       "submit": "Save password"
     },
     "totp": {
@@ -181,8 +178,8 @@
       "lead": "Your new password is saved. 2-step login stays on: use one of the backup codes you saved."
     },
     "done": {
-      "title": "You’re back in",
-      "lead": "Your password is changed, and you’re signed out on every other device.",
+      "title": "You're back in",
+      "lead": "Your password is changed, and you're signed out on every other device.",
       "chip": "Signed in · 2-step verified",
       "go": "Go to the admin console"
     },
@@ -200,7 +197,7 @@
       },
       "how": {
         "title": "Lost your authenticator?",
-        "lead": "Admins can’t reset their own 2-step login. Choose one:",
+        "lead": "Admins can't reset their own 2-step login. Choose one:",
         "legend": "How to get back in",
         "backup": {
           "label": "Use a backup code",
@@ -208,7 +205,7 @@
         },
         "admin": {
           "label": "Ask another admin",
-          "hint": "They check it’s really you, then reset your 2-step login. You can’t reset your own."
+          "hint": "They check it's really you, then reset your 2-step login. You can't reset your own."
         },
         "submit": "Continue"
       },
@@ -218,7 +215,7 @@
       },
       "admin": {
         "title": "Ask another admin",
-        "lead": "Contact another SkillsPinas admin. They confirm it’s you on a video call, then reset your 2-step login. At your next log-in you set up an authenticator again and get new backup codes.",
+        "lead": "Contact another SkillsPinas admin. They confirm it's you on a video call, then reset your 2-step login. At your next log-in you set up an authenticator again and get new backup codes.",
         "chip": "Contact another admin"
       },
       "go": "Back to admin log in",
@@ -232,7 +229,7 @@
     "signedInAs": "Signed in as {name}.",
     "chip": "Admin · 2-step verified",
     "signOut": "Sign out",
-    "signingOut": "Signing out…",
+    "signingOut": "Signing out...",
     "barangaysTitle": "Barangays",
     "barangaysText": "Every barangay in the app. Search by name, or filter by province and city or municipality.",
     "openList": "Open the list",
@@ -240,14 +237,14 @@
     "invitesText": "Invite a barangay captain by email with a one-time code.",
     "openInvites": "Invite a captain",
     "comingTitle": "Coming next",
-    "comingText": "Checking captains’ documents and activating barangays."
+    "comingText": "Checking captains' documents and activating barangays."
   },
   "AdminBar": {
     "home": "Admin console",
     "label": "Admin",
     "nav": "Admin",
     "barangays": "Barangays",
-    "loading": "Loading…",
+    "loading": "Loading...",
     "invites": "Invites"
   },
   "AdminBarangays": {
@@ -261,7 +258,7 @@
     "colCity": "City or municipality",
     "colProvince": "Province",
     "source": "Source: Philippine Statistics Authority, PSGC as of 30 September 2026.",
-    "errorTitle": "We couldn’t load the barangays",
+    "errorTitle": "We couldn't load the barangays",
     "errorText": "Try again in a moment. If it keeps happening, tell another admin.",
     "tryAgain": "Try again",
     "emptyTitle": "No barangays to show",
@@ -289,14 +286,14 @@
   "AdminInvites": {
     "metaTitle": "Invites",
     "title": "Invite a captain",
-    "intro": "Captains can’t sign up on their own. Invite them by email; they join with the code, set up 2-step login and upload their documents.",
+    "intro": "Captains can't sign up on their own. Invite them by email; they join with the code, set up 2-step login and upload their documents.",
     "formTitle": "New invite",
     "callFirst": "Call the captain to confirm this email before sending.",
-    "nameLabel": "Captain’s full name",
+    "nameLabel": "Captain's full name",
     "emailLabel": "Email",
     "barangayLabel": "Barangay ({province})",
     "barangayPlaceholder": "Type a name, e.g. Lipata",
-    "barangayNote": "One open invite per barangay. A barangay that already has a captain can’t be invited.",
+    "barangayNote": "One open invite per barangay. A barangay that already has a captain can't be invited.",
     "moreMatches": "{count, plural, one {# more match} other {# more matches}}: type more of the name or the city.",
     "noMatches": "No barangay matches “{term}”.",
     "state": {
@@ -308,22 +305,22 @@
     },
     "languageLabel": "Language of the email",
     "send": "Send invite",
-    "sending": "Sending…",
+    "sending": "Sending...",
     "error": {
-      "fullName": "Enter the captain’s full name.",
+      "fullName": "Enter the captain's full name.",
       "email": "Enter a valid email, like juan@gmail.com.",
       "barangayId": "Pick the barangay.",
       "language": "Pick the language of the email.",
       "hasCaptain": "{barangay} already has a captain.",
       "openInvite": "{barangay} already has an open invite. Resend or revoke it in <link>Sent invites</link>.",
-      "failed": "We couldn’t save the invite. Try again in a moment. If it keeps happening, tell another admin.",
-      "rateLimited": "You’ve sent 20 invites or new codes in the last hour. Wait a while, then try again.",
+      "failed": "We couldn't save the invite. Try again in a moment. If it keeps happening, tell another admin.",
+      "rateLimited": "You've sent 20 invites or new codes in the last hour. Wait a while, then try again.",
       "openApplication": "A captain has already started joining for {barangay}. Their application has to be finished or closed first."
     },
     "sent": "Invite emailed to {email} in {language}. It works for 7 days. They start at <join>the join page</join>.",
-    "notSent": "The invite is saved, but the email to {email} couldn’t be sent. It shows as Not sent; resend it from <link>Sent invites</link>.",
+    "notSent": "The invite is saved, but the email to {email} couldn't be sent. It shows as Not sent; resend it from <link>Sent invites</link>.",
     "footnote": "Codes are valid for 7 days. Resend makes a new code and the old one stops working. Not sent: the email failed; Resend tries again. Every invite, resend and revoke is saved with your name and the time.",
-    "pickerErrorTitle": "We couldn’t load the barangays",
+    "pickerErrorTitle": "We couldn't load the barangays",
     "pickerErrorText": "Try again in a moment. If it keeps happening, tell another admin.",
     "tryAgain": "Try again",
     "listTitle": "Sent invites",
@@ -351,43 +348,43 @@
     "confirmResend": "Send new code",
     "confirmRevoke": "Revoke invite",
     "cancel": "Cancel",
-    "revoking": "Revoking…",
+    "revoking": "Revoking...",
     "resent": "New code emailed to {email} in {language}. It works for 7 days; the old code no longer works.",
-    "resendNotSent": "The new code is saved, but the email to {email} couldn’t be sent. It shows as Not sent; try Resend again.",
+    "resendNotSent": "The new code is saved, but the email to {email} couldn't be sent. It shows as Not sent; try Resend again.",
     "revoked": "Invite revoked. Its code no longer works.",
-    "notResendable": "That invite was used or revoked in the meantime, so it can’t be resent. The list is up to date now.",
+    "notResendable": "That invite was used or revoked in the meantime, so it can't be resent. The list is up to date now.",
     "notRevocable": "That invite is no longer open, so there is nothing to revoke. The list is up to date now.",
-    "resendHasCaptain": "That barangay has a captain now, so the invite can’t be resent.",
+    "resendHasCaptain": "That barangay has a captain now, so the invite can't be resent.",
     "resendOpenInvite": "That barangay has another open invite now. Resend or revoke that one instead.",
-    "actionFailed": "We couldn’t do that. Try again in a moment. If it keeps happening, tell another admin.",
+    "actionFailed": "We couldn't do that. Try again in a moment. If it keeps happening, tell another admin.",
     "empty": "No invites yet. The invites you send show here.",
-    "listErrorTitle": "We couldn’t load the sent invites",
+    "listErrorTitle": "We couldn't load the sent invites",
     "resendOpenApplication": "A captain has started joining for that barangay since, so the invite can't be resent."
   },
   "CaptainInviteEmail": {
     "subject": "Your SkillsPinas invite: captain of {barangay}",
     "greeting": "Hello {name},",
-    "invited": "You’re invited to join SkillsPinas as the barangay captain of {barangay}, {city}. SkillsPinas helps residents find skilled workers cleared by their barangay.",
+    "invited": "You're invited to join SkillsPinas as the barangay captain of {barangay}, {city}. SkillsPinas helps residents find skilled workers cleared by their barangay.",
     "codeLabel": "Your invite code",
     "until": "The code works until {date}.",
     "button": "Open the join page",
-    "fallback": "If the button doesn’t work, copy this address into your browser:",
-    "steps": "You’ll set a password and turn on 2-step login with an authenticator app, then upload a government ID. An admin checks it before your barangay opens.",
+    "fallback": "If the button doesn't work, copy this address into your browser:",
+    "steps": "You'll set a password and turn on 2-step login with an authenticator app, then upload a government ID. An admin checks it before your barangay opens.",
     "keepPrivate": "Only you should use this code. SkillsPinas will never ask you for it by phone or message.",
-    "ignore": "Didn’t expect this email? You can ignore it: nothing happens without the code.",
+    "ignore": "Didn't expect this email? You can ignore it: nothing happens without the code.",
     "footer": "SkillsPinas · skilled workers cleared by their barangay"
   },
   "AdminError": {
-    "errorTitle": "We couldn’t open the admin console",
+    "errorTitle": "We couldn't open the admin console",
     "errorText": "Try again in a moment. If it keeps happening, tell another admin.",
     "tryAgain": "Try again"
   },
   "JoinCaptain": {
     "metaTitle": "Join as barangay captain",
     "kicker": "Barangay captains · invite only",
-    "titleStart": "Run your barangay’s",
+    "titleStart": "Run your barangay's",
     "titleEnd": "roster",
-    "intro": "Captains can’t sign up on their own. The SkillsPinas admin emails you an invite code. Set up a safe sign-in first, then upload your documents.",
+    "intro": "Captains can't sign up on their own. The SkillsPinas admin emails you an invite code. Set up a safe sign-in first, then upload your documents.",
     "rule": "Captains approve real people, so the admin checks your government ID and confirms your office with DILG before your barangay opens.",
     "stepsLabel": "Join steps",
     "stepOf": "Step {current} of {total}",
@@ -401,10 +398,10 @@
     },
     "code": {
       "title": "Enter your invite code",
-      "lead": "It’s in the email from SkillsPinas.",
+      "lead": "It's in the email from SkillsPinas.",
       "label": "Invite code",
       "submit": "Check invite",
-      "checking": "Checking…"
+      "checking": "Checking..."
     },
     "found": {
       "title": "Your invite",
@@ -416,9 +413,9 @@
     },
     "error": {
       "wrong": "That code is wrong. Check it in the email from SkillsPinas.",
-      "used": "This invite has already been used. If that wasn’t you, contact SkillsPinas.",
+      "used": "This invite has already been used. If that wasn't you, contact SkillsPinas.",
       "expired": "This invite has expired. Ask the SkillsPinas admin to send a new code.",
-      "revoked": "This invite was cancelled. Ask the SkillsPinas admin if you think that’s a mistake.",
+      "revoked": "This invite was cancelled. Ask the SkillsPinas admin if you think that's a mistake.",
       "rateLimited": "Too many tries. Wait an hour, then try again.",
       "failed": "Something went wrong on our side. Try again in a minute.",
       "taken": "You're signed in with another account. Sign out first, then use your invite.",

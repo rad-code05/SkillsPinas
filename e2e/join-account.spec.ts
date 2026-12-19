@@ -74,6 +74,8 @@ test("a captain creates the account: password, authenticator, backup codes; the 
   await expect(page.getByText("Captains use an authenticator app only.", { exact: false })).toBeVisible();
   await expect(page.getByText("Step 3 of 6")).toBeVisible();
   expect(await joinedApplication(invite.code)).toEqual({ invite_status: "used", application_status: "unfinished", display_name: invite.fullName });
+  // The account exists: no way back to another code (slice 2.2.4).
+  await expect(page.getByRole("button", { name: "Use a different code" })).toHaveCount(0);
 
   const key = await readAuthenticatorKey(page);
   const setupCode = authenticatorCode(key);
@@ -85,7 +87,7 @@ test("a captain creates the account: password, authenticator, backup codes; the 
   expect(await fits(page)).toBe(true);
   // The tick is required.
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(errorLine(page)).toHaveText("Tick the box to confirm you’ve saved your backup codes.");
+  await expect(errorLine(page)).toHaveText("Tick the box to confirm you've saved your backup codes.");
   await page.getByLabel("I've saved these backup codes").check();
   await page.getByRole("button", { name: "Continue" }).click();
 
@@ -112,7 +114,7 @@ test("a captain creates the account: password, authenticator, backup codes; the 
   // The code is spent: a second use (another visitor) is refused.
   const other = await browser.newPage({ extraHTTPHeaders: { "x-real-ip": testIp() } });
   await other.goto(`/en/join#code=${invite.code}`);
-  await expect(errorLine(other)).toHaveText("This invite has already been used. If that wasn’t you, contact SkillsPinas.");
+  await expect(errorLine(other)).toHaveText("This invite has already been used. If that wasn't you, contact SkillsPinas.");
   await other.close();
 });
 
@@ -125,10 +127,32 @@ test("an invite revoked before the account is made: the new account is deleted a
   await passwordBox(page).fill(GOOD_PASSWORD);
   await page.getByRole("button", { name: "Create my account" }).click();
 
-  await expect(errorLine(page)).toHaveText("This invite was cancelled. Ask the SkillsPinas admin if you think that’s a mistake.", {
+  await expect(errorLine(page)).toHaveText("This invite was cancelled. Ask the SkillsPinas admin if you think that's a mistake.", {
     timeout: 30_000,
   });
   await expect(page.getByRole("textbox", { name: "Invite code" })).toBeVisible();
   await expect.poll(() => clerkUserIds(email), { timeout: 15_000 }).toEqual([]);
   expect(await joinedApplication(invite.code)).toEqual({ invite_status: "revoked", application_status: null, display_name: null });
+});
+
+test("the password step has a way back: another code, and the first invite stays unused (slice 2.2.4)", async ({ page }) => {
+  const { invite } = await seedCaptainInvite();
+  await openInvite(page, invite.code);
+  await passwordBox(page).fill(GOOD_PASSWORD);
+
+  await page.getByRole("button", { name: "Use a different code" }).click();
+  await expect(page.getByRole("textbox", { name: "Invite code" })).toHaveValue("");
+  // Keyboard and screen-reader users land where they type the next code.
+  await expect(page.getByRole("textbox", { name: "Invite code" })).toBeFocused();
+  await expect(page.getByText("Step 1 of 6")).toBeVisible();
+  // Nothing was made: the invite is still open, with no application.
+  expect(await joinedApplication(invite.code)).toEqual({ invite_status: "sent", application_status: null, display_name: null });
+
+  // The same code still works, and the password box starts empty.
+  await page.getByRole("textbox", { name: "Invite code" }).fill(invite.code);
+  await page.getByRole("button", { name: "Check invite" }).click();
+  await expect(page.getByRole("heading", { name: "Your invite." })).toBeFocused();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Choose your password." })).toBeFocused();
+  await expect(passwordBox(page)).toHaveValue("");
 });

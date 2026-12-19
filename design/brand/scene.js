@@ -7,8 +7,8 @@
 //   (max(150px, 14.6cqi)), so wide screens never slice the tops off; narrow
 //   screens only trim the sides.
 // usage: node scene.js <src.dc.html> <dst.dc.html> <preview.html>
+//   (as a module: require('./scene.js') gives { inner, VIEWBOX } for react.js)
 const fs = require('fs');
-const [src, dst, prev] = process.argv.slice(2);
 
 let seed = 23;
 const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
@@ -93,14 +93,19 @@ const sideB = [[150, 52, 54], [206, 60, 76], [270, 50, 60], [1112, 50, 62], [116
 
 const inner = mayon + hills + sideB + centreB + centreHut + centrePalm + edgePalms + water;
 
-let h = fs.readFileSync(src, 'utf8');
 const VIEWBOX = '0 50 1440 210';
-const HEIGHT = 'height: max(150px, 14.6cqi)';   // 14.6 = 210 / 1440: full scene, never sliced at the top
-const re = /(<svg viewBox="(?:0 0 1440 260|0 50 1440 210)"[^>]*>)[\s\S]*?(<\/svg>)/;
-if (!re.test(h)) throw new Error('skyline svg not found');
-h = h.replace(re, (_, open, close) => open
-  .replace(/viewBox="[^"]*"/, `viewBox="${VIEWBOX}"`)
-  .replace(/height: [^;]*;( min-height: [^;]*;)?( max-height: [^;]*;)?/, HEIGHT + ';') + inner + close);
-fs.writeFileSync(dst, h);
-fs.writeFileSync(prev, `<html><body style="margin:0;background:linear-gradient(180deg,#11495A,#1E6D79 40%,#D98C72 80%,#F3B489)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 50 1440 210" width="1440" height="210">${inner}</svg></body></html>`);
-console.log('ok', h.length, 'centre width', total);
+module.exports = { inner, VIEWBOX };
+
+if (require.main === module) {
+  const [src, dst, prev] = process.argv.slice(2);
+  let h = fs.readFileSync(src, 'utf8');
+  const HEIGHT = 'height: max(150px, 14.6cqi)';   // 14.6 = 210 / 1440: full scene, never sliced at the top
+  const re = /(<svg viewBox="(?:0 0 1440 260|0 50 1440 210)"[^>]*>)[\s\S]*?(<\/svg>)/;
+  if (!re.test(h)) throw new Error('skyline svg not found');
+  h = h.replace(re, (_, open, close) => open
+    .replace(/viewBox="[^"]*"/, `viewBox="${VIEWBOX}"`)
+    .replace(/height: [^;]*;( min-height: [^;]*;)?( max-height: [^;]*;)?/, HEIGHT + ';') + inner + close);
+  fs.writeFileSync(dst, h);
+  fs.writeFileSync(prev, `<html><body style="margin:0;background:linear-gradient(180deg,#11495A,#1E6D79 40%,#D98C72 80%,#F3B489)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 50 1440 210" width="1440" height="210">${inner}</svg></body></html>`);
+  console.log('ok', h.length, 'centre width', total);
+}

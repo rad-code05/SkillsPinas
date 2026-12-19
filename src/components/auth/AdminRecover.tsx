@@ -10,7 +10,7 @@ import { afterPassword } from "./after-password";
 import { SecondFactorForm } from "./SecondFactorForm";
 import { EMAIL, SIX_DIGITS, errorOnStep, signInError, type SignInError, type SignInErrorKey } from "./sign-in-errors";
 import { afterSecondFactorEnded, recoverStart } from "./recover-start";
-import { CheckIcon, CodeField, ErrorText, Field, Note, SignInFrame, Submit, inputClass, useSignInIds } from "./sign-in-ui";
+import { CheckIcon, CodeField, ErrorText, Field, KeepTogether, Note, SignInFrame, Submit, inputClass, useSignInIds } from "./sign-in-ui";
 
 // Admin password reset, as drawn on the canvas (Recover, admin variant, "Forgot
 // password"): work email → emailed code → new password (signs out every other
@@ -352,9 +352,10 @@ export function AdminRecover({
       {clerk.loaded && step === "totp" ? <BackToLogin href={loginHref} label={t("backToLogin")} /> : null}
       {clerk.loaded && step === "done" ? (
         <div className="flex flex-col gap-4">
-          <p className="inline-flex items-center gap-2 self-start rounded-full bg-night px-3.5 py-2 font-heading text-[13px] font-semibold text-white">
+          {/* Rounded box, not a pill: in Bisaya it takes two lines at 360 px (1.5.0 design nit). */}
+          <p className="inline-flex items-center gap-2 self-start rounded-2xl bg-night px-3.5 py-2 font-heading text-[13px] font-semibold text-white">
             <CheckIcon />
-            {t("done.chip")}
+            <KeepTogether>{t("done.chip")}</KeepTogether>
           </p>
           <button
             type="button"

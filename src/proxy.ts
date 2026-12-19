@@ -2,7 +2,7 @@ import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
-import { ADMIN_MARKER, ADMIN_MARKER_CLEAR, decideAdminRequest } from "./server/auth/return-path";
+import { ADMIN_MARKER, ADMIN_MARKER_CLEAR, decideAdminRequest, isPageLoad } from "./server/auth/return-path";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -18,14 +18,30 @@ const withClerk = clerkMiddleware(async (auth, request) => {
     pathname: request.nextUrl.pathname,
     search: request.nextUrl.search,
     method: request.method,
+    document: isPageLoad({
+      method: request.method,
+      secFetchDest: request.headers.get("sec-fetch-dest"),
+      accept: request.headers.get("accept"),
+    }),
     session: !isAuthenticated ? "none" : sessionStatus === "pending" ? "pending" : "active",
     hasMarker: request.cookies.has(ADMIN_MARKER),
   });
 
-  const response = decision.redirectTo ? signInRedirect(new URL(decision.redirectTo, request.url)) : intlMiddleware(request);
+  const response = decision.reload
+    ? reloadAsPage()
+    : decision.redirectTo
+      ? signInRedirect(new URL(decision.redirectTo, request.url))
+      : intlMiddleware(request);
   if (decision.marker === "clear") response.cookies.set(ADMIN_MARKER, "", ADMIN_MARKER_CLEAR);
   return response;
 });
+
+// Next's router loads the address as a full page when a client-side navigation gets
+// an answer that isn't OK (next/dist/client/components/router-reducer/
+// fetch-server-response.js, Next 16.5); e2e admin-session-refresh.spec.ts checks it.
+function reloadAsPage() {
+  return new NextResponse(null, { status: 401, headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" } });
+}
 
 // Depends on this browser's cookies: never stored by a cache, never indexed (like
 // the admin pages themselves, next.config.ts).

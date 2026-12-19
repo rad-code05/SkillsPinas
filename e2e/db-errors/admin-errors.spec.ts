@@ -33,7 +33,7 @@ test("the barangay list can't load: error card, then Try again works", async ({ 
   await breakGrant("barangayList");
   try {
     await page.goto("/en/admin/barangays?page=2");
-    const card = page.getByRole("alert").filter({ hasText: "We couldn’t load the barangays" });
+    const card = page.getByRole("alert").filter({ hasText: "We couldn't load the barangays" });
     await expect(card).toBeVisible();
     await expect(card.getByText("Try again in a moment. If it keeps happening, tell another admin.")).toBeVisible();
     await expect(page.getByText("Showing")).toHaveCount(0);
@@ -57,7 +57,7 @@ test("the invites page can't load the barangays: error card, then Try again work
   await breakGrant("invitePicker");
   try {
     await page.goto("/en/admin/invites");
-    const card = page.getByRole("alert").filter({ hasText: "We couldn’t load the barangays" });
+    const card = page.getByRole("alert").filter({ hasText: "We couldn't load the barangays" });
     await expect(card).toBeVisible();
     // No form without the barangays: nothing to send by mistake.
     await expect(page.getByRole("button", { name: "Send invite" })).toHaveCount(0);
@@ -78,7 +78,7 @@ test("the sent invites can't load: error card beside a working form, then Try ag
   await breakGrant("inviteList");
   try {
     await page.goto("/en/admin/invites");
-    const card = page.getByRole("alert").filter({ hasText: "We couldn’t load the sent invites" });
+    const card = page.getByRole("alert").filter({ hasText: "We couldn't load the sent invites" });
     await expect(card).toBeVisible();
     await expect(card.getByText("Try again in a moment. If it keeps happening, tell another admin.")).toBeVisible();
     await expect(page.getByRole("button", { name: /^Resend the invite/ })).toHaveCount(0);
@@ -89,10 +89,10 @@ test("the sent invites can't load: error card beside a working form, then Try ag
     await repairGrant("inviteList");
   }
 
-  await page.getByRole("alert").filter({ hasText: "We couldn’t load the sent invites" }).getByRole("link", { name: "Try again" }).click();
+  await page.getByRole("alert").filter({ hasText: "We couldn't load the sent invites" }).getByRole("link", { name: "Try again" }).click();
   await expect(page).toHaveURL(/\/en\/admin\/invites$/);
   await expect(page.getByRole("heading", { name: "Sent invites", exact: true })).toBeVisible();
-  await expect(page.getByRole("alert").filter({ hasText: "We couldn’t load the sent invites" })).toHaveCount(0);
+  await expect(page.getByRole("alert").filter({ hasText: "We couldn't load the sent invites" })).toHaveCount(0);
 });
 
 test("the console can't look the admin up: console error page, then Try again works", async ({ page }) => {
