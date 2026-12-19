@@ -6,6 +6,7 @@ import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { RETURN_PARAM, safeReturnPath } from "@/server/auth/return-path";
 import { afterAdminSignIn, checkAdminAccount } from "./actions";
+import { SignInLogo } from "@/components/auth/SignInLogo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("AdminLogin");
@@ -26,6 +27,7 @@ export default async function AdminLoginPage({ searchParams }: PageProps<"/[loca
     // in its own language) and the message.
     <SkyShell languageHref={{ pathname: "/admin/login", query: languageQuery(back, keptReason) }}>
       <AdminSignIn
+        logo={<SignInLogo />}
         notAllowed={reason === "not-allowed"}
         expired={reason === "expired"}
         passwordChanged={reason === "password-changed"}

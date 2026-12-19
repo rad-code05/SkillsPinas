@@ -33,6 +33,11 @@ const BREAKS = {
     revoke: "revoke execute on function public.claim_captain_invite(text, text) from authenticated",
     grant: "grant execute on function public.claim_captain_invite(text, text) to authenticated",
   },
+  /** The documents step's record after the byte check (slice 2.2.2): "The upload didn't work", Try again. */
+  recordDocument: {
+    revoke: "revoke execute on function public.record_proof_document(public.proof_document_kind, text) from authenticated",
+    grant: "grant execute on function public.record_proof_document(public.proof_document_kind, text) to authenticated",
+  },
   /** requireRole()'s user lookup: every console page shows the console error page. */
   userLookup: {
     revoke: "revoke select on public.user_identities from authenticated",

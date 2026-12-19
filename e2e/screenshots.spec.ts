@@ -111,7 +111,7 @@ test.describe("captain account", () => {
 
     await page.getByLabel("6-digit code from the app").fill(await nextAuthenticatorCode(key, setupCode));
     await page.getByRole("button", { name: "Finish setting up" }).click();
-    await expect(page.getByRole("heading", { name: "Your documents." })).toBeFocused({ timeout: 30_000 });
+    await expect(page.getByRole("heading", { name: "Show you're the captain." })).toBeFocused({ timeout: 30_000 });
     await shot(page, "join-documents");
   });
 });

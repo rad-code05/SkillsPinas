@@ -16,7 +16,16 @@ type Step = (typeof FLOW)[number];
 type Way = "backup" | "admin";
 const WAYS: Way[] = ["backup", "admin"];
 
-export function AdminLostAuthenticator({ tabs, loginQuery }: { tabs: React.ReactNode; loginQuery: Record<string, string> }) {
+export function AdminLostAuthenticator({
+  tabs,
+  loginQuery,
+  logo,
+}: {
+  tabs: React.ReactNode;
+  loginQuery: Record<string, string>;
+  /** `<SignInLogo />` from the server page. */
+  logo: React.ReactNode;
+}) {
   const t = useTranslations("AdminRecover");
   const tl = useTranslations("AdminRecover.lost");
   const tLogin = useTranslations("AdminLogin");
@@ -68,6 +77,7 @@ export function AdminLostAuthenticator({ tabs, loginQuery }: { tabs: React.React
 
   return (
     <SignInFrame
+      logo={logo}
       ids={ids}
       tabs={tabs}
       kicker={t("kicker")}

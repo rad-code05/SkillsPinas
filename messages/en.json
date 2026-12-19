@@ -449,9 +449,50 @@
       "checking": "Checking..."
     },
     "documents": {
-      "title": "Your documents",
-      "lead": "Your account is ready.",
-      "next": "Uploading your documents opens soon. Keep the invite email: the SkillsPinas admin will tell you when."
+      "title": "Show you're the captain",
+      "lead": "Only your government ID is required. The admin compares it with the invite; only the admin sees these files.",
+      "required": "Required",
+      "optional": "Optional",
+      "kinds": {
+        "id": {
+          "title": "Government ID",
+          "hint": "Any valid ID. The name must match your invite."
+        },
+        "oath": {
+          "title": "Oath of office",
+          "hint": "Signed copy, if you have it"
+        },
+        "proclamation": {
+          "title": "Certificate of proclamation",
+          "hint": "From the barangay board of canvassers, if you have it"
+        }
+      },
+      "upload": "Upload",
+      "uploaded": "Uploaded",
+      "replaceFor": "{doc}, choose another file",
+      "progress": "Uploading... {percent}%",
+      "progressLabel": "{doc} upload",
+      "checking": "Checking the file...",
+      "done": "Uploaded · {type}, {size} MB",
+      "fileRules": "JPG, PNG or PDF, up to 10 MB each. A clear phone photo is fine.",
+      "retry": "Try again",
+      "errors": {
+        "tooBig": "This file is over 10 MB. Choose a smaller file.",
+        "heic": "Choose a JPG or PDF, or take a screenshot.",
+        "wrongType": "Choose a JPG, PNG or PDF file.",
+        "empty": "This file is empty. Choose another one.",
+        "notReal": "This file isn't a real JPG, PNG or PDF, so we deleted it. Choose another one.",
+        "failed": "The upload didn't work. Check your connection and try again.",
+        "stalled": "The upload stopped. Check your connection and try again.",
+        "notOpen": "Your application can't take documents now. Contact SkillsPinas."
+      },
+      "announce": {
+        "uploading": "{doc}: uploading",
+        "done": "{doc}: uploaded",
+        "error": "{doc}: {message}"
+      },
+      "signOut": "Sign out for now",
+      "signOutNote": "Files you upload are kept for 24 hours until you send them for checking."
     }
   }
 }

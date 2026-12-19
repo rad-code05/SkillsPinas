@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { clerkFrontendApiHost, contentSecurityPolicy } from "../src/server/security/csp";
+import { clerkFrontendApiHost, contentSecurityPolicy, supabaseOrigin } from "../src/server/security/csp";
 
 const locales = ["en", "tl", "ceb"] as const;
 // The served header must be exactly what the one builder produces for production.
@@ -97,11 +97,19 @@ for (const locale of locales) {
   });
 }
 
-// The captain join loads Clerk too (story 2.2, slice 2.2.1): same sign-in policy.
-test("the captain join carries the sign-in policy and Clerk loads with no CSP violations", async ({ page, baseURL }) => {
+// The captain join loads Clerk too (story 2.2, slice 2.2.1), and uploads proof of office
+// from the browser to Supabase Storage (slice 2.2.2): the sign-in policy plus that one host.
+const joinPolicy = contentSecurityPolicy({
+  dev: false,
+  clerkFrontendApi: clerkFrontendApiHost(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY),
+  supabaseOrigin: supabaseOrigin(process.env.NEXT_PUBLIC_SUPABASE_URL),
+});
+
+test("the captain join carries the sign-in policy plus Supabase, and Clerk loads with no CSP violations", async ({ page, baseURL }) => {
+  expect(joinPolicy).not.toBe(signInPolicy);
   const problems = await watchProblems(page, baseURL, "settle");
   const response = await page.goto("/en/join");
-  expect(response?.headers()["content-security-policy"]).toBe(signInPolicy);
+  expect(response?.headers()["content-security-policy"]).toBe(joinPolicy);
   await expect.poll(() => page.evaluate(() => Boolean((window as unknown as { Clerk?: { loaded?: boolean } }).Clerk?.loaded))).toBe(true);
   expect(await problems()).toEqual([]);
 });

@@ -49,6 +49,7 @@ const BACKUP_PENDING = "skillspinas.admin.backupPending";
 export type RecoverHref = { pathname: "/admin/recover"; query: Record<string, string> };
 
 export function AdminSignIn({
+  logo,
   notAllowed,
   expired,
   passwordChanged,
@@ -58,6 +59,8 @@ export function AdminSignIn({
   checkAdminAccount,
   afterSignIn,
 }: {
+  /** `<SignInLogo />` from the server page. */
+  logo: React.ReactNode;
   notAllowed: boolean;
   /** The admin's session ended (or was ended): "Please sign in again". */
   expired: boolean;
@@ -443,6 +446,7 @@ export function AdminSignIn({
 
   return (
     <SignInFrame
+      logo={logo}
       ids={ids}
       kicker={t("kicker")}
       titleStart={t("titleStart")}

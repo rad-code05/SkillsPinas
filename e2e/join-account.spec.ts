@@ -101,9 +101,9 @@ test("a captain creates the account: password, authenticator, backup codes; the 
   await page.getByLabel("6-digit code from the app").fill(await nextAuthenticatorCode(key, setupCode));
   await page.getByRole("button", { name: "Finish setting up" }).click();
 
-  // Signed in as an applicant with 2-step: the documents step (opens in 2.2.2).
-  await expect(page.getByRole("heading", { name: "Your documents." })).toBeFocused({ timeout: 30_000 });
-  await expect(page.getByText("Uploading your documents opens soon.", { exact: false })).toBeVisible();
+  // Signed in as an applicant with 2-step: the documents step (slice 2.2.2, e2e/join-documents.spec.ts).
+  await expect(page.getByRole("heading", { name: "Show you're the captain." })).toBeFocused({ timeout: 30_000 });
+  await expect(page.getByRole("button", { name: "Sign out for now" })).toBeVisible();
   await expect(page.getByText("Step 5 of 6")).toBeVisible();
   expect(await fits(page)).toBe(true);
 

@@ -24,11 +24,13 @@ flowchart LR
 
   subgraph supabase["Supabase · skillspinas-dev · Singapore"]
     pg["Postgres + RLS<br/>Clerk as third-party auth"]
+    storage["Storage · private bucket<br/>proof-of-office"]
   end
 
   subgraph gh["GitHub · rad-code05/SkillsPinas"]
     ci["CI and CodeQL<br/>on every PR and on main"]
     dbdeploy["db-deploy.yml<br/>migrations on merge"]
+    cleanup["cleanup.yml<br/>daily: unfinished uploads,<br/>past join-code tries"]
     zap["zap.yml<br/>ZAP scan of previews"]
   end
 
@@ -84,11 +86,13 @@ Names only. Public-by-design values (publishable keys, the Supabase URL, the Cle
 | `SUPABASE_ACCESS_TOKEN` | ✓ (to run `push-ci-secrets.sh`) | | | | ✓ | |
 | `SUPABASE_PROJECT_ID` | ✓ | | | | ✓ | |
 | `SUPABASE_DB_PASSWORD` | only while running `push-ci-secrets.sh`, then removed | | | | ✓ | ✓ |
-| `SUPABASE_SECRET_KEY` (hosted) | **never** | **never** | | | | typed into the shell for `npm run admin:create` only, with the hosted `NEXT_PUBLIC_SUPABASE_URL` set in that shell ([accounts.md](setup/accounts.md#admin-accounts-story-13)) |
+| `SUPABASE_SECRET_KEY` (hosted) | **never** | **never** | | | ✓ (its own key named `cleanup`, for `cleanup.yml` only; slice 2.2.2) | typed into the shell for `npm run admin:create` only, with the hosted `NEXT_PUBLIC_SUPABASE_URL` set in that shell ([accounts.md](setup/accounts.md#admin-accounts-story-13)) |
 | Clerk domain (public) | in `supabase/config.jsonc` (local stack and CI) | | | | | Supabase dashboard → Authentication → Third-Party Auth (hosted) |
 | `VERCEL_AUTOMATION_BYPASS_SECRET` | | (created in Vercel → project → Security → Access → Deployment Protection → Protection Bypass for Automation) | ✓ (ZAP scan) | | | |
 
-- `dev-database` may be used by `main` only, so no PR workflow can read the database password or push migrations.
+- `dev-database` may be used by `main` only, so no PR workflow can read the database password, the cleanup's secret key, or push migrations.
+- The daily cleanup (`cleanup.yml`, 02:00 Philippine time) deletes proof-of-office files of joins left unfinished for 24 hours and past hours' join-code tries. Files can only be deleted through the Storage API with a key that bypasses RLS, so the job holds a secret key; the app never does (decision 2026-12-19). Its script runs in CI against the local stack (`scripts/cleanup/daily.test.sh`).
+- The captain's browser uploads proof of office straight to Storage through a signed upload URL that our server makes with the captain's own session; the file never passes through Vercel. Only the join page's CSP allows the Supabase host in `connect-src`.
 - The local stack's own keys are well-known defaults; CI and Playwright read them from `npx supabase status`, never from a secret.
 - e2e tests create and delete their own throwaway accounts, so there is no test admin secret anywhere (decision 2026-12-11).
 - How to copy secrets to GitHub: `bash scripts/push-ci-secrets.sh` (CLAUDE.md "Commands").

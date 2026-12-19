@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "barangays": {
+            "application_documents": {
+                  Row: {
+                    "application_id": string,"created_at": string,"id": string,"kind": Database["public"]['Enums']["proof_document_kind"],"mime_type": string,"size_bytes": number,"storage_path": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id": string,"created_at"?: string,"id"?: string,"kind": Database["public"]['Enums']["proof_document_kind"],"mime_type": string,"size_bytes": number,"storage_path": string
+                  }
+                  Update: {
+                    "application_id"?: string,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["proof_document_kind"],"mime_type"?: string,"size_bytes"?: number,"storage_path"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "application_documents_application_id_fkey"
+      columns: ["application_id"]
+isOneToOne: false
+      referencedRelation: "captain_applications"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"barangays": {
                   Row: {
                     "city_id": string,"id": string,"name": string,"psgc_code": string,"search_name": string | null
                   }
@@ -302,10 +322,23 @@ isOneToOne: false
                            },
 "claim_captain_invite":
 { Args: { "p_code": string,"p_email": string }; Returns: string
+                           },
+"cleanup_daily":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "path": string
+            }[]
+                           },
+"forget_deleted_documents":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"record_proof_document":
+{ Args: { "p_kind": Database["public"]['Enums']["proof_document_kind"],"p_path": string }; Returns: {
+              "outcome": string,"previous_path": string
+            }[]
                            }
           }
           Enums: {
-            "app_role": "resident"|"worker"|"captain"|"mayor"|"admin","captain_application_status": "unfinished"|"awaiting_check"|"returned"|"rejected"|"activated","captain_invite_action": "created"|"resent"|"revoked","captain_invite_status": "not_sent"|"sent"|"used"|"expired"|"revoked","city_kind": "city"|"municipality","user_status": "active"|"disabled"
+            "app_role": "resident"|"worker"|"captain"|"mayor"|"admin","captain_application_status": "unfinished"|"awaiting_check"|"returned"|"rejected"|"activated","captain_invite_action": "created"|"resent"|"revoked","captain_invite_status": "not_sent"|"sent"|"used"|"expired"|"revoked","city_kind": "city"|"municipality","proof_document_kind": "id"|"oath"|"proclamation","user_status": "active"|"disabled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -425,7 +458,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["resident", "worker", "captain", "mayor", "admin"],"captain_application_status": ["unfinished", "awaiting_check", "returned", "rejected", "activated"],"captain_invite_action": ["created", "resent", "revoked"],"captain_invite_status": ["not_sent", "sent", "used", "expired", "revoked"],"city_kind": ["city", "municipality"],"user_status": ["active", "disabled"]
+            "app_role": ["resident", "worker", "captain", "mayor", "admin"],"captain_application_status": ["unfinished", "awaiting_check", "returned", "rejected", "activated"],"captain_invite_action": ["created", "resent", "revoked"],"captain_invite_status": ["not_sent", "sent", "used", "expired", "revoked"],"city_kind": ["city", "municipality"],"proof_document_kind": ["id", "oath", "proclamation"],"user_status": ["active", "disabled"]
           }
         }
 } as const

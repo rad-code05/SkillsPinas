@@ -449,9 +449,50 @@
       "checking": "Sinusuri..."
     },
     "documents": {
-      "title": "Mga dokumento mo",
-      "lead": "Handa na ang account mo.",
-      "next": "Malapit nang magbukas ang pag-upload ng mga dokumento mo. Itago ang email ng imbitasyon: sasabihan ka ng SkillsPinas admin kung kailan."
+      "title": "Ipakitang ikaw ang kapitan",
+      "lead": "Ang government ID mo lang ang kailangan. Ikinukumpara ito ng admin sa imbitasyon; ang admin lang ang nakakakita ng mga file na ito.",
+      "required": "Kailangan",
+      "optional": "Opsyonal",
+      "kinds": {
+        "id": {
+          "title": "Government ID",
+          "hint": "Kahit anong valid na ID. Dapat tugma ang pangalan sa imbitasyon mo."
+        },
+        "oath": {
+          "title": "Panunumpa sa tungkulin",
+          "hint": "Kopyang may pirma, kung mayroon ka"
+        },
+        "proclamation": {
+          "title": "Sertipiko ng proklamasyon",
+          "hint": "Mula sa barangay board of canvassers, kung mayroon ka"
+        }
+      },
+      "upload": "I-upload",
+      "uploaded": "Na-upload",
+      "replaceFor": "{doc}, pumili ng ibang file",
+      "progress": "Nag-a-upload... {percent}%",
+      "progressLabel": "Pag-upload ng {doc}",
+      "checking": "Sinusuri ang file...",
+      "done": "Na-upload · {type}, {size} MB",
+      "fileRules": "JPG, PNG o PDF, hanggang 10 MB bawat isa. Puwede ang malinaw na litrato mula sa phone.",
+      "retry": "Subukan ulit",
+      "errors": {
+        "tooBig": "Lampas 10 MB ang file na ito. Pumili ng mas maliit na file.",
+        "heic": "Pumili ng JPG o PDF, o kumuha ng screenshot.",
+        "wrongType": "Pumili ng JPG, PNG o PDF na file.",
+        "empty": "Walang laman ang file na ito. Pumili ng iba.",
+        "notReal": "Hindi totoong JPG, PNG o PDF ang file na ito, kaya binura namin ito. Pumili ng iba.",
+        "failed": "Hindi gumana ang pag-upload. Tingnan ang koneksyon mo at subukan ulit.",
+        "stalled": "Huminto ang pag-upload. Tingnan ang koneksyon mo at subukan ulit.",
+        "notOpen": "Hindi na makakatanggap ng dokumento ang aplikasyon mo ngayon. Makipag-ugnayan sa SkillsPinas."
+      },
+      "announce": {
+        "uploading": "{doc}: nag-a-upload",
+        "done": "{doc}: na-upload",
+        "error": "{doc}: {message}"
+      },
+      "signOut": "Mag-sign out muna",
+      "signOutNote": "Itinatago ang mga file na ina-upload mo nang 24 oras hanggang ipadala mo ang mga ito para suriin."
     }
   }
 }

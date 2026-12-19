@@ -9,6 +9,7 @@ import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { RETURN_PARAM, safeReturnPath } from "@/server/auth/return-path";
 import { afterAdminSignIn } from "../login/actions";
+import { SignInLogo } from "@/components/auth/SignInLogo";
 
 export async function generateMetadata({ searchParams }: PageProps<"/[locale]/admin/recover">): Promise<Metadata> {
   const t = await getTranslations("AdminRecover");
@@ -34,9 +35,9 @@ export default async function AdminRecoverPage({ searchParams }: PageProps<"/[lo
       languageHref={{ pathname: "/admin/recover", query: tab === "authenticator" ? { ...backQuery, [RECOVER_TAB_PARAM]: tab } : backQuery }}
     >
       {tab === "authenticator" ? (
-        <AdminLostAuthenticator tabs={tabs} loginQuery={backQuery} />
+        <AdminLostAuthenticator logo={<SignInLogo />} tabs={tabs} loginQuery={backQuery} />
       ) : (
-        <AdminRecover back={back} returnPath={returnPath} afterSignIn={afterAdminSignIn} tabs={tabs} />
+        <AdminRecover logo={<SignInLogo />} back={back} returnPath={returnPath} afterSignIn={afterAdminSignIn} tabs={tabs} />
       )}
     </SkyShell>
   );

@@ -449,9 +449,50 @@
       "checking": "Gisusi..."
     },
     "documents": {
-      "title": "Imong mga dokumento",
-      "lead": "Andam na ang imong account.",
-      "next": "Hapit na maablihan ang pag-upload sa imong mga dokumento. Tipigi ang email sa imbitasyon: sultihan ka sa SkillsPinas admin kanus-a."
+      "title": "Ipakita nga ikaw ang kapitan",
+      "lead": "Ang imong government ID ra ang gikinahanglan. Ikumpara kini sa admin sa imbitasyon; ang admin ra ang makakita niini nga mga file.",
+      "required": "Gikinahanglan",
+      "optional": "Opsyonal",
+      "kinds": {
+        "id": {
+          "title": "Government ID",
+          "hint": "Bisan unsang valid nga ID. Kinahanglan motakdo ang ngalan sa imong imbitasyon."
+        },
+        "oath": {
+          "title": "Panumpa sa katungdanan",
+          "hint": "Kopya nga adunay pirma, kon aduna ka"
+        },
+        "proclamation": {
+          "title": "Sertipiko sa proklamasyon",
+          "hint": "Gikan sa barangay board of canvassers, kon aduna ka"
+        }
+      },
+      "upload": "I-upload",
+      "uploaded": "Na-upload",
+      "replaceFor": "{doc}, pagpili og laing file",
+      "progress": "Nag-upload... {percent}%",
+      "progressLabel": "Pag-upload sa {doc}",
+      "checking": "Gisusi ang file...",
+      "done": "Na-upload · {type}, {size} MB",
+      "fileRules": "JPG, PNG o PDF, hangtod 10 MB matag usa. Pwede ang klaro nga litrato gikan sa phone.",
+      "retry": "Sulayi pag-usab",
+      "errors": {
+        "tooBig": "Labaw sa 10 MB kini nga file. Pagpili og mas gamay nga file.",
+        "heic": "Pagpili og JPG o PDF, o pagkuha og screenshot.",
+        "wrongType": "Pagpili og JPG, PNG o PDF nga file.",
+        "empty": "Walay sulod kini nga file. Pagpili og lain.",
+        "notReal": "Dili tinuod nga JPG, PNG o PDF kini nga file, busa among gipapas. Pagpili og lain.",
+        "failed": "Wala molampos ang pag-upload. Susiha ang imong koneksyon ug sulayi pag-usab.",
+        "stalled": "Mihunong ang pag-upload. Susiha ang imong koneksyon ug sulayi pag-usab.",
+        "notOpen": "Dili na makadawat og dokumento ang imong aplikasyon karon. Kontaka ang SkillsPinas."
+      },
+      "announce": {
+        "uploading": "{doc}: nag-upload",
+        "done": "{doc}: na-upload",
+        "error": "{doc}: {message}"
+      },
+      "signOut": "Mag-sign out sa karon",
+      "signOutNote": "Tipigan ang mga file nga imong i-upload sulod sa 24 ka oras hangtod imong ipadala aron susihon."
     }
   }
 }

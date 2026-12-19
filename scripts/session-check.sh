@@ -79,5 +79,5 @@ else warn "skipped (gh not available)"; fi
 
 section "Local services"
 if docker info >/dev/null 2>&1; then ok "Docker running"; else warn "Docker not running"; fi
-if npx supabase status --workdir "$main_wt" >/dev/null 2>&1; then ok "local Supabase stack running"; else warn "local Supabase stack stopped: npx supabase start -x studio,imgproxy,storage-api,realtime,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta"; fi
+if npx supabase status --workdir "$main_wt" >/dev/null 2>&1; then ok "local Supabase stack running"; else warn "local Supabase stack stopped: npx supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta"; fi
 if curl -s -o /dev/null -m 2 http://localhost:3000; then warn "something is serving on port 3000 (another session's app or test run?)"; else ok "port 3000 free"; fi

@@ -4,17 +4,20 @@ import { useClerk, useSession, useSignUp } from "@clerk/nextjs";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { emailAlreadyHasAccount, signInError, SIX_DIGITS, type SignInError } from "./sign-in-errors";
-import { AlertIcon, CodeField, ErrorText, Field, inputClass, linkButton, Note, SignInFrame, Submit, useSignInIds } from "./sign-in-ui";
+import { AlertIcon, CodeField, ErrorText, Field, inputClass, linkButton, SignInFrame, Submit, useSignInIds } from "./sign-in-ui";
 import { afterSetup } from "./after-setup";
 import { AuthenticatorSetupForm, BackupCodesForm, type Totp } from "./TwoStepSetup";
 import { PASSWORD_MIN_LENGTH, passwordLongEnough, passwordTooLong } from "@/lib/password-policy";
 import type { BeginResult, ClaimResult } from "@/server/join/captain-join";
+import type { FinishResult, StartResult } from "@/server/join/documents";
+import type { ProofKind, ProofType } from "@/lib/proof-files";
+import { JoinDocuments } from "./JoinDocuments";
 import type { CodeCheckResult, InviteCard } from "@/server/join/invite-code";
 
 // Canvas Join (role=captain, phase=2). Code (2.2.0) → invite card → password, which
 // creates the sign-in account with a Clerk ticket and claims the invite (2.2.1) →
 // authenticator app → backup codes → one fresh code from the app (confirm) →
-// documents (2.2.2; until then a note).
+// documents (2.2.2, JoinDocuments; the attestation and "Send for checking" in 2.2.3).
 // The code can come from the email's link (`#code=…`, read here in the browser and
 // never sent in a URL) or be typed. The server decides everything; this shows it.
 
@@ -36,11 +39,17 @@ const ERROR_KEY = {
 } as const satisfies Record<JoinError, string>;
 
 export function JoinCaptain({
+  logo,
   checkCode,
   beginJoin,
   claimJoin,
   applicantReady,
+  startDocumentUpload,
+  finishDocumentUpload,
+  homeHref,
 }: {
+  /** `<SignInLogo />` from the server page. */
+  logo: React.ReactNode;
   checkCode: (code: string) => Promise<CodeCheckResult>;
   /** "Continue": the code again and a sign-up ticket for the invite's email. */
   beginJoin: (code: string) => Promise<BeginResult>;
@@ -48,6 +57,11 @@ export function JoinCaptain({
   claimJoin: (code: string) => Promise<ClaimResult>;
   /** After 2-step: is this session a captain applicant? */
   applicantReady: () => Promise<boolean>;
+  /** Documents step: a signed upload, then the byte check and the record (server actions). */
+  startDocumentUpload: (input: { kind: ProofKind; type: ProofType; size: number }) => Promise<StartResult>;
+  finishDocumentUpload: (input: { kind: ProofKind; path: string }) => Promise<FinishResult>;
+  /** Where "Sign out for now" leads (the home page in this language). */
+  homeHref: string;
 }) {
   const t = useTranslations("JoinCaptain");
   const tSetup = useTranslations("TwoStepSetup");
@@ -325,6 +339,7 @@ export function JoinCaptain({
 
   return (
     <SignInFrame
+      logo={logo}
       ids={ids}
       kicker={t("kicker")}
       titleStart={t("titleStart")}
@@ -449,7 +464,20 @@ export function JoinCaptain({
           <Submit busy={pending}>{pending ? t("confirm.checking") : t("confirm.submit")}</Submit>
         </form>
       ) : screen === "documents" ? (
-        <Note>{t("documents.next")}</Note>
+        <div className="flex flex-col gap-4">
+        <JoinDocuments
+          startUpload={startDocumentUpload}
+          finishUpload={finishDocumentUpload}
+          signingOut={pending}
+          onSignOut={() =>
+            // A shared phone must not keep the session (2.2.1 review). Clerk navigates when done.
+            run(async () => {
+              await clerk.signOut({ redirectUrl: homeHref });
+            })
+          }
+        />
+        {error || authError ? errorLine : null}
+        </div>
       ) : (
         // method="post" and no name on the box: a click before React loads must never
         // put the code in a URL (server logs, history).
