@@ -496,5 +496,13 @@
       "signOut": "Mag-sign out sa karon",
       "signOutNote": "Tipigan ang mga file nga imong i-upload sulod sa 24 ka oras hangtod imong ipadala aron susihon."
     }
+  },
+  "AdminApplicationEmail": {
+    "subject": "Bag-ong aplikasyon sa kapitan nga susihon: {barangay}, {city}",
+    "sent": "Ang kapitan sa {barangay}, {city} nagpadala og aplikasyon aron susihon.",
+    "check": "Pag-sign in sa admin console aron susihon ang mga dokumento ug kumpirmahon sa DILG ang katungdanan.",
+    "button": "Ablihi ang admin sign-in",
+    "fallback": "Kon dili mogana ang button, kopyaha kini nga address ngadto sa imong browser:",
+    "footer": "SkillsPinas · hanas nga mga trabahante nga giaprobahan sa ilang barangay"
   }
 }

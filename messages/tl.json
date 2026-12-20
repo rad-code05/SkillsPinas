@@ -496,5 +496,13 @@
       "signOut": "Mag-sign out muna",
       "signOutNote": "Itinatago ang mga file na ina-upload mo nang 24 oras hanggang ipadala mo ang mga ito para suriin."
     }
+  },
+  "AdminApplicationEmail": {
+    "subject": "Bagong aplikasyon ng kapitan na susuriin: {barangay}, {city}",
+    "sent": "Nagpadala ng aplikasyon para masuri ang kapitan ng {barangay}, {city}.",
+    "check": "Mag-sign in sa admin console para suriin ang mga dokumento at kumpirmahin sa DILG ang katungkulan.",
+    "button": "Buksan ang admin sign-in",
+    "fallback": "Kung hindi gumana ang button, kopyahin ang address na ito sa iyong browser:",
+    "footer": "SkillsPinas · mga bihasang manggagawa na aprubado ng kanilang barangay"
   }
 }

@@ -496,5 +496,13 @@
       "signOut": "Sign out for now",
       "signOutNote": "Files you upload are kept for 24 hours until you send them for checking."
     }
+  },
+  "AdminApplicationEmail": {
+    "subject": "New captain application to check: {barangay}, {city}",
+    "sent": "The captain of {barangay}, {city} sent an application for checking.",
+    "check": "Sign in to the admin console to check the documents and confirm the office with DILG.",
+    "button": "Open the admin sign-in",
+    "fallback": "If the button doesn't work, copy this address into your browser:",
+    "footer": "SkillsPinas · skilled workers cleared by their barangay"
   }
 }

@@ -30,7 +30,8 @@ export const SECTIONS: Section[] = [
     title: "10. Captain join: password, authenticator, backup codes (shared set-up texts on screen 2)",
     prefixes: ["JoinCaptain.password", "JoinCaptain.authenticator", "JoinCaptain.backup", "JoinCaptain.documents", "JoinCaptain.error.taken", "JoinCaptain.error.exists"],
   },
-  { title: "11. Shared: page titles, header, home, footer, page not found", prefixes: ["Metadata", "Header", "Home", "Footer", "NotFound"] },
+  { title: "11. Admin email: new application to check", prefixes: ["AdminApplicationEmail"] },
+  { title: "12. Shared: page titles, header, home, footer, page not found", prefixes: ["Metadata", "Header", "Home", "Footer", "NotFound"] },
 ];
 
 export type Row = { key: string; en: string; tl: string; ceb: string };

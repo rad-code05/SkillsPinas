@@ -12,14 +12,14 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 - Previews and production send no real email until the domain is verified (23 December): every send fails there and the invite stays Not sent (no outbox on Vercel: previews share the database with production). Steps in [docs/setup/domain-and-email.md](setup/domain-and-email.md). Planned: 23 December session.
 
 ## Flaky test: watch after slice 2.2.4 (from 2.2.4's review)
-- Slice 2.2.4 fixed the likely cause of the flaky "filters and search" test in `admin-barangays.spec.ts` (an unrefreshed Clerk token sent to "expired"; `docs/gotchas.md`), proven by `e2e/admin-session-refresh.spec.ts`, but not proven to be the cause of the CI failures. Watch that test in the next 5 CI runs on `main` and PRs; close this when it passes first time in all of them, else investigate again. Planned: checked at the end of slice 2.2.3.
+- Slice 2.2.4 fixed the likely cause of the flaky "filters and search" test in `admin-barangays.spec.ts` (an unrefreshed Clerk token sent to "expired"; `docs/gotchas.md`), proven by `e2e/admin-session-refresh.spec.ts`, but not proven to be the cause of the CI failures. Watch that test in the next 5 CI runs on `main` and PRs; close this when it passes first time in all of them, else investigate again. Planned: checked at the end of slice 2.2.5 (story 2.2's last slice).
 
 ## Tests missing (from slice 1.5.0's review)
 - e2e: the `password-changed` hand-over from the reset to the login.
 - e2e: a backup code inside the reset's 2-step step.
 - e2e: a lockout on the reset's 2-step step.
 - e2e: coming back to the reset page after leaving it.
-- The four reset e2e gaps above: planned in slice 2.2.3 (captains use the same reset; pinned to a numbered slice in session 25).
+- The four reset e2e gaps above: planned in slice 2.2.5 (split from 2.2.3, user 2026-12-20; captains use the same reset). 2.2.5 also gives captains a "Forgot?" on `/sign-in` (the reset page is admin-only today).
 
 ## Design canvas
 All items below: planned in a canvas pass after slice 2.3 (user's OK before publishing).
@@ -39,21 +39,20 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 ## Join page (slice 2.2.0)
 - A Clerk account made by the join's sign-up whose claim never ran (the browser closed or lost the network between the two) blocks the email: a new ticket for it fails with "email already taken", and the captain sees a "contact SkillsPinas" message. Planned: slice 2.2.3 (later sign-ins): signing in with that email and password runs the claim (it is safe to retry), with an e2e test.
 - Reloading or leaving the join after the account is made (authenticator or backup step) loses the step: the code is Used by then, so the captain can only go on by signing in later. The page asks before leaving. Planned: slice 2.2.3 (later sign-ins: "finish your application" runs the authenticator and backup steps), with an e2e test.
+- The join's backup-codes step doesn't remember (like the admin's `BACKUP_PENDING`) that codes were shown but not confirmed: after a reload there, the later sign-in must make a new set before My application. Planned: slice 2.2.3, with the shared sign-in flow (found while planning, session 27).
 
 ## Captain account (from slice 2.2.1's review and design check, 2026-12-18)
 - Someone already signed in who opens the join (e.g. an admin testing an invite in the same browser) gets a generic error at "Create my account". Show "You're signed in with another account" with a Sign out button, with an e2e using a signed-in admin. Planned: slice 2.2.3 (decided with the user 2026-12-18).
-- `claim_captain_invite` takes the email as an argument (defence in depth only: our server reads it from Clerk). Put the email in the Clerk session token (dashboard step for the user, with its link; dev instance, production later) and read `auth.jwt()` in the database instead. Planned: slice 2.2.3 (decided 2026-12-18; the per-account tries come in 2.2.1).
-- Each "Continue" makes a Clerk invitation (about 100 an hour per instance) while our global cap is 1,000 code checks an hour: one holder of a valid code with 10 IPs could use up Clerk's quota. Cap `begin_captain_join` per invite, or reuse the ticket until it expires. Planned: slice 2.2.3.
-- `captain_applications.updated_at` has no trigger; add it when 2.2.3 writes status changes. Planned: slice 2.2.3.
+- `claim_captain_invite` takes the email as an argument (defence in depth only: our server reads it from Clerk). Put the email in the Clerk session token (dashboard step for the user, with its link; dev instance, production later) and read `auth.jwt()` in the database instead. Planned: slice 2.2.5 (split from 2.2.3, user 2026-12-20).
+- Each "Continue" makes a Clerk invitation (about 100 an hour per instance) while our global cap is 1,000 code checks an hour: one holder of a valid code with 10 IPs could use up Clerk's quota. Cap `begin_captain_join` per invite, or reuse the ticket until it expires. Planned: slice 2.2.5 (split from 2.2.3, user 2026-12-20).
 - On the confirm screen the step list marks "Backup codes" current while the screen is about the app: decide with the canvas drawing (rename step 4, or tick it). Planned: the canvas pass after 2.3.
 - Dates in Tagalog and Bisaya show English month names (the join's invite card: "Dec 25, 2026"); found by 2.2.4's design check, older than that slice. Check what the `tl`/`ceb` date formats give and choose the month names with the translator. Planned: mid-January translation review.
 - Bisaya title "Pagpili og imong password" is a noun; "Pilia ang imong password" would match the other titles. Planned: mid-January translation review.
 
 ## Proof of office (slice 2.2.2)
 - The database can't read file bytes, so `record_proof_document` trusts that our server checked them; a captain calling it directly could record a mislabelled file of their own. The admin's application screen reads each file's first bytes again before showing it (`sniffFileType`), and serves it with the checked type. Planned: slice 2.3 (the application screen).
-- First run of the daily cleanup on the hosted project: after the merge, the user adds `SUPABASE_SECRET_KEY` to the `dev-database` environment, then the workflow is started once by hand (with the user's go-ahead) and its counts checked. Also confirms that the security-definer functions read `storage.objects` on the hosted project as they do locally. Planned: right after 2.2.2's merge.
-- A real iPhone photo (HEIC) tried by hand once: expected that the picker sends JPEG. Planned: slice 2.2.3's manual checks.
-- The daily cleanup and "Send for checking" can cross: a file uploaded 23h59m ago may be deleted while the captain sends. "Send for checking" refuses (and asks for a new upload) when a recorded file is older than about 23 hours, and the pgTAP test covers it. Planned: slice 2.2.3 (from 2.2.2's review).
+- The daily cleanup on the hosted project has run (session 27: counts only, no errors) but had no file to delete there yet. Once a preview join uploads a test file (after the 23 December email setup), check that the next day's run logs at least "1 file(s) deleted". Planned: the first session after 23 December.
+- A real iPhone photo (HEIC) tried by hand once: expected that the picker sends JPEG. Owner: the user, on the 2.2.3 preview (Claude has no iPhone; gaps check, session 27).
 - Files expire one by one (24 hours after each upload), so a captain who comes back to finish may find some documents gone and others not. The "finish your application" screen shows each document's state from `application_documents` and asks again for the missing ones. Planned: slice 2.2.3 (from 2.2.2's review).
 - Canvas: the Join `proof` step's Upload button is drawn 40 px tall; the app uses 44 px (our tap-target rule, 2.2.2 design check). Update the canvas to match. Planned: the canvas pass after 2.3.
 - A session that ended between pages (signed out in another tab, session expired) gets "Your application can't take documents now. Contact SkillsPinas." (not-open), which is wrong for that case: tell "signed out" apart from "not open" and send the captain to sign in again. Planned: slice 2.2.3, with sign-in to finish (from 2.2.2's review).
