@@ -38,6 +38,7 @@ Vercel → https://vercel.com/rad-3547/skills-pinas/settings/environment-variabl
 - `RESEND_API_KEY` (sensitive, Production).
 - `EMAIL_FROM=SkillsPinas <invites@skillspinas.com>`.
 - `APP_URL=https://skillspinas.com` (Production), so links in emails use the real domain.
+- `ADMIN_NOTIFY_EMAIL` (Production): the admins' shared inbox for "New captain application to check" (slice 2.2.3). Not a secret. Unset, applications are still sent and the log says `admin_notify_email_missing`.
 
 Then redeploy production and send one invite to an address the user reads; check it arrives (not in spam) with the code and the join link. Until this step, previews and production fail every send on purpose (invites stay Not sent; `src/server/email/config.ts`).
 

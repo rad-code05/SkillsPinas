@@ -83,7 +83,6 @@ function Join({
   finishDocumentUpload,
   sendApplication,
   homeHref,
-  joinHref,
   signInHref,
   applicationHref,
 }: {
@@ -105,8 +104,6 @@ function Join({
   sendApplication: (input: { attested: boolean }) => Promise<SendResult>;
   /** Where "Sign out for now" leads (the home page in this language). */
   homeHref: string;
-  /** This page in this language (signing out of another account comes back here). */
-  joinHref: string;
   /** The general sign-in, in this language. */
   signInHref: string;
   /** My application, in this language. */
@@ -576,7 +573,9 @@ function Join({
             onClick={() =>
               // Back to this page signed out, with the email's #code link if there was one.
               run(async () => {
-                await clerk.signOut({ redirectUrl: joinHref + window.location.hash });
+                // The same address (only the #code differs, or not even that) would not
+                // reload the page: reload it, keeping the email's #code link.
+                await clerk.signOut(() => window.location.reload());
               })
             }
             disabled={pending}

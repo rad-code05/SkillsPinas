@@ -31,7 +31,6 @@ export default async function JoinPage() {
         finishDocumentUpload={finishDocumentUpload}
         sendApplication={sendApplication}
         homeHref={getPathname({ href: "/", locale })}
-        joinHref={getPathname({ href: "/join", locale })}
         signInHref={getPathname({ href: "/sign-in", locale })}
         applicationHref={getPathname({ href: "/captain/application", locale })}
       />
@@ -51,8 +50,24 @@ async function whereToStart(): Promise<JoinStart> {
       },
     });
   } catch (err) {
+    // A prefetch's prerender ends while our fetch is still running: Next rejects that
+    // fetch on purpose and React handles it (seen in 2.2.3's e2e). Not a failure.
+    if (isPrerenderAbort(err)) throw err;
     // The code step still works; a signed-in captain then gets the join's own messages.
-    console.error("join: start state failed", { error: err instanceof Error ? err.name : "unknown" });
+    // The name and the database's error code only (no ids, names or emails).
+    const code = err instanceof Error ? (err.cause as { code?: unknown } | undefined)?.code : undefined;
+    console.error("join: start state failed", { error: err instanceof Error ? err.name : "unknown", code: typeof code === "string" && code ? code : "none" });
     return { kind: "visitor" };
   }
+}
+
+/** Next's "fetch() rejects when the prerender is complete", also when wrapped (supabase-js keeps it as the cause). */
+function isPrerenderAbort(err: unknown): boolean {
+  let e: unknown = err;
+  for (let depth = 0; depth < 3 && typeof e === "object" && e !== null; depth++) {
+    const { message, cause } = e as { message?: unknown; cause?: unknown };
+    if (typeof message === "string" && message.includes("During prerendering, fetch() rejects")) return true;
+    e = cause;
+  }
+  return false;
 }

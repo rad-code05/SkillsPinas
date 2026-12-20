@@ -1,7 +1,8 @@
 "use server";
 
-import { getLocale } from "next-intl/server";
+import { hasLocale } from "next-intl";
 import { getPathname } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import { checkApplicantAccount, getApplicant, sessionState, type ApplicantAccountCheck } from "@/server/auth";
 import { applicantDestination } from "@/server/join/join-start";
 import type { SignInDestination } from "@/components/auth/SignInFlow";
@@ -20,11 +21,15 @@ export async function checkSignInAccount(): Promise<ApplicantAccountCheck> {
   }
 }
 
-/** Once signed in: the captain's join (unfinished) or My application, in this language. */
-export async function signInDestination(): Promise<SignInDestination> {
+/**
+ * Once signed in: the captain's join (unfinished) or My application, in this
+ * language. The page binds its locale (Next's root params can't be read inside a
+ * Server Action); checked here, it only picks the language of the path.
+ */
+export async function signInDestination(locale: unknown): Promise<SignInDestination> {
   try {
     const where = await applicantDestination({ sessionState, applicant: getApplicant });
-    if (where.kind === "go") return { kind: "go", href: getPathname({ href: where.path, locale: await getLocale() }) };
+    if (where.kind === "go") return { kind: "go", href: getPathname({ href: where.path, locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale }) };
     if (where.kind === "signed-out") return { kind: "failed" };
     return where;
   } catch (err) {

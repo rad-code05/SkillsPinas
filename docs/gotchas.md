@@ -53,6 +53,12 @@ Traps we already fell into, so the next session doesn't. Read the section that m
 
 - **Don't cancel a `fetch` body in server code** (Next 16.5): reading a few bytes with `body.getReader()` and then `reader.cancel()` never settles inside Next's patched `fetch` (the join's byte check hung on "Checking the file…", 2026-12-19); the same code works in plain Node. Ask for only the bytes you need (a `Range` header; Storage answers 206) and read the short body with `arrayBuffer()`.
 
+- **`getLocale()` (next-intl) fails inside a Server Action** with Next 16's root params ("`next/root-params` … can only be called in the context of a route"). Bind the locale from the page instead (`action.bind(null, locale)`) and check it with `hasLocale` (slice 2.2.3, `sign-in/actions.ts`).
+- **A page prefetched while signed out is reused after signing in.** A `<Link>` to a signed-in page on a sign-in screen (Cache Components, partial prefetching) let the router show the prefetched visitor version after `router.push`. Such links get `prefetch={false}` (slice 2.2.3: the join link on `/sign-in`).
+- **A prefetch's prerender rejects our pending fetches** ("During prerendering, fetch() rejects when the prerender is complete"): supabase-js returns it as an error with an empty code. A page that catches its own data errors must rethrow it, or it logs a false failure (join page, `isPrerenderAbort`).
+- **Clerk makes backup codes only in a session with a verified second factor.** A session from the captain join's sign-up has none, so `createBackupCode()` fails there; sign in once more with an authenticator code, then make the codes (`SignInFlow`, slice 2.2.3).
+- **`clerk.signOut({ redirectUrl })` to the page you are on doesn't reload it** when only the `#hash` differs: the browser treats it as an in-page jump. Use `signOut(() => window.location.reload())` (the join's "another account" screen).
+
 ## Tests and tools
 - **Local Semgrep scans only files Git already tracks** ("Scan was limited to files tracked by git"; staged new files weren't counted, 2026-12-19): commit first, or name the new files on the command line.
 - **No `jq` on this Windows machine** (CI runners have it): scripts that must also run locally parse JSON with `node -e` (`scripts/cleanup/`).
@@ -71,6 +77,9 @@ Traps we already fell into, so the next session doesn't. Read the section that m
 - **An error line that clears on any edit** (the invite form's `dismiss()`): an e2e that changes a field (even re-picking a barangay to read its state) removes the message before the next step can click its link. Act on the message first.
 - **Local database shared by pgTAP, e2e and `db reset`:** never run `npx supabase db reset` while Playwright runs (it deletes the throwaway accounts mid-test: seen 2026-12-17), and `rls_users_roles.test.sql` counts every user, so it fails while e2e accounts exist. Run pgTAP when no e2e is running; CI resets first, so it isn't affected.
 - **The `db-errors` project** (`e2e/db-errors/`) revokes grants in the local database, so it runs only after desktop and both phones pass. `--no-deps` also skips the Clerk token setup (it then runs in parallel): run it with its dependencies. A crashed run can leave a grant revoked; the next run's setup project repairs it first (or `npx supabase db reset`). A failing screenshot test also skips db-errors for that run.
+
+- **Next's route announcer also has `role="alert"`**: `getByRole("alert")` finds two elements. Scope it (`main [role=alert]`).
+- **`page.reload()` on a page with a `beforeunload` warning is cancelled** unless the test accepts the dialog (`page.on("dialog", d => d.accept())`); Playwright dismisses dialogs by default.
 
 ## Design canvas
 - Stage files in `.canvas-sync/project/`, `publish_files` (mode patch, `base_version` = latest), then delete `.canvas-sync/` (run `rm` from the repo root). For a one-line change, `edit_version` needs no staging.

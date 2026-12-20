@@ -13,6 +13,7 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 
 ## Flaky test: watch after slice 2.2.4 (from 2.2.4's review)
 - Slice 2.2.4 fixed the likely cause of the flaky "filters and search" test in `admin-barangays.spec.ts` (an unrefreshed Clerk token sent to "expired"; `docs/gotchas.md`), proven by `e2e/admin-session-refresh.spec.ts`, but not proven to be the cause of the CI failures. Watch that test in the next 5 CI runs on `main` and PRs; close this when it passes first time in all of them, else investigate again. Planned: checked at the end of slice 2.2.5 (story 2.2's last slice).
+- Slice 2.2.3's full local run (20 Dec, 270 tests, Windows, 3 workers) had two more one-off failures, both "element not found" under load, both passing when rerun alone: `admin-invites.spec.ts:68` (desktop, the invalid-email alert) and `admin-sign-in.spec.ts:128` (phone-360, the authenticator key on setup). Watch them with the test above; same plan.
 
 ## Tests missing (from slice 1.5.0's review)
 - e2e: the `password-changed` hand-over from the reset to the login.
@@ -36,13 +37,7 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 ## Tooling
 - Supabase CLI 3.6.0 (10 December) and 3.7.0 (17 December, 12:45 UTC) are out; we pin 3.5.0. On about 2026-12-24, upgrade to the newest release that is at least 7 days old then (3.7.0 qualifies from 24 December 12:45 UTC), in its own small PR: the CLI runs migrations, pgTAP and type generation in CI.
 
-## Join page (slice 2.2.0)
-- A Clerk account made by the join's sign-up whose claim never ran (the browser closed or lost the network between the two) blocks the email: a new ticket for it fails with "email already taken", and the captain sees a "contact SkillsPinas" message. Planned: slice 2.2.3 (later sign-ins): signing in with that email and password runs the claim (it is safe to retry), with an e2e test.
-- Reloading or leaving the join after the account is made (authenticator or backup step) loses the step: the code is Used by then, so the captain can only go on by signing in later. The page asks before leaving. Planned: slice 2.2.3 (later sign-ins: "finish your application" runs the authenticator and backup steps), with an e2e test.
-- The join's backup-codes step doesn't remember (like the admin's `BACKUP_PENDING`) that codes were shown but not confirmed: after a reload there, the later sign-in must make a new set before My application. Planned: slice 2.2.3, with the shared sign-in flow (found while planning, session 27).
-
 ## Captain account (from slice 2.2.1's review and design check, 2026-12-18)
-- Someone already signed in who opens the join (e.g. an admin testing an invite in the same browser) gets a generic error at "Create my account". Show "You're signed in with another account" with a Sign out button, with an e2e using a signed-in admin. Planned: slice 2.2.3 (decided with the user 2026-12-18).
 - `claim_captain_invite` takes the email as an argument (defence in depth only: our server reads it from Clerk). Put the email in the Clerk session token (dashboard step for the user, with its link; dev instance, production later) and read `auth.jwt()` in the database instead. Planned: slice 2.2.5 (split from 2.2.3, user 2026-12-20).
 - Each "Continue" makes a Clerk invitation (about 100 an hour per instance) while our global cap is 1,000 code checks an hour: one holder of a valid code with 10 IPs could use up Clerk's quota. Cap `begin_captain_join` per invite, or reuse the ticket until it expires. Planned: slice 2.2.5 (split from 2.2.3, user 2026-12-20).
 - On the confirm screen the step list marks "Backup codes" current while the screen is about the app: decide with the canvas drawing (rename step 4, or tick it). Planned: the canvas pass after 2.3.
@@ -53,9 +48,13 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 - The database can't read file bytes, so `record_proof_document` trusts that our server checked them; a captain calling it directly could record a mislabelled file of their own. The admin's application screen reads each file's first bytes again before showing it (`sniffFileType`), and serves it with the checked type. Planned: slice 2.3 (the application screen).
 - The daily cleanup on the hosted project has run (session 27: counts only, no errors) but had no file to delete there yet. Once a preview join uploads a test file (after the 23 December email setup), check that the next day's run logs at least "1 file(s) deleted". Planned: the first session after 23 December.
 - A real iPhone photo (HEIC) tried by hand once: expected that the picker sends JPEG. Owner: the user, on the 2.2.3 preview (Claude has no iPhone; gaps check, session 27).
-- Files expire one by one (24 hours after each upload), so a captain who comes back to finish may find some documents gone and others not. The "finish your application" screen shows each document's state from `application_documents` and asks again for the missing ones. Planned: slice 2.2.3 (from 2.2.2's review).
 - Canvas: the Join `proof` step's Upload button is drawn 40 px tall; the app uses 44 px (our tap-target rule, 2.2.2 design check). Update the canvas to match. Planned: the canvas pass after 2.3.
-- A session that ended between pages (signed out in another tab, session expired) gets "Your application can't take documents now. Contact SkillsPinas." (not-open), which is wrong for that case: tell "signed out" apart from "not open" and send the captain to sign in again. Planned: slice 2.2.3, with sign-in to finish (from 2.2.2's review).
+
+## Send for checking and sign-in (slice 2.2.3)
+- My application shows the returned and rejected states with their title and a "Contact SkillsPinas" lead only; the reasons, the admin's note and "Send again for checking" (canvas CaptainStatus) come with the admin's return and reject actions. Planned: slice 2.3 (decision 2026-12-20).
+- My application's footer leaves out two canvas details: "We email you at {email}" (our database holds no emails; reading it from Clerk on every visit isn't worth it yet) and the "Contact SkillsPinas" link (no contact page exists). Planned: the Phase 4 kickoff (About and contact pages), or redraw in the canvas pass after 2.3.
+- `/sign-in` follows the Auth canvas only in part: email and password (no mobile number, no "Trust this device", no one-time-code sign-in, no Sign up tab), on the sign-in frame the other sign-in screens use, with "Continue" (canvas "Log in"); the canvas's "Other ways in" links are one note linking the captain join. Planned: the canvas pass after 2.3 (redraw the Auth login for email only), and Phase 5a (residents' sign-up and mobile numbers).
+- "Forgot?" isn't shown to captains yet (the reset page is admin-only); a captain who forgets the password contacts SkillsPinas. Planned: slice 2.2.5.
 
 ## Places (from slice 1.6.1's review)
 - Barangay centre points for the radius search (decided 2026-12-17): PSGC has no coordinates, so `barangays` has none yet. Pick a source with a licence that allows our use (e.g. OpenStreetMap place nodes, ODbL with attribution, or the HDX/NAMRIA boundaries and their centroids), record it in `docs/data/places.md`, and load it by migration into a PostGIS `geography(Point)` column. Planned: the Phase 4 kickoff (Places pages) or at the latest 5a's first slice.

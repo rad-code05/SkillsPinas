@@ -246,7 +246,11 @@ function Flow({
     if (!session) return;
     if (notAllowed) void signOutHere("not-allowed");
     else if (!session.currentTask && sessionStorage.getItem(BACKUP_PENDING) === session.user.id) {
-      void replaceBackupCodes();
+      // Clerk makes backup codes only in a session with a verified second factor. A
+      // session from the captain join's sign-up has none: sign in once more with a
+      // code from the app first; the new codes come right after that (finishSignIn).
+      if (afterSetup(session.factorVerificationAge) === "signInAgain") queueMicrotask(() => void signInAgain());
+      else void replaceBackupCodes();
     } else if (!session.currentTask) {
       // Still signed in (e.g. a stale token sent here, or back from the join): go on.
       // The admin page's action remembers the session again (the login's request may
@@ -346,8 +350,10 @@ function Flow({
   }, [step]);
 
   // A new set of backup codes (replaces the old set) for the backup step.
-  async function replaceBackupCodes() {
-    const user = session?.user;
+  async function replaceBackupCodes(signedInUser?: { createBackupCode: () => Promise<{ codes: string[] }> }) {
+    // Right after a sign-in the hook's session may not have caught up yet: that
+    // sign-in's own user is passed in.
+    const user = signedInUser ?? session?.user;
     try {
       if (!user) throw new Error("no session");
       const created = await user.createBackupCode();
@@ -409,6 +415,8 @@ function Flow({
         // Clerk calls this again when the setup task ends (authenticator code
         // accepted). The backup codes come first; finishSetup() goes on from there.
         if (totpRequested.current) return;
+        // Backup codes shown but never confirmed (a reload on that step): a new set first.
+        if (finished && sessionStorage.getItem(BACKUP_PENDING) === finished.user?.id) return void replaceBackupCodes(finished.user);
         goToPage(decorateUrl);
       },
     });
@@ -627,8 +635,10 @@ function Flow({
             <Note>
               {t.rich("signin.note", {
                 // The general sign-in's note links to the captain join (the admin's has no link).
+                // Not prefetched: a copy fetched while signed out would be reused after
+                // the sign-in, showing the code step instead of the documents (2.2.3 e2e).
                 join: (chunks) => (
-                  <Link href="/join" className="font-semibold text-night underline hover:text-coral-dark">
+                  <Link href="/join" prefetch={false} className="font-semibold text-night underline hover:text-coral-dark">
                     {chunks}
                   </Link>
                 ),

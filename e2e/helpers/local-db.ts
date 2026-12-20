@@ -38,6 +38,11 @@ const BREAKS = {
     revoke: "revoke execute on function public.record_proof_document(public.proof_document_kind, text) from authenticated",
     grant: "grant execute on function public.record_proof_document(public.proof_document_kind, text) to authenticated",
   },
+  /** "Send for checking" (slice 2.2.3): "Your application wasn't sent", the application stays unfinished. */
+  submitApplication: {
+    revoke: "revoke execute on function public.submit_captain_application(boolean) from authenticated",
+    grant: "grant execute on function public.submit_captain_application(boolean) to authenticated",
+  },
   /** requireRole()'s user lookup: every console page shows the console error page. */
   userLookup: {
     revoke: "revoke select on public.user_identities from authenticated",

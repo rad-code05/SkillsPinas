@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { SignInFlow } from "@/components/auth/SignInFlow";
 import { SignInLogo } from "@/components/auth/SignInLogo";
 import { SkyShell } from "@/components/SkyShell";
@@ -17,6 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // invite enters the code once. "Forgot?" for captains comes in slice 2.2.5.
 export default async function SignInPage({ searchParams }: PageProps<"/[locale]/sign-in">) {
   const { reason } = await searchParams;
+  const locale = await getLocale();
   const keptReason = reason === "authenticator-set-up" || reason === "expired" ? reason : null;
   return (
     <SkyShell languageHref={{ pathname: "/sign-in", query: keptReason ? { reason: keptReason } : {} }}>
@@ -29,7 +30,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/[locale]/
         passwordChanged={false}
         authenticatorSetUp={reason === "authenticator-set-up"}
         checkAccount={checkSignInAccount}
-        destination={signInDestination}
+        destination={signInDestination.bind(null, locale)}
         invite={{ checkCode: checkJoinCode, claim: claimJoin }}
       />
     </SkyShell>

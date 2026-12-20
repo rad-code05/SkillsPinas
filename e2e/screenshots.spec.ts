@@ -32,6 +32,12 @@ test("captain join, code step (slice 2.2.0)", async ({ page }) => {
   await shot(page, "join-code");
 });
 
+test("general sign-in (slice 2.2.3)", async ({ page }) => {
+  await page.goto("/en/sign-in");
+  await expect(page.getByLabel("Email", { exact: true })).toBeEditable();
+  await shot(page, "sign-in");
+});
+
 test.describe("signed in", () => {
   let admin: TestAccount | undefined;
 
