@@ -34,6 +34,8 @@ Traps we already fell into, so the next session doesn't. Read the section that m
 - **Storage files can't be deleted with SQL**: Supabase's `protect_delete` trigger refuses `DELETE FROM storage.objects` (it would leave the file in the bucket). Delete through the Storage API (`remove()`, or `DELETE /storage/v1/object/<bucket>` with `{"prefixes": [...]}`), which needs a key or a session the policies allow. pgTAP can still simulate a Storage delete inside its rolled-back transaction with `set_config('storage.allow_delete_query', 'true', true)` (the flag Storage itself sets). Bucket lifecycle rules only expire old versions, not current files (2026-12-19).
 - **The local stack runs Storage since 2.2.2**: `storage-api` is no longer in the `-x` list (CI, CLAUDE.md, session check). Storage trusts the Clerk keys through the same third-party config as PostgREST (`JWT_JWKS` in its container), so the captain's own token works there.
 
+- **pgTAP helper parameters must not share a column's name** (2.2.3): in `create function pg_temp.status(k text) … where x.k = k`, SQL resolves `k` to the column, so the filter is always true and the helper returns an arbitrary row (a test passed by luck, then failed). Use `$1`, or name parameters `p_…`.
+
 ## Next.js, Clerk and the app
 - **Cache Components keep hidden pages (React `<Activity>`)** with their state and DOM: flow components reset in a `useLayoutEffect` cleanup; element ids come from `useId`. In Playwright, reload after a client navigation.
 - **The `next=` return path** keeps the language it was last written in: e2e URL checks allow `%2F(en|tl)`.
