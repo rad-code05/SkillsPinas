@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { SignInFlow } from "@/components/auth/SignInFlow";
+import { SignInLogo } from "@/components/auth/SignInLogo";
+import { SkyShell } from "@/components/SkyShell";
+import { checkJoinCode, claimJoin } from "../join/actions";
+import { checkSignInAccount, signInDestination } from "./actions";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("SignIn");
+  return { title: t("metaTitle") };
+}
+
+// The general sign-in (canvas Auth, email and password only; slice 2.2.3): the same
+// flow as the admin sign-in, for captains so far. A captain coming back later
+// finishes the join or sees My application; one whose account never claimed its
+// invite enters the code once. "Forgot?" for captains comes in slice 2.2.5.
+export default async function SignInPage({ searchParams }: PageProps<"/[locale]/sign-in">) {
+  const { reason } = await searchParams;
+  const keptReason = reason === "authenticator-set-up" || reason === "expired" ? reason : null;
+  return (
+    <SkyShell languageHref={{ pathname: "/sign-in", query: keptReason ? { reason: keptReason } : {} }}>
+      <SignInFlow
+        logo={<SignInLogo />}
+        texts="SignIn"
+        loginPath="/sign-in"
+        notAllowed={reason === "not-allowed"}
+        expired={reason === "expired"}
+        passwordChanged={false}
+        authenticatorSetUp={reason === "authenticator-set-up"}
+        checkAccount={checkSignInAccount}
+        destination={signInDestination}
+        invite={{ checkCode: checkJoinCode, claim: claimJoin }}
+      />
+    </SkyShell>
+  );
+}

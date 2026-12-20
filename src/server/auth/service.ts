@@ -22,13 +22,24 @@ export type AuthDeps = {
   endSession(sessionId: string): Promise<void>;
   directoryFor(session: SignedInSession): UserDirectory;
   /** The signed-in person's own captain application (RLS: own row, 2-step only), or null. */
-  /** The application of this user (by our user id). */
   readOwnApplication(session: SignedInSession, userId: string): Promise<{ status: ApplicationStatus } | null>;
-  /** Sends the browser to the role's sign-in page; never returns. */
-  redirectToLogin(role: AppRole, reason?: "not-allowed"): Promise<never>;
+  /** Sends the browser to the role's sign-in page (an applicant's: the general one); never returns. */
+  redirectToLogin(role: AppRole | "applicant", reason?: "not-allowed"): Promise<never>;
   /** Our user id and a reason only: never names, emails or tokens. */
-  logDenied(entry: { userId: string | null; role: AppRole; reason: string }): void;
+  logDenied(entry: { userId: string | null; role: AppRole | "applicant"; reason: string }): void;
 };
+
+/**
+ * Where this browser's sign-in stands: none; pending (a task such as "set up
+ * 2-step" left); unverified (signed in, but no second factor in this session, e.g.
+ * right after setting up the authenticator); verified (a 2-step sign-in).
+ */
+export type SessionState = "none" | "pending" | "unverified" | "verified";
+
+/** Before a pending session sets up 2-step on the general sign-in page (captains). */
+export type ApplicantAccountCheck = "allowed" | "needs-invite" | "refused" | "signed-out";
+
+export type Applicant = CurrentUser & { applicationStatus: Exclude<ApplicationStatus, "activated"> };
 
 export function createAuth(deps: AuthDeps) {
   async function getCurrentUser(): Promise<CurrentUser | null> {
@@ -87,7 +98,7 @@ export function createAuth(deps: AuthDeps) {
   }
 
   /** The signed-in captain applicant (story 2.2), or null for anyone else. */
-  async function getApplicant(): Promise<(CurrentUser & { applicationStatus: Exclude<ApplicationStatus, "activated"> }) | null> {
+  async function getApplicant(): Promise<Applicant | null> {
     const session = await deps.readSession();
     if (!session) return null;
     const user = await deps.directoryFor(session).findByExternalId("clerk", session.externalId);
@@ -101,5 +112,51 @@ export function createAuth(deps: AuthDeps) {
     return { id: user.id, displayName: user.displayName, roles: user.roles, applicationStatus: application.status };
   }
 
-  return { getCurrentUser, requireRole, mayHaveRole, getApplicant };
+  async function sessionState(): Promise<SessionState> {
+    const active = await deps.readSession();
+    if (active) return active.secondFactorAgeMinutes === null ? "unverified" : "verified";
+    return (await deps.readSessionIncludingPending()) ? "pending" : "none";
+  }
+
+  /**
+   * The general sign-in page, before a pending session sets up 2-step: an account
+   * that claimed a captain invite (our user, no role) goes on; an account with no
+   * user of ours is one whose claim never ran (the join's browser closed between
+   * the sign-up and the claim), so it is asked for its invite code; anyone else
+   * (an admin, a disabled user) is refused and signed out here, like mayHaveRole().
+   * Under RLS a disabled user reads as no user: its claim is then refused as taken.
+   * A convenience before setup, not the gate: getApplicant() and RLS are.
+   */
+  async function checkApplicantAccount(): Promise<ApplicantAccountCheck> {
+    const session = await deps.readSessionIncludingPending();
+    if (!session) return "signed-out";
+    const user = await deps.directoryFor(session).findByExternalId("clerk", session.externalId);
+    if (!user) return "needs-invite";
+    if (user.status === "active" && user.roles.length === 0) return "allowed";
+    deps.logDenied({ userId: user.id, role: "applicant", reason: user.status === "active" ? "has-role" : "disabled" });
+    try {
+      await deps.endSession(session.sessionId);
+    } catch {
+      deps.logDenied({ userId: user.id, role: "applicant", reason: "end-session-failed" });
+    }
+    return "refused";
+  }
+
+  /**
+   * The captain applicant's own pages (My application): signed out (or 2-step not
+   * finished) → the general sign-in; signed in as anyone else → signed out there,
+   * with "not allowed". Never returns for them.
+   */
+  async function requireApplicant(): Promise<Applicant> {
+    const applicant = await getApplicant();
+    if (applicant) return applicant;
+    const session = await deps.readSession();
+    if (!session || session.secondFactorAgeMinutes === null) return deps.redirectToLogin("applicant");
+    const user = await deps.directoryFor(session).findByExternalId("clerk", session.externalId);
+    deps.logDenied({ userId: user?.id ?? null, role: "applicant", reason: "not-an-applicant" });
+    await deps.endSession(session.sessionId);
+    return deps.redirectToLogin("applicant", "not-allowed");
+  }
+
+  return { getCurrentUser, requireRole, mayHaveRole, getApplicant, sessionState, checkApplicantAccount, requireApplicant };
 }

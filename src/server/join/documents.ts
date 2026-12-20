@@ -44,8 +44,8 @@ export type ProofDeps = {
 
 export type StartResult =
   | { kind: "ready"; path: string; uploadUrl: string }
-  | { kind: "invalid" | "not-open" | "rate-limited" | "failed" };
-export type FinishResult = { kind: "recorded"; type: ProofType } | { kind: "invalid" | "not-real" | "missing" | "not-open" | "failed" };
+  | { kind: "invalid" | "not-open" | "signed-out" | "rate-limited" | "failed" };
+export type FinishResult = { kind: "recorded"; type: ProofType } | { kind: "invalid" | "not-real" | "missing" | "not-open" | "signed-out" | "failed" };
 
 const kind = z.enum(PROOF_KINDS);
 const startInput = z.object({

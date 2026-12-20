@@ -10,6 +10,10 @@ function files(dir: string): string[] {
   );
 }
 
+// Reads every source file: under a full parallel run on Windows it once took over
+// Vitest's 5-second default (slice 2.2.3), so it gets more time.
+const SCAN_MS = 20_000;
+
 describe("LogoMark", () => {
   it("is imported by no client component", () => {
     const offenders = files("src").filter((file) => {
@@ -17,10 +21,15 @@ describe("LogoMark", () => {
       return /^\s*["']use client["']/.test(source) && /from\s+["']@\/components\/brand\/LogoMark["']/.test(source);
     });
     expect(offenders).toEqual([]);
-  });
+  }, SCAN_MS);
 
   it("reaches every sign-in screen through the server pages", () => {
-    for (const page of ["src/app/[locale]/admin/login/page.tsx", "src/app/[locale]/admin/recover/page.tsx", "src/app/[locale]/join/page.tsx"]) {
+    for (const page of [
+      "src/app/[locale]/admin/login/page.tsx",
+      "src/app/[locale]/admin/recover/page.tsx",
+      "src/app/[locale]/join/page.tsx",
+      "src/app/[locale]/sign-in/page.tsx",
+    ]) {
       expect(readFileSync(page, "utf8")).toContain("logo={<SignInLogo />}");
     }
   });

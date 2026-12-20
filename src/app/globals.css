@@ -11,6 +11,8 @@
   --color-coral-dark: #c4492b;
   --color-sun: #ffc14d;
   --color-sun-light-bg: #e8a21a;
+  /* "Awaiting admin check" chip (canvas Join done, CaptainStatus). */
+  --color-sun-wash: #fff1d6;
   --color-ink: #0e1a1f;
   --color-muted: #4f5d63;
   --color-mist: #cfe6ea;

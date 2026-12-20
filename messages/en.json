@@ -58,8 +58,8 @@
     "setup": {
       "title": "Set up your authenticator app",
       "lead": "You'll enter a code from this app every time you sign in.",
-      "adminOnly": "Admins use an authenticator app only. Text-message codes aren't allowed for admin accounts.",
-      "otherAccount": "Not you? Sign out and use another account"
+      "otherAccount": "Not you? Sign out and use another account",
+      "only": "Admins use an authenticator app only. Text-message codes aren't allowed for admin accounts."
     },
     "backup": {
       "title": "Save your backup codes",
@@ -485,7 +485,8 @@
         "failed": "The upload didn't work. Check your connection and try again.",
         "stalled": "The upload stopped. Check your connection and try again.",
         "notOpen": "Your application can't take documents now. Contact SkillsPinas.",
-        "rateLimited": "Too many uploads in the last hour. Wait a while, then try again."
+        "rateLimited": "Too many uploads in the last hour. Wait a while, then try again.",
+        "signedOut": "You're signed out. Sign in again to go on."
       },
       "announce": {
         "uploading": "{doc}: uploading",
@@ -494,7 +495,46 @@
         "progress": "{doc}: {percent}%"
       },
       "signOut": "Sign out for now",
-      "signOutNote": "Files you upload are kept for 24 hours until you send them for checking."
+      "signOutNote": "Files you upload are kept for 24 hours until you send them for checking.",
+      "attest": "The information is true and I am the current barangay captain of Brgy. {barangay}.",
+      "send": "Send for checking",
+      "sending": "Sending...",
+      "expired": "Too old to send. Upload it again.",
+      "signedOut": {
+        "text": "You're signed out, so nothing more can be uploaded or sent. <signin>Sign in again</signin> to go on: your uploaded files are kept for 24 hours.",
+        "announce": "You're signed out. Sign in again to go on."
+      },
+      "sendErrors": {
+        "idMissing": "Upload your government ID.",
+        "notAttested": "Tick the box to confirm the information is true.",
+        "filesExpired": "Some files are too old to send. Upload them again: {docs}.",
+        "busy": "Wait for the upload to finish.",
+        "notOpen": "Your application can't be sent now. Contact SkillsPinas.",
+        "failed": "Your application wasn't sent. Check your connection and try again."
+      }
+    },
+    "allDone": "All done",
+    "sent": {
+      "title": "Sent for checking",
+      "lead": "The SkillsPinas admin checks your documents and confirms your office with DILG. We'll email you either way.",
+      "chip": "Awaiting admin check",
+      "next": {
+        "check": "The admin checks your ID and confirms your office with DILG",
+        "result": "We email you the result: activated, returned with what to fix, or not accepted",
+        "setup": "Once activated, you set up your barangay page"
+      },
+      "application": "See my application",
+      "signOut": "Sign out"
+    },
+    "finishSetup": {
+      "title": "Finish setting up your sign-in",
+      "lead": "Your 2-step login isn't finished yet. Finish it on the sign-in page, then upload your documents.",
+      "go": "Finish setting up"
+    },
+    "otherAccount": {
+      "title": "You're signed in with another account",
+      "lead": "Sign out first, then use your invite.",
+      "signOut": "Sign out"
     }
   },
   "AdminApplicationEmail": {
@@ -504,5 +544,154 @@
     "button": "Open the admin sign-in",
     "fallback": "If the button doesn't work, copy this address into your browser:",
     "footer": "SkillsPinas · skilled workers cleared by their barangay"
+  },
+  "SignIn": {
+    "metaTitle": "Sign in",
+    "kicker": "Cleared by your barangay",
+    "titleStart": "bayanihan,",
+    "titleEnd": "verified",
+    "intro": "One account for residents, skilled workers and the barangay officials who vouch for them.",
+    "rule": "Every SkillsPinas account uses 2-step login. An authenticator app like Google Authenticator is free and works without signal or load.",
+    "stepsLabel": "Sign-in steps",
+    "stepOf": "Step {current} of {total}",
+    "loading": "Loading...",
+    "expired": "Your session has ended. Please sign in again.",
+    "back": "Back",
+    "steps": {
+      "signin": "Email and password",
+      "email": "Code from your email",
+      "setup": "Authenticator app",
+      "backup": "Backup codes",
+      "done": "Your account",
+      "totp": "Authenticator code",
+      "invite": "Invite code"
+    },
+    "signin": {
+      "title": "Welcome back",
+      "lead": "Sign in with your email and password.",
+      "email": "Email",
+      "password": "Password",
+      "note": "No account yet? Barangay captains join with the code from their invite email: <join>Join as captain</join>.",
+      "submit": "Continue",
+      "forgot": "Forgot?"
+    },
+    "email": {
+      "title": "Check your email",
+      "lead": "This is a new device, so we emailed you a 6-digit code to confirm it's you.",
+      "label": "6-digit code sent to {email}",
+      "resend": "Send a new code",
+      "resent": "New code sent",
+      "submit": "Confirm"
+    },
+    "setup": {
+      "title": "Set up your authenticator app",
+      "lead": "You'll enter a code from this app every time you sign in.",
+      "otherAccount": "Not you? Sign out and use another account",
+      "only": "Captains use an authenticator app only. Text-message codes aren't allowed for captain accounts."
+    },
+    "backup": {
+      "title": "Save your backup codes",
+      "lead": "If you lose your phone, a backup code lets you sign in. The SkillsPinas admin can also reset your 2-step login.",
+      "fileHeader": "SkillsPinas captain backup codes. Each code works once. Keep this file somewhere safe."
+    },
+    "errors": {
+      "emailFormat": "Enter your email.",
+      "passwordRequired": "Enter your password.",
+      "codeFormat": "Enter the 6-digit code.",
+      "wrongCredentials": "Wrong email or password.",
+      "wrongCode": "That code is wrong or expired. Try again.",
+      "tooManyAttempts": "Too many tries. Wait a few minutes, then try again.",
+      "rateLimited": "Too many tries in a short time. Wait {seconds, plural, one {# second} other {# seconds}}, then try again.",
+      "locked": "Too many wrong tries, so this account is locked. Try again after {time}.",
+      "lockedNoExpiry": "Too many wrong tries, so this account is locked. Contact SkillsPinas to unlock it.",
+      "sessionExpired": "This sign-in took too long. Enter your email and password again.",
+      "mustConfirm": "Tick the box to confirm you've saved your backup codes.",
+      "notAllowed": "This account can't sign in here.",
+      "copyFailed": "Couldn't copy. Select the text and copy it yourself.",
+      "generic": "Something went wrong. Try again in a moment.",
+      "backupCodeFormat": "Enter one of your backup codes.",
+      "wrongBackupCode": "That code didn't work. Check it, or try another backup code.",
+      "passwordTooShort": "Use at least {min} characters.",
+      "passwordTooLong": "That password is too long. Use {max} characters or fewer.",
+      "passwordCompromised": "That password has appeared in a data leak on another site. Choose a different one.",
+      "passwordRejected": "That password can't be used. Choose a different one.",
+      "passwordLeaked": "Your password has appeared in a data leak on another site. Contact SkillsPinas to choose a new one.",
+      "resetExpired": "This took too long. Enter your email again.",
+      "chooseWay": "Choose how to get back in."
+    },
+    "totp": {
+      "title": "Enter your authenticator code",
+      "lead": "This proves it's really you.",
+      "label": "Code from your authenticator app",
+      "note": "<lost>Lost your authenticator?</lost> Use one of your backup codes. Then contact SkillsPinas to reset your 2-step login.",
+      "submit": "Sign in",
+      "useBackup": "Use a backup code instead"
+    },
+    "backupCode": {
+      "title": "Enter a backup code",
+      "lead": "Use one of the codes you saved when you set up 2-step login.",
+      "label": "One of your saved backup codes",
+      "note": "Each backup code works once. After signing in, contact SkillsPinas to reset your 2-step login.",
+      "useTotp": "Use your authenticator code instead",
+      "submit": "Sign in"
+    },
+    "passwordChanged": "Your new password is saved. Sign in with it to finish.",
+    "authenticatorSetUp": "Your authenticator is set up. Log in again with a code from it.",
+    "invite": {
+      "lead": "Your account isn't linked to your invite yet. Enter the code from the SkillsPinas email once.",
+      "submit": "Link my invite",
+      "title": "Enter your invite code"
+    }
+  },
+  "CaptainApplication": {
+    "metaTitle": "My application",
+    "bar": {
+      "home": "home",
+      "label": "Captain application",
+      "place": "{barangay}, {city}",
+      "nav": "Captain",
+      "application": "My application"
+    },
+    "kicker": "Your application · Brgy. {barangay}",
+    "required": "required",
+    "optional": "optional",
+    "footer": "We email you whenever your application changes.",
+    "unavailable": "Your application can't be shown now. Contact SkillsPinas.",
+    "unfinished": {
+      "title": "Finish your application",
+      "lead": "Your sign-in is set up. Upload your documents so the SkillsPinas admin can check them.",
+      "chip": "Documents missing",
+      "heading": "Upload your documents",
+      "done": "Done",
+      "todo": "Still to do",
+      "fileRules": "Government ID required; oath of office and certificate of proclamation if you have them. JPG, PNG or PDF, up to 10 MB each.",
+      "upload": "Upload your documents",
+      "steps": {
+        "invite": "Invite code",
+        "password": "Password",
+        "authenticator": "Authenticator app",
+        "backup": "Backup codes",
+        "documents": "Your documents"
+      }
+    },
+    "awaiting_check": {
+      "title": "Sent for checking",
+      "lead": "Sent on {date}. The admin checks your documents and confirms your office with DILG, usually within 2 working days.",
+      "chip": "Awaiting admin check",
+      "nextHeading": "What happens next",
+      "sentHeading": "What you sent",
+      "docSent": "Sent · {type}, {size} MB",
+      "docNotSent": "Not sent"
+    },
+    "returned": {
+      "title": "Your application was returned",
+      "lead": "Returned by the SkillsPinas admin. Contact SkillsPinas to find out what to fix.",
+      "chip": "Returned"
+    },
+    "rejected": {
+      "title": "Your application was not accepted",
+      "lead": "Rejected by the SkillsPinas admin. Contact SkillsPinas if you think this is a mistake.",
+      "chip": "Rejected"
+    }
   }
 }
