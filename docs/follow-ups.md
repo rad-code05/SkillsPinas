@@ -12,7 +12,7 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 - Previews and production send no real email until the domain is verified (23 December): every send fails there and the invite stays Not sent (no outbox on Vercel: previews share the database with production). Steps in [docs/setup/domain-and-email.md](setup/domain-and-email.md). Planned: 23 December session.
 
 ## Flaky test: watch after slice 2.2.4 (from 2.2.4's review)
-- Slice 2.2.4 fixed the likely cause of the flaky "filters and search" test in `admin-barangays.spec.ts` (an unrefreshed Clerk token sent to "expired"; `docs/gotchas.md`), proven by `e2e/admin-session-refresh.spec.ts`, but not proven to be the cause of the CI failures. Watch that test in the next 5 CI runs on `main` and PRs; close this when it passes first time in all of them, else investigate again. Planned: checked at the end of slice 2.2.5 (story 2.2's last slice).
+- Slice 2.2.4 fixed the likely cause of the flaky "filters and search" test in `admin-barangays.spec.ts` (an unrefreshed Clerk token sent to "expired"; `docs/gotchas.md`), proven by `e2e/admin-session-refresh.spec.ts`, but not proven to be the cause of the CI failures. Watch that test in the next 5 CI runs on `main` and PRs; close this when it passes first time in all of them, else investigate again. Planned: checked at the end of slice 2.2.5 (story 2.2's last slice). Runs counted so far: PR #58's runs on 1c076f8 and 10d6860 and `main`'s run on 26d86d4 (3 of 5), all four first time.
 - Slice 2.2.3's full local run (20 Dec, 270 tests, Windows, 3 workers) had two more one-off failures, both "element not found" under load, both passing when rerun alone: `admin-invites.spec.ts:68` (desktop, the invalid-email alert) and `admin-sign-in.spec.ts:128` (phone-360, the authenticator key on setup). Watch them with the test above; same plan. Session 29 (21 Dec, local, 3 workers) added `admin-sign-in.spec.ts:240` (desktop, "then an admin in the same tab can reload during setup": stuck on "Loading..." at step 1 for the 5-second wait); it passed 2 of 2 at all three sizes when rerun alone. Same watch. Count so far (2026-12-21): PR #58's last two CI runs had all four pass first time; run 50761791111 had one flaky test outside the watch, `admin-sign-in.spec.ts:77` (desktop), where Clerk answered "Too many tries" and the retry passed (the shared development instance's rate limit, not a bug: watch how often it comes as the suite grows).
 
 ## Tests missing (from slice 1.5.0's review)
@@ -20,7 +20,7 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 - e2e: a backup code inside the reset's 2-step step.
 - e2e: a lockout on the reset's 2-step step.
 - e2e: coming back to the reset page after leaving it.
-- The four reset e2e gaps above: planned in slice 2.2.5 (split from 2.2.3, user 2026-12-20; captains use the same reset). 2.2.5 also gives captains a "Forgot?" on `/sign-in` (the reset page is admin-only today).
+- The four reset e2e gaps above: planned in slice 2.2.6 (split from 2.2.3, user 2026-12-20, then from 2.2.5 when it ran over a session, 2026-12-21; captains use the same reset). 2.2.6 also gives captains a "Forgot?" on `/sign-in` (the reset page is admin-only today).
 
 ## Design canvas
 All items below: planned in a canvas pass after slice 2.3 (user's OK before publishing).
@@ -53,7 +53,7 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 - My application shows the returned and rejected states with their title and a "Contact SkillsPinas" lead only; the reasons, the admin's note and "Send again for checking" (canvas CaptainStatus) come with the admin's return and reject actions. Planned: slice 2.3 (decision 2026-12-20).
 - My application's footer leaves out two canvas details: "We email you at {email}" (our database holds no emails; reading it from Clerk on every visit isn't worth it yet) and the "Contact SkillsPinas" link (no contact page exists). Planned: the Phase 4 kickoff (About and contact pages), or redraw in the canvas pass after 2.3.
 - `/sign-in` follows the Auth canvas only in part: email and password (no mobile number, no "Trust this device", no one-time-code sign-in, no Sign up tab), on the sign-in frame the other sign-in screens use, with "Continue" (canvas "Log in"); the canvas's "Other ways in" links are one note linking the captain join. Planned: the canvas pass after 2.3 (redraw the Auth login for email only), and Phase 5a (residents' sign-up and mobile numbers).
-- "Forgot?" isn't shown to captains yet (the reset page is admin-only); a captain who forgets the password contacts SkillsPinas. Planned: slice 2.2.5.
+- "Forgot?" isn't shown to captains yet (the reset page is admin-only); a captain who forgets the password contacts SkillsPinas. Planned: slice 2.2.6 (moved from 2.2.5, 2026-12-21; its issue is the user's call: a new small issue, recommended, or "Part of #45").
 - The join page sends a returned or rejected applicant to "Sent for checking", and an activated captain at `/join` or `/sign-in` would be told "You're signed in with another account" / "can't sign in here" (an activated captain has a role, so isn't an applicant). Neither state exists before 2.3 (2.2.3 review). Planned: slice 2.3, with the returned, rejected and activated screens.
 
 ## Places (from slice 1.6.1's review)
