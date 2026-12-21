@@ -107,8 +107,11 @@ test("the whole join with the keyboard only, in Tagalog", async ({ page }, info)
   await page.keyboard.press("Enter");
 
   await expect(heading(page, t.documentsTitle)).toBeFocused({ timeout: 30_000 });
+  // Waiting starts before the Tab presses: Playwright turns on file-chooser
+  // interception asynchronously, and a single key press right after could beat it
+  // (the picker opened, but no event, about 1 run in 3).
+  const chooser = page.waitForEvent("filechooser", { timeout: 30_000 });
   await tabTo(page, page.getByLabel(t.upload));
-  const chooser = page.waitForEvent("filechooser", { timeout: 10_000 });
   await page.keyboard.press("Enter");
   await (await chooser).setFiles({ name: "id.jpg", mimeType: "image/jpeg", buffer: JPEG });
   await expect(page.getByRole("listitem").filter({ has: page.getByText(tl.JoinCaptain.documents.kinds.id.title, { exact: true }) })).toContainText(
