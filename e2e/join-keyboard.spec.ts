@@ -1,5 +1,5 @@
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type FileChooser, type Locator, type Page } from "@playwright/test";
 import tl from "../messages/tl.json";
 import { captainTestEmail, deleteClerkUsers, localStack } from "./helpers/accounts";
 import { authenticatorCode, nextAuthenticatorCode, readAuthenticatorKey } from "./helpers/admin-sign-in";
@@ -108,13 +108,21 @@ test("the whole join with the keyboard only, in Tagalog", async ({ page }, info)
   await page.keyboard.press("Enter");
 
   await expect(heading(page, t.documentsTitle)).toBeFocused({ timeout: 30_000 });
-  // Waiting starts before the Tab presses: Playwright turns on file-chooser
-  // interception asynchronously, and a single key press right after could beat it
+  // Listening starts before the Tab presses: Playwright turns on file-chooser
+  // interception asynchronously, and a key press right after could beat it
   // (the picker opened, but no event, about 1 run in 3).
-  const chooser = page.waitForEvent("filechooser", { timeout: 30_000 });
+  const choosers: FileChooser[] = [];
+  page.on("filechooser", (chooser) => choosers.push(chooser));
   await tabTo(page, page.getByLabel(t.upload));
-  await page.keyboard.press("Enter");
-  await (await chooser).setFiles({ name: "id.jpg", mimeType: "image/jpeg", buffer: JPEG });
+  // A held Enter (two key repeats) opens one picker, not three (2.2.5's design check).
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await expect.poll(() => choosers.length, { timeout: 30_000 }).toBeGreaterThan(0);
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 300))));
+  expect(choosers).toHaveLength(1);
+  await choosers[0]!.setFiles({ name: "id.jpg", mimeType: "image/jpeg", buffer: JPEG });
   await expect(page.getByRole("listitem").filter({ has: page.getByText(tl.JoinCaptain.documents.kinds.id.title, { exact: true }) })).toContainText(
     `${tl.JoinCaptain.documents.uploaded} · JPG`,
     { timeout: 30_000 },
