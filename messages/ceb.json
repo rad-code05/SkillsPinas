@@ -497,7 +497,7 @@
       },
       "signOut": "Mag-sign out sa karon",
       "signOutNote": "Ipadala ang imong mga file aron susihon sulod sa 23 ka oras gikan sa pag-upload niini; human niana, i-upload kini pag-usab.",
-      "attest": "Tinuod ang impormasyon ug ako ang kasamtangang barangay captain sa Brgy. {barangay}.",
+      "attest": "Tinuod ang impormasyon ug ako ang kasamtangang barangay captain sa {barangay}.",
       "send": "Ipadala para susihon",
       "sending": "Gipadala...",
       "expired": "Karaan na kaayo para ipadala. I-upload kini pag-usab.",
@@ -653,7 +653,7 @@
       "nav": "Captain",
       "application": "Akong aplikasyon"
     },
-    "kicker": "Imong aplikasyon · Brgy. {barangay}",
+    "kicker": "Imong aplikasyon · {barangay}",
     "required": "kinahanglan",
     "optional": "opsyonal",
     "footer": "Mo-email mi nimo matag usab sa imong aplikasyon.",

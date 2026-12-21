@@ -497,7 +497,7 @@
       },
       "signOut": "Sign out for now",
       "signOutNote": "Send your files for checking within 23 hours of uploading them; after that, upload them again.",
-      "attest": "The information is true and I am the current barangay captain of Brgy. {barangay}.",
+      "attest": "The information is true and I am the current barangay captain of {barangay}.",
       "send": "Send for checking",
       "sending": "Sending...",
       "expired": "Too old to send. Upload it again.",
@@ -653,7 +653,7 @@
       "nav": "Captain",
       "application": "My application"
     },
-    "kicker": "Your application · Brgy. {barangay}",
+    "kicker": "Your application · {barangay}",
     "required": "required",
     "optional": "optional",
     "footer": "We email you whenever your application changes.",

@@ -54,7 +54,7 @@ export function JoinDocuments({
   signingOut,
   onBusyChange,
 }: {
-  /** The invite's barangay, for the attestation ("… captain of Brgy. {barangay}"). */
+  /** The invite's barangay, for the attestation ("… captain of {barangay}"; no "Brgy.", decision 2026-12-17). */
   barangay: string;
   /** Each document's state when the captain comes back later; none on a first visit. */
   initial?: readonly DocumentState[];

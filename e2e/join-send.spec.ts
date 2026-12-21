@@ -47,7 +47,7 @@ const PDF = Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n");
 
 const row = (page: Page, title: string) => page.getByRole("listitem").filter({ has: page.getByText(title, { exact: true }) });
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-const tick = (page: Page) => page.getByRole("checkbox", { name: /The information is true and I am the current barangay captain of Brgy\./ });
+const tick = (page: Page) => page.getByRole("checkbox", { name: /The information is true and I am the current barangay captain of / });
 const send = (page: Page) => page.getByRole("button", { name: "Send for checking" });
 // Ours, not Next's route announcer (also role="alert").
 const alert = (page: Page) => page.locator("main [role=alert]");

@@ -118,6 +118,13 @@ test.describe("captain account", () => {
     await page.getByLabel("6-digit code from the app").fill(await nextAuthenticatorCode(key, setupCode));
     await page.getByRole("button", { name: "Finish setting up" }).click();
     await expect(page.getByRole("heading", { name: "Show you're the captain." })).toBeFocused({ timeout: 30_000 });
+    // The attestation names the seeded invite's barangay, a different one each run:
+    // the same name every time, so its line wrapping (and all below it) is stable.
+    await page.locator("label", { hasText: "current barangay captain of" }).evaluate((label, name) => {
+      const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) node.textContent = node.textContent!.replace(name, "Sample");
+    }, invite.barangay);
+    await expect(page.locator("label", { hasText: "current barangay captain of Sample." })).toBeVisible();
     await shot(page, "join-documents");
   });
 });

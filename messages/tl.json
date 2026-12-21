@@ -497,7 +497,7 @@
       },
       "signOut": "Mag-sign out muna",
       "signOutNote": "Ipadala ang iyong mga file para suriin sa loob ng 23 oras mula nang i-upload mo ang mga ito; pagkatapos niyan, i-upload ulit ang mga ito.",
-      "attest": "Totoo ang impormasyon at ako ang kasalukuyang barangay captain ng Brgy. {barangay}.",
+      "attest": "Totoo ang impormasyon at ako ang kasalukuyang barangay captain ng {barangay}.",
       "send": "Ipadala para suriin",
       "sending": "Ipinapadala...",
       "expired": "Masyado nang luma para ipadala. I-upload ito muli.",
@@ -653,7 +653,7 @@
       "nav": "Captain",
       "application": "Ang aking aplikasyon"
     },
-    "kicker": "Ang iyong aplikasyon · Brgy. {barangay}",
+    "kicker": "Ang iyong aplikasyon · {barangay}",
     "required": "kailangan",
     "optional": "opsyonal",
     "footer": "Mag-e-email kami sa iyo tuwing may pagbabago sa iyong aplikasyon.",
