@@ -49,7 +49,8 @@ async function tabTo(page: Page, target: Locator) {
   await expect(target, "reachable with Tab").toBeFocused();
 }
 
-const heading = (page: Page, title: string) => page.getByRole("heading", { name: new RegExp(`^${title}`) });
+// A string name matches part of the accessible name (the title ends with a styled full stop).
+const heading = (page: Page, title: string) => page.getByRole("heading", { name: title });
 
 let made: { invite: SeededInvite; email: string } | undefined;
 test.afterEach(async () => {
