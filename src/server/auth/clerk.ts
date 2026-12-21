@@ -60,13 +60,6 @@ export async function createClerkSignUpTicket(email: string): Promise<string | n
   return params.get("ticket") ?? params.get("__clerk_ticket");
 }
 
-/** The account's primary email as Clerk has it (verified by the ticket), or null. */
-export async function readClerkPrimaryEmail(externalId: string): Promise<string | null> {
-  const client = await clerkClient();
-  const user = await client.users.getUser(externalId);
-  return user.emailAddresses.find((address) => address.id === user.primaryEmailAddressId)?.emailAddress ?? null;
-}
-
 export async function deleteClerkUser(externalId: string): Promise<void> {
   const client = await clerkClient();
   await client.users.deleteUser(externalId);

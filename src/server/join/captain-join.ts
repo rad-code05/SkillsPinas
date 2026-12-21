@@ -11,14 +11,14 @@ import { ipHash, ipHashKey, normalizeInviteCode } from "./invite-code";
 //    database error it is kept (the claim may have been saved, and it's safe to retry).
 // Logs carry outcomes and error codes only: never codes, emails, names or ids.
 
-type DbError = { code?: string } | null;
+type DbError = { code?: string; hint?: string | null } | null;
 
 export interface CaptainJoinStore {
   begin(code: string, ipHash: string): Promise<{ data: unknown; error: DbError }>;
 }
 
 export interface ClaimStore {
-  claim(code: string, email: string): Promise<{ data: unknown; error: DbError }>;
+  claim(code: string): Promise<{ data: unknown; error: DbError }>;
 }
 
 export function supabaseCaptainJoinStore(db: Db): CaptainJoinStore {
@@ -26,7 +26,8 @@ export function supabaseCaptainJoinStore(db: Db): CaptainJoinStore {
 }
 
 export function supabaseClaimStore(db: Db): ClaimStore {
-  return { claim: async (code, email) => db.rpc("claim_captain_invite", { p_code: code, p_email: email }) };
+  // The database compares the invite with the email claim of the session token.
+  return { claim: async (code) => db.rpc("claim_captain_invite", { p_code: code }) };
 }
 
 /** What stops a join; the page has a message for each. */
@@ -89,7 +90,7 @@ export async function beginCaptainJoin(input: unknown, ip: string | null, deps: 
 }
 
 /** The sign-in account of this request, right after its sign-up (2-step not set up yet). */
-export type NewAccount = { email: string | null; claims: ClaimStore; deleteAccount: () => Promise<void> };
+export type NewAccount = { claims: ClaimStore; deleteAccount: () => Promise<void> };
 
 export type ClaimResult =
   | { kind: "claimed" }
@@ -126,14 +127,19 @@ export async function claimCaptainInvite(input: unknown, deps: ClaimDeps): Promi
   }
   if (!account) return { kind: "not-signed-in" };
 
-  // Always the database's answer, even for a broken code or a missing email: it says
+  // Always the database's answer, even for a broken code: it says
   // first whether this account already belongs to someone, and such an account is
   // never deleted (review of 2.2.1). The database tidies the code itself.
   const code = typeof input === "string" ? (normalizeInviteCode(input) ?? input.slice(0, 64)) : "";
-  const { data, error } = await account.claims.claim(code, account.email ?? "");
+  const { data, error } = await account.claims.claim(code);
   if (error) {
-    // Maybe saved after all: keep the account, the claim is safe to retry.
-    deps.log("join: claim failed", { code: error.code ?? "unknown" });
+    // Maybe saved after all, or our setup is wrong (hint email_claim_missing: the
+    // session token has no email): keep the account, the claim is safe to retry.
+    // Only our own hint is logged: other hints are free text from Postgres or PostgREST.
+    deps.log("join: claim failed", {
+      code: error.code ?? "unknown",
+      ...(error.hint === "email_claim_missing" ? { hint: error.hint } : {}),
+    });
     return { kind: "failed" };
   }
   const parsed = claimOutcome.safeParse(data);

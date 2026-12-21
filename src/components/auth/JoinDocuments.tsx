@@ -263,6 +263,15 @@ export function JoinDocuments({
                     aria-describedby={row.state === "error" ? `${statusId} ${errorId}` : statusId}
                     aria-invalid={row.state === "error" ? true : undefined}
                     className="sr-only"
+                    // It looks like a button, so Enter opens the picker too: Chromium opens a
+                    // file input on Space only (found by the keyboard-only e2e, slice 2.2.5).
+                    onKeyDown={(event) => {
+                      if (event.key !== "Enter") return;
+                      // Always prevented, so the browser's own Enter action never adds a
+                      // second picker; a held key (repeat) opens nothing more.
+                      event.preventDefault();
+                      if (!event.repeat) event.currentTarget.click();
+                    }}
                     onChange={(event) => {
                       const file = event.target.files?.[0];
                       // Cleared so choosing the same file again still fires a change.

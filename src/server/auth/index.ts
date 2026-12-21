@@ -7,7 +7,6 @@ import {
   deleteClerkUser,
   endClerkSession,
   readClerkAccount,
-  readClerkPrimaryEmail,
   readClerkSession,
   readClerkSessionIncludingPending,
 } from "./clerk";
@@ -63,15 +62,14 @@ export const issueSignUpTicket = createClerkSignUpTicket;
 
 /**
  * The account of this request right after its sign-up (its session may still be
- * pending: 2-step not set up yet), for the join's claim only: its email as the
- * sign-in provider verified it, a database client acting as it, and a way to delete
+ * pending: 2-step not set up yet), for the join's claim only: a database client acting as it
+ * (its session token carries the verified email the claim compares), and a way to delete
  * this very account (never another: the id comes from the session, not the browser).
  */
-export async function newAccountSession(): Promise<{ email: string | null; db: Db; deleteAccount: () => Promise<void> } | null> {
+export async function newAccountSession(): Promise<{ db: Db; deleteAccount: () => Promise<void> } | null> {
   const session = await readClerkSessionIncludingPending();
   if (!session) return null;
   return {
-    email: await readClerkPrimaryEmail(session.externalId),
     db: createUserDb(session.getToken),
     deleteAccount: () => deleteClerkUser(session.externalId),
   };

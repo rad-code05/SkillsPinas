@@ -58,6 +58,7 @@ async function uploadId(page: Page) {
 }
 
 test("send for checking: the tick and the ID first, then Sent, the admins' email and My application", async ({ page }) => {
+  const started = Date.now();
   const { invite, email } = await seedCaptainInvite();
   await joinToDocuments(page, invite.code);
 
@@ -81,9 +82,11 @@ test("send for checking: the tick and the ID first, then Sent, the admins' email
   expect((await joinedApplication(invite.code))?.application_status).toBe("awaiting_check");
 
   // The admins' email: the barangay and a sign-in link only (no name, no email, no files).
-  await expect.poll(async () => (await outboxFor(ADMINS)).filter((m) => m.subject.includes(invite.barangay)).length).toBe(1);
-  const [notice] = (await outboxFor(ADMINS)).filter((m) => m.subject.includes(invite.barangay));
-  expect(notice!.subject).toBe(`New captain application to check: ${invite.barangay}, ${invite.city}`);
+  // Only this test's own email: by its exact subject, written since the test started.
+  const subject = `New captain application to check: ${invite.barangay}, ${invite.city}`;
+  const notices = async () => (await outboxFor(ADMINS, started)).filter((m) => m.subject === subject);
+  await expect.poll(async () => (await notices()).length).toBe(1);
+  const [notice] = await notices();
   expect(notice!.text).toContain("/en/admin/login");
   for (const secret of [invite.fullName, email, invite.code]) {
     expect(notice!.text).not.toContain(secret);
