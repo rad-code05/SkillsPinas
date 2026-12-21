@@ -53,7 +53,9 @@ jobs:
   e2e:
     name: End-to-end tests (Playwright)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 45: about 30 minutes on one worker since slice 2.2.3 (it was 20-24); trimmed
+    # with the per-PR check matrix (docs/open-questions.md) before the repo goes private.
+    timeout-minutes: 45
     # Sign-in tests use the Clerk development instance in test mode (no real
     # email) and the local Supabase stack (Docker, on this runner). The Clerk keys
     # are repository secrets (and Dependabot secrets, for Dependabot's PRs); they
