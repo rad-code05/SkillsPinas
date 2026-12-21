@@ -12,12 +12,22 @@ describe("splitKeepTogether", () => {
     ]);
   });
 
-  it("works in Tagalog and Bisaya, and leaves word-word hyphens alone", () => {
+  it("works in Tagalog and Bisaya: keeps the one-letter prefix I- with its word", () => {
     expect(splitKeepTogether("I-on ang 2-step login")).toEqual([
-      { text: "I-on ang ", keep: false },
+      { text: "I-on", keep: true },
+      { text: " ang ", keep: false },
       { text: "2-step", keep: true },
       { text: " login", keep: false },
     ]);
+    expect(splitKeepTogether("ipadala. I-upload kini")).toEqual([
+      { text: "ipadala. ", keep: false },
+      { text: "I-upload", keep: true },
+      { text: " kini", keep: false },
+    ]);
+  });
+
+  it("leaves longer word-word hyphens and a letter inside a word alone", () => {
+    expect(splitKeepTogether("pag-usab Na-upload Wi-Fi")).toEqual([{ text: "pag-usab Na-upload Wi-Fi", keep: false }]);
   });
 
   it("returns the text as one part when there is nothing to keep", () => {

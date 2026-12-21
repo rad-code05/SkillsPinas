@@ -14,11 +14,13 @@ import {
 import { createAuth } from "./service";
 
 export type { CurrentUser, AppRole } from "./types";
+export type { Applicant, ApplicantAccountCheck, SessionState } from "./service";
 
-// Only admins sign in so far (Phase 1); other roles get their pages in later phases.
-const LOGIN_PATH = { admin: "/admin/login" } as const;
+// Admins have their own sign-in; captain applicants (story 2.2) and captains use the
+// general one (slice 2.2.3). Other roles get theirs in later phases.
+const LOGIN_PATH = { admin: "/admin/login", captain: "/sign-in", applicant: "/sign-in" } as const;
 
-export const { getCurrentUser, requireRole, mayHaveRole, getApplicant } = createAuth({
+export const { getCurrentUser, requireRole, mayHaveRole, getApplicant, sessionState, checkApplicantAccount, requireApplicant } = createAuth({
   readSession: readClerkSession,
   readSessionIncludingPending: readClerkSessionIncludingPending,
   readAccount: readClerkAccount,
@@ -37,9 +39,9 @@ export const { getCurrentUser, requireRole, mayHaveRole, getApplicant } = create
     return open ?? null;
   },
   async redirectToLogin(role, reason) {
-    if (role !== "admin") throw new Error(`No sign-in page for role ${role} yet`);
+    if (!(role in LOGIN_PATH)) throw new Error(`No sign-in page for role ${role} yet`);
     const locale = await getLocale();
-    return redirect({ href: { pathname: LOGIN_PATH[role], query: reason ? { reason } : {} }, locale });
+    return redirect({ href: { pathname: LOGIN_PATH[role as keyof typeof LOGIN_PATH], query: reason ? { reason } : {} }, locale });
   },
   logDenied(entry) {
     console.warn("auth: access denied", entry);

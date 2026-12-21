@@ -37,3 +37,14 @@ describe("message files", () => {
     expect(empty).toEqual([]);
   });
 });
+
+// SignInFlow reads the admin login's or the general sign-in's texts with the same
+// keys (cast to "AdminLogin"); a key missing from SignIn would show as a raw key on
+// /sign-in (2.2.3 review).
+describe("sign-in texts", () => {
+  it.each(Object.entries(files))("SignIn has every AdminLogin key (%s)", (_, messages) => {
+    const signIn = Object.keys(flatten(messages.SignIn as Messages));
+    const missing = Object.keys(flatten(messages.AdminLogin as Messages)).filter((key) => !signIn.includes(key));
+    expect(missing).toEqual([]);
+  });
+});

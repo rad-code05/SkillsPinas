@@ -218,3 +218,22 @@ export async function deleteApplicationFiles(code: string, stack: { url: string;
   });
   if (!response.ok) throw new Error(`deleteApplicationFiles: Storage answered ${response.status}`);
 }
+
+/**
+ * Makes the application's files look `hours` old (slice 2.2.3: the 23-hour rule),
+ * in Storage (the cleanup's and the send's clock) and in the document rows (My
+ * application's). Local stack only.
+ */
+export const ageApplicationFiles = (code: string, hours: number) =>
+  withDb(async (sql) => {
+    await sql`update storage.objects o set created_at = now() - ${hours} * interval '1 hour'
+              from public.captain_applications a
+              join public.captain_invites ci on ci.id = a.invite_id
+              where o.bucket_id = 'proof-of-office' and a.id::text = split_part(o.name, '/', 1)
+                and ci.code_hash = encode(extensions.digest(${code}, 'sha256'), 'hex')`;
+    await sql`update public.application_documents d set created_at = now() - ${hours} * interval '1 hour'
+              from public.captain_applications a
+              join public.captain_invites ci on ci.id = a.invite_id
+              where d.application_id = a.id
+                and ci.code_hash = encode(extensions.digest(${code}, 'sha256'), 'hex')`;
+  });

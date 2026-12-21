@@ -1,7 +1,10 @@
 // "2-step" and "6-digit" must not break at their hyphen ("2-" at a line end, "step"
 // on the next): it reads as a stray number. A number joined to a word by a hyphen is
 // kept on one line; the message texts stay plain (no special Unicode, no markup).
-const NUMBER_WORD = /(\d+-\p{L}+)/u;
+// The same for the one-letter Tagalog/Bisaya prefix "I-" ("I-upload"): a lone "I-"
+// at a line end reads as a stray letter (2.2.3 design check). Longer word-word
+// hyphens ("pag-usab", "Na-upload") may still break.
+const NUMBER_WORD = /(\d+-\p{L}+|(?<!\p{L})[Ii]-\p{L}+)/u;
 
 export type TextPart = { text: string; keep: boolean };
 

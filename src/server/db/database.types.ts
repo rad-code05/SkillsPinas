@@ -65,14 +65,14 @@ isOneToOne: false
                   ]
                 },"captain_applications": {
                   Row: {
-                    "barangay_id": string,"created_at": string,"id": string,"invite_id": string,"status": Database["public"]['Enums']["captain_application_status"],"updated_at": string,"user_id": string
+                    "attested_at": string | null,"barangay_id": string,"created_at": string,"id": string,"invite_id": string,"status": Database["public"]['Enums']["captain_application_status"],"submitted_at": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "barangay_id": string,"created_at"?: string,"id"?: string,"invite_id": string,"status"?: Database["public"]['Enums']["captain_application_status"],"updated_at"?: string,"user_id": string
+                    "attested_at"?: string | null,"barangay_id": string,"created_at"?: string,"id"?: string,"invite_id": string,"status"?: Database["public"]['Enums']["captain_application_status"],"submitted_at"?: string | null,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "barangay_id"?: string,"created_at"?: string,"id"?: string,"invite_id"?: string,"status"?: Database["public"]['Enums']["captain_application_status"],"updated_at"?: string,"user_id"?: string
+                    "attested_at"?: string | null,"barangay_id"?: string,"created_at"?: string,"id"?: string,"invite_id"?: string,"status"?: Database["public"]['Enums']["captain_application_status"],"submitted_at"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -338,6 +338,11 @@ isOneToOne: false
                            },
 "reserve_proof_upload":
 { Args: { "p_kind": Database["public"]['Enums']["proof_document_kind"],"p_path": string }; Returns: string
+                           },
+"submit_captain_application":
+{ Args: { "p_attested": boolean }; Returns: {
+              "application_id": string,"barangay_name": string,"city_name": string,"kinds": (Database["public"]['Enums']["proof_document_kind"])[],"outcome": string,"sent_at": string
+            }[]
                            }
           }
           Enums: {

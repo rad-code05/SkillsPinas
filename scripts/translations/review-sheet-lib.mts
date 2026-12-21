@@ -28,9 +28,17 @@ export const SECTIONS: Section[] = [
   { title: "9. Captain join: invite code", prefixes: ["JoinCaptain"] },
   {
     title: "10. Captain join: password, authenticator, backup codes (shared set-up texts on screen 2)",
-    prefixes: ["JoinCaptain.password", "JoinCaptain.authenticator", "JoinCaptain.backup", "JoinCaptain.documents", "JoinCaptain.error.taken", "JoinCaptain.error.exists"],
+    prefixes: ["JoinCaptain.password", "JoinCaptain.authenticator", "JoinCaptain.backup", "JoinCaptain.error.taken", "JoinCaptain.error.exists"],
   },
-  { title: "11. Shared: page titles, header, home, footer, page not found", prefixes: ["Metadata", "Header", "Home", "Footer", "NotFound"] },
+  {
+    title: "11. Captain join: documents, attestation and Sent for checking",
+    prefixes: ["JoinCaptain.documents", "JoinCaptain.sent", "JoinCaptain.allDone"],
+  },
+  { title: "12. Admin email: new application to check", prefixes: ["AdminApplicationEmail"] },
+  { title: "13. Captain join when already signed in (finish setting up, another account)", prefixes: ["JoinCaptain.finishSetup", "JoinCaptain.otherAccount"] },
+  { title: "14. Sign-in page (captains: sign in later, link the invite)", prefixes: ["SignIn"] },
+  { title: "15. My application (unfinished, sent for checking)", prefixes: ["CaptainApplication"] },
+  { title: "16. Shared: page titles, header, home, footer, page not found", prefixes: ["Metadata", "Header", "Home", "Footer", "NotFound"] },
 ];
 
 export type Row = { key: string; en: string; tl: string; ceb: string };

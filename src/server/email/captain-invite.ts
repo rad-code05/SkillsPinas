@@ -30,7 +30,7 @@ export function escapeHtml(text: string): string {
 }
 
 /** Only https (or http on localhost) links go into an href. */
-function safeHref(url: string): string {
+export function safeHref(url: string): string {
   const parsed = new URL(url);
   const local = parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
   if (parsed.protocol !== "https:" && !(local && parsed.protocol === "http:")) throw new Error("unsafe link in email");

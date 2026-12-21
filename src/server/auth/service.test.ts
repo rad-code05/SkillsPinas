@@ -175,3 +175,81 @@ describe("getApplicant", () => {
     }
   });
 });
+
+describe("sessionState", () => {
+  it("tells none, pending, unverified and verified apart", async () => {
+    const none = createAuth(fakeDeps({ readSession: async () => null, readSessionIncludingPending: async () => null }));
+    await expect(none.sessionState()).resolves.toBe("none");
+    const pending = createAuth(fakeDeps({ readSession: async () => null }));
+    await expect(pending.sessionState()).resolves.toBe("pending");
+    const unverified = createAuth(fakeDeps({ readSession: async () => ({ ...session, secondFactorAgeMinutes: null }) }));
+    await expect(unverified.sessionState()).resolves.toBe("unverified");
+    await expect(createAuth(fakeDeps()).sessionState()).resolves.toBe("verified");
+  });
+});
+
+describe("checkApplicantAccount", () => {
+  const applicantUser: DirectoryUser = { id: "u-2", displayName: "Elmer", status: "active", roles: [] };
+
+  it("lets an account that claimed its invite (no role) go on to 2-step setup", async () => {
+    const deps = fakeDeps({ user: applicantUser, readSession: async () => null });
+    await expect(createAuth(deps).checkApplicantAccount()).resolves.toBe("allowed");
+    expect(deps.endSession).not.toHaveBeenCalled();
+  });
+
+  it("asks an account with no user of ours (the claim never ran) for its invite code", async () => {
+    const deps = fakeDeps({ user: null });
+    await expect(createAuth(deps).checkApplicantAccount()).resolves.toBe("needs-invite");
+    expect(deps.endSession).not.toHaveBeenCalled();
+  });
+
+  it("refuses and signs out an admin or a disabled user, logging our id only", async () => {
+    const admin = fakeDeps();
+    await expect(createAuth(admin).checkApplicantAccount()).resolves.toBe("refused");
+    expect(admin.endSession).toHaveBeenCalledWith("sess_1");
+    expect(admin.logDenied).toHaveBeenCalledWith({ userId: "u-1", role: "applicant", reason: "has-role" });
+    const disabled = fakeDeps({ user: { ...applicantUser, status: "disabled" } });
+    await expect(createAuth(disabled).checkApplicantAccount()).resolves.toBe("refused");
+    expect(disabled.logDenied).toHaveBeenCalledWith({ userId: "u-2", role: "applicant", reason: "disabled" });
+  });
+
+  it("still refuses when ending the session fails, and logs that", async () => {
+    const deps = fakeDeps({ endSession: vi.fn(async () => Promise.reject(new Error("clerk down"))) });
+    await expect(createAuth(deps).checkApplicantAccount()).resolves.toBe("refused");
+    expect(deps.logDenied).toHaveBeenCalledWith({ userId: "u-1", role: "applicant", reason: "end-session-failed" });
+  });
+
+  it("reports a missing session", async () => {
+    const deps = fakeDeps({ readSessionIncludingPending: async () => null });
+    await expect(createAuth(deps).checkApplicantAccount()).resolves.toBe("signed-out");
+  });
+});
+
+describe("requireApplicant", () => {
+  const applicantUser: DirectoryUser = { id: "u-2", displayName: "Elmer", status: "active", roles: [] };
+
+  it("returns the applicant with the application's status", async () => {
+    const deps = fakeDeps({ user: applicantUser, readOwnApplication: async () => ({ status: "awaiting_check" }) });
+    await expect(createAuth(deps).requireApplicant()).resolves.toEqual({ id: "u-2", displayName: "Elmer", roles: [], applicationStatus: "awaiting_check" });
+  });
+
+  it("sends a signed-out visitor, or one without a second factor, to the sign-in page", async () => {
+    await expect(createAuth(fakeDeps({ readSession: async () => null })).requireApplicant()).rejects.toThrow("applicant:signed-out");
+    const unverified = fakeDeps({ readSession: async () => ({ ...session, secondFactorAgeMinutes: null }) });
+    await expect(createAuth(unverified).requireApplicant()).rejects.toThrow("applicant:signed-out");
+    expect(unverified.endSession).not.toHaveBeenCalled();
+  });
+
+  it("signs out anyone else (an admin) with 'not allowed'", async () => {
+    const deps = fakeDeps();
+    await expect(createAuth(deps).requireApplicant()).rejects.toThrow("applicant:not-allowed");
+    expect(deps.endSession).toHaveBeenCalledWith("sess_1");
+    expect(deps.logDenied).toHaveBeenCalledWith({ userId: "u-1", role: "applicant", reason: "not-an-applicant" });
+  });
+
+  it("still sends anyone else away when Clerk can't end the session", async () => {
+    const deps = fakeDeps({ endSession: vi.fn(async () => Promise.reject(new Error("clerk down"))) });
+    await expect(createAuth(deps).requireApplicant()).rejects.toThrow("applicant:not-allowed");
+    expect(deps.logDenied).toHaveBeenCalledWith({ userId: "u-1", role: "applicant", reason: "end-session-failed" });
+  });
+});

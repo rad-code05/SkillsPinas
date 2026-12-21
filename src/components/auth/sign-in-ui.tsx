@@ -232,8 +232,16 @@ export function Note({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * Which message group the sign-in screens read: the admin sign-in's, or the general
+ * sign-in's (captains; slice 2.2.3). Both groups have the same keys.
+ */
+export type SignInTexts = "AdminLogin" | "SignIn";
+export const SignInTextsContext = createContext<SignInTexts>("AdminLogin");
+
 export function ErrorText({ error, detail }: { error: SignInErrorKey | null; detail: SignInError }) {
-  const t = useTranslations("AdminLogin.errors");
+  // Same keys in both groups (SignInTexts).
+  const t = useTranslations(`${useContext(SignInTextsContext)}.errors` as "AdminLogin.errors");
   const ids = useContext(SignInIdsContext);
   const format = useFormatter();
   // Only shown after a failed attempt in the browser, so the browser's own time

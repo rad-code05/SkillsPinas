@@ -1,20 +1,26 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { PROOF_ACCEPT, PROOF_KINDS, precheckProofFile, REQUIRED_PROOF_KINDS, type ProofKind, type ProofType } from "@/lib/proof-files";
+import type { DocumentState } from "@/server/join/application";
 import type { FinishResult, StartResult } from "@/server/join/documents";
-import { AlertIcon, CheckIcon, linkButton } from "./sign-in-ui";
+import type { SendResult } from "@/server/join/send-for-checking";
+import { AlertIcon, CheckIcon, KeepTogether, linkButton, Submit } from "./sign-in-ui";
 import { putFile } from "./upload-file";
 
 // The join's documents step (canvas Join, "Show you're the captain"): one row per
 // kind with its Upload button. Each file goes from the browser straight to the
 // private bucket (signed URL), then the server checks its bytes and records it.
-// The attestation and "Send for checking" come in slice 2.2.3.
+// Then the attestation tick and "Send for checking" (slice 2.2.3). A captain who
+// comes back later starts with each document's state (uploaded, expired: upload
+// again, or missing; application.ts).
 
-type ErrorKey = "tooBig" | "heic" | "wrongType" | "empty" | "notReal" | "failed" | "stalled" | "notOpen" | "rateLimited";
+type ErrorKey = "tooBig" | "heic" | "wrongType" | "empty" | "notReal" | "failed" | "stalled" | "notOpen" | "signedOut" | "rateLimited";
+type SendError = "idMissing" | "notAttested" | "filesExpired" | "busy" | "notOpen" | "failed";
 type Row =
   | { state: "idle" }
+  | { state: "expired" }
   | { state: "uploading"; percent: number }
   | { state: "checking" }
   | { state: "done"; type: ProofType; size: number }
@@ -24,29 +30,60 @@ const TYPE_LABEL: Record<ProofType, string> = { "image/jpeg": "JPG", "image/png"
 const PRECHECK_ERROR = { "too-big": "tooBig", heic: "heic", "wrong-type": "wrongType", empty: "empty" } as const satisfies Record<string, ErrorKey>;
 // Worth trying the same file again (the network), as opposed to choosing another.
 const RETRYABLE: ReadonlySet<ErrorKey> = new Set(["failed", "stalled", "rateLimited"]);
-const START_ERROR = { invalid: "failed", "not-open": "notOpen", "rate-limited": "rateLimited", failed: "failed" } as const satisfies Record<
+const START_ERROR = { invalid: "failed", "not-open": "notOpen", "signed-out": "signedOut", "rate-limited": "rateLimited", failed: "failed" } as const satisfies Record<
   Exclude<StartResult["kind"], "ready">,
   ErrorKey
 >;
 
+/** A row's first state from what the server knows (a captain coming back later). */
+function initialRow(doc: DocumentState | undefined): Row {
+  if (doc?.state === "uploaded") return { state: "done", type: doc.type, size: doc.size };
+  if (doc?.state === "expired") return { state: "expired" };
+  return { state: "idle" };
+}
+
 export function JoinDocuments({
+  barangay,
+  initial,
   startUpload,
   finishUpload,
+  sendApplication,
+  onSent,
+  signInHref,
   onSignOut,
   signingOut,
   onBusyChange,
 }: {
+  /** The invite's barangay, for the attestation ("… captain of {barangay}"; no "Brgy.", decision 2026-12-17). */
+  barangay: string;
+  /** Each document's state when the captain comes back later; none on a first visit. */
+  initial?: readonly DocumentState[];
   startUpload: (input: { kind: ProofKind; type: ProofType; size: number }) => Promise<StartResult>;
   finishUpload: (input: { kind: ProofKind; path: string }) => Promise<FinishResult>;
+  /** "Send for checking" (server action). */
+  sendApplication: (input: { attested: boolean }) => Promise<SendResult>;
+  /** The application went to the admins. */
+  onSent: (sentAt: string) => void;
+  /** The general sign-in, for a captain whose session ended meanwhile. */
+  signInHref: string;
   onSignOut: () => void;
   signingOut: boolean;
-  /** Told whenever an upload starts or ends (the page warns before leaving mid-upload). */
+  /** Told whenever an upload or the send starts or ends (the page warns before leaving mid-upload). */
   onBusyChange?: (busy: boolean) => void;
 }) {
   const t = useTranslations("JoinCaptain.documents");
   const format = useFormatter();
   const baseId = useId();
-  const [rows, setRows] = useState<Record<ProofKind, Row>>({ id: { state: "idle" }, oath: { state: "idle" }, proclamation: { state: "idle" } });
+  const [rows, setRows] = useState<Record<ProofKind, Row>>(() => {
+    const find = (kind: ProofKind) => initial?.find((doc) => doc.kind === kind);
+    return { id: initialRow(find("id")), oath: initialRow(find("oath")), proclamation: initialRow(find("proclamation")) };
+  });
+  const [attested, setAttested] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<{ key: SendError; docs?: string } | null>(null);
+  // The session ended (another tab, or it expired): nothing more can be uploaded or sent.
+  const [signedOut, setSignedOut] = useState(false);
+  const sendErrorId = `${baseId}-send-error`;
   // One polite message for screen readers: start, done or the error of the last change.
   const [announcement, setAnnouncement] = useState("");
   const lastPercent = useRef<Partial<Record<ProofKind, number>>>({});
@@ -61,11 +98,13 @@ export function JoinDocuments({
 
   const set = (kind: ProofKind, row: Row) => setRows((current) => ({ ...current, [kind]: row }));
   const fail = (kind: ProofKind, error: ErrorKey, file: File | null) => {
+    if (error === "signedOut") setSignedOut(true);
     set(kind, { state: "error", error, file });
     announce(t("announce.error", { doc: t(`kinds.${kind}.title`), message: t(`errors.${error}`) }));
   };
 
   async function upload(kind: ProofKind, file: File) {
+    setSendError(null);
     const checked = precheckProofFile(file);
     if (!checked.ok) return fail(kind, PRECHECK_ERROR[checked.reason], null);
 
@@ -104,11 +143,64 @@ export function JoinDocuments({
       announce(t("announce.done", { doc: t(`kinds.${kind}.title`) }));
       return;
     }
-    fail(kind, finish.kind === "not-real" ? "notReal" : finish.kind === "not-open" ? "notOpen" : "failed", finish.kind === "not-real" ? null : file);
+    const error = finish.kind === "not-real" ? "notReal" : finish.kind === "not-open" ? "notOpen" : finish.kind === "signed-out" ? "signedOut" : "failed";
+    fail(kind, error, finish.kind === "not-real" ? null : file);
   }
 
-  const busy = PROOF_KINDS.some((kind) => rows[kind].state === "uploading" || rows[kind].state === "checking");
+  const uploading = PROOF_KINDS.some((kind) => rows[kind].state === "uploading" || rows[kind].state === "checking");
+  const busy = uploading || sending;
   useEffect(() => onBusyChange?.(busy), [busy, onBusyChange]);
+
+  const sendFailed = (key: SendError, docs?: string) => {
+    setSendError({ key, docs });
+    // Read out even when the same message comes twice (the alert line may not change).
+    announce(t(`sendErrors.${key}`, { docs: docs ?? "" }));
+  };
+
+  async function send(event: FormEvent) {
+    event.preventDefault();
+    if (sending || signingOut) return;
+    // Checked here first, like the canvas: the database checks both again.
+    if (uploading) return sendFailed("busy");
+    if (rows.id.state !== "done") return sendFailed("idMissing");
+    if (!attested) return sendFailed("notAttested");
+    setSendError(null);
+    setSending(true);
+    let result: SendResult;
+    try {
+      result = await sendApplication({ attested: true });
+    } catch {
+      result = { kind: "failed" };
+    }
+    setSending(false);
+    switch (result.kind) {
+      case "sent":
+        return onSent(result.sentAt);
+      case "files-expired": {
+        // Those files are too old to send (or already gone): ask for them again.
+        setRows((current) => {
+          const next = { ...current };
+          for (const kind of result.kinds) next[kind] = { state: "expired" };
+          return next;
+        });
+        return sendFailed("filesExpired", format.list(result.kinds.map((kind) => t(`kinds.${kind}.title`)), { type: "conjunction" }));
+      }
+      case "id-missing":
+        setRows((current) => ({ ...current, id: current.id.state === "done" ? { state: "expired" } : current.id }));
+        return sendFailed("idMissing");
+      case "not-attested":
+        setAttested(false);
+        return sendFailed("notAttested");
+      case "signed-out":
+        setSignedOut(true);
+        setSendError(null);
+        return announce(t("signedOut.announce"));
+      case "not-open":
+        return sendFailed("notOpen");
+      default:
+        return sendFailed("failed");
+    }
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -134,8 +226,13 @@ export function JoinDocuments({
                       {required ? t("required") : t("optional")}
                     </span>
                   </span>
-                  <span id={statusId} className={`text-xs text-pretty ${row.state === "done" ? "text-ink" : "text-muted"}`}>
-                    {row.state === "done"
+                  <span
+                    id={statusId}
+                    className={`text-xs text-pretty ${row.state === "done" ? "text-ink" : row.state === "expired" ? "font-semibold text-error" : "text-muted"}`}
+                  >
+                    {row.state === "expired"
+                      ? <KeepTogether>{t("expired")}</KeepTogether>
+                      : row.state === "done"
                       ? t("done", { type: TYPE_LABEL[row.type], size: format.number(Math.max(0.1, row.size / 1_000_000), { maximumFractionDigits: 1, minimumFractionDigits: 1 }) })
                       : row.state === "uploading"
                         ? t("progress", { percent: row.percent })
@@ -150,7 +247,7 @@ export function JoinDocuments({
                   htmlFor={inputId}
                   className={`inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-night px-4 font-heading text-xs font-semibold focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-night ${
                     row.state === "done" ? "bg-night text-white" : "bg-surface text-night hover:bg-field"
-                  } ${working || signingOut ? "pointer-events-none opacity-60" : ""}`}
+                  } ${working || sending || signingOut || signedOut ? "pointer-events-none opacity-60" : ""}`}
                 >
                   {row.state === "done" ? <CheckIcon /> : null}
                   {row.state === "done" ? t("uploaded") : t("upload")}
@@ -162,7 +259,7 @@ export function JoinDocuments({
                     id={inputId}
                     type="file"
                     accept={PROOF_ACCEPT}
-                    disabled={working || signingOut}
+                    disabled={working || sending || signingOut || signedOut}
                     aria-describedby={row.state === "error" ? `${statusId} ${errorId}` : statusId}
                     aria-invalid={row.state === "error" ? true : undefined}
                     className="sr-only"
@@ -190,7 +287,7 @@ export function JoinDocuments({
                     {t(`errors.${row.error}`)}
                   </p>
                   {RETRYABLE.has(row.error) && row.file ? (
-                    <button type="button" className={linkButton} disabled={busy || signingOut} onClick={() => row.file && void upload(kind, row.file)}>
+                    <button type="button" className={linkButton} disabled={busy || signingOut || signedOut} onClick={() => row.file && void upload(kind, row.file)}>
                       {t("retry")}
                       <span className="sr-only"> {t(`kinds.${kind}.title`)}</span>
                     </button>
@@ -202,6 +299,46 @@ export function JoinDocuments({
         })}
       </ul>
       <p className="text-xs text-muted">{t("fileRules")}</p>
+      {signedOut ? (
+        <p role="alert" className="flex items-start gap-1.5 rounded-xl border border-error bg-surface px-3 py-2.5 text-[13px] font-semibold text-error">
+          <AlertIcon />
+          <span>
+            {t.rich("signedOut.text", {
+              signin: (chunks) => (
+                <a href={signInHref} className="text-night underline hover:text-coral-dark">
+                  {chunks}
+                </a>
+              ),
+            })}
+          </span>
+        </p>
+      ) : (
+        <form method="post" onSubmit={send} noValidate className="flex flex-col gap-4">
+          {/* The whole line is the label: a big tap target (44 px or more). */}
+          <label className="flex min-h-11 items-start gap-2.5 text-sm font-semibold text-ink">
+            <input
+              type="checkbox"
+              checked={attested}
+              onChange={(event) => {
+                setAttested(event.target.checked);
+                if (sendError?.key === "notAttested") setSendError(null);
+              }}
+              disabled={sending || signingOut}
+              aria-invalid={sendError?.key === "notAttested" ? true : undefined}
+              aria-describedby={sendError ? sendErrorId : undefined}
+              className="mt-0.5 size-5 shrink-0 accent-night"
+            />
+            <KeepTogether>{t("attest", { barangay })}</KeepTogether>
+          </label>
+          {sendError ? (
+            <p id={sendErrorId} role="alert" className="flex items-start gap-1.5 text-[13px] font-semibold text-error">
+              <AlertIcon />
+              <KeepTogether>{t(`sendErrors.${sendError.key}`, { docs: sendError.docs ?? "" })}</KeepTogether>
+            </p>
+          ) : null}
+          <Submit busy={sending}>{sending ? t("sending") : t("send")}</Submit>
+        </form>
+      )}
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>

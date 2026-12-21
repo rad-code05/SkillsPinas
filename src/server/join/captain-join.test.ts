@@ -99,7 +99,7 @@ describe("claimCaptainInvite", () => {
     ["used", "used"],
     ["expired", "expired"],
     ["revoked", "revoked"],
-    ["email_mismatch", "failed"],
+    ["email_mismatch", "email-mismatch"],
     ["application_open", "application-open"],
   ])("deletes the new account after a final refusal (%s)", async (outcome, kind) => {
     const a = account({ data: outcome, error: null });

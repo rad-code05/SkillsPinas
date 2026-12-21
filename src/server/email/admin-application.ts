@@ -1,0 +1,58 @@
+import { createTranslator } from "next-intl";
+import ceb from "../../../messages/ceb.json";
+import en from "../../../messages/en.json";
+import tl from "../../../messages/tl.json";
+import type { Locale } from "@/i18n/routing";
+import { escapeHtml, safeHref, type RenderedEmail } from "./captain-invite";
+
+// "New application to check" to the admins (story 2.2, slice 2.2.3). Only the
+// barangay and a sign-in link (#45): no captain's name, no document names or links,
+// no ID data. The admins' console is in English for now, so the caller sends `en`.
+const MESSAGES = { en, tl, ceb } as const;
+
+export type AdminApplicationEmailInput = {
+  locale: Locale;
+  barangay: string;
+  city: string;
+  /** The admin sign-in page (the console opens after it). */
+  signInUrl: string;
+};
+
+export function adminApplicationEmail(input: AdminApplicationEmailInput): RenderedEmail {
+  const t = createTranslator({ locale: input.locale, messages: MESSAGES[input.locale], namespace: "AdminApplicationEmail" });
+  const href = safeHref(input.signInUrl);
+  const lines = {
+    subject: t("subject", { barangay: input.barangay, city: input.city }),
+    sent: t("sent", { barangay: input.barangay, city: input.city }),
+    check: t("check"),
+    button: t("button"),
+    fallback: t("fallback"),
+    footer: t("footer"),
+  };
+
+  const text = [lines.sent, "", lines.check, "", `${lines.button}: ${href}`, "", "--", lines.footer].join("\n");
+
+  const e = escapeHtml;
+  const html = `<!doctype html>
+<html lang="${e(input.locale)}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(lines.subject)}</title></head>
+<body style="margin:0;padding:0;background:#F6F8F7;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F8F7;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border:1px solid #D7E0E2;border-radius:20px;">
+<tr><td style="background:#0B2B36;border-radius:20px 20px 0 0;padding:18px 24px;font:600 21px Poppins,Arial,sans-serif;color:#FFFFFF;">skillspinas<span style="color:#FF7A59;">.</span></td></tr>
+<tr><td style="padding:24px;font:400 15px/1.5 Inter,Arial,sans-serif;color:#0E1A1F;">
+<p style="margin:0 0 16px;">${e(lines.sent)}</p>
+<p style="margin:0 0 16px;">${e(lines.check)}</p>
+<p style="margin:0 0 16px;"><a href="${e(href)}" style="display:inline-block;background:#FF7A59;color:#0B2B36;border-radius:999px;padding:14px 24px;font:600 14px Poppins,Arial,sans-serif;text-decoration:none;">${e(lines.button)}</a></p>
+<p style="margin:0;font-size:13px;color:#4F5D63;">${e(lines.fallback)}<br><a href="${e(href)}" style="color:#0B2B36;word-break:break-all;">${e(href)}</a></p>
+</td></tr>
+<tr><td style="border-top:1px solid #D7E0E2;padding:14px 24px;font:400 12px Inter,Arial,sans-serif;color:#4F5D63;">${e(lines.footer)}</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
+
+  return { subject: lines.subject, html, text };
+}

@@ -5,8 +5,8 @@ import { applicationDocuments, deleteApplicationFiles, deleteSeededInvite, joine
 import { joinToDocuments } from "../helpers/join";
 import { breakGrant, repairAllGrants, repairGrant } from "../helpers/local-db";
 
-// Slices 2.2.0, 2.2.1 and 2.2.2 (story 2.2, #45): the join page when the database refuses
-// the code check, the claim or a document's record. Runs in the db-errors project (after the others, one test at a time).
+// Slices 2.2.0 to 2.2.3 (story 2.2, #45): the join page when the database refuses
+// the code check, the claim, a document's record or the send for checking. Runs in the db-errors project (after the others, one test at a time).
 
 test.describe.configure({ mode: "serial", timeout: 120_000 });
 
@@ -99,4 +99,33 @@ test("a document can't be recorded: a helpful message, and Try again records it 
   await idRow.getByRole("button", { name: "Try again Government ID" }).click();
   await expect(idRow).toContainText("Uploaded · JPG", { timeout: 30_000 });
   expect((await applicationDocuments(invite.code)).map((d) => d.kind)).toEqual(["id"]);
+});
+
+test("Send for checking can't run: a helpful message, nothing sent, and it sends once it can (slice 2.2.3)", async ({ page }) => {
+  const email = captainTestEmail();
+  invite = await seedInvite({ email });
+  emails.push(email);
+  await joinToDocuments(page, invite.code);
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]);
+  await page.getByLabel("Upload Government ID").setInputFiles({ name: "id.jpg", mimeType: "image/jpeg", buffer: jpeg });
+  await expect(page.getByRole("listitem").filter({ has: page.getByText("Government ID", { exact: true }) })).toContainText("Uploaded · JPG", {
+    timeout: 30_000,
+  });
+  await page.getByRole("checkbox", { name: /The information is true/ }).check();
+
+  await breakGrant("submitApplication");
+  try {
+    await page.getByRole("button", { name: "Send for checking" }).click();
+    await expect(page.getByRole("main").getByRole("alert").filter({ hasText: /\S/ })).toHaveText(
+      "Your application wasn't sent. Check your connection and try again.",
+      { timeout: 30_000 },
+    );
+    expect((await joinedApplication(invite.code))?.application_status).toBe("unfinished");
+  } finally {
+    await repairGrant("submitApplication");
+  }
+
+  await page.getByRole("button", { name: "Send for checking" }).click();
+  await expect(page.getByRole("heading", { name: "Sent for checking." })).toBeFocused({ timeout: 30_000 });
+  expect((await joinedApplication(invite.code))?.application_status).toBe("awaiting_check");
 });

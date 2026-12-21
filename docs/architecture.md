@@ -81,6 +81,8 @@ Names only. Public-by-design values (publishable keys, the Supabase URL, the Cle
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | ✓ | ✓ | ✓ (e2e build and tests) | ✓ | | |
 | `CLERK_SECRET_KEY` | ✓ | ✓ (Sensitive) | ✓ (e2e tests) | ✓ | | |
 | `IP_HASH_KEY` (join page rate limit, slice 2.2.0) | ✓ (any `openssl rand -hex 32`) | ✓ (Sensitive; one value for Preview + Production, set by the user) | (CI makes a new one for each run) | | | |
+| `RESEND_API_KEY`, `EMAIL_TRANSPORT`, `EMAIL_FROM` (email, story 2.1) | unset (the fake outbox) | from 23 December, set by the user ([domain-and-email.md](setup/domain-and-email.md)); the key Sensitive | (unset: the fake outbox) | | | ✓ (the key) |
+| `ADMIN_NOTIFY_EMAIL` (the admins' shared inbox for "New application to check", slice 2.2.3; not a secret) | optional (unset: applications are still sent, the log says `admin_notify_email_missing`) | from 23 December, set by the user with the email settings | (set by `playwright.config.ts` for e2e) | | | |
 | `NEXT_PUBLIC_SUPABASE_URL` | ✓ (local stack) | ✓ (`skillspinas-dev`) | (CI reads the local stack's) | | | |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | ✓ (local stack) | ✓ (`skillspinas-dev`) | (CI reads the local stack's) | | | |
 | `SUPABASE_ACCESS_TOKEN` | ✓ (to run `push-ci-secrets.sh`) | | | | ✓ | |

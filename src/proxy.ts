@@ -52,8 +52,9 @@ function signInRedirect(url: URL) {
   return response;
 }
 
-// The admin area and the captain join (story 2.2: the join signs captains up).
-const SIGN_IN_AREA = new RegExp(`^/(${routing.locales.join("|")})/(admin|join)(/|$)`);
+// The admin area, the captain join (story 2.2: the join signs captains up), the
+// general sign-in and the captain's pages (slice 2.2.3).
+const SIGN_IN_AREA = new RegExp(`^/(${routing.locales.join("|")})/(admin|join|sign-in|captain)(/|$)`);
 
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
   return SIGN_IN_AREA.test(request.nextUrl.pathname) ? withClerk(request, event) : intlMiddleware(request);

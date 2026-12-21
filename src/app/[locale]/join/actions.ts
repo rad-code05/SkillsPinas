@@ -4,6 +4,9 @@ import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { createAnonDb } from "@/server/db/supabase";
 import { currentUserDb, getApplicant, issueSignUpTicket, newAccountSession } from "@/server/auth";
+import { appBaseUrl, emailSender } from "@/server/email/config";
+import { notifyAdminsOfApplication } from "@/server/email/notify-admins";
+import { sendForChecking, supabaseSendStore, type SendResult } from "@/server/join/send-for-checking";
 import { checkInviteCode, supabaseInviteCodeStore, type CodeCheckResult } from "@/server/join/invite-code";
 import {
   beginCaptainJoin,
@@ -85,13 +88,41 @@ export async function finishDocumentUpload(input: unknown): Promise<FinishResult
   return typeof deps === "string" ? { kind: deps } : finishProofUpload(input, deps);
 }
 
-/** The applicant's own session (2-step, unfinished application): never the secret key. */
-async function proofDeps(): Promise<ProofDeps | "not-open" | "failed"> {
+/**
+ * "Send for checking": the attestation, then the application goes to the admins'
+ * queue and they get an email. The rules live in the database and
+ * src/server/join/send-for-checking.ts.
+ */
+export async function sendApplication(input: unknown): Promise<SendResult> {
+  const log = (message: string, detail: Record<string, string>) => console.error(message, detail);
+  let db;
+  try {
+    db = await currentUserDb();
+  } catch (err) {
+    log("join: send for checking failed", { error: err instanceof Error ? err.name : "unknown" });
+    return { kind: "failed" };
+  }
+  // Signed out in another tab, or the session ended: sign in again to go on.
+  if (!db) return { kind: "signed-out" };
+  return sendForChecking(input, {
+    store: supabaseSendStore(db),
+    notifyAdmins: (notice) => notifyAdminsOfApplication(notice, { sender: emailSender(), env: process.env, baseUrl: appBaseUrl(), log }),
+    log,
+  });
+}
+
+/**
+ * The applicant's own session (2-step, unfinished application): never the secret key.
+ * No session at all is "signed-out" (sign in again); a session that isn't an
+ * unfinished applicant's is "not-open" (2.2.2's review).
+ */
+async function proofDeps(): Promise<ProofDeps | "not-open" | "signed-out" | "failed"> {
   const log = (message: string, detail: Record<string, string>) => console.error(message, detail);
   try {
+    const db = await currentUserDb();
+    if (!db) return "signed-out";
     const applicant = await getApplicant();
-    const db = applicant?.applicationStatus === "unfinished" ? await currentUserDb() : null;
-    if (!applicant || !db) return "not-open";
+    if (applicant?.applicationStatus !== "unfinished") return "not-open";
     return {
       async applicationId() {
         const { data, error } = await db

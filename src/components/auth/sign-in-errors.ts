@@ -90,7 +90,7 @@ export function signInError(error: unknown, now: number = Date.now()): SignInErr
 }
 
 /** Sign-in steps, then the password reset's own: find the account, emailed code, new password. */
-export type SignInStep = "signin" | "totp" | "email" | "setup" | "backup" | "find" | "resetCode" | "newPassword";
+export type SignInStep = "signin" | "totp" | "email" | "invite" | "setup" | "backup" | "find" | "resetCode" | "newPassword";
 
 /**
  * What an error means on the step it happened: which message, and whether the
