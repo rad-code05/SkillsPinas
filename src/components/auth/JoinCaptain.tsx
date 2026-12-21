@@ -548,7 +548,7 @@ function Join({
           <div className="flex flex-wrap gap-2.5">
             <a
               href={applicationHref}
-              className="inline-flex h-[52px] items-center justify-center rounded-full bg-night px-6 font-heading text-[15px] font-semibold text-white hover:brightness-110"
+              className="inline-flex min-h-[52px] items-center justify-center py-3 text-center leading-tight rounded-full bg-night px-6 font-heading text-[15px] font-semibold text-white hover:brightness-110"
             >
               {t("sent.application")}
             </a>
@@ -562,7 +562,7 @@ function Join({
         <div className="flex flex-col gap-4">
           <a
             href={signInHref}
-            className="inline-flex h-[52px] items-center justify-center self-start rounded-full bg-coral px-6 font-heading text-[15px] font-semibold text-night hover:brightness-95"
+            className="inline-flex min-h-[52px] items-center justify-center py-3 text-center leading-tight self-start rounded-full bg-coral px-6 font-heading text-[15px] font-semibold text-night hover:brightness-95"
           >
             {t("finishSetup.go")}
           </a>
@@ -581,7 +581,7 @@ function Join({
             }
             disabled={pending}
             aria-busy={pending}
-            className="inline-flex h-[52px] items-center justify-center self-start rounded-full bg-coral px-6 font-heading text-[15px] font-semibold text-night hover:brightness-95 disabled:opacity-60"
+            className="inline-flex min-h-[52px] items-center justify-center py-3 text-center leading-tight self-start rounded-full bg-coral px-6 font-heading text-[15px] font-semibold text-night hover:brightness-95 disabled:opacity-60"
           >
             {t("otherAccount.signOut")}
           </button>

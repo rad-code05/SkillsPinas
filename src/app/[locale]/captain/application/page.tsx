@@ -107,7 +107,7 @@ async function Unfinished() {
       <p className="text-[13px] text-muted">{t("unfinished.fileRules")}</p>
       <Link
         href="/join"
-        className="inline-flex h-[52px] items-center justify-center self-start rounded-full bg-coral px-6 font-heading text-[15px] font-semibold text-night hover:brightness-95"
+        className="inline-flex min-h-[52px] items-center justify-center py-3 text-center leading-tight self-start rounded-full bg-coral px-6 font-heading text-[15px] font-semibold text-night hover:brightness-95"
       >
         {t("unfinished.upload")}
       </Link>

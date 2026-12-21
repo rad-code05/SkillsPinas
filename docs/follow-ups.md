@@ -13,7 +13,7 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 
 ## Flaky test: watch after slice 2.2.4 (from 2.2.4's review)
 - Slice 2.2.4 fixed the likely cause of the flaky "filters and search" test in `admin-barangays.spec.ts` (an unrefreshed Clerk token sent to "expired"; `docs/gotchas.md`), proven by `e2e/admin-session-refresh.spec.ts`, but not proven to be the cause of the CI failures. Watch that test in the next 5 CI runs on `main` and PRs; close this when it passes first time in all of them, else investigate again. Planned: checked at the end of slice 2.2.5 (story 2.2's last slice).
-- Slice 2.2.3's full local run (20 Dec, 270 tests, Windows, 3 workers) had two more one-off failures, both "element not found" under load, both passing when rerun alone: `admin-invites.spec.ts:68` (desktop, the invalid-email alert) and `admin-sign-in.spec.ts:128` (phone-360, the authenticator key on setup). Watch them with the test above; same plan.
+- Slice 2.2.3's full local run (20 Dec, 270 tests, Windows, 3 workers) had two more one-off failures, both "element not found" under load, both passing when rerun alone: `admin-invites.spec.ts:68` (desktop, the invalid-email alert) and `admin-sign-in.spec.ts:128` (phone-360, the authenticator key on setup). Watch them with the test above; same plan. Session 29 (21 Dec, local, 3 workers) added `admin-sign-in.spec.ts:240` (desktop, "then an admin in the same tab can reload during setup": stuck on "Loading..." at step 1 for the 5-second wait); it passed 2 of 2 at all three sizes when rerun alone. Same watch.
 
 ## Tests missing (from slice 1.5.0's review)
 - e2e: the `password-changed` hand-over from the reset to the login.
@@ -32,6 +32,7 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 - Redraw the `Recover` choice cards with a radio circle.
 - JoinCaptain: draw the "Check your authenticator app" screen after the backup codes (step 4 of 6, one 6-digit code box, "Finish setting up"; slice 2.2.1, decided 2026-12-18).
 - Sign-in screens vs canvas (2.2.4's design check, small differences to settle in the canvas pass: change the app or redraw): the sky header's thin white line after "CEB" and its top padding (app wordmark about 20 px higher); the hero title at 768 px (app 60 px, canvas clamp gives 36 px); AdminFirstLogin's kicker "first sign-in" and its intro (the app keeps the normal ones; "sign in" vs the canvas's "log in"); the 52 px outlined Back pill (app 44 px); the join password step's wording ("Create your password", "Continue", lock icon) and the backup step's "Continue to documents".
+- My application vs CaptainStatus (2.2.3 design check): the canvas title is Poppins 600 (app 700), its section titles 22 px (app 18), its column 832 px wide (app 720), "Done" / "Still to do" 12 px regular (app 14, semibold), and a rule above the first "What you sent" row; the date order ("15 Dec 2026" vs the app's "Dec 21, 2026"; tl/ceb with the translation review). Change the app or redraw; the header itself follows the admin bar (decision 2026-12-21).
 - AdminHome / m-AdminHome still show the Phase 1 console (no Invites card; slice 2.1.0 added one in the app). Redraw in the next canvas pass, with the user's OK.
 
 ## Tooling

@@ -210,9 +210,11 @@ function Flow({
         }
         if (where.kind === "sign-in-again") return signInAgain();
         if (where.kind === "refused") {
+          // Signed out before the message shows: leaving the page as soon as it
+          // appears must not keep the session (found by e2e, 2.2.3 review).
+          await signOutHere("not-allowed").catch(() => undefined);
           moveTo("signin");
           setError("notAllowed");
-          await signOutHere("not-allowed").catch(() => undefined);
         } else {
           setError("generic");
         }
@@ -309,9 +311,10 @@ function Flow({
         }
         if (answer !== "allowed") {
           totpRequested.current = false;
+          await signOutHere("not-allowed").catch(() => undefined);
           moveTo("signin");
           setError("notAllowed");
-          return signOutHere("not-allowed");
+          return;
         }
         const created = await user.createTOTP();
         setTotp({ uri: created.uri ?? "", secret: created.secret ?? "" });

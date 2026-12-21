@@ -231,7 +231,7 @@ export function JoinDocuments({
                     className={`text-xs text-pretty ${row.state === "done" ? "text-ink" : row.state === "expired" ? "font-semibold text-error" : "text-muted"}`}
                   >
                     {row.state === "expired"
-                      ? t("expired")
+                      ? <KeepTogether>{t("expired")}</KeepTogether>
                       : row.state === "done"
                       ? t("done", { type: TYPE_LABEL[row.type], size: format.number(Math.max(0.1, row.size / 1_000_000), { maximumFractionDigits: 1, minimumFractionDigits: 1 }) })
                       : row.state === "uploading"

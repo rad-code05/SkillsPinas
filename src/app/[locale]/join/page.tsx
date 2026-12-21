@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getPathname } from "@/i18n/navigation";
@@ -50,6 +51,9 @@ async function whereToStart(): Promise<JoinStart> {
       },
     });
   } catch (err) {
+    // Next's own signals (a request-time API during the build's prerender, redirects)
+    // go back to Next: caught, the build logged a false failure (2.2.3 review).
+    unstable_rethrow(err)
     // A prefetch's prerender ends while our fetch is still running: Next rejects that
     // fetch on purpose and React handles it (seen in 2.2.3's e2e). Not a failure.
     if (isPrerenderAbort(err)) throw err;

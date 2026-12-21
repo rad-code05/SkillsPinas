@@ -496,13 +496,13 @@
         "progress": "{doc}: {percent}%"
       },
       "signOut": "Mag-sign out muna",
-      "signOutNote": "Itinatago ang mga file na ina-upload mo nang 24 oras hanggang ipadala mo ang mga ito para suriin.",
+      "signOutNote": "Ipadala ang iyong mga file para suriin sa loob ng 23 oras mula nang i-upload mo ang mga ito; pagkatapos niyan, i-upload ulit ang mga ito.",
       "attest": "Totoo ang impormasyon at ako ang kasalukuyang barangay captain ng Brgy. {barangay}.",
       "send": "Ipadala para suriin",
       "sending": "Ipinapadala...",
       "expired": "Masyado nang luma para ipadala. I-upload ito muli.",
       "signedOut": {
-        "text": "Naka-sign out ka, kaya wala nang maa-upload o maipapadala. <signin>Mag-sign in muli</signin> para magpatuloy: itatago ang iyong mga na-upload na file nang 24 na oras.",
+        "text": "Naka-sign out ka, kaya wala nang maa-upload o maipapadala. <signin>Mag-sign in muli</signin> para magpatuloy: ipadala ang iyong mga file sa loob ng 23 oras mula nang i-upload mo ang mga ito.",
         "announce": "Naka-sign out ka. Mag-sign in muli para magpatuloy."
       },
       "sendErrors": {

@@ -496,13 +496,13 @@
         "progress": "{doc}: {percent}%"
       },
       "signOut": "Sign out for now",
-      "signOutNote": "Files you upload are kept for 24 hours until you send them for checking.",
+      "signOutNote": "Send your files for checking within 23 hours of uploading them; after that, upload them again.",
       "attest": "The information is true and I am the current barangay captain of Brgy. {barangay}.",
       "send": "Send for checking",
       "sending": "Sending...",
       "expired": "Too old to send. Upload it again.",
       "signedOut": {
-        "text": "You're signed out, so nothing more can be uploaded or sent. <signin>Sign in again</signin> to go on: your uploaded files are kept for 24 hours.",
+        "text": "You're signed out, so nothing more can be uploaded or sent. <signin>Sign in again</signin> to go on: send your files within 23 hours of uploading them.",
         "announce": "You're signed out. Sign in again to go on."
       },
       "sendErrors": {

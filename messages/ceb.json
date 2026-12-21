@@ -496,13 +496,13 @@
         "progress": "{doc}: {percent}%"
       },
       "signOut": "Mag-sign out sa karon",
-      "signOutNote": "Tipigan ang mga file nga imong i-upload sulod sa 24 ka oras hangtod imong ipadala aron susihon.",
+      "signOutNote": "Ipadala ang imong mga file aron susihon sulod sa 23 ka oras gikan sa pag-upload niini; human niana, i-upload kini pag-usab.",
       "attest": "Tinuod ang impormasyon ug ako ang kasamtangang barangay captain sa Brgy. {barangay}.",
       "send": "Ipadala para susihon",
       "sending": "Gipadala...",
       "expired": "Karaan na kaayo para ipadala. I-upload kini pag-usab.",
       "signedOut": {
-        "text": "Naka-sign out ka, mao nga wala nay ma-upload o mapadala. <signin>Pag-sign in pag-usab</signin> aron mopadayon: tipigan ang imong na-upload nga mga file sulod sa 24 ka oras.",
+        "text": "Naka-sign out ka, mao nga wala nay ma-upload o mapadala. <signin>Pag-sign in pag-usab</signin> aron mopadayon: ipadala ang imong mga file sulod sa 23 ka oras gikan sa pag-upload niini.",
         "announce": "Naka-sign out ka. Pag-sign in pag-usab aron mopadayon."
       },
       "sendErrors": {
