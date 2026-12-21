@@ -20,7 +20,7 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 - e2e: a backup code inside the reset's 2-step step.
 - e2e: a lockout on the reset's 2-step step.
 - e2e: coming back to the reset page after leaving it.
-- The four reset e2e gaps above: planned in slice 2.2.6 (split from 2.2.3, user 2026-12-20, then from 2.2.5 when it ran over a session, 2026-12-21; captains use the same reset). 2.2.6 also gives captains a "Forgot?" on `/sign-in` (the reset page is admin-only today).
+- The four reset e2e gaps above: planned in slice 2.2.6 (#59) (split from 2.2.3, user 2026-12-20, then from 2.2.5 when it ran over a session, 2026-12-21; captains use the same reset). 2.2.6 also gives captains a "Forgot?" on `/sign-in` (the reset page is admin-only today).
 
 ## Design canvas
 All items below: planned in a canvas pass after slice 2.3 (user's OK before publishing).
@@ -53,7 +53,7 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 - My application shows the returned and rejected states with their title and a "Contact SkillsPinas" lead only; the reasons, the admin's note and "Send again for checking" (canvas CaptainStatus) come with the admin's return and reject actions. Planned: slice 2.3 (decision 2026-12-20).
 - My application's footer leaves out two canvas details: "We email you at {email}" (our database holds no emails; reading it from Clerk on every visit isn't worth it yet) and the "Contact SkillsPinas" link (no contact page exists). Planned: the Phase 4 kickoff (About and contact pages), or redraw in the canvas pass after 2.3.
 - `/sign-in` follows the Auth canvas only in part: email and password (no mobile number, no "Trust this device", no one-time-code sign-in, no Sign up tab), on the sign-in frame the other sign-in screens use, with "Continue" (canvas "Log in"); the canvas's "Other ways in" links are one note linking the captain join. Planned: the canvas pass after 2.3 (redraw the Auth login for email only), and Phase 5a (residents' sign-up and mobile numbers).
-- "Forgot?" isn't shown to captains yet (the reset page is admin-only); a captain who forgets the password contacts SkillsPinas. Planned: slice 2.2.6 (moved from 2.2.5, 2026-12-21; its own issue "Captain password reset", user 2026-12-21).
+- "Forgot?" isn't shown to captains yet (the reset page is admin-only); a captain who forgets the password contacts SkillsPinas. Planned: slice 2.2.6 (moved from 2.2.5, 2026-12-21; its own issue #59 "2.2.6 Captain password reset", user 2026-12-21).
 - The join page sends a returned or rejected applicant to "Sent for checking", and an activated captain at `/join` or `/sign-in` would be told "You're signed in with another account" / "can't sign in here" (an activated captain has a role, so isn't an applicant). Neither state exists before 2.3 (2.2.3 review). Planned: slice 2.3, with the returned, rejected and activated screens.
 
 ## Places (from slice 1.6.1's review)
