@@ -6,7 +6,7 @@ const SENT_AT = "2026-12-20T05:00:00+00:00";
 const sentRow = (outcome: string) => ({ outcome, kinds: null, application_id: APP, barangay_name: "Lipata", city_name: "Surigao City", sent_at: SENT_AT });
 const refused = (outcome: string, kinds: string[] | null = null) => ({ outcome, kinds, application_id: null, barangay_name: null, city_name: null, sent_at: null });
 
-function deps(data: unknown, error: { code?: string } | null = null, emailed = true) {
+function deps(data: unknown, error: { code?: string; hint?: string } | null = null, emailed = true) {
   const log = vi.fn();
   const notifyAdmins = vi.fn(async () => emailed);
   const submit = vi.fn(async () => ({ data, error }));
@@ -67,10 +67,16 @@ describe("sendForChecking", () => {
     await expect(sendForChecking({ attested: true }, d.deps)).resolves.toEqual({ kind: "files-expired", kinds: ["id", "oath"] });
   });
 
-  it("tells a session that ended (42501) apart from a failure", async () => {
-    const d = deps(null, { code: "42501" });
+  it("tells a session that ended (42501, hint session_required) apart from a failure", async () => {
+    const d = deps(null, { code: "42501", hint: "session_required" });
     await expect(sendForChecking({ attested: true }, d.deps)).resolves.toEqual({ kind: "signed-out" });
     expect(d.log).not.toHaveBeenCalled();
+  });
+
+  it("treats a bare 42501 (a missing grant) as a failure, not a sign-out, and logs it", async () => {
+    const d = deps(null, { code: "42501" });
+    await expect(sendForChecking({ attested: true }, d.deps)).resolves.toEqual({ kind: "failed" });
+    expect(d.log).toHaveBeenCalledWith("join: send for checking failed", { code: "42501" });
   });
 
   it("logs other database errors by code only", async () => {

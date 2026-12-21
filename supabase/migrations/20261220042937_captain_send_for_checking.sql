@@ -57,7 +57,9 @@ declare
   now_sent timestamptz := now();
 begin
   if not (app.second_factor_verified() and app.session_active()) then
-    raise exception '2-step session required' using errcode = '42501';
+    -- The hint tells this refusal apart from a missing grant (also 42501): only this
+    -- one means "signed out" to the app.
+    raise exception '2-step session required' using errcode = '42501', hint = 'session_required';
   end if;
 
   -- Locked: two sends at once run one after the other; record_proof_document locks the same row.

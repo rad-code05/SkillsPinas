@@ -9,7 +9,7 @@ import { PROOF_KINDS, type ProofKind } from "@/lib/proof-files";
 // lists it either way, and the log says the email failed. Logs carry outcomes and
 // error codes only: never names, emails, ids or paths.
 
-type DbError = { code?: string } | null;
+type DbError = { code?: string; hint?: string | null } | null;
 
 export interface SendStore {
   submit(attested: boolean): Promise<{ data: unknown; error: DbError }>;
@@ -53,8 +53,9 @@ export async function sendForChecking(raw: unknown, deps: SendDeps): Promise<Sen
     return { kind: "failed" };
   }
   if (result.error) {
-    // 42501: no active 2-step session (signed out in another tab, or it expired).
-    if (result.error.code === "42501") return { kind: "signed-out" };
+    // Our own refusal: no active 2-step session (signed out in another tab, or it
+    // expired). A bare 42501 is a missing grant: a failure, and logged.
+    if (result.error.code === "42501" && result.error.hint === "session_required") return { kind: "signed-out" };
     deps.log("join: send for checking failed", { code: result.error.code ?? "unknown" });
     return { kind: "failed" };
   }

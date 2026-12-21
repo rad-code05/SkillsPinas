@@ -4,7 +4,7 @@
 -- One transaction, rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(26);
+select plan(27);
 
 -- ── Fixtures (as the owner, which bypasses RLS) ───────────────────────────────
 insert into public.users (id, display_name, status) values
@@ -99,12 +99,26 @@ select pg_temp.doc('aaaaaaaa-0000-4000-8000-000000000001', 'oath', 1);
 select pg_temp.doc('bbbbbbbb-0000-4000-8000-000000000002', 'id', 2, interval '23 hours 30 minutes');
 select pg_temp.doc('bbbbbbbb-0000-4000-8000-000000000002', 'oath', 3, '0', false);
 
+-- The hint of submit_captain_application's refusal (throws_ok can't read hints).
+create function pg_temp.refusal_hint() returns text language plpgsql as $f$
+declare h text;
+begin
+  perform public.submit_captain_application(true);
+  return null;
+exception when insufficient_privilege then
+  get stacked diagnostics h = pg_exception_hint;
+  return h;
+end
+$f$;
+grant execute on function pg_temp.refusal_hint() to authenticated;
+
 -- ── Who may call ──────────────────────────────────────────────────────────────
 select pg_temp.as_anon();
 select throws_ok($$ select * from public.submit_captain_application(true) $$, '42501', null, 'anon cannot send');
 
 select pg_temp.as_user('user_a', '[0, -1]');
 select throws_ok($$ select * from public.submit_captain_application(true) $$, '42501', null, 'no 2-step: refused');
+select is(pg_temp.refusal_hint(), 'session_required', 'no 2-step: the refusal carries the hint session_required (a missing grant has none)');
 
 select pg_temp.as_user('user_a', '[0, 0]', 'pending');
 select throws_ok($$ select * from public.submit_captain_application(true) $$, '42501', null, 'a pending session (2-step not set up): refused');
