@@ -33,7 +33,8 @@ export async function joinStart(deps: StartDeps): Promise<JoinStart> {
   if (!applicant) return { kind: "other-account" };
   if (applicant.applicationStatus !== "unfinished") return { kind: "sent" };
   const application = await deps.readApplication(applicant.id);
-  // Sent in another tab between the two reads.
+  // No open application any more (activated between the two reads, from story 2.3):
+  // the activated captain's start comes with 2.3 (docs/follow-ups.md).
   if (!application) return { kind: "other-account" };
   return application.status === "unfinished" ? { kind: "documents", application } : { kind: "sent" };
 }

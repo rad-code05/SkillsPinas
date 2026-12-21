@@ -154,7 +154,12 @@ export function createAuth(deps: AuthDeps) {
     if (!session || session.secondFactorAgeMinutes === null) return deps.redirectToLogin("applicant");
     const user = await deps.directoryFor(session).findByExternalId("clerk", session.externalId);
     deps.logDenied({ userId: user?.id ?? null, role: "applicant", reason: "not-an-applicant" });
-    await deps.endSession(session.sessionId);
+    try {
+      await deps.endSession(session.sessionId);
+    } catch {
+      // Clerk unreachable: still sent away; the sign-in page signs the browser out too.
+      deps.logDenied({ userId: user?.id ?? null, role: "applicant", reason: "end-session-failed" });
+    }
     return deps.redirectToLogin("applicant", "not-allowed");
   }
 

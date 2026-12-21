@@ -420,7 +420,8 @@
       "failed": "Something went wrong on our side. Try again in a minute.",
       "taken": "You're signed in with another account. Sign out first, then use your invite.",
       "exists": "An account with this email already exists. Contact SkillsPinas.",
-      "applicationOpen": "Someone has already started joining as captain of this barangay. Contact SkillsPinas."
+      "applicationOpen": "Someone has already started joining as captain of this barangay. Contact SkillsPinas.",
+      "emailMismatch": "This invite is for another email address, so this account can't use it. Contact SkillsPinas."
     },
     "password": {
       "title": "Choose your password",
@@ -657,6 +658,11 @@
     "optional": "optional",
     "footer": "We email you whenever your application changes.",
     "unavailable": "Your application can't be shown now. Contact SkillsPinas.",
+    "error": {
+      "title": "We couldn't open your application",
+      "text": "Try again in a moment. If it keeps happening, contact SkillsPinas.",
+      "tryAgain": "Try again"
+    },
     "unfinished": {
       "title": "Finish your application",
       "lead": "Your sign-in is set up. Upload your documents so the SkillsPinas admin can check them.",

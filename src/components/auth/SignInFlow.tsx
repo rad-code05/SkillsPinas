@@ -64,7 +64,7 @@ export type InviteClaim = {
   claim: (code: string) => Promise<ClaimResult>;
 };
 
-type InviteError = Exclude<CodeCheckResult["kind"], "valid"> | "taken" | "applicationOpen";
+type InviteError = Exclude<CodeCheckResult["kind"], "valid"> | "taken" | "applicationOpen" | "emailMismatch";
 const INVITE_ERROR_KEY = {
   wrong: "wrong",
   used: "used",
@@ -74,6 +74,7 @@ const INVITE_ERROR_KEY = {
   failed: "failed",
   taken: "taken",
   applicationOpen: "applicationOpen",
+  emailMismatch: "emailMismatch",
 } as const satisfies Record<InviteError, string>;
 
 export type SignInFlowProps = {
@@ -529,12 +530,22 @@ function Flow({
       }
       if (claimed.kind === "rate-limited") return setInviteError("rate-limited");
       if (claimed.kind === "failed" || claimed.kind === "not-signed-in") return setInviteError("failed");
-      // A final refusal: the server deleted this account (or it belongs to someone):
-      // end its session here too and say why.
-      setInviteError(claimed.kind === "taken" ? "taken" : claimed.kind === "application-open" ? "applicationOpen" : claimed.kind);
-      setNeedsInvite(false);
-      setMovedTo("signin");
+      // A final refusal: the server deleted this account (or it belongs to someone).
+      // Sign out first: while Clerk's setup task is still on, moving to the sign-in
+      // step would fall back to the setup step and check the deleted account again.
       await clerk.signOut(() => undefined).catch(() => undefined);
+      setInviteError(
+        claimed.kind === "taken"
+          ? "taken"
+          : claimed.kind === "application-open"
+            ? "applicationOpen"
+            : claimed.kind === "email-mismatch"
+              ? "emailMismatch"
+              : claimed.kind,
+      );
+      setNeedsInvite(false);
+      totpRequested.current = false;
+      setMovedTo("signin");
     });
   };
 

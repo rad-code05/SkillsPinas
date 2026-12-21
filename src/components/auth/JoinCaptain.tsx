@@ -50,7 +50,7 @@ const FIRST_SCREEN: Record<JoinStart["kind"], Screen> = {
   "other-account": "otherAccount",
 };
 
-type JoinError = Exclude<CodeCheckResult["kind"], "valid"> | "taken" | "exists" | "application-open";
+type JoinError = Exclude<CodeCheckResult["kind"], "valid"> | "taken" | "exists" | "application-open" | "email-mismatch";
 const ERROR_KEY = {
   wrong: "wrong",
   used: "used",
@@ -61,6 +61,7 @@ const ERROR_KEY = {
   taken: "taken",
   exists: "exists",
   "application-open": "applicationOpen",
+  "email-mismatch": "emailMismatch",
 } as const satisfies Record<JoinError, string>;
 
 export function JoinCaptain(props: Parameters<typeof Join>[0]) {

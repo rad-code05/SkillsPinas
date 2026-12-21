@@ -420,7 +420,8 @@
       "failed": "May nagkamali sa panig namin. Subukan ulit pagkalipas ng isang minuto.",
       "taken": "Naka-sign in ka gamit ang ibang account. Mag-sign out muna, saka gamitin ang imbitasyon mo.",
       "exists": "May account na para sa email na ito. Makipag-ugnayan sa SkillsPinas.",
-      "applicationOpen": "May nagsimula nang sumali bilang kapitan ng barangay na ito. Makipag-ugnayan sa SkillsPinas."
+      "applicationOpen": "May nagsimula nang sumali bilang kapitan ng barangay na ito. Makipag-ugnayan sa SkillsPinas.",
+      "emailMismatch": "Para sa ibang email address ang imbitasyong ito, kaya hindi ito magagamit ng account na ito. Makipag-ugnayan sa SkillsPinas."
     },
     "password": {
       "title": "Pumili ng password mo",
@@ -657,6 +658,11 @@
     "optional": "opsyonal",
     "footer": "Mag-e-email kami sa iyo tuwing may pagbabago sa iyong aplikasyon.",
     "unavailable": "Hindi maipakita ngayon ang iyong aplikasyon. Makipag-ugnayan sa SkillsPinas.",
+    "error": {
+      "title": "Hindi namin mabuksan ang iyong aplikasyon",
+      "text": "Subukan ulit mamaya. Kung paulit-ulit itong nangyayari, makipag-ugnayan sa SkillsPinas.",
+      "tryAgain": "Subukan ulit"
+    },
     "unfinished": {
       "title": "Tapusin ang iyong aplikasyon",
       "lead": "Naka-set up na ang iyong sign-in. I-upload ang iyong mga dokumento para masuri ng admin ng SkillsPinas.",

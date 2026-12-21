@@ -246,4 +246,10 @@ describe("requireApplicant", () => {
     expect(deps.endSession).toHaveBeenCalledWith("sess_1");
     expect(deps.logDenied).toHaveBeenCalledWith({ userId: "u-1", role: "applicant", reason: "not-an-applicant" });
   });
+
+  it("still sends anyone else away when Clerk can't end the session", async () => {
+    const deps = fakeDeps({ endSession: vi.fn(async () => Promise.reject(new Error("clerk down"))) });
+    await expect(createAuth(deps).requireApplicant()).rejects.toThrow("applicant:not-allowed");
+    expect(deps.logDenied).toHaveBeenCalledWith({ userId: "u-1", role: "applicant", reason: "end-session-failed" });
+  });
 });

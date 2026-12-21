@@ -95,6 +95,7 @@ export type ClaimResult =
   | { kind: "claimed" }
   | { kind: JoinRefusal }
   | { kind: "application-open" }
+  | { kind: "email-mismatch" }
   | { kind: "not-signed-in" }
   | { kind: "taken" };
 
@@ -158,7 +159,8 @@ export async function claimCaptainInvite(input: unknown, deps: ClaimDeps): Promi
   } catch (err) {
     deps.log("join: deleting the unclaimed account failed", { error: err instanceof Error ? err.name : "unknown" });
   }
-  if (outcome === "email_mismatch") return { kind: "failed" };
+  // Final too: the account is gone, so a retry could never succeed (2.2.3 review).
+  if (outcome === "email_mismatch") return { kind: "email-mismatch" };
   if (outcome === "application_open") return { kind: "application-open" };
   return { kind: outcome };
 }

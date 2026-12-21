@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
 import { captainTestEmail, createTestAdmin, deleteClerkUsers, deleteTestAccount, localStack, type TestAccount } from "./helpers/accounts";
-import { authenticatorCode, backupCodeItems, completeFirstSignIn, readAuthenticatorKey } from "./helpers/admin-sign-in";
+import { authenticatorCode, backupCodeItems, completeFirstSignIn, expectUrlAfterClerk, readAuthenticatorKey } from "./helpers/admin-sign-in";
 import { deleteApplicationFiles, deleteSeededInvite, joinedApplication, seedInvite, testIp, type SeededInvite } from "./helpers/invites";
 import { joinPassword, joinToDocuments, passEmailCheckIfAsked, signInWithAuthenticator, type JoinedAccount } from "./helpers/join";
 
@@ -156,6 +156,30 @@ test("a signed-in admin opening an invite is told it's another account, and can 
   await page.getByRole("button", { name: "Sign out" }).click();
   // Back on the join, signed out, and the email's link still works.
   await expect(page.getByRole("heading", { name: "Your invite." })).toBeVisible({ timeout: 30_000 });
+});
+
+// Decision 2026-12-20: admins at /sign-in (and on the captain's pages) are refused
+// and signed out (2.2.3 review: the rule had no e2e).
+test("an admin is refused on My application and at the general sign-in, and signed out", async ({ page }, info) => {
+  desktopOnly(info);
+  admin = await createTestAdmin();
+  await setupClerkTestingToken({ page });
+  const { secret, used } = await completeFirstSignIn(page, admin);
+  const refused = page.getByRole("alert").filter({ hasText: "This account can't sign in here." });
+
+  // Already signed in, arriving on a captain's page.
+  await page.goto("/en/captain/application");
+  await expectUrlAfterClerk(page, /\/en\/sign-in\?reason=not-allowed$/);
+  await expect(refused).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+
+  // Signing in on the general page with the admin's own password and authenticator.
+  await signInWithAuthenticator(page, admin.email, { password: admin.password, key: secret, lastCode: used });
+  await expect(refused).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+  // Signed out for real: the console sends the browser to its login.
+  await page.goto("/en/admin");
+  await expectUrlAfterClerk(page, /\/en\/admin\/login/);
 });
 
 test("signed out in another tab mid-way: uploads stop and the page offers Sign in again", async ({ page, context }, info) => {

@@ -420,7 +420,8 @@
       "failed": "Adunay sayop sa among bahin. Sulayi pag-usab human sa usa ka minuto.",
       "taken": "Naka-sign in ka gamit ang laing account. Mag-sign out una, dayon gamita ang imong imbitasyon.",
       "exists": "Aduna nay account alang niining email. Kontaka ang SkillsPinas.",
-      "applicationOpen": "Adunay nagsugod na pag-apil isip kapitan niini nga barangay. Kontaka ang SkillsPinas."
+      "applicationOpen": "Adunay nagsugod na pag-apil isip kapitan niini nga barangay. Kontaka ang SkillsPinas.",
+      "emailMismatch": "Para sa laing email address kini nga imbitasyon, busa dili kini magamit niini nga account. Kontaka ang SkillsPinas."
     },
     "password": {
       "title": "Pagpili og imong password",
@@ -657,6 +658,11 @@
     "optional": "opsyonal",
     "footer": "Mo-email mi nimo matag usab sa imong aplikasyon.",
     "unavailable": "Dili mapakita karon ang imong aplikasyon. Kontaka ang SkillsPinas.",
+    "error": {
+      "title": "Dili namo maablihan ang imong aplikasyon",
+      "text": "Sulayi pag-usab unya. Kung magbalik-balik kini, kontaka ang SkillsPinas.",
+      "tryAgain": "Sulayi pag-usab"
+    },
     "unfinished": {
       "title": "Humana ang imong aplikasyon",
       "lead": "Naka-set up na ang imong sign-in. I-upload ang imong mga dokumento aron masusi sa admin sa SkillsPinas.",

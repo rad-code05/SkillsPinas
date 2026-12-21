@@ -23,7 +23,8 @@ export async function CaptainBar({ place, languageHref }: { place: string; langu
           </span>
         </Link>
         <span className="border-l border-white/28 pl-3.5 font-heading text-[11px] font-medium uppercase tracking-[.24em] text-mist wrap-anywhere">
-          {t("label")} · {place}
+          {t("label")}
+          {place ? ` · ${place}` : null}
         </span>
         <nav aria-label={t("nav")} className="flex flex-1 flex-wrap gap-x-[18px] font-heading text-[13px] font-medium max-lg:order-3 max-lg:basis-full">
           <Link
