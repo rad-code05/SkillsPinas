@@ -74,11 +74,16 @@ export const codeMatchesStoredHash = (email: string, code: string) =>
 
 type OutboxMessage = { to: string; subject: string; html: string; text: string; idempotencyKey: string };
 
-/** The messages the fake sender wrote for this address, oldest first. */
-export async function outboxFor(to: string): Promise<OutboxMessage[]> {
+/**
+ * The messages the fake sender wrote for this address, oldest first. `since` (ms)
+ * keeps only messages written from then on: the outbox is never cleared, and two
+ * barangays in different cities, or runs, can share a name (slice 2.2.5).
+ */
+export async function outboxFor(to: string, since = 0): Promise<OutboxMessage[]> {
   let files: string[];
   try {
-    files = (await readdir(OUTBOX)).filter((f) => f.endsWith(".json")).sort();
+    // Each file name starts with Date.now() when it was written (src/server/email/fake.ts).
+    files = (await readdir(OUTBOX)).filter((f) => f.endsWith(".json") && Number(f.split("-")[0]) >= since).sort();
   } catch {
     return [];
   }

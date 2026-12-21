@@ -126,6 +126,13 @@ describe("claimCaptainInvite", () => {
     expect(a.logs).toEqual([["join: claim failed", { code: "P0001", hint: "email_claim_missing" }]]);
   });
 
+  it("logs no other hint: those are free text from Postgres or PostgREST", async () => {
+    const a = account({ data: null, error: { code: "PGRST202", hint: "Perhaps you meant to call public.claim_captain_invite(code)" } });
+    expect(await claimCaptainInvite(CODE, a.deps)).toEqual({ kind: "failed" });
+    expect(a.deleteAccount).not.toHaveBeenCalled();
+    expect(a.logs).toEqual([["join: claim failed", { code: "PGRST202" }]]);
+  });
+
   it("deletes a new account only after the database refuses a broken code", async () => {
     const a = account({ data: "wrong", error: null });
     expect(await claimCaptainInvite("x".repeat(500), a.deps)).toEqual({ kind: "wrong" });

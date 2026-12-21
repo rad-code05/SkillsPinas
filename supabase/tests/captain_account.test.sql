@@ -3,7 +3,7 @@
 -- Run with `npx supabase test db`. One transaction, rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(62);
+select plan(64);
 
 -- ── Fixtures (as the owner, which bypasses RLS) ───────────────────────────────
 insert into public.users (id, display_name, status) values
@@ -119,6 +119,12 @@ select results_eq(
   $$values ('expired'::text, 'expired'::text, null::text), ('past', 'expired', null),
            ('revoked', 'revoked', null), ('used', 'used', null)$$,
   'used, revoked, expired (by status or date): their outcome, no email');
+-- The cap counts valid answers only: the tries are spent first (review of 2.2.5).
+select pg_temp.as_owner();
+select is((select count(*)::int from app.join_tickets t join public.captain_invites i on i.id = t.invite_id
+           where i.email in ('used@example.com', 'revoked@example.com', 'expired@example.com', 'past@example.com')), 0,
+  'begins answering used, revoked or expired spend no ticket');
+select pg_temp.as_anon();
 select throws_ok($$select * from public.begin_captain_join('AAAAAAAAA2', 'not-a-hash')$$, '22023', null,
   'a malformed ip hash is refused');
 
@@ -131,6 +137,11 @@ select is(
    where b.outcome = 'valid'), 5, 'five more tries through begin: the tenth is still allowed');
 select results_eq($$select outcome, email from public.begin_captain_join('AAAAAAAAA2', pg_temp.ip(3))$$,
   $$values ('rate_limited'::text, null::text)$$, 'the eleventh try in the hour is refused, without the email');
+select pg_temp.as_owner();
+select is((select t.tickets from app.join_tickets t join public.captain_invites i on i.id = t.invite_id
+           where i.email = 'open@example.com' and t.hour = date_trunc('hour', now())), 1,
+  'a begin refused by the per-IP limit spends no ticket (still the first begin''s one)');
+select pg_temp.as_anon();
 
 -- Sign-up tickets per invite (slice 2.2.5): AAAAAAAAA2 had one valid begin above.
 select is(

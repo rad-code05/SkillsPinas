@@ -135,7 +135,11 @@ export async function claimCaptainInvite(input: unknown, deps: ClaimDeps): Promi
   if (error) {
     // Maybe saved after all, or our setup is wrong (hint email_claim_missing: the
     // session token has no email): keep the account, the claim is safe to retry.
-    deps.log("join: claim failed", { code: error.code ?? "unknown", ...(error.hint ? { hint: error.hint } : {}) });
+    // Only our own hint is logged: other hints are free text from Postgres or PostgREST.
+    deps.log("join: claim failed", {
+      code: error.code ?? "unknown",
+      ...(error.hint === "email_claim_missing" ? { hint: error.hint } : {}),
+    });
     return { kind: "failed" };
   }
   const parsed = claimOutcome.safeParse(data);
