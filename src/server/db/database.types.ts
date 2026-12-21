@@ -321,7 +321,7 @@ isOneToOne: false
             }[]
                            },
 "claim_captain_invite":
-{ Args: { "p_code": string,"p_email": string }; Returns: string
+{ Args: { "p_code": string }; Returns: string
                            },
 "cleanup_daily":
 { Args: Record<PropertyKey, never>; Returns: {

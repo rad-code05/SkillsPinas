@@ -3,7 +3,7 @@
 -- Run with `npx supabase test db`. One transaction, rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(52);
+select plan(55);
 
 -- ── Fixtures (as the owner, which bypasses RLS) ───────────────────────────────
 insert into public.users (id, display_name, status) values
@@ -56,12 +56,27 @@ create function pg_temp.as_owner() returns void language sql as $$
   select set_config('role', 'postgres', true);
   select set_config('request.jwt.claims', '', true);
 $$;
--- A brand-new Clerk account right after the sign-up: 2-step not set up yet.
-create function pg_temp.as_new_account(sub text) returns void language sql as $$
-  select pg_temp.as_user(jsonb_build_object('sub', sub, 'role', 'authenticated', 'fva', jsonb_build_array(0, -1), 'sts', 'pending'));
+-- A brand-new Clerk account right after the sign-up: 2-step not set up yet. Its
+-- email is the token's email claim (slice 2.2.5); null leaves the claim out.
+create function pg_temp.as_new_account(sub text, email text default null) returns void language sql as $$
+  select pg_temp.as_user(jsonb_strip_nulls(jsonb_build_object('sub', sub, 'role', 'authenticated', 'fva', jsonb_build_array(0, -1),
+                                                              'sts', 'pending', 'email', email)));
 $$;
 grant execute on function pg_temp.ip(integer), pg_temp.as_user(jsonb), pg_temp.as_anon(),
-  pg_temp.as_owner(), pg_temp.as_new_account(text) to anon, authenticated;
+  pg_temp.as_owner(), pg_temp.as_new_account(text, text) to anon, authenticated;
+
+-- The hint of the claim's error (throws_ok can't read hints).
+create function pg_temp.claim_hint(code text) returns text language plpgsql as $f$
+declare h text;
+begin
+  perform public.claim_captain_invite(code);
+  return null;
+exception when raise_exception then
+  get stacked diagnostics h = pg_exception_hint;
+  return h;
+end
+$f$;
+grant execute on function pg_temp.claim_hint(text) to authenticated;
 
 -- ── Structure ─────────────────────────────────────────────────────────────────
 select ok((select relrowsecurity from pg_class where oid = 'public.captain_applications'::regclass), 'RLS is on');
@@ -74,14 +89,16 @@ select ok(
 select ok(
   (select bool_and(p.prosecdef and p.proconfig = array['search_path=""'])
    from pg_proc p where p.oid in ('public.begin_captain_join(text, text)'::regprocedure,
-                                  'public.claim_captain_invite(text, text)'::regprocedure,
+                                  'public.claim_captain_invite(text)'::regprocedure,
                                   'app.spend_join_code_try(text)'::regprocedure)),
   'begin, claim and the tries helper are security definer with an empty search_path');
 select ok(
   has_function_privilege('anon', 'public.begin_captain_join(text, text)', 'execute')
-  and not has_function_privilege('anon', 'public.claim_captain_invite(text, text)', 'execute')
-  and has_function_privilege('authenticated', 'public.claim_captain_invite(text, text)', 'execute'),
+  and not has_function_privilege('anon', 'public.claim_captain_invite(text)', 'execute')
+  and has_function_privilege('authenticated', 'public.claim_captain_invite(text)', 'execute'),
   'anyone may begin; only a signed-in account may claim');
+select hasnt_function('public', 'claim_captain_invite', array['text', 'text'],
+  'the claim no longer takes an email from the caller (slice 2.2.5)');
 select ok(
   (select bool_and(not has_function_privilege(r, f, 'execute'))
    from unnest(array['anon', 'authenticated', 'service_role']) r,
@@ -118,26 +135,34 @@ select pg_temp.as_owner();
 
 -- ── claim_captain_invite ──────────────────────────────────────────────────────
 select pg_temp.as_anon();
-select throws_ok($$select public.claim_captain_invite('AAAAAAAAA2', 'open@example.com')$$, '42501', null,
+select throws_ok($$select public.claim_captain_invite('AAAAAAAAA2')$$, '42501', null,
   'anon cannot claim');
-select pg_temp.as_user('{"role":"authenticated"}');
-select throws_ok($$select public.claim_captain_invite('AAAAAAAAA2', 'open@example.com')$$, '42501', null,
+select pg_temp.as_user('{"role":"authenticated","email":"open@example.com"}');
+select throws_ok($$select public.claim_captain_invite('AAAAAAAAA2')$$, '42501', null,
   'a token without an account (no sub) cannot claim');
 
 -- Accounts that already belong to someone never claim, whatever the code.
-select pg_temp.as_user('{"sub":"user_resident","role":"authenticated","fva":[1,1]}');
-select is(public.claim_captain_invite('AAAAAAAAA2', 'open@example.com'), 'already_linked', 'a resident cannot claim');
-select pg_temp.as_user('{"sub":"user_admin","role":"authenticated","fva":[1,1]}');
-select is(public.claim_captain_invite('AAAAAAAAA2', 'open@example.com'), 'already_linked', 'an admin cannot claim');
+select pg_temp.as_user('{"sub":"user_resident","role":"authenticated","fva":[1,1],"email":"open@example.com"}');
+select is(public.claim_captain_invite('AAAAAAAAA2'), 'already_linked', 'a resident cannot claim');
+select pg_temp.as_user('{"sub":"user_admin","role":"authenticated","fva":[1,1],"email":"open@example.com"}');
+select is(public.claim_captain_invite('AAAAAAAAA2'), 'already_linked', 'an admin cannot claim');
 
+select pg_temp.as_new_account('user_new1', 'open@example.com');
+select is(public.claim_captain_invite('AAAAAAAAA3'), 'wrong', 'a wrong code');
+select is(public.claim_captain_invite('AAAAAAAAA'), 'wrong', 'part of a code');
+select pg_temp.as_new_account('user_new1', 'someone.else@example.com');
+select is(public.claim_captain_invite('AAAAAAAAA2'), 'email_mismatch',
+  'an account whose token email is not the invite''s');
 select pg_temp.as_new_account('user_new1');
-select is(public.claim_captain_invite('AAAAAAAAA3', 'open@example.com'), 'wrong', 'a wrong code');
-select is(public.claim_captain_invite('AAAAAAAAA', 'open@example.com'), 'wrong', 'part of a code');
-select is(public.claim_captain_invite('AAAAAAAAA2', 'someone.else@example.com'), 'email_mismatch',
-  'an account whose email is not the invite''s');
-select is(public.claim_captain_invite('AAAAAAAAA2', null), 'email_mismatch', 'no email');
+select throws_ok($$select public.claim_captain_invite('AAAAAAAAA2')$$, 'P0001', 'the session token has no email claim',
+  'a token without an email claim: an error (our setup), not a final refusal');
+select is(pg_temp.claim_hint('AAAAAAAAA2'), 'email_claim_missing', 'that error carries the hint email_claim_missing');
+select pg_temp.as_new_account('user_new1', '   ');
+select throws_ok($$select public.claim_captain_invite('AAAAAAAAA2')$$, 'P0001', 'the session token has no email claim',
+  'a blank email claim counts as none');
+select pg_temp.as_new_account('user_new1', 'open@example.com');
 select results_eq(
-  $$select c.k, public.claim_captain_invite(c.code, c.email) from codes c
+  $$select c.k, public.claim_captain_invite(c.code) from codes c
     where c.k in ('used', 'revoked', 'expired', 'past') order by c.k$$,
   $$values ('expired'::text, 'expired'::text), ('past', 'expired'), ('revoked', 'revoked'), ('used', 'used')$$,
   'used, revoked and expired invites cannot be claimed');
@@ -149,8 +174,8 @@ select is((select i.status::text from public.captain_invites i join codes c on c
   'refused claims left the invite open');
 
 -- The claim itself, with the pending session of the sign-up.
-select pg_temp.as_new_account('user_new1');
-select is(public.claim_captain_invite(' aaaaa-aaaa2 ', ' OPEN@example.com '), 'claimed',
+select pg_temp.as_new_account('user_new1', ' OPEN@example.com ');
+select is(public.claim_captain_invite(' aaaaa-aaaa2 '), 'claimed',
   'the new account claims its invite (code and email tidied, email case ignored)');
 select pg_temp.as_owner();
 select results_eq(
@@ -165,18 +190,18 @@ select results_eq(
 select is((select count(*)::int from public.user_roles r join public.user_identities ui on ui.user_id = r.user_id
            where ui.external_id = 'user_new1'), 0, 'an applicant has no role yet');
 
-select pg_temp.as_new_account('user_new2');
-select is(public.claim_captain_invite('AAAAAAAAA2', 'open@example.com'), 'used', 'a second claim of the same code finds it Used');
-select pg_temp.as_new_account('user_new1');
-select is(public.claim_captain_invite('AAAAAAAAA2', 'open@example.com'), 'claimed',
+select pg_temp.as_new_account('user_new2', 'open@example.com');
+select is(public.claim_captain_invite('AAAAAAAAA2'), 'used', 'a second claim of the same code finds it Used');
+select pg_temp.as_new_account('user_new1', 'open@example.com');
+select is(public.claim_captain_invite('AAAAAAAAA2'), 'claimed',
   'a retry by the account that claimed the code: claimed again');
 select pg_temp.as_owner();
 select is((select count(*)::int from public.users u join public.user_identities ui on ui.user_id = u.id
            where ui.external_id = 'user_new1')
           + (select count(*)::int from public.captain_applications), 2,
   'the retry wrote nothing twice (one user, one application)');
-select pg_temp.as_new_account('user_new1');
-select is(public.claim_captain_invite('GGGGGGGGG8', 'open2@example.com'), 'already_linked',
+select pg_temp.as_new_account('user_new1', 'open2@example.com');
+select is(public.claim_captain_invite('GGGGGGGGG8'), 'already_linked',
   'the applicant cannot claim a second invite');
 select pg_temp.as_user('{"sub":"user_admin","role":"authenticated","fva":[1,1]}');
 select throws_ok(
@@ -187,8 +212,8 @@ select results_eq($$select outcome from public.check_captain_invite_code('AAAAAA
   $$values ('used'::text)$$, 'the claimed code now checks as used');
 
 -- A Not sent invite still works (decision 2.2.0); a long name is cut to 80 characters.
-select pg_temp.as_new_account('user_new3');
-select is(public.claim_captain_invite('FFFFFFFFF7', 'mixed.case@example.com'), 'claimed', 'a Not sent invite can be claimed');
+select pg_temp.as_new_account('user_new3', 'mixed.case@example.com');
+select is(public.claim_captain_invite('FFFFFFFFF7'), 'claimed', 'a Not sent invite can be claimed');
 select pg_temp.as_owner();
 select is((select char_length(u.display_name) from public.users u join public.user_identities ui on ui.user_id = u.id
            where ui.external_id = 'user_new3'), 79, 'a name over 80 characters is cut and trimmed');
@@ -225,8 +250,8 @@ insert into public.captain_invites (barangay_id, full_name, email, language, cod
 select b.id, 'Juana Again-Test', 'again@example.com', 'en', encode(extensions.digest('HHHHHHHHH9', 'sha256'), 'hex'), 'sent',
        now() + interval '7 days', '00000000-0000-0000-0000-0000000000a1', gen_random_uuid()
 from brgy b where b.n = 1;
-select pg_temp.as_new_account('user_new4');
-select is(public.claim_captain_invite('HHHHHHHHH9', 'again@example.com'), 'application_open',
+select pg_temp.as_new_account('user_new4', 'again@example.com');
+select is(public.claim_captain_invite('HHHHHHHHH9'), 'application_open',
   'a claim for a barangay with an open application is refused, not stuck on the unique index');
 select pg_temp.as_user('{"sub":"user_admin","role":"authenticated","fva":[1,1]}');
 select throws_ok(
@@ -244,9 +269,9 @@ select is(
   'application_open', 'the invite picker shows the barangay as Application in progress');
 
 -- ── Tries per account ─────────────────────────────────────────────────────────
-select pg_temp.as_new_account('user_new5');
+select pg_temp.as_new_account('user_new5', 'x@example.com');
 select is(
-  (select array_agg(public.claim_captain_invite('ZZZZZZZZZ2', 'x@example.com') order by g) from generate_series(1, 11) g),
+  (select array_agg(public.claim_captain_invite('ZZZZZZZZZ2') order by g) from generate_series(1, 11) g),
   array['wrong', 'wrong', 'wrong', 'wrong', 'wrong', 'wrong', 'wrong', 'wrong', 'wrong', 'wrong', 'rate_limited'],
   'a new account gets 10 claims an hour, whatever the code');
 select pg_temp.as_owner();

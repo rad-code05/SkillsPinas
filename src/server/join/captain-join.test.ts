@@ -74,19 +74,19 @@ describe("beginCaptainJoin", () => {
   });
 });
 
-function account(answer: { data: unknown; error: { code?: string } | null }, email: string | null = EMAIL) {
+function account(answer: { data: unknown; error: { code?: string; hint?: string } | null }) {
   const claims: ClaimStore = { claim: vi.fn(async () => answer) };
   const deleteAccount = vi.fn(async () => undefined);
-  const value: NewAccount = { email, claims, deleteAccount };
+  const value: NewAccount = { claims, deleteAccount };
   const logs: [string, Record<string, string>][] = [];
   return { value, claims, deleteAccount, logs, deps: { account: async () => value, log: (m: string, d: Record<string, string>) => logs.push([m, d]) } };
 }
 
 describe("claimCaptainInvite", () => {
-  it("claims with the account's own email and keeps the account", async () => {
+  it("claims with the code only (the database reads the email from the session token) and keeps the account", async () => {
     const a = account({ data: "claimed", error: null });
     expect(await claimCaptainInvite("aaaaa aaaa2", a.deps)).toEqual({ kind: "claimed" });
-    expect(a.claims.claim).toHaveBeenCalledWith(CODE, EMAIL);
+    expect(a.claims.claim).toHaveBeenCalledWith(CODE);
     expect(a.deleteAccount).not.toHaveBeenCalled();
   });
 
@@ -109,23 +109,27 @@ describe("claimCaptainInvite", () => {
     expect(JSON.stringify(a.logs)).not.toContain(EMAIL);
   });
 
-  it("asks the database even for a broken code, a non-string or no email, so a linked account is never deleted", async () => {
+  it("asks the database even for a broken code or a non-string, so a linked account is never deleted", async () => {
     const notACode = account({ data: "already_linked", error: null });
     expect(await claimCaptainInvite("nope", notACode.deps)).toEqual({ kind: "taken" });
-    expect(notACode.claims.claim).toHaveBeenCalledWith("nope", EMAIL);
+    expect(notACode.claims.claim).toHaveBeenCalledWith("nope");
     const notAString = account({ data: "already_linked", error: null });
     expect(await claimCaptainInvite(42, notAString.deps)).toEqual({ kind: "taken" });
-    expect(notAString.claims.claim).toHaveBeenCalledWith("", EMAIL);
-    const noEmail = account({ data: "already_linked", error: null }, null);
-    expect(await claimCaptainInvite(CODE, noEmail.deps)).toEqual({ kind: "taken" });
-    expect(noEmail.claims.claim).toHaveBeenCalledWith(CODE, "");
-    for (const a of [notACode, notAString, noEmail]) expect(a.deleteAccount).not.toHaveBeenCalled();
+    expect(notAString.claims.claim).toHaveBeenCalledWith("");
+    for (const a of [notACode, notAString]) expect(a.deleteAccount).not.toHaveBeenCalled();
+  });
+
+  it("keeps the account when the session token has no email claim (our setup), logging the code and hint only", async () => {
+    const a = account({ data: null, error: { code: "P0001", hint: "email_claim_missing" } });
+    expect(await claimCaptainInvite(CODE, a.deps)).toEqual({ kind: "failed" });
+    expect(a.deleteAccount).not.toHaveBeenCalled();
+    expect(a.logs).toEqual([["join: claim failed", { code: "P0001", hint: "email_claim_missing" }]]);
   });
 
   it("deletes a new account only after the database refuses a broken code", async () => {
     const a = account({ data: "wrong", error: null });
     expect(await claimCaptainInvite("x".repeat(500), a.deps)).toEqual({ kind: "wrong" });
-    expect(a.claims.claim).toHaveBeenCalledWith("x".repeat(64), EMAIL);
+    expect(a.claims.claim).toHaveBeenCalledWith("x".repeat(64));
     expect(a.deleteAccount).toHaveBeenCalledOnce();
   });
 

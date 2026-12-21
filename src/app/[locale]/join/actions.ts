@@ -60,7 +60,7 @@ export async function claimJoin(code: unknown): Promise<ClaimResult> {
   return claimCaptainInvite(code, {
     account: async () => {
       const account = await newAccountSession();
-      return account && { email: account.email, claims: supabaseClaimStore(account.db), deleteAccount: account.deleteAccount };
+      return account && { claims: supabaseClaimStore(account.db), deleteAccount: account.deleteAccount };
     },
     log: (message, detail) => console.error(message, detail),
   });

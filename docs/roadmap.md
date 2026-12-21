@@ -44,7 +44,7 @@ The **mayor page and its editor** moved from Phase 7 to before the MVP (session 
 | Jan 6, at the Phase 2 demo | **Re-forecast** from the measured pace (slices per working day, slices per story against the estimate) for Phases 3, 4 and 5a; bring a cut forward if the MVP no longer fits. The Jan 15 cut decision stays | — |
 | Jan 7–19 | Phase 3: worker and representative approvers | 13–15 |
 | Jan 20–26 | Phase 4: public discovery, then go-live readiness | 7–8 |
-| Mid-January, once about 80% of the MVP works | **Go-live readiness** story (about a day): Clerk production instance and its DNS records, production Supabase project with the migrations, Supabase trusts the production Clerk domain, admins created again, Vercel production variables | 1 |
+| Mid-January, once about 80% of the MVP works | **Go-live readiness** story (about a day): Clerk production instance and its DNS records (and the session token's `email` claim, as on the development instance: `docs/setup/accounts.md`), production Supabase project with the migrations, Supabase trusts the production Clerk domain, admins created again, Vercel production variables | 1 |
 | Around Jan 22 | Paid plans: Vercel Pro and Clerk's paid plan (2-step on the production instance), if everything works | — |
 | Jan 26–28 | 5a: resident finds and contacts a worker | 5–6 |
 | Jan 28–29 | Demo readiness. **MVP / presentation: Jan 29, 2027** | — |

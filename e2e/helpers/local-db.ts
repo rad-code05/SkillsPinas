@@ -30,8 +30,8 @@ const BREAKS = {
   },
   /** The join's claim right after the sign-up (slice 2.2.1): "Something went wrong", the account is kept. */
   joinClaim: {
-    revoke: "revoke execute on function public.claim_captain_invite(text, text) from authenticated",
-    grant: "grant execute on function public.claim_captain_invite(text, text) to authenticated",
+    revoke: "revoke execute on function public.claim_captain_invite(text) from authenticated",
+    grant: "grant execute on function public.claim_captain_invite(text) to authenticated",
   },
   /** The documents step's record after the byte check (slice 2.2.2): "The upload didn't work", Try again. */
   recordDocument: {
