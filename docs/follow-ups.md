@@ -39,7 +39,6 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 - Supabase CLI 3.6.0 (10 December) and 3.7.0 (17 December, 12:45 UTC) are out; we pin 3.5.0. On about 2026-12-24, upgrade to the newest release that is at least 7 days old then (3.7.0 qualifies from 24 December 12:45 UTC), in its own small PR: the CLI runs migrations, pgTAP and type generation in CI.
 
 ## Captain account (from slice 2.2.1's review and design check, 2026-12-18)
-- Each "Continue" makes a Clerk invitation (about 100 an hour per instance) while our global cap is 1,000 code checks an hour: one holder of a valid code with 10 IPs could use up Clerk's quota. Cap `begin_captain_join` per invite, or reuse the ticket until it expires. Planned: slice 2.2.5 (split from 2.2.3, user 2026-12-20).
 - On the confirm screen the step list marks "Backup codes" current while the screen is about the app: decide with the canvas drawing (rename step 4, or tick it). Planned: the canvas pass after 2.3.
 - Dates in Tagalog and Bisaya show English month names (the join's invite card: "Dec 25, 2026"); found by 2.2.4's design check, older than that slice. Check what the `tl`/`ceb` date formats give and choose the month names with the translator. Planned: mid-January translation review.
 - Bisaya title "Pagpili og imong password" is a noun; "Pilia ang imong password" would match the other titles. Planned: mid-January translation review.
