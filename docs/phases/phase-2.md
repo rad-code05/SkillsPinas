@@ -17,8 +17,8 @@ The admin can invite a barangay captain, check who they are and activate their b
 |---|---|---|---|
 | 2.0 Canvas pass | — | The decisions below drawn on the canvas: one admin gate with the DILG tick, the captain's join with ID required and two optional documents, backup codes, waiting / returned / re-upload screens, officials as page content, `phase=2` variants | 1–2 (design) |
 | 2.1 Admin invites a captain | Admin | Invite form → code by email (7 days) → sent-invites list with resend and revoke | 2 |
-| 2.2 Captain joins | Captain | Code → password, authenticator, backup codes → documents (ID required, oath and proclamation optional) + attestation → "Sent for checking"; waiting / returned / re-upload on later sign-ins; 24-hour cleanup of unfinished uploads | 4 |
-| 2.3 Admin checks and activates | Admin, captain | Queue → documents through 5-minute links → DILG tick → activate, return with reasons, or reject; email to the captain each time | 2 |
+| 2.2 Captain joins | Captain | Code → password, authenticator, backup codes → documents (ID required, oath and proclamation optional) + attestation → "Sent for checking"; waiting / returned / re-upload on later sign-ins; 24-hour cleanup of unfinished uploads | 4 (actual 6, 7 if 2.2.6 is needed: the security and sign-in cases; 2026-12-21) |
+| 2.3 Admin checks and activates | Admin, captain | Queue → documents through 5-minute links → DILG tick → activate, return with reasons, or reject; email to the captain each time | 2 (forecast 3 on 2026-12-21: it also takes the barangay list's search and sort fixes and the captain's returned, rejected and activated screens) |
 | 2.5 Captain sets up the barangay page | Captain, admin | About, hall, officials as page content, projects, cover photo; photos processed and with consent; the admin can edit on the captain's behalf | 3 |
 | | | **Total** | **12–13** |
 
@@ -178,7 +178,7 @@ Capacity: 17 December – 28 January has 31 weekdays; minus 24, 25, 30, 31 Decem
 
 | Work | Slices |
 |---|---|
-| Phase 2 (2.0, 2.1, 2.2, 2.3, 2.5) | 12–13 |
+| Phase 2 (2.0, 2.1, 2.2, 2.3, 2.5) | 12–13 (forecast about 16 on 2026-12-21) |
 | Phase 3 worker (sign-up picking an open barangay, skills + documents, approve or return, status page, worker home, roster renew / suspend; Privacy and Terms before the first public sign-up) | 11–12 |
 | Phase 3: representative approvers (new) | 2–3 |
 | Go-live readiness (Clerk production, production Supabase, admins again) | 1 |

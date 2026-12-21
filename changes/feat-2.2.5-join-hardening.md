@@ -1,0 +1,7 @@
+## Changelog
+- feat: captains can reset a forgotten password from the sign-in page; the invite claim reads the email from the session token; at most 5 sign-up tickets per invite an hour (slice 2.2.5, closes story 2.2).
+
+## Decisions
+- 2026-12-21: Slice 2.2.5's plan approved as proposed on 21 December (user): the email from the session token in `claim_captain_invite`, a cap of 5 Clerk sign-up tickets per invite per hour (not reusing tickets, which would store a live credential), "Forgot?" for captains with one shared reset flow, the 4 reset e2e gaps and a captain "Forgot?" e2e, a keyboard-only join e2e in Tagalog, the #45 criteria walk and the flaky-test watch. It is meant to fit one session; if it runs over, the captains' "Forgot?" and the reset e2e move to a slice 2.2.6 at once.
+- 2026-12-21: Phase 2 is forecast at about 16 slices against the 12–13 estimated (user agreed to the recommendations): story 2.2 took 6–7 slices against 4 and 2.3 is forecast at 3. It still ends by 6 January at 1.5 slices a day. Reason: the plan had no slack, so the re-forecast moves forward to the Phase 2 demo (about 6 January) instead of waiting for the 15 January cut decision, which stays; the Phase 3 kickoff sizes the worker stories against 2.2's measured pace (`docs/checklists.md`).
+- 2026-12-21: The resident sign-up stays in 5a (26–28 January) for now (user). Moving it to right after the worker sign-up, so a late slip can't take a never-cut item, was recommended; it is looked at again in the 6 January re-forecast.

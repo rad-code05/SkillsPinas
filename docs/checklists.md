@@ -56,7 +56,7 @@ A gap is closed only when the fix is merged and its line is removed in that same
 1. Criteria check of every story in the phase (table per story: met / met with a change / not met, with evidence); the user reviews; tick the issues.
 2. Demo on production with the user; record the sign-off date in `docs/phases/phase-N-demo.md`.
 3. `npm run changes:fold` on a branch from `main` → docs PR.
-4. Next phase kickoff (rule 7a): stories, technologies, chart, data and privacy, testing, fit; reviewer on the kickoff docs.
+4. Next phase kickoff (rule 7a): stories, technologies, chart, data and privacy, testing, fit; reviewer on the kickoff docs. Size the stories against the measured pace, not the first estimate (Phase 2: story 2.2 took 6–7 slices against 4; sign-up with 2-step and documents costs about that much).
 
 ## 7. Handoff (at 80–85 % of context)
 1. `npm run session:check`.
