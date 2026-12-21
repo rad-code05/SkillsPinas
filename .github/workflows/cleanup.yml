@@ -3,7 +3,8 @@ name: Daily cleanup (dev)
 # Deletes what must not be kept (slice 2.2.2, decided 2026-12-19):
 # - proof-of-office files of a join left unfinished, 24 hours after upload, and files
 #   no document row points to (an upload whose check never ran);
-# - join-code tries of past hours (a keyed IP hash is pseudonymous personal data).
+# - join-code tries of past hours (a keyed IP hash is pseudonymous personal data),
+#   and the join's sign-up ticket counts of past hours (slice 2.2.5).
 # Files can only be deleted through the Storage API, with a key that bypasses RLS:
 # the secret key lives only in the GitHub Environment "dev-database" (main only),
 # never in the app or on Vercel. scripts/cleanup/daily.sh does the work; CI tests it

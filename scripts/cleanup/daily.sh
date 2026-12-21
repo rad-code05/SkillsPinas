@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The daily cleanup (slice 2.2.2; .github/workflows/cleanup.yml, decided 2026-12-19).
-# 1. cleanup_daily() deletes past hours' join-code tries and returns up to 1,000
+# 1. cleanup_daily() deletes past hours' join-code tries and join tickets and returns up to 1,000
 #    proof-of-office paths older than 24 hours (unfinished applications, or no row).
 # 2. Those files are deleted through the Storage API: a SQL delete is refused (it
 #    would leave the file behind), and only a key that bypasses RLS may delete
@@ -50,4 +50,4 @@ for _ in $(seq 1 20); do
 done
 
 forgotten=$(api -X POST "$url/rest/v1/rpc/forget_deleted_documents" -d '{}')
-echo "cleanup: $deleted file(s) deleted, $forgotten document row(s) forgotten, past join-code tries deleted"
+echo "cleanup: $deleted file(s) deleted, $forgotten document row(s) forgotten, past join-code tries and join tickets deleted"

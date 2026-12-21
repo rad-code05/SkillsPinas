@@ -93,7 +93,7 @@ Names only. Public-by-design values (publishable keys, the Supabase URL, the Cle
 | `VERCEL_AUTOMATION_BYPASS_SECRET` | | (created in Vercel → project → Security → Access → Deployment Protection → Protection Bypass for Automation) | ✓ (ZAP scan) | | | |
 
 - `dev-database` may be used by `main` only, so no PR workflow can read the database password, the cleanup's secret key, or push migrations.
-- The daily cleanup (`cleanup.yml`, 02:00 Philippine time) deletes proof-of-office files of joins left unfinished for 24 hours and past hours' join-code tries. Files can only be deleted through the Storage API with a key that bypasses RLS, so the job holds a secret key; the app never does (decision 2026-12-19). Its script runs in CI against the local stack (`scripts/cleanup/daily.test.sh`).
+- The daily cleanup (`cleanup.yml`, 02:00 Philippine time) deletes proof-of-office files of joins left unfinished for 24 hours and past hours' join-code tries and join ticket counts. Files can only be deleted through the Storage API with a key that bypasses RLS, so the job holds a secret key; the app never does (decision 2026-12-19). Its script runs in CI against the local stack (`scripts/cleanup/daily.test.sh`).
 - The captain's browser uploads proof of office straight to Storage through a signed upload URL that our server makes with the captain's own session; the file never passes through Vercel. Only the join page's CSP allows the Supabase host in `connect-src`.
 - The local stack's own keys are well-known defaults; CI and Playwright read them from `npx supabase status`, never from a secret.
 - e2e tests create and delete their own throwaway accounts, so there is no test admin secret anywhere (decision 2026-12-11).

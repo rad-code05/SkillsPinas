@@ -3,7 +3,7 @@
 -- Run with `npx supabase test db`. One transaction, rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(55);
+select plan(62);
 
 -- ── Fixtures (as the owner, which bypasses RLS) ───────────────────────────────
 insert into public.users (id, display_name, status) values
@@ -127,11 +127,41 @@ select is(
   (select count(*)::int from generate_series(1, 5) i cross join lateral public.check_captain_invite_code('AAAAAAAAA2', pg_temp.ip(3 + 0 * i)) c
    where c.outcome = 'valid'), 5, 'five code checks from one IP');
 select is(
-  (select count(*)::int from generate_series(1, 5) i cross join lateral public.begin_captain_join('AAAAAAAAA2', pg_temp.ip(3 + 0 * i)) b
+  (select count(*)::int from generate_series(1, 5) i cross join lateral public.begin_captain_join('GGGGGGGGG8', pg_temp.ip(3 + 0 * i)) b
    where b.outcome = 'valid'), 5, 'five more tries through begin: the tenth is still allowed');
 select results_eq($$select outcome, email from public.begin_captain_join('AAAAAAAAA2', pg_temp.ip(3))$$,
   $$values ('rate_limited'::text, null::text)$$, 'the eleventh try in the hour is refused, without the email');
+
+-- Sign-up tickets per invite (slice 2.2.5): AAAAAAAAA2 had one valid begin above.
+select is(
+  (select count(*)::int from generate_series(10, 13) i cross join lateral public.begin_captain_join('AAAAAAAAA2', pg_temp.ip(i)) b
+   where b.outcome = 'valid'), 4, 'four more valid begins from other IPs: five tickets for the invite this hour');
+select results_eq($$select outcome, email from public.begin_captain_join('AAAAAAAAA2', pg_temp.ip(14))$$,
+  $$values ('rate_limited'::text, null::text)$$, 'the sixth ticket for one invite in the hour is refused, without the email, from any IP');
+select results_eq($$select outcome from public.begin_captain_join('FFFFFFFFF7', pg_temp.ip(15))$$,
+  $$values ('valid'::text)$$, 'another invite has its own five');
 select pg_temp.as_owner();
+select ok(
+  (select relrowsecurity from pg_class where oid = 'app.join_tickets'::regclass)
+  and (select bool_and(not has_table_privilege(r, 'app.join_tickets', p))
+       from unnest(array['anon', 'authenticated', 'service_role']) r,
+            unnest(array['select', 'insert', 'update', 'delete']) p),
+  'join_tickets: RLS on, nobody but the owner reads or writes it');
+-- open2 spent its five in the budget test above: only a past hour is left full.
+delete from app.join_tickets t using public.captain_invites i where t.invite_id = i.id and i.email = 'open2@example.com';
+insert into app.join_tickets (hour, invite_id, tickets)
+  select date_trunc('hour', now()) - interval '2 hours', i.id, 9 from public.captain_invites i where i.email = 'open2@example.com';
+select pg_temp.as_anon();
+select results_eq($$select outcome from public.begin_captain_join('GGGGGGGGG8', pg_temp.ip(16))$$,
+  $$values ('valid'::text)$$, 'tickets of past hours don''t count');
+select pg_temp.as_owner();
+select is((select count(*)::int from app.join_tickets where hour < date_trunc('hour', now())), 0,
+  'the next begin deleted the past hours');
+insert into app.join_tickets (hour, invite_id, tickets)
+  select date_trunc('hour', now()) - interval '2 hours', i.id, 1 from public.captain_invites i where i.email = 'open2@example.com';
+select * from public.cleanup_daily();
+select is((select count(*)::int from app.join_tickets where hour < date_trunc('hour', now())), 0,
+  'the daily cleanup deletes past hours'' tickets too');
 
 -- ── claim_captain_invite ──────────────────────────────────────────────────────
 select pg_temp.as_anon();
