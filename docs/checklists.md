@@ -25,7 +25,7 @@ A gap is closed only when the fix is merged and its line is removed in that same
 ## 2. Before code: story and slice
 1. The phase kickoff is done (`docs/phases/phase-N.md`) and the story is an approved GitHub issue with acceptance criteria.
 2. The canvas shows the screens; the user approved them.
-3. Propose the slice list (`X.Y.0`, `X.Y.1`, …), one session each; the user agrees. From then on the list is fixed: a find goes to `docs/follow-ups.md` with a later slice, unless it blocks the next demo or is a security or data bug, and then only with the user's OK (user, 2026-12-22).
+3. Propose the slice list (`X.Y.0`, `X.Y.1`, …), one session each; the user agrees. From then on the list is fixed: a bug or a find in the slice being built is fixed in that slice; a find outside it goes to `docs/follow-ups.md` with a later slice; no new or bigger slice without the user's OK (user, 2026-12-22).
 4. Look up every library used in Context7; `npm view <pkg> version` and the 7-day rule before adding or upgrading a package; the user approves new packages.
 5. Check `docs/follow-ups.md` for items planned into this slice.
 6. Branch from the latest `origin/main` (`git fetch` first), named after the slice.
