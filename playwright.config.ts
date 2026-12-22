@@ -25,7 +25,7 @@ const baseURL = `http://localhost:${PORT}`;
 const DB_ERRORS = /db-errors[\\/].*\.spec\.ts/;
 
 // Which projects run (decision 2026-12-21). E2E_SCOPE=pr (CI on pull requests and
-// main pushes): desktop and the smallest phone, about 19 minutes. Unset or "full"
+// main pushes): desktop and the smallest phone, about 23 minutes. Unset or "full"
 // (local runs, e2e-full.yml: nightly and by hand before a demo): every project.
 const SCOPE = process.env.E2E_SCOPE || "full";
 if (SCOPE !== "pr" && SCOPE !== "full") throw new Error(`E2E_SCOPE must be "pr" or "full", not "${SCOPE}"`);
