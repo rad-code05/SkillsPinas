@@ -103,7 +103,7 @@ Names only. Public-by-design values (publishable keys, the Supabase URL, the Cle
 
 1. **CI** (`ci.yml`), all required for the merge:
    - lint, types, unit tests, build and `npm audit`;
-   - end-to-end tests (Playwright) against the local Supabase stack and the Clerk development instance;
+   - end-to-end tests (Playwright) against the local Supabase stack and the Clerk development instance, desktop and phone 360 only (`E2E_SCOPE=pr`, about 19 minutes; main pushes the same). The full matrix (phone 430 too) runs nightly on `main` at 02:30 Philippine time and by hand (Actions → CI → Run workflow) before a demo or on a branch that changes a screen with screenshot baselines; `npm run session:check` shows the last nightly run;
    - gitleaks secret scan;
    - Semgrep;
    - "Database: migrations and RLS": migrations from scratch, pgTAP tests, generated types up to date.

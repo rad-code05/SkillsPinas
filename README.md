@@ -28,7 +28,7 @@ npm run dev          # http://localhost:3000 (redirects to /en)
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Generate route types, then `tsc --noEmit` |
 | `npm test` | Unit tests (Vitest) |
-| `npm run e2e` | End-to-end tests (Playwright; desktop, 360 px and 430 px phones). Build first; run `npx playwright install chromium` once |
+| `npm run e2e` | End-to-end tests (Playwright; desktop, 360 px and 430 px phones; `E2E_SCOPE=pr` runs CI's per-PR set, desktop and 360). Build first; run `npx playwright install chromium` once |
 | `npm run check` | Lint + types + unit tests |
 
 ## Project layout

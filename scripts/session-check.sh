@@ -75,6 +75,11 @@ if [ "$gh_ok" = 1 ]; then
     --jq '.[0] | "\(.conclusion // "running") on \(.headSha[0:7]) \(.createdAt[0:16])"' 2>/dev/null); then
     case "$db" in success*) ok "last db-deploy: $db";; ""|null*) ok "no db-deploy run yet";; *) warn "last db-deploy: $db";; esac
   else warn "could not read db-deploy runs"; fi
+  # The full e2e matrix runs only nightly (and by hand); pull requests run desktop + 360.
+  if nightly=$(gh run list --workflow ci.yml --event schedule --limit 1 --json conclusion,headSha,createdAt \
+    --jq '(.[0] // empty) | "\(.conclusion // "running") on \(.headSha[0:7]) \(.createdAt[0:16])"' 2>/dev/null); then
+    case "$nightly" in success*) ok "last nightly full e2e: $nightly";; ""|null*) ok "no nightly run yet";; *) warn "last nightly full e2e: $nightly";; esac
+  else warn "could not read nightly runs"; fi
 else warn "skipped (gh not available)"; fi
 
 section "Local services"

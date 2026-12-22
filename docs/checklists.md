@@ -39,7 +39,7 @@ A gap is closed only when the fix is merged and its line is removed in that same
 
 ## 4. Before opening the PR
 1. `npm run check`, `npm run build`, `npm run e2e` (local stack running), `npx supabase test db`, Semgrep (command in CLAUDE.md), `npm audit`.
-   Screenshot baselines (`e2e/screenshots.spec.ts`) don't run on Windows: if the change touches a screen they cover (admin login, home, barangays, invites; or the AdminBar, which is on all of them), delete those baselines in the same push and add a shot for a new key screen, so CI writes fresh images to check (missed in 2.1.0, 2026-12-17; steps in docs/gotchas.md).
+   Screenshot baselines (`e2e/screenshots.spec.ts`) don't run on Windows: if the change touches a screen they cover (admin login, home, barangays, invites; or the AdminBar, which is on all of them), delete those baselines in the same push and add a shot for a new key screen, so CI writes fresh images to check (missed in 2.1.0, 2026-12-17; steps in docs/gotchas.md). CI on a PR runs desktop and 360 only: such a branch also gets one full run by hand (Actions → CI → Run workflow, on the branch), so the 430 baselines are checked before the merge, not by the next nightly.
 2. Run `reviewer` and `design-checker` (every touched screen, all sizes, three languages); fix what they find or record why not.
 3. Walk the story's acceptance criteria one by one: evidence for each (file:line, test name). A criterion met differently → a decision line in `changes/<branch>.md`.
 4. Update every doc the change touches (CLAUDE.md, README, phase file, runbooks) and add `changes/<branch>.md`; `npm run changes:check`.
