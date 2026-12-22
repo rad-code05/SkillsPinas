@@ -249,7 +249,6 @@
   },
   "AdminBarangays": {
     "metaTitle": "Mga barangay",
-    "kicker": "Surigao del Norte",
     "title": "Mga barangay",
     "intro": "Tanang barangay gikan sa listahan sa PSA.",
     "showing": "Gipakita ang <b>{from}–{to}</b> sa <b>{total}</b> ka barangay",
@@ -294,7 +293,8 @@
     "emailLabel": "Email",
     "provinceLabel": "Probinsya",
     "barangayLabel": "Barangay ({province})",
-    "barangayPlaceholder": "Pangitaa, sama sa Lipata",
+    "barangayPlaceholder": "Pangitaa, sama sa {example}",
+    "barangayPlaceholderPlain": "Isulat ang ngalan sa barangay",
     "barangayNote": "Usa ka bukas nga imbitasyon matag barangay. Dili maimbitahan ang barangay nga naa nay kapitan.",
     "moreMatches": "{count, plural, one {# pa ka tugma} other {# pa ka tugma}}: i-type pa ang ngalan o ang siyudad.",
     "noMatches": "Walay barangay nga motugma sa “{term}”.",

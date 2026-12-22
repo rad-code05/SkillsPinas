@@ -249,7 +249,6 @@
   },
   "AdminBarangays": {
     "metaTitle": "Barangays",
-    "kicker": "Surigao del Norte",
     "title": "Barangays",
     "intro": "Every barangay from the PSA list.",
     "showing": "Showing <b>{from}–{to}</b> of <b>{total}</b> barangays",
@@ -294,7 +293,8 @@
     "emailLabel": "Email",
     "provinceLabel": "Province",
     "barangayLabel": "Barangay ({province})",
-    "barangayPlaceholder": "Type a name, e.g. Lipata",
+    "barangayPlaceholder": "Type a name, e.g. {example}",
+    "barangayPlaceholderPlain": "Type a barangay name",
     "barangayNote": "One open invite per barangay. A barangay that already has a captain can't be invited.",
     "moreMatches": "{count, plural, one {# more match} other {# more matches}}: type more of the name or the city.",
     "noMatches": "No barangay matches “{term}”.",

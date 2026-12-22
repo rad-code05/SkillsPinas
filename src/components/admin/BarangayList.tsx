@@ -34,13 +34,10 @@ export async function BarangayList({ rows, page, pageCount }: { rows: BarangayLi
               {rows.map((r) => (
                 <tr key={r.id}>
                   <th scope="row" className={`${CELL} px-5 text-left font-semibold`}>
-                    {r.name}
-                    {r.isTest && (
-                      <>
-                        {" "}
-                        <TestChip label={t("testLabel")} />
-                      </>
-                    )}
+                    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span>{r.name}</span>
+                      {r.isTest && <TestChip label={t("testLabel")} />}
+                    </span>
                   </th>
                   <td className={`${CELL} px-3`}>{r.city}</td>
                   <td className={`${CELL} px-5 text-muted`}>{r.province}</td>
@@ -54,8 +51,8 @@ export async function BarangayList({ rows, page, pageCount }: { rows: BarangayLi
       <ul aria-label={label} className="flex flex-col gap-2 min-[481px]:hidden">
         {rows.map((r) => (
           <li key={r.id} className="rounded-2xl border border-border bg-surface px-4 py-3">
-            <strong className="flex flex-wrap items-center gap-x-2 font-heading text-base font-semibold">
-              {r.name}
+            <strong className="flex flex-wrap items-center gap-x-2 gap-y-1 font-heading text-base font-semibold">
+              <span>{r.name}</span>
               {r.isTest && <TestChip label={t("testLabel")} />}
             </strong>
             <span className="text-[13px] text-muted">

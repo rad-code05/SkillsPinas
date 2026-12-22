@@ -90,6 +90,8 @@ export function InviteForm({
   const badField = fieldOf(live);
   const errorText = live ? errorMessage(t, live) : null;
   const { shown, more } = matchBarangays(barangays, query, barangayId);
+  // An example from the chosen province (a real place when there is one).
+  const placeholderExample = (barangays.find((b) => !b.isTest) ?? barangays[0])?.name;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -169,7 +171,7 @@ export function InviteForm({
             setBarangayId(null);
             dismiss();
           }}
-          placeholder={t("barangayPlaceholder")}
+          placeholder={placeholderExample ? t("barangayPlaceholder", { example: placeholderExample }) : t("barangayPlaceholderPlain")}
           disabled={loadingProvince}
           autoComplete="off"
           aria-controls={ids.picker}
@@ -212,7 +214,7 @@ export function InviteForm({
                   }}
                   className="sr-only"
                 />
-                <span className="inline-flex flex-wrap items-center gap-x-1.5">
+                <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span>{b.name}</span>
                   {b.isTest && <TestChip label={t("testLabel")} />}
                 </span>
