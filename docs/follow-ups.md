@@ -35,7 +35,7 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 - Every Clerk session token now carries the user's email (decision 2026-12-21). Check whether Supabase's API or Postgres logs keep JWT claims, and if they do, how long and who can read them. Planned: Phase 8's Data Privacy Act checks (before the pilot).
 
 ## Tooling
-- `e2e-full.yml` ("E2E full matrix") can't be started before it is on `main`. After PR #61 merges: start it once by hand on `main` (Actions → E2E full matrix → Run workflow; a GitHub write, so with the user's go-ahead), check it runs desktop, 360, 430 and db-errors, and that `npm run session:check` then reads the nightly line. Planned: the session after PR #61 merges.
+- `e2e-full.yml` ("E2E full matrix"): the by-hand run on `main` passed on 2026-12-22 (9d1269a, 287 tests: desktop, 360 and 430 with 92 each, db-errors 8, setup 3; 29.8 minutes). Left: `npm run session:check` reads only scheduled runs, so it says "no nightly run yet" until the first one (23 December, 02:30 Philippine time); check that it then shows "last nightly full e2e: success on …". Planned: the next session.
 - Supabase CLI 3.6.0 (10 December) and 3.7.0 (17 December, 12:45 UTC) are out; we pin 3.5.0. On about 2026-12-24, upgrade to the newest release that is at least 7 days old then (3.7.0 qualifies from 24 December 12:45 UTC), in its own small PR: the CLI runs migrations, pgTAP and type generation in CI.
 
 ## Captain account (from slice 2.2.1's review and design check, 2026-12-18)
