@@ -38,6 +38,12 @@ test("general sign-in (slice 2.2.3)", async ({ page }) => {
   await shot(page, "sign-in");
 });
 
+test("captain password reset (slice 2.2.6)", async ({ page }) => {
+  await page.goto("/en/sign-in/recover");
+  await expect(page.getByLabel("Email", { exact: true })).toBeEditable();
+  await shot(page, "sign-in-recover");
+});
+
 test.describe("signed in", () => {
   let admin: TestAccount | undefined;
 

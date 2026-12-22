@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import { AdminLostAuthenticator } from "@/components/auth/AdminLostAuthenticator";
-import { AdminRecover } from "@/components/auth/AdminRecover";
+import { LostAuthenticator } from "@/components/auth/LostAuthenticator";
+import { RecoverFlow } from "@/components/auth/RecoverFlow";
 import { RECOVER_TAB_PARAM, recoverTabFrom } from "@/components/auth/recover-tab";
 import { RecoverTabs } from "@/components/auth/RecoverTabs";
 import { SkyShell } from "@/components/SkyShell";
@@ -29,15 +29,23 @@ export default async function AdminRecoverPage({ searchParams }: PageProps<"/[lo
   const back = safeReturnPath(next, locale);
   const returnPath = back ?? getPathname({ href: "/admin", locale });
   const backQuery: Record<string, string> = back ? { [RETURN_PARAM]: back } : {};
-  const tabs = <RecoverTabs current={tab} query={backQuery} />;
+  const tabs = <RecoverTabs current={tab} query={backQuery} pathname="/admin/recover" texts="AdminRecover" />;
+  const loginHref = { pathname: "/admin/login" as const, query: backQuery };
   return (
     <SkyShell
       languageHref={{ pathname: "/admin/recover", query: tab === "authenticator" ? { ...backQuery, [RECOVER_TAB_PARAM]: tab } : backQuery }}
     >
       {tab === "authenticator" ? (
-        <AdminLostAuthenticator logo={<SignInLogo />} tabs={tabs} loginQuery={backQuery} />
+        <LostAuthenticator logo={<SignInLogo />} tabs={tabs} texts="AdminRecover" loginHref={loginHref} />
       ) : (
-        <AdminRecover logo={<SignInLogo />} back={back} returnPath={returnPath} afterSignIn={afterAdminSignIn} tabs={tabs} />
+        <RecoverFlow
+          logo={<SignInLogo />}
+          texts="AdminRecover"
+          loginHref={loginHref}
+          doneHref={returnPath}
+          afterSignIn={afterAdminSignIn}
+          tabs={tabs}
+        />
       )}
     </SkyShell>
   );

@@ -8,7 +8,7 @@ import { Link, getPathname } from "@/i18n/navigation";
 import { afterPassword } from "./after-password";
 import { afterSetup } from "./after-setup";
 import { BACKUP_PENDING } from "./backup-pending";
-import { RECOVER_TAB_PARAM } from "./recover-tab";
+import { RECOVER_TAB_PARAM, type RecoverHref } from "./recover-tab";
 import { SecondFactorForm } from "./SecondFactorForm";
 import { AuthenticatorSetupForm, BackupCodesForm, type Totp } from "./TwoStepSetup";
 import { EMAIL, SIX_DIGITS, errorOnStep, signInError, type SignInError, type SignInErrorKey, type SignInStep } from "./sign-in-errors";
@@ -43,8 +43,8 @@ import type { CodeCheckResult } from "@/server/join/invite-code";
 //   [invite code, captains whose claim never ran] → authenticator setup (Clerk
 //   "setup-mfa" session task) → backup codes → the page.
 // Which one only shows after the password; the hero starts with the returning
-// steps, the everyday case. "Forgot?" opens the password reset (AdminRecover; for
-// captains in slice 2.2.5).
+// steps, the everyday case. "Forgot?" opens the password reset (RecoverFlow, on
+// each page's own recovery page).
 
 type Step = SignInStep;
 const FLOWS = {
@@ -53,7 +53,7 @@ const FLOWS = {
   claim: ["signin", "email", "invite", "setup", "backup", "done"],
 } as const satisfies Record<string, readonly (Step | "done")[]>;
 
-export type RecoverHref = { pathname: "/admin/recover"; query: Record<string, string> };
+export type { RecoverHref };
 
 /** Where a finished sign-in goes, from the page's server action. */
 export type SignInDestination = { kind: "go"; href: string } | { kind: "sign-in-again" } | { kind: "refused" } | { kind: "failed" };
@@ -89,8 +89,6 @@ export type SignInFlowProps = {
   notAllowed: boolean;
   /** The session ended (or was ended): "Please sign in again". */
   expired: boolean;
-  /** Sent here by the password reset to finish signing in with the new password. */
-  passwordChanged: boolean;
   /** Sent back here after turning on 2-step on a trusted device: log in with the new authenticator. */
   authenticatorSetUp: boolean;
   /** "Forgot?": the password reset, keeping the page to return to. None: no link. */
@@ -118,7 +116,6 @@ function Flow({
   loginQuery = {},
   notAllowed,
   expired,
-  passwordChanged,
   authenticatorSetUp,
   recoverHref,
   checkAccount,
@@ -584,7 +581,6 @@ function Flow({
   // short-lived token ran out (background tab) also arrives here, and Clerk then
   // refreshes it and goes on to the page.
   const showExpired = expired && clerk.loaded && !session && step === "signin" && !error;
-  const showPasswordChanged = passwordChanged && clerk.loaded && (step === "signin" || step === "setup") && !error;
   const showAuthenticatorSetUp = authenticatorSetUp && clerk.loaded && !session && step === "signin" && !error;
 
   return (
@@ -603,7 +599,7 @@ function Flow({
       title={title}
       titleRef={titleRef}
       lead={screen === "invite" ? tSign("invite.lead") : t(`${screen}.lead`)}
-      notice={showExpired ? <Notice>{t("expired")}</Notice> : showPasswordChanged ? <Notice>{t("passwordChanged")}</Notice> : showAuthenticatorSetUp ? <Notice>{t("authenticatorSetUp")}</Notice> : null}
+      notice={showExpired ? <Notice>{t("expired")}</Notice> : showAuthenticatorSetUp ? <Notice>{t("authenticatorSetUp")}</Notice> : null}
     >
         {!clerk.loaded ? (
           <p className="text-muted" role="status">

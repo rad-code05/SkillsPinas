@@ -37,8 +37,8 @@ describe("afterSecondFactorEnded", () => {
     expect(afterSecondFactorEnded("lockedNoExpiry")).toBe("stay");
   });
 
-  it("sends anything else to the login, where the new password works", () => {
-    expect(afterSecondFactorEnded("sessionExpired")).toBe("login");
-    expect(afterSecondFactorEnded("generic")).toBe("login");
+  it("starts the reset again for anything else: the new password isn't saved before the code is accepted", () => {
+    expect(afterSecondFactorEnded("sessionExpired")).toBe("restart");
+    expect(afterSecondFactorEnded("generic")).toBe("restart");
   });
 });

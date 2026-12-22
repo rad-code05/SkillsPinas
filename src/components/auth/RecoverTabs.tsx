@@ -1,12 +1,22 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { RECOVER_TAB_PARAM, type RecoverTab } from "./recover-tab";
+import { RECOVER_TAB_PARAM, type RecoverPath, type RecoverTab, type RecoverTexts } from "./recover-tab";
 
-// The two ways back in on the admin recovery page, as links (not in-page tabs):
-// the address names the tab, so the login's "Lost your authenticator?" can open
-// it directly and a language switch keeps it.
-export function RecoverTabs({ current, query }: { current: RecoverTab; query: Record<string, string> }) {
-  const t = useTranslations("AdminRecover.tabs");
+// The two ways back in on a recovery page, as links (not in-page tabs): the address
+// names the tab, so the sign-in's "Lost your authenticator?" can open it directly
+// and a language switch keeps it.
+export function RecoverTabs({
+  current,
+  query,
+  pathname,
+  texts,
+}: {
+  current: RecoverTab;
+  query: Record<string, string>;
+  pathname: RecoverPath;
+  texts: RecoverTexts;
+}) {
+  const t = useTranslations(`${texts}.tabs` as "AdminRecover.tabs");
   const tabs: { id: RecoverTab; query: Record<string, string> }[] = [
     { id: "password", query },
     { id: "authenticator", query: { ...query, [RECOVER_TAB_PARAM]: "authenticator" } },
@@ -18,7 +28,7 @@ export function RecoverTabs({ current, query }: { current: RecoverTab; query: Re
         return (
           <Link
             key={id}
-            href={{ pathname: "/admin/recover", query: tabQuery }}
+            href={{ pathname, query: tabQuery }}
             aria-current={on ? "page" : undefined}
             className={`flex min-h-11 items-center py-2 font-heading text-xs font-medium uppercase tracking-[.12em] hover:text-ink sm:tracking-[.24em] ${on ? "text-ink shadow-[inset_0_-2px_0_var(--color-coral)]" : "text-muted"}`}
           >

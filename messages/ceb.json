@@ -107,7 +107,6 @@
       "useTotp": "Gamita ang code gikan sa authenticator",
       "submit": "Mag-sign in"
     },
-    "passwordChanged": "Na-save na ang imong bag-ong password. Pag-sign in gamit kini aron mahuman.",
     "authenticatorSetUp": "Naka-set up na ang imong authenticator. Pag-log in pag-usab gamit ang code gikan niini."
   },
   "TwoStepSetup": {
@@ -171,11 +170,11 @@
     },
     "totp": {
       "title": "Isulod ang code gikan sa authenticator",
-      "lead": "Na-save na ang imong bag-ong password. Naka-on gihapon ang 2-step login: dili gyud maablihan ang console sa bag-ong password ra."
+      "lead": "Naka-on gihapon ang 2-step login: magamit na ang imong bag-ong password kung masulod na nimo ang code gikan sa imong authenticator app."
     },
     "backupCode": {
       "title": "Isulod ang usa ka backup code",
-      "lead": "Na-save na ang imong bag-ong password. Naka-on gihapon ang 2-step login: gamita ang usa sa imong na-save nga backup code."
+      "lead": "Naka-on gihapon ang 2-step login: magamit na ang imong bag-ong password kung masulod na nimo ang usa sa imong na-save nga backup code."
     },
     "done": {
       "title": "Nakabalik ka na",
@@ -219,6 +218,95 @@
         "chip": "Kontaka ang laing admin"
       },
       "go": "Balik sa admin log in",
+      "again": "Pili og laing paagi"
+    }
+  },
+  "SignInRecover": {
+    "metaTitle": "I-reset ang imong password",
+    "kicker": "Pagbawi sa account",
+    "titleStart": "Makabalik",
+    "titleEnd": "pag-usab",
+    "intro": "Nakalimtan ang password o nawala ang authenticator? Kanunay naka-on ang 2-step login: dili kini laktawan sa pagbawi.",
+    "rule": "Walay makapa-reset sa iyang kaugalingong 2-step login. Nawala ang imong authenticator ug backup codes? I-reset kini sa SkillsPinas human masusi nga ikaw gyud kini.",
+    "stepsLabel": "Mga lakang sa pagbawi",
+    "steps": {
+      "find": "Pangitaa ang imong account",
+      "resetCode": "Kumpirmaha gamit ang code",
+      "newPassword": "Bag-ong password",
+      "totp": "2-step nga code",
+      "done": "Nakabalik na"
+    },
+    "find": {
+      "title": "I-reset ang imong password",
+      "lead": "Isulod ang email sa imong account. Mag-email mi og 6-digit nga code.",
+      "email": "Email",
+      "submit": "Ipadala ang code"
+    },
+    "resetCode": {
+      "title": "Isulod ang code",
+      "lead": "Kung naay SkillsPinas account ang {email}, nagpadala mi didto og code. Tan-awa ang imong inbox.",
+      "label": "6-digit nga code",
+      "resend": "Padalhi og bag-ong code",
+      "resent": "Napadala na ang bag-ong code",
+      "submit": "Kumpirmaha"
+    },
+    "newPassword": {
+      "title": "Pagpili og bag-ong password",
+      "lead": "Labing menos {min} ka character. Ayaw gamita pag-usab ang password gikan sa laing site.",
+      "label": "Bag-ong password ({min} o labaw pa ka character)",
+      "note": "Ma-sign out ka sa tanang ubang device.",
+      "submit": "I-save ang password"
+    },
+    "totp": {
+      "title": "Isulod ang code gikan sa authenticator",
+      "lead": "Naka-on gihapon ang 2-step login: magamit na ang imong bag-ong password kung masulod na nimo ang code gikan sa imong authenticator app."
+    },
+    "backupCode": {
+      "title": "Isulod ang usa ka backup code",
+      "lead": "Naka-on gihapon ang 2-step login: magamit na ang imong bag-ong password kung masulod na nimo ang usa sa imong na-save nga backup code."
+    },
+    "done": {
+      "title": "Nakabalik ka na",
+      "lead": "Nausab na ang imong password, ug na-sign out ka na sa tanang ubang device.",
+      "chip": "Naka-sign in · 2-step nga beripikado",
+      "go": "Padayon"
+    },
+    "backToLogin": "Balik sa sign in",
+    "tabs": {
+      "label": "Mga paagi sa pagbalik",
+      "password": "Nakalimtan ang password",
+      "authenticator": "Nawala akong authenticator"
+    },
+    "lost": {
+      "metaTitle": "Nawala ang authenticator",
+      "steps": {
+        "how": "Pilia ang paagi",
+        "done": "Unsay buhaton"
+      },
+      "how": {
+        "title": "Nawala ba ang imong authenticator?",
+        "lead": "Walay makapa-reset sa iyang kaugalingong 2-step login. Pilia ang usa:",
+        "legend": "Unsaon nimo pagbalik",
+        "backup": {
+          "label": "Gamit og backup code",
+          "hint": "Gi-save nimo kini sa dihang gi-set up nimo ang 2-step login. Kausa ra molihok ang matag code."
+        },
+        "admin": {
+          "label": "Kontaka ang SkillsPinas",
+          "hint": "Susihon sa usa ka SkillsPinas admin ang imong ID sa video call, dayon i-reset niya ang imong 2-step login."
+        },
+        "submit": "Padayon"
+      },
+      "backup": {
+        "title": "Pag-sign in gamit ang backup code",
+        "lead": "Pag-sign in gamit ang imong email ug password. Sa lakang sa authenticator code, pilia ang “{button}”. Kausa ra molihok ang matag code. Dayon, kontaka ang SkillsPinas aron i-reset ang imong authenticator ug makag-set up ka og bag-o."
+      },
+      "admin": {
+        "title": "Kontaka ang SkillsPinas",
+        "lead": "Kontaka ang SkillsPinas. Susihon sa usa ka admin ang imong ID sa video call, dayon i-reset niya ang imong 2-step login. Sa sunod nimong pag-sign in, mag-set up ka pag-usab og authenticator ug makakuha og bag-ong mga backup code.",
+        "chip": "Kontaka ang SkillsPinas"
+      },
+      "go": "Balik sa sign in",
       "again": "Pili og laing paagi"
     }
   },
@@ -636,7 +724,6 @@
       "useTotp": "Gamita ang code gikan sa authenticator",
       "submit": "Mag-sign in"
     },
-    "passwordChanged": "Na-save na ang imong bag-ong password. Pag-sign in gamit kini aron mahuman.",
     "authenticatorSetUp": "Naka-set up na ang imong authenticator. Pag-log in pag-usab gamit ang code gikan niini.",
     "invite": {
       "lead": "Wala pa ma-link ang imong account sa imong invite. Isulat kausa ang code gikan sa email sa SkillsPinas.",
