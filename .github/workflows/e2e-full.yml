@@ -1,0 +1,90 @@
+name: E2E full matrix
+
+# The end-to-end tests on every phone size (CI's e2e job runs desktop + phone 360
+# only; decision 2026-12-21): nightly on main, and by hand (Actions -> E2E full
+# matrix -> Run workflow) before a demo and on a branch that changes a screen with
+# screenshot baselines. Its own workflow, check name and concurrency group, so it
+# never stands in for a required check of CI or cancels a run of it. Keep the job
+# in step with ci.yml's e2e job (the shared steps live in scripts/ci/).
+on:
+  schedule:
+    - cron: "30 18 * * *" # 02:30 in the Philippines
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-full-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+
+  e2e:
+    name: End-to-end tests, full matrix (Playwright)
+    runs-on: ubuntu-latest
+    # Every project (about 30 minutes on one worker).
+    timeout-minutes: 45
+    env:
+      E2E_SCOPE: full
+    # Sign-in tests use the Clerk development instance in test mode (no real
+    # email) and the local Supabase stack (Docker, on this runner). The Clerk keys
+    # are repository secrets (and Dependabot secrets, for Dependabot's PRs); they
+    # reach only the steps below that need them, never `npm ci`.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: npm
+      - name: Clerk test keys are set
+        env:
+          CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+        run: |
+          case "$CLERK_SECRET_KEY" in
+            sk_test_*) ;;
+            *) echo "::error::Secrets NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY (Clerk development instance) are missing. Run: GH_ENVIRONMENT= bash scripts/push-ci-secrets.sh NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY CLERK_SECRET_KEY (and again with GH_APP=dependabot)"; exit 1 ;;
+          esac
+      - run: npm ci
+      # Storage too since slice 2.2.2 (the join's proof-of-office uploads).
+      - name: Start the local Supabase stack (database, API, Storage)
+        run: npx supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta
+      - name: Local Supabase settings for the build and tests
+        run: bash scripts/ci/supabase-env.sh
+      - name: Join page IP-hash key (new for each run, so no stored secret)
+        run: |
+          key=$(openssl rand -hex 32)
+          echo "::add-mask::$key"
+          echo "IP_HASH_KEY=$key" >> "$GITHUB_ENV"
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+      # In the official Playwright image (scripts/ci/playwright-docker.sh).
+      - name: End-to-end tests
+        env:
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+          CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+        run: bash scripts/ci/playwright-docker.sh
+      # The daily cleanup job's script (.github/workflows/cleanup.yml) against this stack's Storage.
+      - name: Daily cleanup script (local stack)
+        run: bash scripts/cleanup/daily.test.sh
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+      # Baselines written for screenshots that had none (e2e/screenshots.spec.ts), already
+      # named and placed as e2e/__screenshots__/ expects. Look at every one, then commit.
+      # A changed screen: the diff images are in the playwright-report artifact.
+      - name: Upload new screenshot baselines
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: e2e/__screenshots__/
+          if-no-files-found: ignore
+          retention-days: 7

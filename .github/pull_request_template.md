@@ -7,7 +7,7 @@ Closes #
 ## How it was tested
 
 - [ ] Unit tests (`npm test`)
-- [ ] End-to-end tests (`npm run e2e`) — desktop + phone 360 + phone 430
+- [ ] End-to-end tests (`npm run e2e`, locally all sizes: desktop + phone 360 + phone 430; CI per PR runs desktop + 360)
 - [ ] Lint and types (`npm run lint`, `npm run typecheck`)
 - [ ] Security: `npm audit`, gitleaks, Semgrep (CI)
 

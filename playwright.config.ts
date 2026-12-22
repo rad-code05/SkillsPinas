@@ -24,8 +24,13 @@ const baseURL = `http://localhost:${PORT}`;
 // Error tests that change local database grants: their own project, run last.
 const DB_ERRORS = /db-errors[\\/].*\.spec\.ts/;
 
-// Per-PR matrix: desktop + the smallest and a large phone (CLAUDE.md).
-// The full 8-phone x 3-language matrix runs nightly (added with the first real screens).
+// Which projects run (decision 2026-12-21). E2E_SCOPE=pr (CI on pull requests and
+// main pushes): desktop and the smallest phone, about 23 minutes. Unset or "full"
+// (local runs, e2e-full.yml: nightly and by hand before a demo): every project.
+const SCOPE = process.env.E2E_SCOPE || "full";
+if (SCOPE !== "pr" && SCOPE !== "full") throw new Error(`E2E_SCOPE must be "pr" or "full", not "${SCOPE}"`);
+const FULL = SCOPE === "full";
+
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
@@ -64,7 +69,7 @@ export default defineConfig({
         deviceScaleFactor: 2,
       },
     },
-    {
+    ...(FULL ? [{
       name: "phone-430",
       dependencies: ["setup"],
       testIgnore: DB_ERRORS,
@@ -75,12 +80,12 @@ export default defineConfig({
         hasTouch: true,
         deviceScaleFactor: 3,
       },
-    },
+    }] : []),
     // Last, alone: these tests revoke grants in the local database (e2e/helpers/local-db.ts),
     // which would break any test running beside them. Skipped if an earlier project fails.
     {
       name: "db-errors",
-      dependencies: ["desktop", "phone-360", "phone-430"],
+      dependencies: ["desktop", "phone-360", ...(FULL ? ["phone-430"] : [])],
       testMatch: DB_ERRORS,
       fullyParallel: false,
       workers: 1, // two files changing grants at once would break each other
