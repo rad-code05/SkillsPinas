@@ -47,7 +47,7 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 ## Proof of office (slice 2.2.2)
 - The database can't read file bytes, so `record_proof_document` trusts that our server checked them; a captain calling it directly could record a mislabelled file of their own. The admin's application screen reads each file's first bytes again before showing it (`sniffFileType`), and serves it with the checked type. Planned: slice 2.3 (the application screen).
 - The daily cleanup on the hosted project has run (session 27: counts only, no errors) but had no file to delete there yet. Once a preview join uploads a test file (after the 23 December email setup), check that the next day's run logs at least "1 file(s) deleted". Planned: the first session after 23 December.
-- A real iPhone photo (HEIC) tried by hand once: expected that the picker sends JPEG. Owner: the user, on the 2.2.3 preview (Claude has no iPhone; gaps check, session 27).
+- A real iPhone photo (HEIC) tried by hand once: expected that the picker sends JPEG. Owner: the user (Claude has no iPhone; gaps check, session 27), on a preview after the 23 December email setup, before the Phase 2 demo (user, 2026-12-22).
 - Canvas: the Join `proof` step's Upload button is drawn 40 px tall; the app uses 44 px (our tap-target rule, 2.2.2 design check). Update the canvas to match. Planned: the canvas pass after 2.3.
 
 ## Send for checking and sign-in (slice 2.2.3)
