@@ -36,6 +36,7 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 - Every Clerk session token now carries the user's email (decision 2026-12-21). Check whether Supabase's API or Postgres logs keep JWT claims, and if they do, how long and who can read them. Planned: Phase 8's Data Privacy Act checks (before the pilot).
 
 ## Tooling
+- Flaky in CI (PR #63, 316fd42, 2026-12-22): `admin-barangays.spec.ts:61` at phone-360, the `?page=abc` step: "Showing 1–50 of 335 barangays" not shown within 5 s, no server error logged, passed on retry. No report was kept (uploaded only on failure until slice 2.2.7, which now uploads it on every run). If it comes again, read the first attempt's trace before anything else (a slow render, or a Clerk token refresh as in 2.2.4?). Watched through Phase 2; planned: the Phase 2 demo's check of the CI history.
 - `e2e-full.yml` ("E2E full matrix") can't be started before it is on `main`. After PR #61 merges: start it once by hand on `main` (Actions → E2E full matrix → Run workflow; a GitHub write, so with the user's go-ahead), check it runs desktop, 360, 430 and db-errors, and that `npm run session:check` then reads the nightly line. Planned: the session after PR #61 merges.
 - Supabase CLI 3.6.0 (10 December) and 3.7.0 (17 December, 12:45 UTC) are out; we pin 3.5.0. On about 2026-12-24, upgrade to the newest release that is at least 7 days old then (3.7.0 qualifies from 24 December 12:45 UTC), in its own small PR: the CLI runs migrations, pgTAP and type generation in CI.
 
