@@ -245,3 +245,29 @@ test("the captain's reset and lost-authenticator pages in Tagalog and Bisaya (sl
   await page.getByRole("link", { name: "Balik sa sign in" }).click();
   await expect(page).toHaveURL(/\/ceb\/sign-in$/);
 });
+
+for (const [from, forgot] of [
+  ["/en/sign-in", "Forgot?"],
+  ["/tl/sign-in", "Nakalimutan?"],
+  ["/en/admin/login", "Forgot?"],
+] as const) {
+  test(`"Forgot?" never covers the password field on ${from} (slice 2.2.6 design check)`, async ({ page }) => {
+    await setupClerkTestingToken({ page });
+    await page.goto(from);
+    const link = page.getByRole("link", { name: forgot });
+    const password = field(page, "Password");
+    const email = page.locator("input[autocomplete='email'], input[type='email']").filter({ visible: true }).first();
+    const [linkBox, fieldBox, emailBox] = await Promise.all([link.boundingBox(), password.boundingBox(), email.boundingBox()]);
+    if (!linkBox || !fieldBox || !emailBox) throw new Error("Forgot?, the email or the password field isn't on the page");
+    // The link's 44 px tap area sits between the two fields, over neither.
+    expect(linkBox.height).toBeGreaterThanOrEqual(44);
+    expect(linkBox.y + linkBox.height).toBeLessThanOrEqual(fieldBox.y);
+    expect(linkBox.y).toBeGreaterThanOrEqual(emailBox.y + emailBox.height);
+    // A tap on the field's top edge under the link reaches the field (16 px in: clear of the 12 px rounded corner).
+    const hit = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y)?.tagName ?? null,
+      [fieldBox.x + fieldBox.width - 16, fieldBox.y + 2] as const,
+    );
+    expect(hit).toBe("INPUT");
+  });
+}

@@ -637,7 +637,7 @@ function Flow({
                 className={`[grid-area:field] ${inputClass(error === "passwordRequired" || error === "wrongCredentials" || error === "passwordLeaked")}`}
               />
               {recoverHref ? (
-                <Link href={recoverHref} className="[grid-area:link] -my-3 inline-flex min-h-11 items-center text-[13px] font-semibold text-night underline hover:text-coral-dark">
+                <Link href={recoverHref} className="[grid-area:link] -mt-4 -mb-1.5 inline-flex min-h-11 items-center text-[13px] font-semibold text-night underline hover:text-coral-dark">
                   {t("signin.forgot")}
                 </Link>
               ) : null}

@@ -1,6 +1,7 @@
 ## Changelog
 - feat: captains can reset a forgotten password: "Forgot?" on the sign-in page opens `/sign-in/recover` (email code, new password, then the authenticator or a backup code, in English, Tagalog and Bisaya), and "Lost my authenticator" tells them to contact SkillsPinas; the admin's reset and the captain's are one shared flow.
 - fix: the password reset no longer says "Your new password is saved" before the 2-step code: Clerk applies a new password only when the code is accepted. A reset whose 2-step attempt runs out now starts again (it used to send people to sign in with a password that didn't work yet), and the 2-step reset runbook takes the old password away in the Clerk dashboard instead.
+- fix: "Forgot?" no longer covers the top of the password field on the sign-in pages (its 44 px tap area reached 6 px over the field, so a tap there opened the reset; found by the design check, tested).
 
 ## Decisions
 - 2026-12-22: The admin's password reset and the captain's are one flow, `RecoverFlow` (and `LostAuthenticator`, `RecoverTabs`), as `SignInFlow` is one sign-in: each page passes its message group (`AdminRecover` or the new `SignInRecover`, same keys, checked by a unit test), its sign-in and where "done" leads (user, slice 2.2.6 scope). Accepted cost: about 40 of the 60 texts are the same in both groups, so a translation fix to one is made in both.
