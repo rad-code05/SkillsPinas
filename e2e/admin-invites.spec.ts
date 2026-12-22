@@ -288,9 +288,10 @@ test.describe("admin invites a captain", () => {
     const SDN = "1606700000";
     const BUKIDNON = "1001300000";
     const TEST_BARANGAY = "Masagana-Test";
-    // Only the desktop project sends: there is one test barangay, one open invite per
-    // barangay, and the screen sizes run in parallel. The others check the choice and label.
-    const sends = info.project.name === "desktop";
+    // Only phone 360 sends: there is one test barangay, one open invite per barangay, and
+    // the screen sizes run in parallel (desktop's send is covered by the Lipata test). The
+    // others check the choice and label (user, 2026-12-22).
+    const sends = info.project.name === "phone-360";
     if (sends) await deleteInvites({ barangay: TEST_BARANGAY }); // leftovers, and any invite made there by hand locally
     const email = `e2e-test-place-${info.project.name}-${Date.now()}@example.com`;
 

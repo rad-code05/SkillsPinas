@@ -42,7 +42,7 @@ For demos and tests, so an admin can invite a test captain (and try 2.3's check-
 - `cities.is_test` and `barangays.is_test` mark them. A province counts as test while all its places are (Bukidnon, for now): the invite form's default province is the first, by name, with a real (not test) city.
 - The admin sees them with a "Test" label (barangay list, invite picker).
 - **Phase 4 rule: every public query filters `is_test`** (`where not b.is_test`, and `not c.is_test` for cities): test places never appear on public pages, in search or in counts. Each Phase 4 story that reads places has it as an acceptance criterion, with a pgTAP or e2e test.
-- The local e2e uses Masagana-Test (`e2e/admin-invites.spec.ts`, desktop): it deletes any invite to it first, including one made there by hand on the local stack.
+- The local e2e uses Masagana-Test (`e2e/admin-invites.spec.ts`, phone 360): it deletes any invite to it first, including one made there by hand on the local stack.
 
 ### Removing them at go-live
 
