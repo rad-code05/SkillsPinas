@@ -284,6 +284,74 @@ test.describe("admin invites a captain", () => {
     expect(new Set(events.map((e) => e.admin_id))).toEqual(new Set([admin!.userId]));
   });
 
+  test("the province choice: Bukidnon's test barangay, labelled, and an invite to it (slice 2.2.7)", async ({ page }, info) => {
+    const SDN = "1606700000";
+    const BUKIDNON = "1001300000";
+    const TEST_BARANGAY = "Masagana-Test";
+    // Only the desktop project sends: there is one test barangay, one open invite per
+    // barangay, and the screen sizes run in parallel. The others check the choice and label.
+    const sends = info.project.name === "desktop";
+    if (sends) await deleteInvites({ barangay: TEST_BARANGAY }); // leftovers, and any invite made there by hand locally
+    const email = `e2e-test-place-${info.project.name}-${Date.now()}@example.com`;
+
+    await setupClerkTestingToken({ page });
+    await completeFirstSignIn(page, admin!);
+    await page.goto("/en/admin/invites");
+
+    // Default: the first province with real places, although Bukidnon sorts first.
+    const province = page.getByRole("combobox", { name: "Province" });
+    await expect(province).toHaveValue(SDN);
+    await expect(province.getByRole("option")).toHaveText(["Bukidnon", "Surigao del Norte"]);
+    await expect(page.getByRole("searchbox", { name: /^Barangay \(Surigao del Norte\)/ })).toBeVisible();
+
+    // What was typed stays when the province changes; the picker shows Bukidnon's one test barangay.
+    await page.getByLabel("Captain's full name").fill("E2E Test Captain");
+    await page.getByLabel("Email", { exact: true }).fill(email);
+    // A barangay picked in the old province never carries over (2.2.7 review).
+    await pickBarangay(page, "Lipata", /^Barangay \(Surigao del Norte\)/);
+    await province.selectOption({ label: "Bukidnon" });
+    await expect(page).toHaveURL(new RegExp(`/en/admin/invites\\?province=${BUKIDNON}$`));
+    const bukidnon = /^Barangay \(Bukidnon\)/;
+    const rows = page.getByRole("radiogroup", { name: bukidnon }).locator("label");
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText(TEST_BARANGAY);
+    await expect(rows.first()).toContainText("Bagong Pag-asa-Test · No captain yet");
+    await expect(rows.first().getByText("Test", { exact: true })).toBeVisible();
+    await expect(page.getByLabel("Captain's full name")).toHaveValue("E2E Test Captain");
+    await expect(page.getByLabel("Email", { exact: true })).toHaveValue(email);
+    await expect(page.getByRole("radiogroup", { name: bukidnon }).getByRole("radio", { checked: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "Send invite" }).click();
+    await expect(formAlert(page)).toHaveText("Pick the barangay.");
+    await expectFits(page);
+
+    // The language switch keeps the province; the label is translated.
+    await page.getByRole("link", { name: "Tagalog" }).click();
+    await expect(page).toHaveURL(new RegExp(`/tl/admin/invites\\?province=${BUKIDNON}$`));
+    await expect(page.getByRole("radiogroup", { name: bukidnon }).getByText("Pagsubok", { exact: true })).toBeVisible();
+    await expectFits(page);
+
+    // An unknown province code gets the default.
+    await page.goto("/en/admin/invites?province=9999999999");
+    await expect(province).toHaveValue(SDN);
+
+    if (!sends) return;
+    await page.goto(`/en/admin/invites?province=${BUKIDNON}`);
+    const since = Date.now();
+    await page.getByLabel("Captain's full name").fill("E2E Test Captain");
+    await page.getByLabel("Email", { exact: true }).fill(email);
+    await pickBarangay(page, TEST_BARANGAY, bukidnon);
+    await page.getByRole("button", { name: "Send invite" }).click();
+    await expect(page.getByRole("status").filter({ hasText: email })).toBeVisible();
+
+    // Saved and emailed (the local fake outbox), to the test barangay.
+    await expect.poll(async () => (await outboxFor(email, since)).length).toBe(1);
+    const [message] = await outboxFor(email, since);
+    expect(message.subject).toBe(`Your SkillsPinas invite: captain of ${TEST_BARANGAY}`);
+    expect(await inviteRow(email)).toMatchObject({ status: "sent", created_by: admin!.userId });
+    await expect(inviteRowFor(page, email)).toContainText(TEST_BARANGAY);
+    await expect(await pickBarangay(page, TEST_BARANGAY, bukidnon)).toContainText("Invite sent");
+  });
+
   test("at most 20 invites or resends per admin per hour (slice 2.1.1)", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "one size is enough for the limit");
     const email = `e2e-limit-${Date.now()}@example.com`;

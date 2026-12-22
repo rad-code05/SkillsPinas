@@ -95,7 +95,7 @@ export type SeededInvite = { code: string; fullName: string; barangay: string; c
 
 /**
  * An invite with a code we know, for the join page (slice 2.2.0): on a random
- * barangay with no captain and no open invite, made by a throwaway user row (no
+ * real barangay with no captain, no open invite and no open application, made by a throwaway user row (no
  * Clerk account; nobody signs in as it). Remove it with deleteSeededInvite.
  */
 export const seedInvite = (
@@ -112,8 +112,14 @@ export const seedInvite = (
           with pick as (
             select b.id, b.name, c.name as city from public.barangays b
             join public.cities c on c.id = b.city_id
-            where not exists (select 1 from public.user_roles r where r.barangay_id = b.id)
+            -- Not the test barangay: admin-invites.spec.ts sends to it and clears its invites first.
+            where not b.is_test
+              and not exists (select 1 from public.user_roles r where r.barangay_id = b.id)
               and not exists (select 1 from public.captain_invites ci where ci.barangay_id = b.id and ci.status in ('not_sent', 'sent'))
+              -- A parallel test's claimed invite is "used", but its application is still open:
+              -- the join would refuse this barangay ("Someone has already started joining").
+              and not exists (select 1 from public.captain_applications a where a.barangay_id = b.id
+                              and a.status in ('unfinished', 'awaiting_check', 'returned'))
             order by random() limit 1
           ), made as (
             insert into public.captain_invites (barangay_id, full_name, email, language, code_hash, status, expires_at, created_by, send_id)

@@ -2,7 +2,7 @@
 -- Run with `npx supabase test db`. One transaction, rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(23);
 
 -- ── Fixtures (as the owner, which bypasses RLS) ───────────────────────────────
 insert into public.users (id, display_name, status) values
@@ -68,6 +68,19 @@ select pg_temp.as_anon();
 select is((select is_test from public.barangays where psgc_code = '9901301001'), true, 'anon reads the flag');
 select throws_ok($$update public.barangays set is_test = false where psgc_code = '9901301001'$$,
   '42501', null, 'anon cannot change the flag');
+select throws_ok($$insert into public.barangays (psgc_code, name, city_id, is_test)
+  select '9901301002', 'Another-Test', city_id, true from public.barangays where psgc_code = '9901301001'$$,
+  '42501', null, 'anon cannot add a place');
+-- A signed-in user with no role (a resident, later): reads, never writes.
+select pg_temp.as_user('{"sub":"user_nobody","fva":[0,0],"sts":"active"}');
+select is((select is_test from public.cities where psgc_code = '9901301000'), true, 'a signed-in user reads the flag');
+select throws_ok($$delete from public.barangays where psgc_code = '9901301001'$$,
+  '42501', null, 'a signed-in user cannot delete a place');
+select throws_ok($$insert into public.cities (psgc_code, name, kind, province_id, is_test)
+  select '9901302000', 'Other-Test', 'municipality', province_id, true from public.cities where psgc_code = '9901301000'$$,
+  '42501', null, 'a signed-in user cannot add a place');
+select throws_ok($$select * from public.admin_invite_barangays('1001300000')$$, '42501', null,
+  'a signed-in user who is not an admin cannot list the picker');
 select pg_temp.as_user('{"sub":"user_admin","fva":[0,0],"sts":"active"}');
 select throws_ok($$update public.cities set is_test = false where psgc_code = '9901301000'$$,
   '42501', null, 'not even an admin changes the flag outside a migration');

@@ -104,7 +104,7 @@ test.describe("admin password reset", () => {
       await expect(page.getByText("Step 5 of 5")).toBeVisible();
       await page.getByRole("button", { name: "Go to the admin console" }).click();
       await expectUrlAfterClerk(page, /\/en\/admin\/barangays\?page=2$/);
-      await expect(page.getByText("Showing 51–100 of 335 barangays")).toBeVisible();
+      await expect(page.getByText("Showing 51–100 of 336 barangays")).toBeVisible();
 
       // The other device was signed out: its open console notices once its
       // short-lived session token runs out, and asks to sign in again.

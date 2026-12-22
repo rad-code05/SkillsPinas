@@ -13,6 +13,7 @@ import {
   placeOptions,
   resolveFilters,
   supabaseAdminBarangays,
+  supabasePlaces,
 } from "@/server/admin/barangays";
 import { currentUserDb, requireRole } from "@/server/auth";
 
@@ -34,9 +35,10 @@ export default async function AdminBarangaysPage({ searchParams }: PageProps<"/[
   const t = await getTranslations("AdminBarangays");
 
   const db = await currentUserDb();
-  const places = db ? await placeOptions(db) : null;
+  const asked = filtersFromParams(params);
+  const places = db ? await placeOptions(supabasePlaces(db), asked) : null;
   // Without the places the filters can't be checked: show the error rather than guess.
-  const filters = places ? resolveFilters(filtersFromParams(params), places) : {};
+  const filters = places ? resolveFilters(asked, places) : {};
   const result =
     db && places ? await listBarangaysForAdmin(supabaseAdminBarangays(db), page, filters) : ({ kind: "failed" } as const);
   // A page past the end (old link, or the list got shorter): back to the first page, same filters.

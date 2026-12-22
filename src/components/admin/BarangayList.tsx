@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import type { BarangayListRow } from "@/server/admin/barangays";
+import { TestChip } from "./TestChip";
 
 const HEAD = "border-b border-border py-3 font-heading text-[11px] font-medium uppercase tracking-[.24em] text-muted";
 const CELL = "border-b border-[#E9EEEF] py-[11px]";
@@ -34,6 +35,12 @@ export async function BarangayList({ rows, page, pageCount }: { rows: BarangayLi
                 <tr key={r.id}>
                   <th scope="row" className={`${CELL} px-5 text-left font-semibold`}>
                     {r.name}
+                    {r.isTest && (
+                      <>
+                        {" "}
+                        <TestChip label={t("testLabel")} />
+                      </>
+                    )}
                   </th>
                   <td className={`${CELL} px-3`}>{r.city}</td>
                   <td className={`${CELL} px-5 text-muted`}>{r.province}</td>
@@ -47,7 +54,10 @@ export async function BarangayList({ rows, page, pageCount }: { rows: BarangayLi
       <ul aria-label={label} className="flex flex-col gap-2 min-[481px]:hidden">
         {rows.map((r) => (
           <li key={r.id} className="rounded-2xl border border-border bg-surface px-4 py-3">
-            <strong className="block font-heading text-base font-semibold">{r.name}</strong>
+            <strong className="flex flex-wrap items-center gap-x-2 font-heading text-base font-semibold">
+              {r.name}
+              {r.isTest && <TestChip label={t("testLabel")} />}
+            </strong>
             <span className="text-[13px] text-muted">
               {r.city}, {r.province}
             </span>

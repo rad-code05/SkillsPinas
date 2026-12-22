@@ -24,18 +24,25 @@ const BUTTON = "inline-flex h-12 items-center rounded-full bg-coral px-[22px] fo
 // checks app.is_admin() again in every call.
 export default async function AdminInvitesPage({ searchParams }: PageProps<"/[locale]/admin/invites">) {
   await requireRole("admin");
-  const page = pageFromParam((await searchParams).page);
+  const params = await searchParams;
+  const page = pageFromParam(params.page);
+  const wantedProvince = Array.isArray(params.province) ? params.province[0] : params.province;
   const t = await getTranslations("AdminInvites");
   const format = await getFormatter();
   const db = await currentUserDb();
   const store = db ? supabaseInviteStore(db) : null;
   const [data, list] = store
-    ? await Promise.all([inviteFormData(store), listInvites(store, page)])
+    ? await Promise.all([inviteFormData(store, wantedProvince), listInvites(store, page)])
     : [null, { kind: "failed" } as const];
   // A page past the end (old link, or invites were fewer): back to the first page.
-  if (list.kind === "past-end") redirect({ href: PATH, locale: await getLocale() });
+  // The province stays in the URL only when it isn't the default (and was understood).
+  // When the form couldn't load, "Try again" keeps the province asked for (if it is one).
+  const asked = /^\d{10}$/.test(wantedProvince ?? "") ? wantedProvince : undefined;
+  const kept = data ? (data.isDefault ? undefined : data.province.code) : asked;
+  const keep: Record<string, string> = kept ? { province: kept } : {};
+  if (list.kind === "past-end") redirect({ href: { pathname: PATH, query: keep }, locale: await getLocale() });
 
-  const here = { pathname: PATH, query: page > 1 ? { page: String(page) } : {} };
+  const here = { pathname: PATH, query: page > 1 ? { ...keep, page: String(page) } : keep };
   // Philippine time; the year only when it isn't this year (old invites after New Year).
   const manilaYear = (d: Date) => new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Asia/Manila" }).format(d);
   const thisYear = manilaYear(new Date());
@@ -84,7 +91,7 @@ export default async function AdminInvitesPage({ searchParams }: PageProps<"/[lo
               ) : (
                 <>
                   <SentInvites rows={list.rows.map(toRow)} caption={t("caption", { page: list.page, pages: list.pageCount })} />
-                  {list.pageCount > 1 && <Pager pathname={PATH} page={list.page} pageCount={list.pageCount} />}
+                  {list.pageCount > 1 && <Pager pathname={PATH} page={list.page} pageCount={list.pageCount} query={keep} />}
                 </>
               )
             ) : (
@@ -110,7 +117,7 @@ export default async function AdminInvitesPage({ searchParams }: PageProps<"/[lo
               <h2 id="invite-form-title" className="font-heading text-2xl font-semibold tracking-[-0.02em]">
                 {t("formTitle")}
               </h2>
-              <InviteForm barangays={data.barangays} province={data.province} />
+              <InviteForm barangays={data.barangays} provinces={data.provinces} province={data.province} listPage={page} />
             </section>
           ) : (
             <section role="alert" className="flex min-w-0 flex-[1_1_340px] flex-col items-start gap-2.5 rounded-[20px] border-2 border-error bg-surface p-6">

@@ -274,7 +274,8 @@
     "chooseProvinceFirst": "Pumili muna ng lalawigan",
     "clearFilters": "Alisin ang mga filter",
     "noMatchTitle": "Walang barangay na tugma sa “{term}”",
-    "noMatchText": "Suriin ang baybay, o alisin ang mga filter para makita ang lahat ng {total}."
+    "noMatchText": "Suriin ang baybay, o alisin ang mga filter para makita ang lahat ng {total}.",
+    "testLabel": "Pagsubok"
   },
   "Pager": {
     "pages": "Mga pahina",
@@ -291,6 +292,7 @@
     "callFirst": "Tawagan ang kapitan para kumpirmahin ang email na ito bago ipadala.",
     "nameLabel": "Buong pangalan ng kapitan",
     "emailLabel": "Email",
+    "provinceLabel": "Lalawigan",
     "barangayLabel": "Barangay ({province})",
     "barangayPlaceholder": "Mag-type, hal. Lipata",
     "barangayNote": "Isang bukas na imbitasyon bawat barangay. Hindi maiimbitahan ang barangay na may kapitan na.",
@@ -359,7 +361,8 @@
     "actionFailed": "Hindi namin iyon nagawa. Subukan ulit mamaya. Kung paulit-ulit itong nangyayari, sabihan ang ibang admin.",
     "empty": "Wala pang imbitasyon. Lalabas dito ang mga imbitasyong ipapadala mo.",
     "listErrorTitle": "Hindi namin ma-load ang mga naipadalang imbitasyon",
-    "resendOpenApplication": "May kapitan nang nagsimulang sumali para sa barangay na iyon, kaya hindi na maipapadala ulit ang imbitasyon."
+    "resendOpenApplication": "May kapitan nang nagsimulang sumali para sa barangay na iyon, kaya hindi na maipapadala ulit ang imbitasyon.",
+    "testLabel": "Pagsubok"
   },
   "CaptainInviteEmail": {
     "subject": "Ang imbitasyon mo sa SkillsPinas: kapitan ng {barangay}",

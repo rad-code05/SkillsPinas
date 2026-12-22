@@ -18,6 +18,13 @@ const BARANGAY_ID = "6f1c3c4e-8a59-4d61-9d3e-1f2a3b4c5d6e";
 const INVITE_ID = "0b5d2f8a-1c3e-4a6b-8d9f-0e1a2b3c4d5e";
 const SEND_ID = "7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f";
 const RESEND_ID = "8d2f3e4a-5b6c-4d7e-9f8a-0b1c2d3e4f5a";
+const SDN = "1606700000";
+const BUK = "1001300000";
+// As the provinces query answers: each province with at most one real city.
+const PROVINCES = [
+  { psgc_code: SDN, name: "Surigao del Norte", cities: [{ psgc_code: "1606724000" }] },
+  { psgc_code: BUK, name: "Bukidnon", cities: [] },
+];
 const FORM = { fullName: "  Rene   Ancog ", email: " Rene.Ancog@Gmail.com ", barangayId: BARANGAY_ID, language: "tl" };
 
 const RESENT = {
@@ -45,7 +52,7 @@ function store(overrides: Partial<Record<keyof InviteStore, unknown>> = {}) {
       return (overrides.markSent as never) ?? { error: null };
     },
     pickerRows: async () => (overrides.pickerRows as never) ?? { data: [], error: null },
-    provinces: async () => (overrides.provinces as never) ?? { data: [{ psgc_code: "1606700000", name: "Surigao del Norte" }], error: null },
+    provinces: async () => (overrides.provinces as never) ?? { data: PROVINCES, error: null },
     resend: async (id) => {
       calls.resend.push(id);
       return (overrides.resend as never) ?? { data: [RESENT], error: null };
@@ -201,17 +208,18 @@ describe("inviteBarangays", () => {
   it("maps rows and adds a folded search text", async () => {
     const { s } = store({
       pickerRows: {
-        data: [{ barangay_id: BARANGAY_ID, barangay_name: "Osmeña", city_name: "Surigao City", state: "invite_not_sent" }],
+        data: [{ barangay_id: BARANGAY_ID, barangay_name: "Osmeña", city_name: "Surigao City", state: "invite_not_sent", is_test: false }],
         error: null,
       },
     });
     expect(await inviteBarangays(s, "1606700000")).toEqual([
-      { id: BARANGAY_ID, name: "Osmeña", city: "Surigao City", state: "invite_not_sent", search: "osmena surigao city" },
+      { id: BARANGAY_ID, name: "Osmeña", city: "Surigao City", state: "invite_not_sent", isTest: false, search: "osmena surigao city" },
     ]);
   });
   it.each([
     [{ data: null, error: { code: "42501" } }],
-    [{ data: [{ barangay_id: BARANGAY_ID, barangay_name: "X", city_name: "Y", state: "weird" }], error: null }],
+    [{ data: [{ barangay_id: BARANGAY_ID, barangay_name: "X", city_name: "Y", state: "weird", is_test: false }], error: null }],
+    [{ data: [{ barangay_id: BARANGAY_ID, barangay_name: "X", city_name: "Y", state: "no_captain" }], error: null }],
   ])("returns null on %o", async (answer) => {
     const { s } = store({ pickerRows: answer });
     expect(await inviteBarangays(s, "1606700000")).toBeNull();
@@ -219,17 +227,55 @@ describe("inviteBarangays", () => {
 });
 
 describe("inviteFormData", () => {
-  it("returns the province name and its barangays", async () => {
-    const { s } = store({
-      pickerRows: { data: [{ barangay_id: BARANGAY_ID, barangay_name: "Lipata", city_name: "Surigao City", state: "no_captain" }], error: null },
-    });
+  const LIPATA = { barangay_id: BARANGAY_ID, barangay_name: "Lipata", city_name: "Surigao City", state: "no_captain", is_test: false };
+  const MASAGANA = { ...LIPATA, barangay_name: "Masagana-Test", city_name: "Bagong Pag-asa-Test", is_test: true };
+  function provinceStore(overrides: Partial<Record<keyof InviteStore, unknown>> = {}) {
+    const asked: string[] = [];
+    const { s } = store(overrides);
+    const pickerRows = s.pickerRows;
+    s.pickerRows = async (code) => {
+      asked.push(code);
+      return overrides.pickerRows ? pickerRows(code) : { data: code === BUK ? [MASAGANA] : [LIPATA], error: null };
+    };
+    return { s, asked };
+  }
+
+  it("defaults to the first province with real places, not the first by name", async () => {
+    const { s, asked } = provinceStore();
     const data = await inviteFormData(s);
-    expect(data?.province).toBe("Surigao del Norte");
+    expect(data?.province).toEqual({ code: SDN, name: "Surigao del Norte" });
+    expect(data?.isDefault).toBe(true);
+    expect(data?.provinces.map((p) => p.name)).toEqual(["Bukidnon", "Surigao del Norte"]);
     expect(data?.barangays.map((b) => b.name)).toEqual(["Lipata"]);
+    expect(asked).toEqual([SDN]);
   });
+
+  it("gives the chosen province's barangays, test places marked", async () => {
+    const { s, asked } = provinceStore();
+    const data = await inviteFormData(s, BUK);
+    expect(data?.province).toEqual({ code: BUK, name: "Bukidnon" });
+    expect(data?.isDefault).toBe(false);
+    expect(data?.barangays).toEqual([expect.objectContaining({ name: "Masagana-Test", isTest: true })]);
+    expect(asked).toEqual([BUK]);
+  });
+
+  it.each([["9999999999"], ["abc"], [""], [SDN]])("falls back to the default for %o", async (wanted) => {
+    const { s, asked } = provinceStore();
+    const data = await inviteFormData(s, wanted);
+    expect(data?.province.code).toBe(SDN);
+    expect(data?.isDefault).toBe(true);
+    expect(asked).toEqual([SDN]);
+  });
+
+  it("takes the first by name when no province has real places", async () => {
+    const { s } = provinceStore({ provinces: { data: [{ ...PROVINCES[1], name: "Zamboanga" }, { ...PROVINCES[1], psgc_code: "1000000001", name: "Agusan" }], error: null } });
+    expect((await inviteFormData(s))?.province.name).toBe("Agusan");
+  });
+
   it.each([
     [{ provinces: { data: null, error: { code: "PGRST000" } } }],
     [{ provinces: { data: [], error: null } }],
+    [{ provinces: { data: [{ psgc_code: SDN, name: "Surigao del Norte" }], error: null } }],
     [{ pickerRows: { data: null, error: { code: "42501" } } }],
   ])("returns null on %o", async (override) => {
     const { s } = store(override);

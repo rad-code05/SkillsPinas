@@ -79,37 +79,81 @@ export function listQuery(filters: BarangayFilters, page = 1): Record<string, st
   };
 }
 
-const placeRows = z.object({
-  provinces: z.array(z.object({ id: z.uuid(), psgc_code: z.string(), name: z.string() })),
-  cities: z.array(z.object({ psgc_code: z.string(), name: z.string(), province_id: z.uuid() })),
-});
+const provinceRows = z.array(z.object({ id: z.uuid(), psgc_code: psgcCode, name: z.string().min(1) }));
+const cityRows = z.array(z.object({ psgc_code: psgcCode, name: z.string().min(1) }));
+const cityProvince = z.object({ province_id: z.uuid() }).nullable();
 
-/** Provinces and their cities for the filter dropdowns, sorted by name; null if they can't be read. */
-export async function placeOptions(db: Db): Promise<PlaceOptions | null> {
-  const [provinces, cities] = await Promise.all([
-    db.from("provinces").select("id, psgc_code, name"),
-    db.from("cities").select("psgc_code, name, province_id"),
-  ]);
-  const parsed = placeRows.safeParse({ provinces: provinces.data, cities: cities.data });
-  if (provinces.error || cities.error || !parsed.success) {
-    console.error("admin barangays: places failed", { code: provinces.error?.code ?? cities.error?.code ?? "unexpected-shape" });
-    return null;
-  }
-  const byName = new Intl.Collator("en", { sensitivity: "base", numeric: true });
-  const sort = <T extends { name: string }>(xs: T[]) => [...xs].sort((a, b) => byName.compare(a.name, b.name));
-  const codeOf = new Map(parsed.data.provinces.map((p) => [p.id, p.psgc_code]));
+type SourceAnswer = { data: unknown; error: { code?: string } | null };
+
+/** Where the dropdowns' places come from: Supabase in the app, a fake in tests. */
+export interface PlacesSource {
+  provinces(): Promise<SourceAnswer>;
+  /** One province's cities and municipalities (a province has far fewer than the 1000-row limit). */
+  cities(provinceId: string): Promise<SourceAnswer>;
+  /** The province of one city, for a bookmarked `?city=` without its province. */
+  cityProvince(cityCode: string): Promise<SourceAnswer>;
+}
+
+export function supabasePlaces(db: Db): PlacesSource {
   return {
-    provinces: sort(parsed.data.provinces.map((p) => ({ code: p.psgc_code, name: p.name }))),
-    cities: sort(
-      parsed.data.cities.flatMap((c) => {
-        const provinceCode = codeOf.get(c.province_id);
-        return provinceCode ? [{ code: c.psgc_code, name: c.name, provinceCode }] : [];
-      }),
-    ),
+    provinces: async () => db.from("provinces").select("id, psgc_code, name"),
+    cities: async (provinceId) => db.from("cities").select("psgc_code, name").eq("province_id", provinceId),
+    cityProvince: async (cityCode) => db.from("cities").select("province_id").eq("psgc_code", cityCode).maybeSingle(),
   };
 }
 
-export type BarangayListRow = { id: string; name: string; city: string; province: string };
+const byName = new Intl.Collator("en", { sensitivity: "base", numeric: true });
+const sortByName = <T extends { name: string }>(xs: T[]) => [...xs].sort((a, b) => byName.compare(a.name, b.name));
+
+/**
+ * Provinces, and the cities of the province the filters point at (from `province`,
+ * or from `city` alone), for the filter dropdowns, sorted by name. Only one
+ * province's cities are read: all of them would pass Supabase's 1000-row limit once
+ * more provinces are loaded. Null if they can't be read.
+ */
+export async function placeOptions(source: PlacesSource, wanted: BarangayFilters = {}): Promise<PlaceOptions | null> {
+  const provinces = await read("provinces", () => source.provinces(), provinceRows);
+  if (!provinces.ok) return null;
+
+  let province = provinces.data.find((p) => p.psgc_code === wanted.province);
+  if (province === undefined && wanted.city !== undefined) {
+    const cityCode = wanted.city;
+    const city = await read("city", () => source.cityProvince(cityCode), cityProvince);
+    if (!city.ok) return null;
+    province = provinces.data.find((p) => p.id === city.data?.province_id);
+  }
+  let cities: CityOption[] = [];
+  if (province !== undefined) {
+    const { id, psgc_code: provinceCode } = province;
+    const rows = await read("cities", () => source.cities(id), cityRows);
+    if (!rows.ok) return null;
+    cities = rows.data.map((c) => ({ code: c.psgc_code, name: c.name, provinceCode }));
+  }
+
+  return {
+    provinces: sortByName(provinces.data.map((p) => ({ code: p.psgc_code, name: p.name }))),
+    cities: sortByName(cities),
+  };
+}
+
+/** One places query, checked against its shape; logs the step and code only. */
+async function read<T>(step: string, run: () => Promise<SourceAnswer>, shape: z.ZodType<T>): Promise<{ ok: true; data: T } | { ok: false }> {
+  let answer: SourceAnswer;
+  try {
+    answer = await run();
+  } catch {
+    console.error("admin barangays: places failed", { step, code: "network" });
+    return { ok: false };
+  }
+  const parsed = shape.safeParse(answer.data);
+  if (answer.error || !parsed.success) {
+    console.error("admin barangays: places failed", { step, code: answer.error?.code ?? "unexpected-shape" });
+    return { ok: false };
+  }
+  return { ok: true, data: parsed.data };
+}
+
+export type BarangayListRow = { id: string; name: string; city: string; province: string; isTest: boolean };
 
 export type BarangayListResult =
   | { kind: "ok"; rows: BarangayListRow[]; page: number; pageCount: number; total: number; from: number; to: number }
@@ -142,6 +186,7 @@ const rows = z.array(
     barangay_name: z.string().min(1),
     city_name: z.string().min(1),
     province_name: z.string().min(1),
+    is_test: z.boolean(),
     total_count: z.number().int().nonnegative(),
   }),
 );
@@ -173,7 +218,7 @@ export async function listBarangaysForAdmin(
   const from = (page - 1) * BARANGAY_PAGE_SIZE + 1;
   return {
     kind: "ok",
-    rows: parsed.map((r) => ({ id: r.barangay_id, name: r.barangay_name, city: r.city_name, province: r.province_name })),
+    rows: parsed.map((r) => ({ id: r.barangay_id, name: r.barangay_name, city: r.city_name, province: r.province_name, isTest: r.is_test })),
     page,
     pageCount: Math.max(1, Math.ceil(total / BARANGAY_PAGE_SIZE)),
     total,

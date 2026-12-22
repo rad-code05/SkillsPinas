@@ -1,12 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { startTransition, useActionState, useId, useState, type FormEvent, type ReactNode } from "react";
+import { startTransition, useActionState, useId, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { sendInviteAction, type InviteFormState } from "@/app/[locale]/admin/(console)/invites/actions";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { LOCALE_NAMES, routing, type Locale } from "@/i18n/routing";
-import type { InviteBarangay, InviteField, InviteResult } from "@/server/admin/invites";
+import type { InviteBarangay, InviteField, InviteProvince, InviteResult } from "@/server/admin/invites";
 import { matchBarangays } from "./barangay-match";
+import { TestChip } from "./TestChip";
 
 // Canvas AdminInvites (phase=2), the "New invite" card. The server decides
 // everything (zod, database rules); this only collects the fields, filters the
@@ -20,8 +21,20 @@ const INITIAL: InviteFormState = { seq: 0, result: null };
 const fieldClass = (bad: boolean) =>
   `h-12 rounded-xl bg-field px-3 text-[15px] font-normal text-ink ${bad ? "border-2 border-error" : "border border-field-border"}`;
 
-export function InviteForm({ barangays, province }: { barangays: InviteBarangay[]; province: string }) {
+export function InviteForm({
+  barangays,
+  provinces,
+  province,
+  listPage = 1,
+}: {
+  barangays: InviteBarangay[];
+  provinces: InviteProvince[];
+  province: InviteProvince;
+  /** The sent-invites page shown beside the form: kept when the province changes. */
+  listPage?: number;
+}) {
   const t = useTranslations("AdminInvites");
+  const router = useRouter();
   const ids = { error: useId(), note: useId(), picker: useId(), language: useId() };
   const [state, formAction, pending] = useActionState(sendInviteAction, INITIAL);
 
@@ -30,6 +43,29 @@ export function InviteForm({ barangays, province }: { barangays: InviteBarangay[
   const [query, setQuery] = useState("");
   const [barangayId, setBarangayId] = useState<string | null>(null);
   const [language, setLanguage] = useState<Locale>("en");
+
+  // The province is in the URL (`?province=`): the server sends that province's
+  // barangays. The name, email and language typed so far stay; the barangay pick
+  // belonged to the old province, so it goes.
+  const [provinceCode, setProvinceCode] = useState(province.code);
+  const [seenProvince, setSeenProvince] = useState(province.code);
+  if (province.code !== seenProvince) {
+    setSeenProvince(province.code);
+    setProvinceCode(province.code);
+    // Again here, not only on the change: a pick made in the old list while the new
+    // one loaded would otherwise survive, unseen, and send the invite to the old province.
+    setQuery("");
+    setBarangayId(null);
+  }
+  const [loadingProvince, startProvince] = useTransition();
+  function chooseProvince(code: string) {
+    setProvinceCode(code);
+    setQuery("");
+    setBarangayId(null);
+    dismiss();
+    const query = listPage > 1 ? { province: code, page: String(listPage) } : { province: code };
+    startProvince(() => router.replace({ pathname: "/admin/invites", query }, { scroll: false }));
+  }
 
   // After a saved invite, clear the form (once per answer; a React "adjust state
   // while rendering" pattern rather than an effect).
@@ -109,7 +145,22 @@ export function InviteForm({ barangays, province }: { barangays: InviteBarangay[
       </label>
 
       <label className="flex flex-col gap-1 text-xs font-semibold">
-        {t("barangayLabel", { province })}
+        {t("provinceLabel")}
+        <select
+          value={provinceCode}
+          onChange={(e) => chooseProvince(e.currentTarget.value)}
+          className="h-12 rounded-xl border border-field-border bg-surface px-3 text-[15px] font-normal text-ink"
+        >
+          {provinces.map((p) => (
+            <option key={p.code} value={p.code}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="flex flex-col gap-1 text-xs font-semibold">
+        {t("barangayLabel", { province: province.name })}
         <input
           type="search"
           value={query}
@@ -119,6 +170,7 @@ export function InviteForm({ barangays, province }: { barangays: InviteBarangay[
             dismiss();
           }}
           placeholder={t("barangayPlaceholder")}
+          disabled={loadingProvince}
           autoComplete="off"
           aria-controls={ids.picker}
           aria-invalid={badField === "barangayId" || undefined}
@@ -129,8 +181,11 @@ export function InviteForm({ barangays, province }: { barangays: InviteBarangay[
       <div
         id={ids.picker}
         role="radiogroup"
-        aria-label={t("barangayLabel", { province })}
-        className="flex flex-col overflow-hidden rounded-xl border border-border"
+        aria-label={t("barangayLabel", { province: province.name })}
+        aria-busy={loadingProvince || undefined}
+        // The old province's rows can't be picked while the new ones load.
+        inert={loadingProvince}
+        className={`flex flex-col overflow-hidden rounded-xl border border-border ${loadingProvince ? "opacity-60" : ""}`}
       >
         {shown.length === 0 ? (
           <p className="px-3 py-2.5 text-[13px] text-muted [overflow-wrap:anywhere]">{t("noMatches", { term: query.trim() })}</p>
@@ -157,7 +212,10 @@ export function InviteForm({ barangays, province }: { barangays: InviteBarangay[
                   }}
                   className="sr-only"
                 />
-                <span>{b.name}</span>
+                <span className="inline-flex flex-wrap items-center gap-x-1.5">
+                  <span>{b.name}</span>
+                  {b.isTest && <TestChip label={t("testLabel")} />}
+                </span>
                 <span className={`text-xs ${on ? "text-mist" : "text-muted"}`}>
                   {b.city} · {t(`state.${b.state}`)}
                 </span>
@@ -202,7 +260,7 @@ export function InviteForm({ barangays, province }: { barangays: InviteBarangay[
 
       <button
         type="submit"
-        disabled={pending}
+        disabled={pending || loadingProvince}
         className="h-[50px] rounded-full bg-coral font-heading text-sm font-semibold text-night hover:bg-[#ff8f73] disabled:opacity-70"
       >
         {pending ? t("sending") : t("send")}
