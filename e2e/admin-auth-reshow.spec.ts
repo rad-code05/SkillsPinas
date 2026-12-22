@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // Slice 2.1.1 (follow-up from 1.5.0's review): with Cache Components, Next keeps a
 // page it navigates away from alive but hidden (React <Activity>) and shows it
-// again on Back. AdminSignIn and AdminRecover move focus to the step title on a
+// again on Back. AdminSignIn and RecoverFlow move focus to the step title on a
 // new step only; shown again, they must leave focus alone, like a fresh page.
 
 /** The visible step title (h2, tabIndex -1); the hidden page has one too. */

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useContext, useState } from "react";
 import { BACKUP_CODE, SIX_DIGITS, normalizeBackupCode, type SignInError, type SignInErrorKey } from "./sign-in-errors";
+import type { RecoverHref } from "./recover-tab";
 import { CodeField, ErrorText, Field, KeepTogether, Note, SignInIdsContext, SignInTextsContext, Submit, linkButton, secondaryButton } from "./sign-in-ui";
 
 /**
@@ -42,7 +43,7 @@ export function SecondFactorForm({
   /** A Back button (the sign-in starts over); none on the reset (the password is already changed). */
   onBack?: () => void;
   /** "Lost your authenticator?" links here (the login); plain text on the reset, which is that page. */
-  lostHref?: { pathname: "/admin/recover"; query: Record<string, string> };
+  lostHref?: RecoverHref;
 }) {
   // Same keys in both groups (SignInTexts).
   const t = useTranslations(useContext(SignInTextsContext) as "AdminLogin");

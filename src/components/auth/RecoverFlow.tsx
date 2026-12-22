@@ -10,41 +10,59 @@ import { afterPassword } from "./after-password";
 import { SecondFactorForm } from "./SecondFactorForm";
 import { EMAIL, SIX_DIGITS, errorOnStep, signInError, type SignInError, type SignInErrorKey } from "./sign-in-errors";
 import { afterSecondFactorEnded, recoverStart } from "./recover-start";
-import { CheckIcon, CodeField, ErrorText, Field, KeepTogether, Note, SignInFrame, Submit, inputClass, useSignInIds } from "./sign-in-ui";
+import { LOGIN_TEXTS, type RecoverTexts } from "./recover-tab";
+import { CheckIcon, CodeField, ErrorText, Field, KeepTogether, Note, SignInFrame, SignInTextsContext, Submit, inputClass, useSignInIds } from "./sign-in-ui";
 
-// Admin password reset, as drawn on the canvas (Recover, admin variant, "Forgot
-// password"): work email → emailed code → new password (signs out every other
-// device) → 2-step code (authenticator, or a backup code instead) → back in.
-// A new password alone never opens the console: Clerk still asks for the second
-// factor, and the code step is the sign-in's own (SecondFactorForm).
+// One password reset for two pages (slice 2.2.6), as `SignInFlow` is one sign-in:
+// the admin's (`/admin/recover`, canvas Recover admin variant, slice 1.5.0) and the
+// general sign-in's (`/sign-in/recover`, captains so far). Email → emailed code →
+// new password (signs out every other device) → 2-step code (authenticator, or a
+// backup code instead) → back in. A new password alone never opens an account:
+// Clerk still asks for the second factor, and the code step is the sign-in's own
+// (SecondFactorForm). The canvas's resident variant (mobile number, no 2-step step)
+// is for Phase 5a.
 //
-// Never reveals which emails have an admin account: an unknown email moves on to
-// the code step like a real one ("If … has an admin account, we sent it a code"),
-// and every code is then "wrong or expired". Clerk's "Strict" user enumeration
-// protection keeps its own answers just as quiet.
+// Never reveals which emails have an account: an unknown email moves on to the code
+// step like a real one ("If … has an account, we sent it a code"), and every code is
+// then "wrong or expired". Clerk's "Strict" user enumeration protection keeps its
+// own answers just as quiet.
 
 const FLOW = ["find", "resetCode", "newPassword", "totp", "done"] as const;
 type Step = (typeof FLOW)[number];
 
-export function AdminRecover({
-  logo,
-  back,
-  returnPath,
-  afterSignIn,
-  tabs,
-}: {
+export type LoginHref = { pathname: "/admin/login" | "/sign-in"; query: Record<string, string> };
+
+export type RecoverFlowProps = {
   /** `<SignInLogo />` from the server page. */
   logo: React.ReactNode;
-  /** The admin page to return to afterwards (checked on the server), or null. */
-  back: string | null;
-  /** Where "Go to the admin console" leads: `back`, or the console. */
-  returnPath: string;
-  /** Server action: remember this browser had a session (for "Please sign in again"). */
-  afterSignIn: () => Promise<void>;
+  /** The page's message group (same keys in both); its sign-in's group comes with it. */
+  texts: RecoverTexts;
+  /** This page's sign-in, with the query it keeps (the admin's return page). */
+  loginHref: LoginHref;
+  /**
+   * Where the done step's button leads (localised). Admin: the page asked for, or
+   * the console. General sign-in: the sign-in itself, which sends a signed-in
+   * account on to its page (a captain's join or My application) or refuses it.
+   */
+  doneHref: string;
+  /** Server action once signed in: remember this browser had a session (admin: "Please sign in again"). */
+  afterSignIn?: () => Promise<void>;
   /** The page's two tabs ("Forgot password" is this one). */
   tabs: React.ReactNode;
-}) {
-  const t = useTranslations("AdminRecover");
+};
+
+export function RecoverFlow(props: RecoverFlowProps) {
+  return (
+    <SignInTextsContext.Provider value={LOGIN_TEXTS[props.texts]}>
+      <Flow {...props} />
+    </SignInTextsContext.Provider>
+  );
+}
+
+function Flow({ logo, texts, loginHref, doneHref, afterSignIn, tabs }: RecoverFlowProps) {
+  // Same keys in both groups (RecoverTexts), and in their sign-ins' groups.
+  const t = useTranslations(texts as "AdminRecover");
+  const tLogin = useTranslations(LOGIN_TEXTS[texts] as "AdminLogin");
   const locale = useLocale();
   const router = useRouter();
   const clerk = useClerk();
@@ -64,19 +82,16 @@ export function AdminRecover({
   // No reset attempt behind the code step (Clerk refused the email): the screens
   // carry on the same, and every code is "wrong or expired".
   const [noAttempt, setNoAttempt] = useState(false);
-  const [consoleUrl, setConsoleUrl] = useState<string | null>(null);
+  const [doneUrl, setDoneUrl] = useState<string | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const ids = useSignInIds();
 
-  const query: Record<string, string> = back ? { next: back } : {};
-  const loginHref = { pathname: "/admin/login" as const, query };
-
-  // The new password is saved but the sign-in can't finish here (first sign-in not
-  // finished: Clerk's emailed code or the authenticator setup): the login does
-  // that, and says the new password is saved.
-  function finishOnLogin() {
+  // The sign-in can't finish here (Clerk asks to confirm this device with an emailed
+  // code first, before 2-step is set up): the sign-in does that. No "password saved"
+  // message: Clerk applies a new password only when its sign-in completes (2.2.6).
+  function goToLogin() {
     setLeaving(true);
-    router.push(getPathname({ href: { pathname: "/admin/login", query: { ...query, reason: "password-changed" } }, locale }));
+    router.push(getPathname({ href: loginHref, locale }));
   }
 
   // Arriving signed in (e.g. the back button after finishing): nothing to reset.
@@ -87,13 +102,13 @@ export function AdminRecover({
     arrivalChecked.current = true;
     if (!session) return;
     // A session still setting up 2-step: the login shows that step.
-    router.replace(session.currentTask ? getPathname({ href: loginHref, locale }) : returnPath);
+    router.replace(session.currentTask ? getPathname({ href: loginHref, locale }) : doneHref);
     // router, locale and the paths are stable for this page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clerk.loaded, session]);
 
   // With Cache Components, Next keeps a page it navigates away from alive but hidden
-  // (React <Activity>), state included: start fresh when the admin comes back.
+  // (React <Activity>), state included: start fresh when the visitor comes back.
   useLayoutEffect(
     () => () => {
       // Shown again later: don't move focus to the title then, only on a new step.
@@ -109,7 +124,7 @@ export function AdminRecover({
       setPassword("");
       setResent(false);
       setNoAttempt(false);
-      setConsoleUrl(null);
+      setDoneUrl(null);
     },
     [],
   );
@@ -144,9 +159,15 @@ export function AdminRecover({
     const { key, restart } = errorOnStep(found.key, step === "done" ? "totp" : step);
     if (restart && step === "totp") {
       await signIn.reset();
-      // The new password is already saved: sign in with it on the login, unless the
-      // account is locked (say so here, with the time it ends).
-      if (afterSecondFactorEnded(key) === "login") return finishOnLogin();
+      // Locked: say so here, with the time it ends. Anything else (the attempt ran
+      // out): the new password isn't saved yet, so the reset starts again.
+      if (afterSecondFactorEnded(key) === "restart") {
+        setResent(false);
+        setNoAttempt(false);
+        moveTo("find");
+        setErrorDetail({ key: "resetExpired" });
+        return setError("resetExpired");
+      }
       setErrorDetail(found);
       return setError(key);
     }
@@ -223,13 +244,19 @@ export function AdminRecover({
         case "totp":
           return moveTo("totp");
         case "finish":
+          // No second factor asked, so 2-step isn't set up yet (Clerk asks every
+          // account that has it), and Clerk has already made this sign-in's session,
+          // pending the setup: finish it, and Clerk goes to the page's task URL (the
+          // sign-in's setup step) itself (docs/gotchas.md). Dropping the attempt
+          // instead would leave that session behind, and the next sign-in would fail
+          // with "session_exists" (2.2.6's e2e).
           return finishSignIn();
         case "email":
           // Clerk asks to confirm this device first (no 2-step yet): the login does it.
           await signIn.reset();
-          return finishOnLogin();
+          return goToLogin();
         case "notAllowed":
-          // Not an admin account (no authenticator): leave no attempt behind.
+          // No authenticator (admins and captains use one): leave no attempt behind.
           await signIn.reset();
           moveTo("find");
           return setError("notAllowed");
@@ -242,19 +269,21 @@ export function AdminRecover({
   async function finishSignIn() {
     const { error: finalizeError } = await signIn.finalize({
       navigate: ({ session: finished, decorateUrl }) => {
-        // 2-step not set up yet (first sign-in not finished): the login sets it up.
-        if (finished?.currentTask) return finishOnLogin();
-        setConsoleUrl(decorateUrl(returnPath));
+        // A session still setting up 2-step. Not reached on our pages: both layouts
+        // give Clerk a task URL, which wins over `navigate` (docs/gotchas.md). Kept
+        // for a page without one: the sign-in sets it up.
+        if (finished?.currentTask) return goToLogin();
+        setDoneUrl(decorateUrl(doneHref));
         // A failure only loses the "Please sign in again" message later.
-        void afterSignIn().catch(() => undefined);
+        if (afterSignIn) void afterSignIn().catch(() => undefined);
         moveTo("done");
       },
     });
     if (finalizeError) await fail(finalizeError);
   }
 
-  function goToConsole() {
-    const url = consoleUrl ?? returnPath;
+  function goOn() {
+    const url = doneUrl ?? doneHref;
     setLeaving(true);
     if (url.startsWith("http")) window.location.href = url;
     else router.push(url);
@@ -264,7 +293,6 @@ export function AdminRecover({
   const title = t(`${screen}.title`);
   const lead =
     screen === "resetCode" ? t("resetCode.lead", { email: email.trim() }) : screen === "newPassword" ? t("newPassword.lead", { min: PASSWORD_MIN_LENGTH }) : t(`${screen}.lead`);
-  const tLogin = useTranslations("AdminLogin");
 
   return (
     <SignInFrame
@@ -363,7 +391,7 @@ export function AdminRecover({
           </p>
           <button
             type="button"
-            onClick={goToConsole}
+            onClick={goOn}
             disabled={leaving}
             aria-busy={leaving}
             className="h-[52px] rounded-full bg-coral px-6 font-heading text-[15px] font-semibold text-night hover:brightness-95 disabled:opacity-60"
@@ -376,7 +404,7 @@ export function AdminRecover({
   );
 }
 
-function BackToLogin({ href, label }: { href: { pathname: "/admin/login"; query: Record<string, string> }; label: string }) {
+function BackToLogin({ href, label }: { href: LoginHref; label: string }) {
   return (
     <p className="text-sm">
       <Link href={href} className="inline-flex min-h-11 items-center font-semibold text-night underline hover:text-coral-dark">

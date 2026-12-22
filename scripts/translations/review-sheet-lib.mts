@@ -37,8 +37,10 @@ export const SECTIONS: Section[] = [
   { title: "12. Admin email: new application to check", prefixes: ["AdminApplicationEmail"] },
   { title: "13. Captain join when already signed in (finish setting up, another account)", prefixes: ["JoinCaptain.finishSetup", "JoinCaptain.otherAccount"] },
   { title: "14. Sign-in page (captains: sign in later, link the invite)", prefixes: ["SignIn"] },
-  { title: "15. My application (unfinished, sent for checking)", prefixes: ["CaptainApplication"] },
-  { title: "16. Shared: page titles, header, home, footer, page not found", prefixes: ["Metadata", "Header", "Home", "Footer", "NotFound"] },
+  { title: "15. Captain password reset (Forgot? on the sign-in page)", prefixes: ["SignInRecover"] },
+  { title: "16. Captain lost authenticator", prefixes: ["SignInRecover.tabs", "SignInRecover.lost"] },
+  { title: "17. My application (unfinished, sent for checking)", prefixes: ["CaptainApplication"] },
+  { title: "18. Shared: page titles, header, home, footer, page not found", prefixes: ["Metadata", "Header", "Home", "Footer", "NotFound"] },
 ];
 
 export type Row = { key: string; en: string; tl: string; ceb: string };

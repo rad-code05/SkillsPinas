@@ -47,4 +47,11 @@ describe("sign-in texts", () => {
     const missing = Object.keys(flatten(messages.AdminLogin as Messages)).filter((key) => !signIn.includes(key));
     expect(missing).toEqual([]);
   });
+
+  // RecoverFlow and LostAuthenticator do the same with the two recovery pages (2.2.6).
+  it.each(Object.entries(files))("SignInRecover has every AdminRecover key (%s)", (_, messages) => {
+    const captain = Object.keys(flatten(messages.SignInRecover as Messages));
+    const missing = Object.keys(flatten(messages.AdminRecover as Messages)).filter((key) => !captain.includes(key));
+    expect(missing).toEqual([]);
+  });
 });
