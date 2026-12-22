@@ -107,7 +107,6 @@
       "useTotp": "Use your authenticator code instead",
       "submit": "Sign in"
     },
-    "passwordChanged": "Your new password is saved. Sign in with it to finish.",
     "authenticatorSetUp": "Your authenticator is set up. Log in again with a code from it."
   },
   "TwoStepSetup": {
@@ -171,11 +170,11 @@
     },
     "totp": {
       "title": "Enter your authenticator code",
-      "lead": "Your new password is saved. 2-step login stays on: a new password alone never opens the console."
+      "lead": "2-step login stays on: your new password takes effect once you enter a code from your authenticator app."
     },
     "backupCode": {
       "title": "Enter a backup code",
-      "lead": "Your new password is saved. 2-step login stays on: use one of the backup codes you saved."
+      "lead": "2-step login stays on: your new password takes effect once you enter one of the backup codes you saved."
     },
     "done": {
       "title": "You're back in",
@@ -219,6 +218,95 @@
         "chip": "Contact another admin"
       },
       "go": "Back to admin log in",
+      "again": "Choose another way"
+    }
+  },
+  "SignInRecover": {
+    "metaTitle": "Reset your password",
+    "kicker": "Account recovery",
+    "titleStart": "Get back",
+    "titleEnd": "in",
+    "intro": "Forgot your password or lost your authenticator? 2-step login always stays on: recovery never skips it.",
+    "rule": "Nobody can reset their own 2-step login. Lost your authenticator and your backup codes? SkillsPinas resets it after checking it's you.",
+    "stepsLabel": "Recovery steps",
+    "steps": {
+      "find": "Find your account",
+      "resetCode": "Confirm with a code",
+      "newPassword": "New password",
+      "totp": "2-step code",
+      "done": "Back in"
+    },
+    "find": {
+      "title": "Reset your password",
+      "lead": "Enter the email on your account. We'll email you a 6-digit code.",
+      "email": "Email",
+      "submit": "Send code"
+    },
+    "resetCode": {
+      "title": "Enter the code",
+      "lead": "If {email} has a SkillsPinas account, we sent it a code. Check your inbox.",
+      "label": "6-digit code",
+      "resend": "Send a new code",
+      "resent": "New code sent",
+      "submit": "Confirm"
+    },
+    "newPassword": {
+      "title": "Choose a new password",
+      "lead": "At least {min} characters. Don't reuse a password from another site.",
+      "label": "New password ({min} or more characters)",
+      "note": "You'll be signed out on every other device.",
+      "submit": "Save password"
+    },
+    "totp": {
+      "title": "Enter your authenticator code",
+      "lead": "2-step login stays on: your new password takes effect once you enter a code from your authenticator app."
+    },
+    "backupCode": {
+      "title": "Enter a backup code",
+      "lead": "2-step login stays on: your new password takes effect once you enter one of the backup codes you saved."
+    },
+    "done": {
+      "title": "You're back in",
+      "lead": "Your password is changed, and you're signed out on every other device.",
+      "chip": "Signed in · 2-step verified",
+      "go": "Continue"
+    },
+    "backToLogin": "Back to sign in",
+    "tabs": {
+      "label": "Ways back in",
+      "password": "Forgot password",
+      "authenticator": "Lost my authenticator"
+    },
+    "lost": {
+      "metaTitle": "Lost authenticator",
+      "steps": {
+        "how": "Choose a way",
+        "done": "What to do"
+      },
+      "how": {
+        "title": "Lost your authenticator?",
+        "lead": "Nobody can reset their own 2-step login. Choose one:",
+        "legend": "How to get back in",
+        "backup": {
+          "label": "Use a backup code",
+          "hint": "You saved them when you set up 2-step login. Each code works once."
+        },
+        "admin": {
+          "label": "Contact SkillsPinas",
+          "hint": "A SkillsPinas admin checks your ID on a video call, then resets your 2-step login."
+        },
+        "submit": "Continue"
+      },
+      "backup": {
+        "title": "Sign in with a backup code",
+        "lead": "Sign in with your email and password. At the authenticator code step, choose “{button}”. Each code works once. Then contact SkillsPinas to reset your authenticator, so you can set up a new one."
+      },
+      "admin": {
+        "title": "Contact SkillsPinas",
+        "lead": "Contact SkillsPinas. An admin checks your ID on a video call, then resets your 2-step login. At your next sign-in you set up an authenticator again and get new backup codes.",
+        "chip": "Contact SkillsPinas"
+      },
+      "go": "Back to sign in",
       "again": "Choose another way"
     }
   },
@@ -639,7 +727,6 @@
       "useTotp": "Use your authenticator code instead",
       "submit": "Sign in"
     },
-    "passwordChanged": "Your new password is saved. Sign in with it to finish.",
     "authenticatorSetUp": "Your authenticator is set up. Log in again with a code from it.",
     "invite": {
       "lead": "Your account isn't linked to your invite yet. Enter the code from the SkillsPinas email once.",

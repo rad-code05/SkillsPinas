@@ -14,10 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
 // The general sign-in (canvas Auth, email and password only; slice 2.2.3): the same
 // flow as the admin sign-in, for captains so far. A captain coming back later
 // finishes the join or sees My application; one whose account never claimed its
-// invite enters the code once. "Forgot?" for captains comes in slice 2.2.5.
+// invite enters the code once. "Forgot?" opens the password reset
+// (`/sign-in/recover`, slice 2.2.6).
 export default async function SignInPage({ searchParams }: PageProps<"/[locale]/sign-in">) {
   const { reason } = await searchParams;
   const locale = await getLocale();
+  // Messages that survive a language switch.
   const keptReason = reason === "authenticator-set-up" || reason === "expired" ? reason : null;
   return (
     <SkyShell languageHref={{ pathname: "/sign-in", query: keptReason ? { reason: keptReason } : {} }}>
@@ -27,8 +29,8 @@ export default async function SignInPage({ searchParams }: PageProps<"/[locale]/
         loginPath="/sign-in"
         notAllowed={reason === "not-allowed"}
         expired={reason === "expired"}
-        passwordChanged={false}
         authenticatorSetUp={reason === "authenticator-set-up"}
+        recoverHref={{ pathname: "/sign-in/recover", query: {} }}
         checkAccount={checkSignInAccount}
         destination={signInDestination.bind(null, locale)}
         invite={{ checkCode: checkJoinCode, claim: claimJoin }}

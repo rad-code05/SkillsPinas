@@ -10,7 +10,6 @@ export function AdminSignIn({
   logo,
   notAllowed,
   expired,
-  passwordChanged,
   authenticatorSetUp,
   recoverHref,
   returnPath,
@@ -23,7 +22,6 @@ export function AdminSignIn({
   /** The admin's session ended (or was ended): "Please sign in again". */
   expired: boolean;
   /** Sent here by the password reset to finish signing in with the new password. */
-  passwordChanged: boolean;
   /** Sent back here after turning on 2-step on a trusted device: log in with the new authenticator. */
   authenticatorSetUp: boolean;
   /** "Forgot?": the password reset, keeping the page to return to. */
@@ -43,7 +41,6 @@ export function AdminSignIn({
       loginQuery={recoverHref.query}
       notAllowed={notAllowed}
       expired={expired}
-      passwordChanged={passwordChanged}
       authenticatorSetUp={authenticatorSetUp}
       recoverHref={recoverHref}
       checkAccount={async () => ((await checkAdminAccount()) ? "allowed" : "refused")}

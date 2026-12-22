@@ -107,7 +107,6 @@
       "useTotp": "Gamitin ang code mula sa authenticator",
       "submit": "Mag-sign in"
     },
-    "passwordChanged": "Na-save na ang bago mong password. Mag-sign in gamit ito para matapos.",
     "authenticatorSetUp": "Naka-set up na ang authenticator mo. Mag-log in ulit gamit ang code mula rito."
   },
   "TwoStepSetup": {
@@ -171,11 +170,11 @@
     },
     "totp": {
       "title": "Ilagay ang code mula sa authenticator",
-      "lead": "Na-save na ang bago mong password. Naka-on pa rin ang 2-step login: hindi kailanman nabubuksan ang console gamit lang ang bagong password."
+      "lead": "Naka-on pa rin ang 2-step login: magagamit ang bago mong password kapag nailagay mo na ang code mula sa iyong authenticator app."
     },
     "backupCode": {
       "title": "Ilagay ang isang backup code",
-      "lead": "Na-save na ang bago mong password. Naka-on pa rin ang 2-step login: gamitin ang isa sa mga na-save mong backup code."
+      "lead": "Naka-on pa rin ang 2-step login: magagamit ang bago mong password kapag nailagay mo na ang isa sa mga na-save mong backup code."
     },
     "done": {
       "title": "Nakabalik ka na",
@@ -219,6 +218,95 @@
         "chip": "Kontakin ang ibang admin"
       },
       "go": "Bumalik sa admin log in",
+      "again": "Pumili ng ibang paraan"
+    }
+  },
+  "SignInRecover": {
+    "metaTitle": "I-reset ang password mo",
+    "kicker": "Pagbawi ng account",
+    "titleStart": "Makabalik",
+    "titleEnd": "muli",
+    "intro": "Nakalimutan ang password o nawala ang authenticator? Laging naka-on ang 2-step login: hindi ito nilalaktawan ng pagbawi.",
+    "rule": "Walang makakapag-reset ng sarili niyang 2-step login. Nawala ang authenticator at mga backup code mo? Ire-reset ito ng SkillsPinas matapos tiyaking ikaw talaga ito.",
+    "stepsLabel": "Mga hakbang sa pagbawi",
+    "steps": {
+      "find": "Hanapin ang account mo",
+      "resetCode": "Kumpirmahin gamit ang code",
+      "newPassword": "Bagong password",
+      "totp": "2-step na code",
+      "done": "Nakabalik na"
+    },
+    "find": {
+      "title": "I-reset ang password mo",
+      "lead": "Ilagay ang email ng account mo. Mag-e-email kami ng 6-digit na code.",
+      "email": "Email",
+      "submit": "Ipadala ang code"
+    },
+    "resetCode": {
+      "title": "Ilagay ang code",
+      "lead": "Kung may SkillsPinas account ang {email}, nagpadala kami roon ng code. Tingnan ang inbox mo.",
+      "label": "6-digit na code",
+      "resend": "Magpadala ng bagong code",
+      "resent": "Naipadala na ang bagong code",
+      "submit": "Kumpirmahin"
+    },
+    "newPassword": {
+      "title": "Pumili ng bagong password",
+      "lead": "Hindi bababa sa {min} na character. Huwag gamitin ulit ang password mula sa ibang site.",
+      "label": "Bagong password ({min} o higit pang character)",
+      "note": "Masa-sign out ka sa lahat ng iba pang device.",
+      "submit": "I-save ang password"
+    },
+    "totp": {
+      "title": "Ilagay ang code mula sa authenticator",
+      "lead": "Naka-on pa rin ang 2-step login: magagamit ang bago mong password kapag nailagay mo na ang code mula sa iyong authenticator app."
+    },
+    "backupCode": {
+      "title": "Ilagay ang isang backup code",
+      "lead": "Naka-on pa rin ang 2-step login: magagamit ang bago mong password kapag nailagay mo na ang isa sa mga na-save mong backup code."
+    },
+    "done": {
+      "title": "Nakabalik ka na",
+      "lead": "Napalitan na ang password mo, at na-sign out ka na sa lahat ng iba pang device.",
+      "chip": "Naka-sign in · 2-step na beripikado",
+      "go": "Magpatuloy"
+    },
+    "backToLogin": "Bumalik sa sign in",
+    "tabs": {
+      "label": "Mga paraan para makabalik",
+      "password": "Nakalimutan ang password",
+      "authenticator": "Nawala ang authenticator"
+    },
+    "lost": {
+      "metaTitle": "Nawala ang authenticator",
+      "steps": {
+        "how": "Pumili ng paraan",
+        "done": "Ano ang gagawin"
+      },
+      "how": {
+        "title": "Nawala ang authenticator mo?",
+        "lead": "Walang makakapag-reset ng sarili niyang 2-step login. Pumili ng isa:",
+        "legend": "Paano ka makakabalik",
+        "backup": {
+          "label": "Gumamit ng backup code",
+          "hint": "Na-save mo ang mga ito noong in-set up mo ang 2-step login. Isang beses lang gumagana ang bawat code."
+        },
+        "admin": {
+          "label": "Makipag-ugnayan sa SkillsPinas",
+          "hint": "Titingnan ng isang SkillsPinas admin ang ID mo sa video call, saka niya ire-reset ang 2-step login mo."
+        },
+        "submit": "Magpatuloy"
+      },
+      "backup": {
+        "title": "Mag-sign in gamit ang backup code",
+        "lead": "Mag-sign in gamit ang email at password mo. Sa hakbang ng authenticator code, piliin ang “{button}”. Isang beses lang gumagana ang bawat code. Pagkatapos, makipag-ugnayan sa SkillsPinas para i-reset ang authenticator mo at makapag-set up ka ng bago."
+      },
+      "admin": {
+        "title": "Makipag-ugnayan sa SkillsPinas",
+        "lead": "Makipag-ugnayan sa SkillsPinas. Titingnan ng isang admin ang ID mo sa video call, saka niya ire-reset ang 2-step login mo. Sa susunod mong pag-sign in, magse-set up ka ulit ng authenticator at makakakuha ng mga bagong backup code.",
+        "chip": "Makipag-ugnayan sa SkillsPinas"
+      },
+      "go": "Bumalik sa sign in",
       "again": "Pumili ng ibang paraan"
     }
   },
@@ -639,7 +727,6 @@
       "useTotp": "Gamitin ang code mula sa authenticator",
       "submit": "Mag-sign in"
     },
-    "passwordChanged": "Na-save na ang bago mong password. Mag-sign in gamit ito para matapos.",
     "authenticatorSetUp": "Naka-set up na ang authenticator mo. Mag-log in ulit gamit ang code mula rito.",
     "invite": {
       "lead": "Hindi pa naka-link ang iyong account sa iyong invite. Ilagay nang isang beses ang code mula sa email ng SkillsPinas.",

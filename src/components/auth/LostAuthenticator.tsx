@@ -3,32 +3,46 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { LOGIN_TEXTS, type RecoverTexts } from "./recover-tab";
 import type { SignInErrorKey } from "./sign-in-errors";
-import { ClockIcon, ErrorText, KeepTogether, SignInFrame, useSignInIds } from "./sign-in-ui";
+import { ClockIcon, ErrorText, KeepTogether, SignInFrame, SignInTextsContext, useSignInIds } from "./sign-in-ui";
+import type { LoginHref } from "./RecoverFlow";
 
-// "Lost my authenticator" on the admin recovery page, as drawn on the canvas
-// (Recover, admin variant, second tab): choose a way back in, then what to do.
-// Guidance only: no Clerk call. Admins can't reset their own 2-step login; another
-// admin does it in the Clerk dashboard (docs/runbooks/admin-2fa-reset.md).
+// "Lost my authenticator", the recovery pages' second tab, as drawn on the canvas
+// (Recover, admin variant): choose a way back in, then what to do. Guidance only:
+// no Clerk call. Nobody resets their own 2-step login: for an admin another admin
+// does it, for a captain a SkillsPinas admin, in the Clerk dashboard
+// (docs/runbooks/admin-2fa-reset.md). The second way's texts say who ("Ask another
+// admin" / "Contact SkillsPinas"); its id stays "admin" in both.
 
 const FLOW = ["how", "done"] as const;
 type Step = (typeof FLOW)[number];
 type Way = "backup" | "admin";
 const WAYS: Way[] = ["backup", "admin"];
 
-export function AdminLostAuthenticator({
-  tabs,
-  loginQuery,
-  logo,
-}: {
+type LostAuthenticatorProps = {
   tabs: React.ReactNode;
-  loginQuery: Record<string, string>;
+  /** The page's message group (same keys in both); its sign-in's group comes with it. */
+  texts: RecoverTexts;
+  /** This page's sign-in, with the query it keeps (the admin's return page). */
+  loginHref: LoginHref;
   /** `<SignInLogo />` from the server page. */
   logo: React.ReactNode;
-}) {
-  const t = useTranslations("AdminRecover");
-  const tl = useTranslations("AdminRecover.lost");
-  const tLogin = useTranslations("AdminLogin");
+};
+
+export function LostAuthenticator(props: LostAuthenticatorProps) {
+  return (
+    <SignInTextsContext.Provider value={LOGIN_TEXTS[props.texts]}>
+      <Lost {...props} />
+    </SignInTextsContext.Provider>
+  );
+}
+
+function Lost({ tabs, texts, loginHref, logo }: LostAuthenticatorProps) {
+  // Same keys in both groups (RecoverTexts), and in their sign-ins' groups.
+  const t = useTranslations(texts as "AdminRecover");
+  const tl = useTranslations(`${texts}.lost` as "AdminRecover.lost");
+  const tLogin = useTranslations(LOGIN_TEXTS[texts] as "AdminLogin");
   const ids = useSignInIds();
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -39,7 +53,7 @@ export function AdminLostAuthenticator({
   const firstRender = useRef(true);
 
   // With Cache Components, Next keeps a page it navigates away from alive but
-  // hidden (React <Activity>), state included: start fresh when the admin comes back.
+  // hidden (React <Activity>), state included: start fresh when the visitor comes back.
   useLayoutEffect(
     () => () => {
       // Shown again later: don't move focus to the title then, only on a new step.
@@ -127,7 +141,7 @@ export function AdminLostAuthenticator({
           </button>
           <p className="text-sm">
             <Link
-              href={{ pathname: "/admin/login", query: loginQuery }}
+              href={loginHref}
               className="inline-flex min-h-11 items-center font-semibold text-night underline hover:text-coral-dark"
             >
               {t("backToLogin")}
@@ -143,7 +157,7 @@ export function AdminLostAuthenticator({
             </p>
           ) : null}
           <Link
-            href={{ pathname: "/admin/login", query: loginQuery }}
+            href={loginHref}
             className="flex h-[52px] items-center justify-center rounded-full bg-coral px-6 font-heading text-[15px] font-semibold text-night hover:brightness-95"
           >
             {tl("go")}

@@ -136,6 +136,22 @@ export async function lockTestAccount(account: TestAccount): Promise<void> {
   await clerk.users.lockUser(account.externalId);
 }
 
+/** Whether Clerk accepts this password for the account now (a reset applies a new one only when its sign-in completes). */
+export async function passwordIsValid(externalId: string, password: string): Promise<boolean> {
+  const clerk = createClerkClient({ secretKey: clerkSecret() });
+  return clerk.users.verifyPassword({ userId: externalId, password }).then(
+    () => true,
+    () => false,
+  );
+}
+
+/** How many active sessions the account has (a reset with "sign out other devices" leaves one). */
+export async function activeSessionCount(externalId: string): Promise<number> {
+  const clerk = createClerkClient({ secretKey: clerkSecret() });
+  const { data } = await clerk.sessions.getSessionList({ userId: externalId, status: "active" });
+  return data.length;
+}
+
 /** Ends every active session of the account, as an expired session would end (the server sees the same). */
 export async function endTestSessions(account: TestAccount): Promise<void> {
   const clerk = createClerkClient({ secretKey: clerkSecret() });
@@ -148,7 +164,7 @@ export async function endTestSessions(account: TestAccount): Promise<void> {
  * removes the authenticator. With no other second factor, Clerk also deletes the
  * backup codes and turns 2-step off, so the next sign-in sets it up again.
  */
-export async function removeTestAuthenticator(account: TestAccount): Promise<void> {
+export async function removeTestAuthenticator(account: Pick<TestAccount, "externalId">): Promise<void> {
   const clerk = createClerkClient({ secretKey: clerkSecret() });
   await clerk.users.deleteUserTOTP(account.externalId);
 }

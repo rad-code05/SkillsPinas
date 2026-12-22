@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
-import { expect, test, type Page } from "@playwright/test";
-import { createTestAdmin, deleteTestAccount, type TestAccount } from "./helpers/accounts";
+import { expect, test, type Browser, type Page, type TestInfo } from "@playwright/test";
+import { createTestAdmin, deleteTestAccount, lockTestAccount, passwordIsValid, type TestAccount } from "./helpers/accounts";
+import { expireSecondFactorAttempt } from "./helpers/clerk-fapi";
 import { completeFirstSignIn, EMAIL_TEST_CODE, expectStepFits, expectUrlAfterClerk, formAlert, nextAuthenticatorCode } from "./helpers/admin-sign-in";
 
 // Story 1.5 (#14), slice 1.5.0: "Forgot?" on the admin login. Work email → emailed
@@ -11,6 +12,35 @@ import { completeFirstSignIn, EMAIL_TEST_CODE, expectStepFits, expectUrlAfterCle
 
 const title = (page: Page, name: string) => page.getByRole("heading", { name });
 const newPassword = () => `New-${randomBytes(12).toString("base64url")}`;
+const desktopOnly = (info: TestInfo) => test.skip(info.project.name !== "desktop", "edge cases: desktop only");
+
+/** The admin's first sign-in on another device (closed after): the authenticator key, its last code and the backup codes. */
+async function firstSignInElsewhere(browser: Browser, info: TestInfo, admin: TestAccount) {
+  const context = await browser.newContext({ baseURL: info.project.use.baseURL });
+  try {
+    const page = await context.newPage();
+    await setupClerkTestingToken({ page });
+    return await completeFirstSignIn(page, admin);
+  } finally {
+    await context.close();
+  }
+}
+
+/** The reset from "Forgot?" (on the login at `from`) up to its 2-step step; returns the new password. */
+async function resetToSecondFactor(page: Page, email: string, from?: string): Promise<string> {
+  await setupClerkTestingToken({ page });
+  await openForgot(page, from);
+  await page.getByLabel("Work email").fill(email);
+  await page.getByRole("button", { name: "Send code" }).click();
+  await expect(title(page, "Enter the code.")).toBeFocused();
+  await page.getByLabel("6-digit code").fill(EMAIL_TEST_CODE);
+  await page.getByRole("button", { name: "Confirm" }).click();
+  const password = newPassword();
+  await page.getByLabel("New password (15 or more characters)").fill(password);
+  await page.getByRole("button", { name: "Save password" }).click();
+  await expect(title(page, "Enter your authenticator code.")).toBeVisible({ timeout: 30_000 });
+  return password;
+}
 
 async function openForgot(page: Page, from = "/en/admin/login") {
   await page.goto(from);
@@ -90,7 +120,7 @@ test.describe("admin password reset", () => {
 
       // 4. The authenticator code is still required: a new password alone never opens the console.
       await expect(title(page, "Enter your authenticator code.")).toBeVisible();
-      await expect(page.getByText("Your new password is saved. 2-step login stays on: a new password alone never opens the console.")).toBeVisible();
+      await expect(page.getByText("2-step login stays on: your new password takes effect once you enter a code from your authenticator app.")).toBeVisible();
       await expect(page.getByText("Step 4 of 5")).toBeVisible();
       // A way out for an admin without their phone (the password is already saved).
       await expect(page.getByRole("link", { name: "Back to log in" })).toBeVisible();
@@ -122,6 +152,58 @@ test.describe("admin password reset", () => {
     } finally {
       await otherDevice.close();
     }
+  });
+
+  test("a backup code works on the reset's 2-step step (slice 2.2.6, gap from 1.5.0)", async ({ page, browser }, testInfo) => {
+    desktopOnly(testInfo);
+    test.setTimeout(180_000);
+    const { backupCodes } = await firstSignInElsewhere(browser, testInfo, admin!);
+    await resetToSecondFactor(page, admin!.email);
+
+    await page.getByRole("button", { name: "Use a backup code instead" }).click();
+    await expect(title(page, "Enter a backup code.")).toBeFocused();
+    await expect(page.getByText("2-step login stays on: your new password takes effect once you enter one of the backup codes you saved.")).toBeVisible();
+    await page.getByLabel("One of your saved backup codes").fill(backupCodes[0]!);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+
+    await expect(title(page, "You're back in.")).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Go to the admin console" }).click();
+    await expectUrlAfterClerk(page, /\/en\/admin$/);
+  });
+
+  test("a reset whose 2-step attempt runs out starts again at step 1; the new password was never saved (slice 2.2.6, gap from 1.5.0)", async ({ page, browser }, testInfo) => {
+    desktopOnly(testInfo);
+    test.setTimeout(180_000);
+    await firstSignInElsewhere(browser, testInfo, admin!);
+    const password = await resetToSecondFactor(page, admin!.email, "/en/admin/login?next=%2Fen%2Fadmin%2Fbarangays");
+    // Clerk applies the new password only when the second factor is accepted.
+    expect(await passwordIsValid(admin!.externalId, password)).toBe(false);
+    expect(await passwordIsValid(admin!.externalId, admin!.password)).toBe(true);
+
+    // Clerk answers the code with "expired" (the attempt ran out): start again, keeping the page to return to.
+    await expireSecondFactorAttempt(page);
+    await page.getByLabel("Code from your authenticator app").fill("123456");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(title(page, "Reset your password.")).toBeFocused();
+    await expect(formAlert(page)).toHaveText("This took too long. Enter your work email again.");
+    await expect(page).toHaveURL(/\/en\/admin\/recover\?next=%2Fen%2Fadmin%2Fbarangays$/);
+    expect(await passwordIsValid(admin!.externalId, admin!.password)).toBe(true);
+  });
+
+  test("a lockout on the reset's 2-step step says so here, with when it ends (slice 2.2.6, gap from 1.5.0)", async ({ page, browser }, testInfo) => {
+    desktopOnly(testInfo);
+    test.setTimeout(180_000);
+    const { secret, used } = await firstSignInElsewhere(browser, testInfo, admin!);
+    await resetToSecondFactor(page, admin!.email);
+
+    // Locked as too many wrong tries would lock it (the new password is already saved).
+    await lockTestAccount(admin!);
+    await page.getByLabel("Code from your authenticator app").fill(await nextAuthenticatorCode(secret, used));
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(formAlert(page)).toHaveText(/^Too many wrong tries, so this account is locked\. (Try again after .+\.|Ask another admin to unlock it\.)$/);
+    // Stays on the reset (the login would only say it after another try).
+    await expect(page).toHaveURL(/\/en\/admin\/recover$/);
+    await expect(title(page, "Enter your authenticator code.")).toBeVisible();
   });
 });
 
