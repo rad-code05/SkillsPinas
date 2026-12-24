@@ -63,7 +63,7 @@ test.describe("signed in", () => {
     await shot(page, "admin-home");
 
     await page.goto("/en/admin/barangays");
-    await expect(page.getByText("Showing 1–50 of 335 barangays")).toBeVisible();
+    await expect(page.getByText("Showing 1–50 of 336 barangays")).toBeVisible();
     await shot(page, "admin-barangays");
 
     // Slices 2.1.0 and 2.1.1: the "New invite" card only. The sent-invites list beside

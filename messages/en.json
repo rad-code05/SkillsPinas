@@ -337,7 +337,6 @@
   },
   "AdminBarangays": {
     "metaTitle": "Barangays",
-    "kicker": "Surigao del Norte",
     "title": "Barangays",
     "intro": "Every barangay from the PSA list.",
     "showing": "Showing <b>{from}–{to}</b> of <b>{total}</b> barangays",
@@ -362,7 +361,8 @@
     "chooseProvinceFirst": "Choose a province first",
     "clearFilters": "Clear filters",
     "noMatchTitle": "No barangays match “{term}”",
-    "noMatchText": "Check the spelling, or clear the filters to see all {total}."
+    "noMatchText": "Check the spelling, or clear the filters to see all {total}.",
+    "testLabel": "Test"
   },
   "Pager": {
     "pages": "Pages",
@@ -379,8 +379,10 @@
     "callFirst": "Call the captain to confirm this email before sending.",
     "nameLabel": "Captain's full name",
     "emailLabel": "Email",
+    "provinceLabel": "Province",
     "barangayLabel": "Barangay ({province})",
-    "barangayPlaceholder": "Type a name, e.g. Lipata",
+    "barangayPlaceholder": "Type a name, e.g. {example}",
+    "barangayPlaceholderPlain": "Type a barangay name",
     "barangayNote": "One open invite per barangay. A barangay that already has a captain can't be invited.",
     "moreMatches": "{count, plural, one {# more match} other {# more matches}}: type more of the name or the city.",
     "noMatches": "No barangay matches “{term}”.",
@@ -447,7 +449,8 @@
     "actionFailed": "We couldn't do that. Try again in a moment. If it keeps happening, tell another admin.",
     "empty": "No invites yet. The invites you send show here.",
     "listErrorTitle": "We couldn't load the sent invites",
-    "resendOpenApplication": "A captain has started joining for that barangay since, so the invite can't be resent."
+    "resendOpenApplication": "A captain has started joining for that barangay since, so the invite can't be resent.",
+    "testLabel": "Test"
   },
   "CaptainInviteEmail": {
     "subject": "Your SkillsPinas invite: captain of {barangay}",

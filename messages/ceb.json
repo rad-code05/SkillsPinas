@@ -337,7 +337,6 @@
   },
   "AdminBarangays": {
     "metaTitle": "Mga barangay",
-    "kicker": "Surigao del Norte",
     "title": "Mga barangay",
     "intro": "Tanang barangay gikan sa listahan sa PSA.",
     "showing": "Gipakita ang <b>{from}–{to}</b> sa <b>{total}</b> ka barangay",
@@ -362,7 +361,8 @@
     "chooseProvinceFirst": "Pilia una ang probinsya",
     "clearFilters": "Kuhaa ang mga filter",
     "noMatchTitle": "Walay barangay nga motakdo sa “{term}”",
-    "noMatchText": "Susiha ang espeling, o kuhaa ang mga filter aron makita ang tanang {total}."
+    "noMatchText": "Susiha ang espeling, o kuhaa ang mga filter aron makita ang tanang {total}.",
+    "testLabel": "Pagsulay"
   },
   "Pager": {
     "pages": "Mga panid",
@@ -379,8 +379,10 @@
     "callFirst": "Tawagi ang kapitan aron kumpirmahon kining email sa dili pa ipadala.",
     "nameLabel": "Tibuok ngalan sa kapitan",
     "emailLabel": "Email",
+    "provinceLabel": "Probinsya",
     "barangayLabel": "Barangay ({province})",
-    "barangayPlaceholder": "Pangitaa, sama sa Lipata",
+    "barangayPlaceholder": "Pangitaa, sama sa {example}",
+    "barangayPlaceholderPlain": "Isulat ang ngalan sa barangay",
     "barangayNote": "Usa ka bukas nga imbitasyon matag barangay. Dili maimbitahan ang barangay nga naa nay kapitan.",
     "moreMatches": "{count, plural, one {# pa ka tugma} other {# pa ka tugma}}: i-type pa ang ngalan o ang siyudad.",
     "noMatches": "Walay barangay nga motugma sa “{term}”.",
@@ -447,7 +449,8 @@
     "actionFailed": "Dili namo kana mahimo. Sulayi pag-usab unya. Kung magbalik-balik kini, sultihi ang laing admin.",
     "empty": "Wala pay imbitasyon. Makita dinhi ang mga imbitasyon nga imong ipadala.",
     "listErrorTitle": "Dili namo ma-load ang mga napadalang imbitasyon",
-    "resendOpenApplication": "Adunay kapitan nga nagsugod na pag-apil para niana nga barangay, busa dili na ma-send pag-usab ang imbitasyon."
+    "resendOpenApplication": "Adunay kapitan nga nagsugod na pag-apil para niana nga barangay, busa dili na ma-send pag-usab ang imbitasyon.",
+    "testLabel": "Pagsulay"
   },
   "CaptainInviteEmail": {
     "subject": "Imong imbitasyon sa SkillsPinas: kapitan sa {barangay}",

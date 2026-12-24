@@ -4,7 +4,7 @@ import { createTestAdmin, deleteTestAccount, removeTestAdminRole, type TestAccou
 import { completeFirstSignIn, formAlert } from "./helpers/admin-sign-in";
 
 // Story 1.6 (#15): the admin console home and the barangay list, 50 per page, with
-// filters and search in the address (slice 1.6.1), from the local stack's PSGC data (335 barangays in Surigao del Norte).
+// filters and search in the address (slice 1.6.1), from the local stack's PSGC data (335 barangays in Surigao del Norte, plus the test barangay Masagana-Test in Bukidnon: 336).
 // The deep link from signed out (`?next=`) is tested in admin-sign-in.spec.ts.
 
 const isPhone = (page: Page) => page.viewportSize()!.width <= 480;
@@ -76,7 +76,7 @@ test.describe("admin barangay list", () => {
     await expect(page).toHaveURL(/\/en\/admin\/barangays$/);
     await expect(page.getByRole("heading", { name: "Barangays.", level: 1 })).toBeVisible();
     await expect(adminNav.getByRole("link", { name: "Barangays" })).toHaveAttribute("aria-current", "page");
-    await expect(page.getByText("Showing 1–50 of 335 barangays").locator("visible=true")).toBeVisible();
+    await expect(page.getByText("Showing 1–50 of 336 barangays").locator("visible=true")).toBeVisible();
     await expect(page.getByText("Source: Philippine Statistics Authority, PSGC as of 30 September 2026.")).toBeVisible();
     const pages = page.getByRole("navigation", { name: "Pages" });
     if (isPhone(page)) {
@@ -97,26 +97,26 @@ test.describe("admin barangay list", () => {
     // Next → page 2, in the address.
     await pages.getByRole("link", { name: "Next" }).click();
     await expect(page).toHaveURL(/\/en\/admin\/barangays\?page=2$/);
-    await expect(page.getByText("Showing 51–100 of 335 barangays").locator("visible=true")).toBeVisible();
+    await expect(page.getByText("Showing 51–100 of 336 barangays").locator("visible=true")).toBeVisible();
 
     // The language switch keeps the page.
     await page.getByRole("link", { name: "Tagalog" }).click();
     await expect(page).toHaveURL(/\/tl\/admin\/barangays\?page=2$/);
-    await expect(page.getByText("Ipinapakita ang 51–100 sa 335 na barangay").locator("visible=true")).toBeVisible();
+    await expect(page.getByText("Ipinapakita ang 51–100 sa 336 na barangay").locator("visible=true")).toBeVisible();
     await expectAdminBarRows(page); // the longer Tagalog "Mag-sign out" keeps the rows
     await expectFits(page);
 
-    // The last page has 35.
+    // The last page has 36.
     await page.goto("/en/admin/barangays?page=7");
-    await expect(page.getByText("Showing 301–335 of 335 barangays").locator("visible=true")).toBeVisible();
+    await expect(page.getByText("Showing 301–336 of 336 barangays").locator("visible=true")).toBeVisible();
     await expect(pages.getByText("Next")).toHaveAttribute("aria-disabled", "true");
 
     // A page number that isn't one shows page 1; a page past the end goes back to page 1.
     await page.goto("/en/admin/barangays?page=abc");
-    await expect(page.getByText("Showing 1–50 of 335 barangays").locator("visible=true")).toBeVisible();
+    await expect(page.getByText("Showing 1–50 of 336 barangays").locator("visible=true")).toBeVisible();
     await page.goto("/en/admin/barangays?page=99");
     await expect(page).toHaveURL(/\/en\/admin\/barangays$/);
-    await expect(page.getByText("Showing 1–50 of 335 barangays").locator("visible=true")).toBeVisible();
+    await expect(page.getByText("Showing 1–50 of 336 barangays").locator("visible=true")).toBeVisible();
 
     // Home from the bar.
     await page.getByRole("link", { name: "Admin console" }).click();
@@ -195,9 +195,9 @@ test.describe("admin barangay list", () => {
     await search.fill("Lahug");
     await search.press("Enter");
     await expect(page.getByRole("heading", { name: "No barangays match “Lahug”." })).toBeVisible();
-    await expect(page.getByText("Check the spelling, or clear the filters to see all 335.")).toBeVisible();
+    await expect(page.getByText("Check the spelling, or clear the filters to see all 336.")).toBeVisible();
     await page.getByRole("main").getByRole("link", { name: "Clear filters" }).last().click();
-    await expect(page.getByText("Showing 1–50 of 335 barangays").locator("visible=true")).toBeVisible();
+    await expect(page.getByText("Showing 1–50 of 336 barangays").locator("visible=true")).toBeVisible();
 
     // Bad values are dropped quietly; a city alone gets its province; a city outside the province is dropped.
     await page.goto(`/en/admin/barangays?q=%20%20&province=abc&city=${SURIGAO}`);
@@ -211,6 +211,24 @@ test.describe("admin barangay list", () => {
     // A page past the end keeps the filters.
     await page.goto(`/en/admin/barangays?city=${SURIGAO}&page=5`);
     await expect(page).toHaveURL(new RegExp(`\\?province=${SDN}&city=${SURIGAO}$`));
+
+    // Slice 2.2.7: the test places, Bukidnon → Bagong Pag-asa-Test → Masagana-Test, labelled.
+    await page.goto("/en/admin/barangays");
+    await province.selectOption({ label: "Bukidnon" });
+    await expect(city).toBeEnabled();
+    await expect(city.getByRole("option")).toHaveText(["All cities and municipalities", "Bagong Pag-asa-Test"]);
+    await city.selectOption({ label: "Bagong Pag-asa-Test" });
+    await expect(page).toHaveURL(/\?province=1001300000&city=9901301000$/);
+    await expect(page.getByText("Showing 1–1 of 1 barangays in Bagong Pag-asa-Test").locator("visible=true")).toBeVisible();
+    const testRow = isPhone(page)
+      ? page.getByRole("listitem").filter({ hasText: "Masagana-Test", visible: true })
+      : page.getByRole("row").filter({ hasText: "Masagana-Test", visible: true });
+    await expect(testRow).toHaveCount(1);
+    await expect(testRow.getByText("Test", { exact: true })).toBeVisible();
+    await expect(testRow).toContainText(/Bagong Pag-asa-Test.*Bukidnon/);
+    await expectFits(page);
+    await page.getByRole("link", { name: "Bisaya" }).click();
+    await expect(testRow.getByText("Pagsulay", { exact: true })).toBeVisible();
   });
 
   test("an admin who lost the role is signed out with a message", async ({ page }) => {

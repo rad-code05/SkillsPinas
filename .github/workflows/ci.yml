@@ -101,8 +101,10 @@ jobs:
       # The daily cleanup job's script (.github/workflows/cleanup.yml) against this stack's Storage.
       - name: Daily cleanup script (local stack)
         run: bash scripts/cleanup/daily.test.sh
+      # Every run that wasn't cancelled, not only failed ones: a test that passes on
+      # retry ("flaky") keeps its first attempt's trace only here (slice 2.2.7).
       - name: Upload Playwright report
-        if: failure()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report

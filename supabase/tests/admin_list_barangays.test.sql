@@ -53,10 +53,11 @@ select ok(has_function_privilege('authenticated', 'public.admin_list_barangays(i
 -- ── An admin with 2-step and an active session ───────────────────────────────
 select pg_temp.as_user('{"sub":"user_admin","fva":[0,0],"sts":"active"}');
 
-select is((select total_count from public.admin_list_barangays(1) limit 1), 335::bigint,
-  'the total is all 335 barangays');
+-- All barangays: Surigao del Norte's 335 plus the test barangay Masagana-Test (slice 2.2.7).
+select is((select total_count from public.admin_list_barangays(1) limit 1), 336::bigint,
+  'the total is all 336 barangays (335 real, 1 test)');
 select is((select count(*)::int from public.admin_list_barangays(1)), 50, 'page 1 has 50 rows');
-select is((select count(*)::int from public.admin_list_barangays(7)), 35, 'page 7, the last, has 35 rows');
+select is((select count(*)::int from public.admin_list_barangays(7)), 36, 'page 7, the last, has 36 rows');
 select is((select count(*)::int from public.admin_list_barangays(8)), 0, 'a page past the end has no rows');
 select is(
   (select barangay_name || ', ' || city_name || ', ' || province_name from public.admin_list_barangays(1) limit 1),
@@ -66,7 +67,7 @@ select is(
   0, 'pages 1 and 2 share no rows');
 select is(
   (select count(distinct barangay_id)::int from generate_series(1, 7) g, public.admin_list_barangays(g)),
-  335, 'the seven pages together list every barangay once');
+  336, 'the seven pages together list every barangay once');
 select is(
   (select array_agg(barangay_name order by barangay_name) from public.admin_list_barangays(1)
    where barangay_name in ('Alegria')),
