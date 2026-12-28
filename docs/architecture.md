@@ -55,7 +55,7 @@ flowchart LR
 - **Sign-in:** our sign-in screens use Clerk's browser SDK; Clerk issues a session token. The server reads it only in `src/server/auth/` and in the proxy (`src/proxy.ts`, which runs `clerkMiddleware` on admin paths); see the rule "Sign-in is swappable" in CLAUDE.md.
 - **Data:** the server talks to Supabase with the signed-in person's own token (a per-user client, `src/server/db/supabase.ts`), so row-level security decides what each role sees. The app never holds a Supabase secret key.
 - **Clerk runs only on admin pages:** public pages load no Clerk script (decision 2026-12-11).
-- **Dashed lines are not built yet:** the domain (DNS still points at GoDaddy parking), Resend (from 23 December 2026, with the domain) and Sentry (before the pilot).
+- **Dashed lines are not built yet:** the domain (DNS still points at GoDaddy parking), Resend (from 4 January 2027, with the domain) and Sentry (before the pilot).
 
 ## Environments
 
@@ -81,8 +81,8 @@ Names only. Public-by-design values (publishable keys, the Supabase URL, the Cle
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | ✓ | ✓ | ✓ (e2e build and tests) | ✓ | | |
 | `CLERK_SECRET_KEY` | ✓ | ✓ (Sensitive) | ✓ (e2e tests) | ✓ | | |
 | `IP_HASH_KEY` (join page rate limit, slice 2.2.0) | ✓ (any `openssl rand -hex 32`) | ✓ (Sensitive; one value for Preview + Production, set by the user) | (CI makes a new one for each run) | | | |
-| `RESEND_API_KEY`, `EMAIL_TRANSPORT`, `EMAIL_FROM` (email, story 2.1) | unset (the fake outbox) | from 23 December, set by the user ([domain-and-email.md](setup/domain-and-email.md)); the key Sensitive | (unset: the fake outbox) | | | ✓ (the key) |
-| `ADMIN_NOTIFY_EMAIL` (the admins' shared inbox for "New application to check", slice 2.2.3; not a secret) | optional (unset: applications are still sent, the log says `admin_notify_email_missing`) | from 23 December, set by the user with the email settings | (set by `playwright.config.ts` for e2e) | | | |
+| `RESEND_API_KEY`, `EMAIL_TRANSPORT`, `EMAIL_FROM` (email, story 2.1) | unset (the fake outbox) | from 4 January, set by the user ([domain-and-email.md](setup/domain-and-email.md)); the key Sensitive | (unset: the fake outbox) | | | ✓ (the key) |
+| `ADMIN_NOTIFY_EMAIL` (the admins' shared inbox for "New application to check", slice 2.2.3; not a secret) | optional (unset: applications are still sent, the log says `admin_notify_email_missing`) | from 4 January, set by the user with the email settings | (set by `playwright.config.ts` for e2e) | | | |
 | `NEXT_PUBLIC_SUPABASE_URL` | ✓ (local stack) | ✓ (`skillspinas-dev`) | (CI reads the local stack's) | | | |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | ✓ (local stack) | ✓ (`skillspinas-dev`) | (CI reads the local stack's) | | | |
 | `SUPABASE_ACCESS_TOKEN` | ✓ (to run `push-ci-secrets.sh`) | | | | ✓ | |
