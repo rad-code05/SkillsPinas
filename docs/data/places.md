@@ -27,6 +27,34 @@ All of Surigao del Norte (PSGC `1606700000`) and its region:
 
 The counts match the workbook's own "Prov Sum" sheet and are pinned in `supabase/tests/places.test.sql`.
 
+## Test places (slice 2.2.7)
+
+For demos and tests, so an admin can invite a test captain (and try 2.3's check-and-activate) without touching a real barangay. Migration `supabase/migrations/20261222121633_test_places.sql`, pinned in `supabase/tests/test_places.test.sql`.
+
+| Level | Row | Code | `is_test` |
+|---|---|---|---|
+| Region | Region X (Northern Mindanao) | `1000000000` (real PSGC) | (no column) |
+| Province | Bukidnon | `1001300000` (real PSGC) | (no column) |
+| Municipality | Bagong Pag-asa-Test | `9901301000` (invented) | true |
+| Barangay | Masagana-Test | `9901301001` (invented) | true |
+
+- Invented places have a `-Test` name and a code starting with `99`: no PSGC code does (regions run 01-19), so they never clash with real data. None of Bukidnon's 464 real barangays are loaded.
+- `cities.is_test` and `barangays.is_test` mark them. A province counts as test while all its places are (Bukidnon, for now): the invite form's default province is the first, by name, with a real (not test) city.
+- The admin sees them with a "Test" label (barangay list, invite picker).
+- **Phase 4 rule: every public query filters `is_test`** (`where not b.is_test`, and `not c.is_test` for cities): test places never appear on public pages, in search or in counts. Each Phase 4 story that reads places has it as an acceptance criterion, with a pgTAP or e2e test.
+- The local e2e uses Masagana-Test (`e2e/admin-invites.spec.ts`, phone 360): it deletes any invite to it first, including one made there by hand on the local stack.
+
+### Removing them at go-live
+
+By a migration (never by hand in the dashboard), in this order, because the foreign keys refuse a place, invite or application that something still points at. Step 1's files and step 4's Clerk accounts are outside the database: a small script through the Storage API and Clerk's Backend API, run before the migration (a SQL delete on `storage.objects` would leave the files behind).
+
+1. The test captains' documents: the files in Storage first (the `proof-of-office` bucket, by `application_documents.storage_path`), then the rows of `application_documents` and `app.proof_upload_reservations` (both also go with their application, `on delete cascade`).
+2. The test applications (`captain_applications` whose barangay `is_test`).
+3. The test invites: `app.join_tickets` (cascade), `captain_invite_events`, then `captain_invites` whose barangay `is_test`.
+4. Roles tied to test places (`user_roles` with a test `barangay_id` or `city_id`), and the test captains' accounts in Clerk and `users`.
+5. The places: `barangays` where `is_test`, then `cities` where `is_test`; then Bukidnon and Region X only if no real place of theirs is loaded by then.
+6. A check at the end of the migration that no `is_test` row is left, and the pgTAP counts updated.
+
 ## Terms of use
 
 From the workbook's Metadata sheet: access constraints **none**; use constraint **"Acknowledgement of the Philippine Statistics Authority (PSA) as the source"**; distributed without warranty, and PSA is not liable for damages from its use.

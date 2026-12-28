@@ -47,7 +47,7 @@ test("the barangay list can't load: error card, then Try again works", async ({ 
   // Try again keeps the page the admin was on.
   await page.getByRole("link", { name: "Try again" }).click();
   await expect(page).toHaveURL(/\/en\/admin\/barangays\?page=2$/);
-  await expect(page.getByText("Showing 51–100 of 335 barangays").locator("visible=true")).toBeVisible();
+  await expect(page.getByText("Showing 51–100 of 336 barangays").locator("visible=true")).toBeVisible();
 });
 
 test("the invites page can't load the barangays: error card, then Try again works (slice 2.1.0)", async ({ page }) => {

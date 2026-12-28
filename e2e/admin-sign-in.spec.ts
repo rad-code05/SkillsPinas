@@ -187,7 +187,7 @@ test.describe("returning admin sign-in", () => {
     await page.getByLabel("Code from your authenticator app").fill(await nextAuthenticatorCode(secret, used));
     await signInButton(page).click();
     await expectUrlAfterClerk(page, /\/en\/admin\/barangays\?page=2$/);
-    await expect(page.getByText("Showing 51–100 of 335 barangays")).toBeVisible();
+    await expect(page.getByText("Showing 51–100 of 336 barangays")).toBeVisible();
 
     // The session ends (Clerk ends it on its lifetime; the server sees the same)
     // while the console is open: the page notices by itself once its short-lived
@@ -199,7 +199,7 @@ test.describe("returning admin sign-in", () => {
     await expectStepFits(page, "Continue");
     await signInWithBackupCode(page, admin!, backupCodes[2]);
     await expectUrlAfterClerk(page, /\/en\/admin\/barangays\?page=2$/);
-    await expect(page.getByText("Showing 51–100 of 335 barangays")).toBeVisible();
+    await expect(page.getByText("Showing 51–100 of 336 barangays")).toBeVisible();
 
     // Said once: after signing out, nothing about an ended session.
     await signOut(page);

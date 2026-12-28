@@ -16,7 +16,7 @@ export const LANGUAGES = ["en", "tl", "ceb"] as const satisfies readonly Locale[
 
 /** What the picker shows next to each barangay (public.admin_invite_barangays). */
 export type BarangayInviteState = "no_captain" | "has_captain" | "application_open" | "invite_sent" | "invite_not_sent";
-export type InviteBarangay = { id: string; name: string; city: string; state: BarangayInviteState; search: string };
+export type InviteBarangay = { id: string; name: string; city: string; state: BarangayInviteState; isTest: boolean; search: string };
 
 const NO_CONTROL_CHARS = /^[^\p{Cc}]*$/u;
 
@@ -76,7 +76,10 @@ export function supabaseInviteStore(db: Db): InviteStore {
       }),
     markSent: async (sendId) => db.rpc("admin_mark_captain_invite_sent", { p_send_id: sendId }),
     pickerRows: async (provinceCode) => db.rpc("admin_invite_barangays", { p_province_code: provinceCode }),
-    provinces: async () => db.from("provinces").select("psgc_code, name").order("name"),
+    // Each province with at most one of its real (not test) cities: enough to tell
+    // a province with real places from one with test places only, in one query.
+    provinces: async () =>
+      db.from("provinces").select("psgc_code, name, cities(psgc_code)").eq("cities.is_test", false).limit(1, { referencedTable: "cities" }),
     resend: async (inviteId) => db.rpc("admin_resend_captain_invite", { p_invite_id: inviteId }),
     revoke: async (inviteId) => db.rpc("admin_revoke_captain_invite", { p_invite_id: inviteId }),
     list: async (page) => db.rpc("admin_list_captain_invites", { p_page: page }),
@@ -107,6 +110,7 @@ const pickerRows = z.array(
     barangay_name: z.string().min(1),
     city_name: z.string().min(1),
     state: z.enum(["no_captain", "has_captain", "application_open", "invite_sent", "invite_not_sent"]),
+    is_test: z.boolean(),
   }),
 );
 
@@ -361,14 +365,29 @@ export async function listInvites(store: InviteStore, page: number): Promise<Inv
   };
 }
 
-const provinceRows = z.array(z.object({ psgc_code: z.string().regex(/^\d{10}$/), name: z.string().min(1) })).min(1);
+const provinceRows = z
+  .array(z.object({ psgc_code: z.string().regex(/^\d{10}$/), name: z.string().min(1), cities: z.array(z.unknown()) }))
+  .min(1);
+const provinceParam = z.string().regex(/^\d{10}$/);
+
+export type InviteProvince = { code: string; name: string };
+export type InviteFormData = {
+  provinces: InviteProvince[];
+  province: InviteProvince;
+  /** False when `?province=` chose it: then the URL keeps it (language switch, list pages). */
+  isDefault: boolean;
+  barangays: InviteBarangay[];
+};
+
+const byName = new Intl.Collator("en", { sensitivity: "base", numeric: true });
 
 /**
- * What the invite form needs: the province and its barangays. Only Surigao del
- * Norte is loaded, so the first province (by name) is the one; a second province
- * needs a province choice on the form (docs/follow-ups.md). Null on any failure.
+ * What the invite form needs: the provinces, the chosen one (`?province=<PSGC code>`)
+ * and its barangays. The default is the first province, by name, with real places:
+ * Bukidnon sorts first but holds test places only (slice 2.2.7). An unknown code
+ * gets the default. Null on any failure.
  */
-export async function inviteFormData(store: InviteStore): Promise<{ province: string; barangays: InviteBarangay[] } | null> {
+export async function inviteFormData(store: InviteStore, wanted?: string): Promise<InviteFormData | null> {
   const answer = await call("provinces", () => store.provinces());
   if (answer === null) return null;
   const parsed = provinceRows.safeParse(answer.data);
@@ -376,9 +395,18 @@ export async function inviteFormData(store: InviteStore): Promise<{ province: st
     log("provinces", answer.error?.code ?? "unexpected-shape");
     return null;
   }
-  const [province] = parsed.data;
-  const barangays = await inviteBarangays(store, province.psgc_code);
-  return barangays === null ? null : { province: province.name, barangays };
+  const sorted = [...parsed.data].sort((a, b) => byName.compare(a.name, b.name));
+  const fallback = sorted.find((p) => p.cities.length > 0) ?? sorted[0];
+  const code = provinceParam.safeParse(wanted);
+  const chosen = (code.success && sorted.find((p) => p.psgc_code === code.data)) || fallback;
+  const barangays = await inviteBarangays(store, chosen.psgc_code);
+  if (barangays === null) return null;
+  return {
+    provinces: sorted.map((p) => ({ code: p.psgc_code, name: p.name })),
+    province: { code: chosen.psgc_code, name: chosen.name },
+    isDefault: chosen === fallback,
+    barangays,
+  };
 }
 
 /** The picker's barangays for one province, sorted as the database sorts them; null on any failure. */
@@ -399,6 +427,7 @@ export async function inviteBarangays(store: InviteStore, provinceCode: string):
     name: r.barangay_name,
     city: r.city_name,
     state: r.state,
+    isTest: r.is_test,
     search: toSearchName(`${r.barangay_name} ${r.city_name}`),
   }));
 }

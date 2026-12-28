@@ -45,14 +45,14 @@ isOneToOne: false
                   ]
                 },"barangays": {
                   Row: {
-                    "city_id": string,"id": string,"name": string,"psgc_code": string,"search_name": string | null
+                    "city_id": string,"id": string,"is_test": boolean,"name": string,"psgc_code": string,"search_name": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "city_id": string,"id"?: string,"name": string,"psgc_code": string,"search_name"?: never
+                    "city_id": string,"id"?: string,"is_test"?: boolean,"name": string,"psgc_code": string,"search_name"?: never
                   }
                   Update: {
-                    "city_id"?: string,"id"?: string,"name"?: string,"psgc_code"?: string,"search_name"?: never
+                    "city_id"?: string,"id"?: string,"is_test"?: boolean,"name"?: string,"psgc_code"?: string,"search_name"?: never
                   }
                   Relationships: [
                     {
@@ -149,14 +149,14 @@ isOneToOne: false
                   ]
                 },"cities": {
                   Row: {
-                    "id": string,"kind": Database["public"]['Enums']["city_kind"],"name": string,"province_id": string,"psgc_code": string
+                    "id": string,"is_test": boolean,"kind": Database["public"]['Enums']["city_kind"],"name": string,"province_id": string,"psgc_code": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: string,"kind": Database["public"]['Enums']["city_kind"],"name": string,"province_id": string,"psgc_code": string
+                    "id"?: string,"is_test"?: boolean,"kind": Database["public"]['Enums']["city_kind"],"name": string,"province_id": string,"psgc_code": string
                   }
                   Update: {
-                    "id"?: string,"kind"?: Database["public"]['Enums']["city_kind"],"name"?: string,"province_id"?: string,"psgc_code"?: string
+                    "id"?: string,"is_test"?: boolean,"kind"?: Database["public"]['Enums']["city_kind"],"name"?: string,"province_id"?: string,"psgc_code"?: string
                   }
                   Relationships: [
                     {
@@ -286,12 +286,12 @@ isOneToOne: false
                            },
 "admin_invite_barangays":
 { Args: { "p_province_code": string }; Returns: {
-              "barangay_id": string,"barangay_name": string,"city_name": string,"state": string
+              "barangay_id": string,"barangay_name": string,"city_name": string,"is_test": boolean,"state": string
             }[]
                            },
 "admin_list_barangays":
 { Args: { "p_city_code"?: string,"p_page"?: number,"p_province_code"?: string,"p_search"?: string }; Returns: {
-              "barangay_id": string,"barangay_name": string,"city_name": string,"province_name": string,"total_count": number
+              "barangay_id": string,"barangay_name": string,"city_name": string,"is_test": boolean,"province_name": string,"total_count": number
             }[]
                            },
 "admin_list_captain_invites":

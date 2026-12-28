@@ -25,7 +25,7 @@ A gap is closed only when the fix is merged and its line is removed in that same
 ## 2. Before code: story and slice
 1. The phase kickoff is done (`docs/phases/phase-N.md`) and the story is an approved GitHub issue with acceptance criteria.
 2. The canvas shows the screens; the user approved them.
-3. Propose the slice list (`X.Y.0`, `X.Y.1`, …), one session each; the user agrees.
+3. Propose the slice list (`X.Y.0`, `X.Y.1`, …), one session each; the user agrees. From then on the list is fixed: a bug or a find in the slice being built is fixed in that slice; a find outside it goes to `docs/follow-ups.md` with a later slice; no new or bigger slice without the user's OK (user, 2026-12-22).
 4. Look up every library used in Context7; `npm view <pkg> version` and the 7-day rule before adding or upgrading a package; the user approves new packages.
 5. Check `docs/follow-ups.md` for items planned into this slice.
 6. Branch from the latest `origin/main` (`git fetch` first), named after the slice.
@@ -62,5 +62,5 @@ A gap is closed only when the fix is merged and its line is removed in that same
 1. `npm run session:check`.
 2. Nothing of ours still running (agents, test runs, servers), or say what is and where its output is kept. Work in the session scratchpad is lost: move anything needed to a durable place first.
 3. Every gap found this session is in `docs/follow-ups.md` / `docs/open-questions.md` / `changes/` / `docs/gotchas.md`.
-4. Write `HANDOFF.md` (about one screen): done, in progress, next step, blocking questions.
+4. Write `HANDOFF.md` (about one screen): done, in progress, next step, blocking questions, and the current story's slices planned against done ("2.3: planned 4, done 2, now 5 because …"). The handoff and its next-session prompt add no new slices or plans: only what the user approved; anything new found is a follow-up or an open question.
 5. Give the user a detailed, numbered next-session prompt (co-CTO line; what to read; PR checks; the next work in detail; questions; the gaps check).
