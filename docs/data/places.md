@@ -64,7 +64,7 @@ So every public screen that shows place names must credit the source, e.g. "Plac
 ## Rules applied
 
 - Names are kept exactly as published (accents and `ñ` included, e.g. `Osmeña`, `Santo Niño`; official forms like "City of Surigao"). The only change: leading and trailing spaces are trimmed (42 of the loaded Surigao del Norte rows have a stray trailing space, all marked "Pob." or "Capital"; 2,854 across the whole file). The script stops on a double or unusual space inside a name, because the database search rule doesn't fold those.
-- `barangays.search_name` is the lowercase name without accents, for search; `src/server/places/normalize.ts` applies the same rule to the search text.
+- `barangays.search_name` and `cities.search_name` (slice 2.3.0) are the lowercase name without accents, for search; `src/lib/search-name.ts` applies the same rule to the search text. The admin list matches every typed word against the barangay or its city or municipality, and sorts with the ICU collation `public.natural_sort` ("Barangay 2" before "Barangay 10").
 - Only regions, provinces, cities/municipalities and barangays. Districts and sub-municipalities (Manila) make the script stop until we decide how to handle them.
 - No coordinates yet (kickoff decision): they come with the first map.
 

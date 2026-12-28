@@ -7,6 +7,7 @@ import { Pager } from "@/components/admin/Pager";
 import { Link, redirect } from "@/i18n/navigation";
 import {
   filtersFromParams,
+  isFiltered,
   listBarangaysForAdmin,
   listQuery,
   pageFromParam,
@@ -25,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // Canvas AdminBarangayList: the list, its pages, and the filters and search in the URL
-// (`?q=&province=&city=&page=`, checked here; bad values are dropped quietly). The
+// (`?q=&province=&city=&status=&page=`, checked here; bad values are dropped quietly). The
 // database decides who may read it (public.admin_list_barangays); requireRole() sends
 // everyone else away first.
 export default async function AdminBarangaysPage({ searchParams }: PageProps<"/[locale]/admin/barangays">) {
@@ -65,7 +66,12 @@ export default async function AdminBarangaysPage({ searchParams }: PageProps<"/[
         </div>
 
         {places && (
-          <BarangayFilters filters={filters} provinces={places.provinces} cities={places.cities} />
+          <BarangayFilters
+            filters={filters}
+            provinces={places.provinces}
+            cities={places.cities}
+            showClear={isFiltered(filters) && result.kind === "ok"}
+          />
         )}
 
         {result.kind === "ok" ? (
@@ -86,10 +92,17 @@ export default async function AdminBarangaysPage({ searchParams }: PageProps<"/[
         ) : result.kind === "no-match" ? (
           <section aria-live="polite" className="flex flex-col items-start gap-2.5 rounded-[20px] border border-border bg-surface px-6 py-8">
             <h2 className="font-heading text-[22px] font-semibold [overflow-wrap:anywhere]">
-              {t("noMatchTitle", { term: filters.q ?? cityName ?? provinceName ?? "" })}
+              {/* A search alone names its words; with a status (or places only) the filters
+                  together match nothing, so the title says that (slice 2.3.0 review). */}
+              {filters.q !== undefined && filters.status === undefined
+                ? t("noMatchTitle", { term: filters.q })
+                : t("noMatchFilters")}
               <span className="text-coral">.</span>
             </h2>
-            <p className="text-muted">{t("noMatchText", { total: result.total })}</p>
+            <p className="text-muted">
+              {/* "Check the spelling" only when there is something spelled. */}
+              {filters.q !== undefined ? t("noMatchText", { total: result.total }) : t("noMatchFiltersText", { total: result.total })}
+            </p>
             <Link
               href={PATH}
               className="inline-flex h-12 items-center rounded-full bg-coral px-[22px] font-heading text-sm font-semibold text-night hover:bg-[#ff8f73]"

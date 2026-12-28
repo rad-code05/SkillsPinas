@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Db } from "@/server/db/supabase";
 import { toSearchName } from "@/lib/search-name";
+import { BARANGAY_STATUSES, type BarangayStatus } from "@/lib/barangay-status";
 
 // The admin barangay list (story 1.6). The database decides who may read it
 // (public.admin_list_barangays raises 42501 unless app.is_admin()); this service
@@ -32,18 +33,23 @@ const searchText = z
   // Only accents or marks fold to nothing: no search at all, not a filter that matches everything.
   .refine((s) => toSearchName(s) !== "");
 
-/** The filters as they are in the URL: `?q=&province=<PSGC>&city=<PSGC>`. */
-export type BarangayFilters = { q?: string; province?: string; city?: string };
+export type { BarangayStatus };
+const barangayStatus = z.enum(BARANGAY_STATUSES);
+
+/** The filters as they are in the URL: `?q=&province=<PSGC>&city=<PSGC>&status=`. */
+export type BarangayFilters = { q?: string; province?: string; city?: string; status?: BarangayStatus };
 
 /** Reads the filters from the URL. A bad value is dropped quietly, never an error. */
-export function filtersFromParams(params: { q?: Param; province?: Param; city?: Param }): BarangayFilters {
+export function filtersFromParams(params: { q?: Param; province?: Param; city?: Param; status?: Param }): BarangayFilters {
   const q = searchText.safeParse(first(params.q));
   const province = psgcCode.safeParse(first(params.province));
   const city = psgcCode.safeParse(first(params.city));
+  const status = barangayStatus.safeParse(first(params.status));
   return {
     ...(q.success && { q: q.data }),
     ...(province.success && { province: province.data }),
     ...(city.success && { city: city.data }),
+    ...(status.success && { status: status.data }),
   };
 }
 
@@ -62,12 +68,14 @@ export function resolveFilters(filters: BarangayFilters, places: PlaceOptions): 
   const keepCity = city !== undefined && (province === undefined || city.provinceCode === province);
   return {
     ...(filters.q !== undefined && { q: filters.q }),
+    ...(filters.status !== undefined && { status: filters.status }),
     ...((keepCity ? city.provinceCode : province) !== undefined && { province: keepCity ? city.provinceCode : province }),
     ...(keepCity && { city: city.code }),
   };
 }
 
-export const isFiltered = (f: BarangayFilters) => f.q !== undefined || f.province !== undefined || f.city !== undefined;
+export const isFiltered = (f: BarangayFilters) =>
+  f.q !== undefined || f.province !== undefined || f.city !== undefined || f.status !== undefined;
 
 /** The URL query for these filters and page (empty values and page 1 left out). */
 export function listQuery(filters: BarangayFilters, page = 1): Record<string, string> {
@@ -75,6 +83,7 @@ export function listQuery(filters: BarangayFilters, page = 1): Record<string, st
     ...(filters.q !== undefined && { q: filters.q }),
     ...(filters.province !== undefined && { province: filters.province }),
     ...(filters.city !== undefined && { city: filters.city }),
+    ...(filters.status !== undefined && { status: filters.status }),
     ...(page > 1 && { page: String(page) }),
   };
 }
@@ -153,7 +162,14 @@ async function read<T>(step: string, run: () => Promise<SourceAnswer>, shape: z.
   return { ok: true, data: parsed.data };
 }
 
-export type BarangayListRow = { id: string; name: string; city: string; province: string; isTest: boolean };
+export type BarangayListRow = {
+  id: string;
+  name: string;
+  city: string;
+  province: string;
+  isTest: boolean;
+  status: BarangayStatus;
+};
 
 export type BarangayListResult =
   | { kind: "ok"; rows: BarangayListRow[]; page: number; pageCount: number; total: number; from: number; to: number }
@@ -165,17 +181,24 @@ export type BarangayListResult =
 
 /** Where the list comes from: Supabase in the app, a fake in tests. */
 export interface AdminBarangaysSource {
-  list(args: { page: number; provinceCode?: string; cityCode?: string; search?: string }): Promise<{ data: unknown; error: { code?: string; message?: string } | null }>;
+  list(args: {
+    page: number;
+    provinceCode?: string;
+    cityCode?: string;
+    search?: string;
+    status?: BarangayStatus;
+  }): Promise<{ data: unknown; error: { code?: string; message?: string } | null }>;
 }
 
 export function supabaseAdminBarangays(db: Db): AdminBarangaysSource {
   return {
-    list: async ({ page, provinceCode, cityCode, search }) =>
+    list: async ({ page, provinceCode, cityCode, search, status }) =>
       db.rpc("admin_list_barangays", {
         p_page: page,
         ...(provinceCode !== undefined && { p_province_code: provinceCode }),
         ...(cityCode !== undefined && { p_city_code: cityCode }),
         ...(search !== undefined && { p_search: search }),
+        ...(status !== undefined && { p_status: status }),
       }),
   };
 }
@@ -187,6 +210,7 @@ const rows = z.array(
     city_name: z.string().min(1),
     province_name: z.string().min(1),
     is_test: z.boolean(),
+    status: barangayStatus,
     total_count: z.number().int().nonnegative(),
   }),
 );
@@ -196,13 +220,15 @@ export async function listBarangaysForAdmin(
   page: number,
   filters: BarangayFilters = {},
 ): Promise<BarangayListResult> {
-  // Folded like barangays.search_name, so "osmena" finds "Osmeña"; the SQL escapes % _ \.
+  // Folded like barangays.search_name and cities.search_name, so "osmena" finds "Osmeña";
+  // the SQL splits it into words (each must match the barangay or its city) and escapes % _ \.
   const search = filters.q === undefined ? "" : toSearchName(filters.q);
   const args = {
     page,
     ...(filters.province !== undefined && { provinceCode: filters.province }),
     ...(filters.city !== undefined && { cityCode: filters.city }),
     ...(search !== "" && { search }),
+    ...(filters.status !== undefined && { status: filters.status }),
   };
   const parsed = await fetchRows(source, args);
   if (parsed === null) return { kind: "failed" };
@@ -218,7 +244,7 @@ export async function listBarangaysForAdmin(
   const from = (page - 1) * BARANGAY_PAGE_SIZE + 1;
   return {
     kind: "ok",
-    rows: parsed.map((r) => ({ id: r.barangay_id, name: r.barangay_name, city: r.city_name, province: r.province_name, isTest: r.is_test })),
+    rows: parsed.map((r) => ({ id: r.barangay_id, name: r.barangay_name, city: r.city_name, province: r.province_name, isTest: r.is_test, status: r.status })),
     page,
     pageCount: Math.max(1, Math.ceil(total / BARANGAY_PAGE_SIZE)),
     total,

@@ -149,14 +149,14 @@ isOneToOne: false
                   ]
                 },"cities": {
                   Row: {
-                    "id": string,"is_test": boolean,"kind": Database["public"]['Enums']["city_kind"],"name": string,"province_id": string,"psgc_code": string
+                    "id": string,"is_test": boolean,"kind": Database["public"]['Enums']["city_kind"],"name": string,"province_id": string,"psgc_code": string,"search_name": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: string,"is_test"?: boolean,"kind": Database["public"]['Enums']["city_kind"],"name": string,"province_id": string,"psgc_code": string
+                    "id"?: string,"is_test"?: boolean,"kind": Database["public"]['Enums']["city_kind"],"name": string,"province_id": string,"psgc_code": string,"search_name"?: never
                   }
                   Update: {
-                    "id"?: string,"is_test"?: boolean,"kind"?: Database["public"]['Enums']["city_kind"],"name"?: string,"province_id"?: string,"psgc_code"?: string
+                    "id"?: string,"is_test"?: boolean,"kind"?: Database["public"]['Enums']["city_kind"],"name"?: string,"province_id"?: string,"psgc_code"?: string,"search_name"?: never
                   }
                   Relationships: [
                     {
@@ -290,13 +290,13 @@ isOneToOne: false
             }[]
                            },
 "admin_list_barangays":
-{ Args: { "p_city_code"?: string,"p_page"?: number,"p_province_code"?: string,"p_search"?: string }; Returns: {
-              "barangay_id": string,"barangay_name": string,"city_name": string,"is_test": boolean,"province_name": string,"total_count": number
+{ Args: { "p_city_code"?: string,"p_page"?: number,"p_province_code"?: string,"p_search"?: string,"p_status"?: string }; Returns: {
+              "barangay_id": string,"barangay_name": string,"city_name": string,"is_test": boolean,"province_name": string,"status": string,"total_count": number
             }[]
                            },
 "admin_list_captain_invites":
 { Args: { "p_page"?: number }; Returns: {
-              "barangay_name": string,"city_name": string,"email": string,"expires_at": string,"full_name": string,"invite_id": string,"sent_at": string,"status": string,"total_count": number
+              "barangay_name": string,"city_name": string,"email": string,"expires_at": string,"full_name": string,"invite_id": string,"is_test": boolean,"sent_at": string,"status": string,"total_count": number
             }[]
                            },
 "admin_mark_captain_invite_sent":

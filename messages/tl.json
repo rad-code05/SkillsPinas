@@ -351,7 +351,7 @@
     "emptyTitle": "Walang barangay na maipapakita",
     "showingIn": "Ipinapakita ang <b>{from}–{to}</b> sa <b>{total}</b> na barangay sa {place}",
     "filterLabel": "Salain ang mga barangay",
-    "searchLabel": "Maghanap ng barangay",
+    "searchLabel": "Maghanap ng barangay, lungsod o munisipalidad",
     "searchPlaceholder": "hal. Taft",
     "searchButton": "Hanapin",
     "provinceLabel": "Lalawigan",
@@ -362,7 +362,19 @@
     "clearFilters": "Alisin ang mga filter",
     "noMatchTitle": "Walang barangay na tugma sa “{term}”",
     "noMatchText": "Suriin ang baybay, o alisin ang mga filter para makita ang lahat ng {total}.",
-    "testLabel": "Pagsubok"
+    "testLabel": "Pagsubok",
+    "colStatus": "Katayuan",
+    "statusLabel": "Katayuan",
+    "allStatuses": "Lahat ng katayuan",
+    "status": {
+      "not_invited": "Hindi pa na-activate",
+      "invited": "Naimbitahan",
+      "awaiting_check": "Hinihintay ang pagsusuri",
+      "returned": "Ibinalik",
+      "activated": "Na-activate · inihahanda"
+    },
+    "noMatchFilters": "Walang barangay na tugma sa mga filter na ito",
+    "noMatchFiltersText": "Alisin ang mga filter para makita ang lahat ng {total}."
   },
   "Pager": {
     "pages": "Mga pahina",
@@ -450,7 +462,8 @@
     "empty": "Wala pang imbitasyon. Lalabas dito ang mga imbitasyong ipapadala mo.",
     "listErrorTitle": "Hindi namin ma-load ang mga naipadalang imbitasyon",
     "resendOpenApplication": "May kapitan nang nagsimulang sumali para sa barangay na iyon, kaya hindi na maipapadala ulit ang imbitasyon.",
-    "testLabel": "Pagsubok"
+    "testLabel": "Pagsubok",
+    "pickerShowing": "Ipinapakita ang mga barangay sa {province}"
   },
   "CaptainInviteEmail": {
     "subject": "Ang imbitasyon mo sa SkillsPinas: kapitan ng {barangay}",

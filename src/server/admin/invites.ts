@@ -310,6 +310,8 @@ export type SentInvite = {
   email: string;
   barangay: string;
   city: string;
+  /** An invite to an invented place (slice 2.3.0: the "Test" chip in Sent invites). */
+  isTest: boolean;
   status: InviteStatus;
   sentAt: Date | null;
   expiresAt: Date;
@@ -327,6 +329,7 @@ const listRows = z.array(
     email: z.string().min(1),
     barangay_name: z.string().min(1),
     city_name: z.string().min(1),
+    is_test: z.boolean(),
     status: z.enum(INVITE_STATUSES),
     sent_at: z.string().nullable(),
     expires_at: z.string(),
@@ -358,6 +361,7 @@ export async function listInvites(store: InviteStore, page: number): Promise<Inv
       email: r.email,
       barangay: r.barangay_name,
       city: r.city_name,
+      isTest: r.is_test,
       status: r.status,
       sentAt: r.sent_at === null ? null : new Date(r.sent_at),
       expiresAt: new Date(r.expires_at),

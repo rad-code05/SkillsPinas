@@ -351,7 +351,7 @@
     "emptyTitle": "No barangays to show",
     "showingIn": "Showing <b>{from}–{to}</b> of <b>{total}</b> barangays in {place}",
     "filterLabel": "Filter barangays",
-    "searchLabel": "Search barangay",
+    "searchLabel": "Search barangay, city or municipality",
     "searchPlaceholder": "e.g. Taft",
     "searchButton": "Search",
     "provinceLabel": "Province",
@@ -362,7 +362,19 @@
     "clearFilters": "Clear filters",
     "noMatchTitle": "No barangays match “{term}”",
     "noMatchText": "Check the spelling, or clear the filters to see all {total}.",
-    "testLabel": "Test"
+    "testLabel": "Test",
+    "colStatus": "Status",
+    "statusLabel": "Status",
+    "allStatuses": "All statuses",
+    "status": {
+      "not_invited": "Not activated",
+      "invited": "Invited",
+      "awaiting_check": "Awaiting check",
+      "returned": "Returned",
+      "activated": "Activated · setting up"
+    },
+    "noMatchFilters": "No barangays match these filters",
+    "noMatchFiltersText": "Clear the filters to see all {total}."
   },
   "Pager": {
     "pages": "Pages",
@@ -450,7 +462,8 @@
     "empty": "No invites yet. The invites you send show here.",
     "listErrorTitle": "We couldn't load the sent invites",
     "resendOpenApplication": "A captain has started joining for that barangay since, so the invite can't be resent.",
-    "testLabel": "Test"
+    "testLabel": "Test",
+    "pickerShowing": "Showing barangays in {province}"
   },
   "CaptainInviteEmail": {
     "subject": "Your SkillsPinas invite: captain of {barangay}",
