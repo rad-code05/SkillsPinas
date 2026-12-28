@@ -1,12 +1,15 @@
 import { getTranslations } from "next-intl/server";
 import type { BarangayListRow } from "@/server/admin/barangays";
+import { StatusChip } from "./StatusChip";
 import { TestChip } from "./TestChip";
 
 const HEAD = "border-b border-border py-3 font-heading text-[11px] font-medium uppercase tracking-[.24em] text-muted";
 const CELL = "border-b border-[#E9EEEF] py-[11px]";
 
-// Canvas AdminBarangayList: a table on wider screens, cards on phones (≤480 px).
-// Both come from the same rows; only one is shown at a time.
+// Canvas AdminBarangayList: a table from 480 px, cards below (max-[480px] is < 480 px in
+// Tailwind 4, so its pair is min-[480px]: at exactly 480 one of them shows, not both).
+// Both come from the same rows; only one is shown at a time. Status chips (slice 2.3.0)
+// follow the canvas AdminBarangays artboard (AdminBarangayList has no Status column yet).
 export async function BarangayList({ rows, page, pageCount }: { rows: BarangayListRow[]; page: number; pageCount: number }) {
   const t = await getTranslations("AdminBarangays");
   const label = t("caption", { page, pages: pageCount });
@@ -19,14 +22,17 @@ export async function BarangayList({ rows, page, pageCount }: { rows: BarangayLi
             <caption className="sr-only">{label}</caption>
             <thead>
               <tr className="text-left">
-                <th scope="col" className={`${HEAD} w-[40%] px-5`}>
+                <th scope="col" className={`${HEAD} w-[32%] px-5`}>
                   {t("colBarangay")}
                 </th>
-                <th scope="col" className={`${HEAD} w-[35%] px-3`}>
+                <th scope="col" className={`${HEAD} w-[26%] px-3`}>
                   {t("colCity")}
                 </th>
-                <th scope="col" className={`${HEAD} w-1/4 px-5`}>
+                <th scope="col" className={`${HEAD} w-[20%] px-3`}>
                   {t("colProvince")}
+                </th>
+                <th scope="col" className={`${HEAD} w-[22%] px-5`}>
+                  {t("colStatus")}
                 </th>
               </tr>
             </thead>
@@ -40,7 +46,10 @@ export async function BarangayList({ rows, page, pageCount }: { rows: BarangayLi
                     </span>
                   </th>
                   <td className={`${CELL} px-3`}>{r.city}</td>
-                  <td className={`${CELL} px-5 text-muted`}>{r.province}</td>
+                  <td className={`${CELL} px-3 text-muted`}>{r.province}</td>
+                  <td className={`${CELL} px-5`}>
+                    <StatusChip status={r.status} label={t(`status.${r.status}`)} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -48,15 +57,18 @@ export async function BarangayList({ rows, page, pageCount }: { rows: BarangayLi
         </div>
       </section>
 
-      <ul aria-label={label} className="flex flex-col gap-2 min-[481px]:hidden">
+      <ul aria-label={label} className="flex flex-col gap-2 min-[480px]:hidden">
         {rows.map((r) => (
           <li key={r.id} className="rounded-2xl border border-border bg-surface px-4 py-3">
             <strong className="flex flex-wrap items-center gap-x-2 gap-y-1 font-heading text-base font-semibold">
               <span>{r.name}</span>
               {r.isTest && <TestChip label={t("testLabel")} />}
             </strong>
-            <span className="text-[13px] text-muted">
+            <span className="block text-[13px] text-muted">
               {r.city}, {r.province}
+            </span>
+            <span className="mt-1.5 block">
+              <StatusChip status={r.status} label={t(`status.${r.status}`)} />
             </span>
           </li>
         ))}

@@ -387,6 +387,7 @@ describe("listInvites", () => {
     email: "rene.ancog@gmail.com",
     barangay_name: "Trinidad",
     city_name: "Surigao City",
+    is_test: false,
     status: "sent",
     sent_at: "2026-12-14T02:00:00+00:00",
     expires_at: "2026-12-21T02:00:00+00:00",
@@ -406,11 +407,22 @@ describe("listInvites", () => {
       email: "rene.ancog@gmail.com",
       barangay: "Trinidad",
       city: "Surigao City",
+      isTest: false,
       status: "sent",
       sentAt: new Date("2026-12-14T02:00:00Z"),
       expiresAt: new Date("2026-12-21T02:00:00Z"),
     });
     expect(result.rows[1].sentAt).toBeNull();
+  });
+
+  it("carries is_test (slice 2.3.0) and refuses rows without it", async () => {
+    const test = store({ list: { data: [row({ is_test: true })], error: null } });
+    const result = await listInvites(test.s, 1);
+    expect(result.kind === "ok" && result.rows[0].isTest).toBe(true);
+    const old: Record<string, unknown> = row();
+    delete old.is_test;
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    expect(await listInvites(store({ list: { data: [old], error: null } }).s, 1)).toEqual({ kind: "failed" });
   });
 
   it("an empty first page is an empty list, an empty later page is past the end", async () => {

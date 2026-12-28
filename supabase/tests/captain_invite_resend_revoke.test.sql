@@ -3,7 +3,7 @@
 -- hour. Run with `npx supabase test db`. One transaction, rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(55);
+select plan(57);
 
 -- ── Fixtures (as the owner, which bypasses RLS) ───────────────────────────────
 insert into public.users (id, display_name, status) values
@@ -50,7 +50,7 @@ grant execute on function pg_temp.as_user(jsonb), pg_temp.as_anon(), pg_temp.as_
 -- Results kept between steps (temp tables the client role may write).
 create temp table made (invite_id uuid, send_id uuid, code text, expires_at timestamptz);
 create temp table resent (invite_id uuid, send_id uuid, code text, expires_at timestamptz, full_name text, email text, language text, barangay_name text, city_name text);
-create temp table listed (invite_id uuid, full_name text, email text, barangay_name text, city_name text, status text, sent_at timestamptz, expires_at timestamptz, total_count bigint);
+create temp table listed (invite_id uuid, full_name text, email text, barangay_name text, city_name text, is_test boolean, status text, sent_at timestamptz, expires_at timestamptz, total_count bigint);
 grant all on made, resent, listed to authenticated, anon;
 
 -- ── Structure ─────────────────────────────────────────────────────────────────
@@ -198,6 +198,16 @@ select pg_temp.as_admin();
 select is((select status from public.admin_list_captain_invites(1) where email = 'maria@example.com'), 'expired',
   'an open invite past expires_at shows expired');
 select throws_ok('select * from public.admin_list_captain_invites(0)', '22023', null, 'page 0 is refused');
+select is((select bool_or(is_test) from listed), false, 'invites to real barangays are not marked test');
+-- Slice 2.3.0: an invite to a test place says so (the "Test" chip in Sent invites).
+select pg_temp.as_owner();
+insert into public.captain_invites (barangay_id, full_name, email, language, code_hash, status, expires_at, created_by, send_id)
+select b.id, 'Test Place', 'testplace@example.com', 'en', encode(extensions.digest('testplace', 'sha256'), 'hex'), 'revoked',
+       now() + interval '7 days', '00000000-0000-0000-0000-0000000000a1', gen_random_uuid()
+from public.barangays b where b.psgc_code = '9901301001';
+select pg_temp.as_admin();
+select is((select is_test from public.admin_list_captain_invites(1) where email = 'testplace@example.com'), true,
+  'an invite to a test barangay is marked test');
 
 -- ── At most 20 invites or resends per admin per hour ─────────────────────────
 -- So far admin a1 made 2 invites and 2 resends (4) and 1 revoke. Make it 19 in the

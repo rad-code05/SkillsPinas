@@ -351,7 +351,7 @@
     "emptyTitle": "Walay barangay nga ipakita",
     "showingIn": "Gipakita ang <b>{from}–{to}</b> sa <b>{total}</b> ka barangay sa {place}",
     "filterLabel": "Salaa ang mga barangay",
-    "searchLabel": "Pangitaa ang barangay",
+    "searchLabel": "Pangitaa ang barangay, siyudad o munisipyo",
     "searchPlaceholder": "sama sa Taft",
     "searchButton": "Pangitaa",
     "provinceLabel": "Probinsya",
@@ -362,7 +362,19 @@
     "clearFilters": "Kuhaa ang mga filter",
     "noMatchTitle": "Walay barangay nga motakdo sa “{term}”",
     "noMatchText": "Susiha ang espeling, o kuhaa ang mga filter aron makita ang tanang {total}.",
-    "testLabel": "Pagsulay"
+    "testLabel": "Pagsulay",
+    "colStatus": "Kahimtang",
+    "statusLabel": "Kahimtang",
+    "allStatuses": "Tanang kahimtang",
+    "status": {
+      "not_invited": "Wala pa na-activate",
+      "invited": "Gidapit",
+      "awaiting_check": "Naghulat sa pagsusi",
+      "returned": "Gibalik",
+      "activated": "Na-activate · gihikay"
+    },
+    "noMatchFilters": "Walay barangay nga motakdo niining mga filter",
+    "noMatchFiltersText": "Kuhaa ang mga filter aron makita ang tanang {total}."
   },
   "Pager": {
     "pages": "Mga panid",
@@ -450,7 +462,8 @@
     "empty": "Wala pay imbitasyon. Makita dinhi ang mga imbitasyon nga imong ipadala.",
     "listErrorTitle": "Dili namo ma-load ang mga napadalang imbitasyon",
     "resendOpenApplication": "Adunay kapitan nga nagsugod na pag-apil para niana nga barangay, busa dili na ma-send pag-usab ang imbitasyon.",
-    "testLabel": "Pagsulay"
+    "testLabel": "Pagsulay",
+    "pickerShowing": "Gipakita ang mga barangay sa {province}"
   },
   "CaptainInviteEmail": {
     "subject": "Imong imbitasyon sa SkillsPinas: kapitan sa {barangay}",

@@ -64,7 +64,10 @@ test.describe("signed in", () => {
 
     await page.goto("/en/admin/barangays");
     await expect(page.getByText("Showing 1–50 of 336 barangays")).toBeVisible();
-    await shot(page, "admin-barangays");
+    // Slice 2.3.0: the status cells are masked (table column, phone card line; both
+    // fixed-size boxes). Parallel e2e tests seed invites to random barangays, so a chip
+    // on page 1 can change between runs; the statuses are checked in admin-barangays.spec.ts.
+    await shot(page, "admin-barangays", [page.locator("tbody td:nth-child(4):visible, main ul > li > span:last-child:visible")]);
 
     // Slices 2.1.0 and 2.1.1: the "New invite" card only. The sent-invites list beside
     // it shows the invites the parallel e2e tests are making, and today's dates, so a

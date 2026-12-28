@@ -5,6 +5,7 @@ import { Fragment, startTransition, useActionState, useLayoutEffect, useRef, use
 import { inviteRowAction, type RowActionResult, type RowActionState } from "@/app/[locale]/admin/(console)/invites/actions";
 import { LOCALE_NAMES } from "@/i18n/routing";
 import type { InviteStatus } from "@/server/admin/invites";
+import { TestChip } from "./TestChip";
 
 // Canvas AdminInvites (phase=2), "Sent invites": a table on wider screens, cards up
 // to 720 px (the table's fixed columns leave too little for names below that), both from the same rows with only one shown. Resend and Revoke
@@ -19,6 +20,8 @@ export type SentInviteRow = {
   email: string;
   barangay: string;
   city: string;
+  /** An invite to an invented place: the "Test" chip (slice 2.3.0). */
+  isTest: boolean;
   status: InviteStatus;
   canResend: boolean;
   canRevoke: boolean;
@@ -211,7 +214,10 @@ export function SentInvites({ rows, caption }: { rows: SentInviteRow[]; caption:
                     <span className="text-xs text-muted [overflow-wrap:anywhere]">{r.email}</span>
                   </th>
                   <td className={CELL}>
-                    <span className="block [overflow-wrap:anywhere]">{r.barangay}</span>
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="[overflow-wrap:anywhere]">{r.barangay}</span>
+                      {r.isTest && <TestChip label={t("testLabel")} />}
+                    </span>
                     <span className="text-xs text-muted [overflow-wrap:anywhere]">{r.city}</span>
                   </td>
                   <td className={CELL}>{date(r.sent)}</td>
@@ -232,15 +238,18 @@ export function SentInvites({ rows, caption }: { rows: SentInviteRow[]; caption:
         </table>
       </div>
 
-      <ul aria-label={caption} className="flex flex-col gap-2 min-[721px]:hidden">
+      <ul aria-label={caption} className="flex flex-col gap-2 min-[720px]:hidden">
         {rows.map((r) => (
           <li key={r.id} className="flex flex-col gap-2 rounded-2xl border border-border bg-surface px-4 py-3 text-[13px]">
             <span className="min-w-0">
               <strong className="block font-heading text-[15px] font-semibold [overflow-wrap:anywhere]">{r.fullName}</strong>
               <span className="text-xs text-muted [overflow-wrap:anywhere]">{r.email}</span>
             </span>
-            <span className="[overflow-wrap:anywhere]">
-              {r.barangay}, {r.city}
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="[overflow-wrap:anywhere]">
+                {r.barangay}, {r.city}
+              </span>
+              {r.isTest && <TestChip label={t("testLabel")} />}
             </span>
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
               {pill(r.status)}

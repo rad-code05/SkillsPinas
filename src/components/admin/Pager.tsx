@@ -57,7 +57,7 @@ export async function Pager({
           ),
         )}
       </span>
-      <span className="px-1.5 font-heading text-[13px] font-semibold min-[561px]:hidden">{t("pageOf", { page, pages: pageCount })}</span>
+      <span className="px-1.5 font-heading text-[13px] font-semibold min-[560px]:hidden">{t("pageOf", { page, pages: pageCount })}</span>
       {step(page + 1, t("next"), page >= pageCount)}
     </nav>
   );

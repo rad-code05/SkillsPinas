@@ -2,6 +2,7 @@ import { setupClerkTestingToken } from "@clerk/testing/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { createTestAdmin, deleteTestAccount, removeTestAdminRole, type TestAccount } from "./helpers/accounts";
 import { completeFirstSignIn, formAlert } from "./helpers/admin-sign-in";
+import { deleteSeededInvite, seedInvite, type SeededInvite } from "./helpers/invites";
 
 // Story 1.6 (#15): the admin console home and the barangay list, 50 per page, with
 // filters and search in the address (slice 1.6.1), from the local stack's PSGC data (335 barangays in Surigao del Norte, plus the test barangay Masagana-Test in Bukidnon: 336).
@@ -130,7 +131,7 @@ test.describe("admin barangay list", () => {
     await completeFirstSignIn(page, admin!);
     await page.goto("/en/admin/barangays");
 
-    const search = page.getByRole("searchbox", { name: "Search barangay" });
+    const search = page.getByRole("searchbox", { name: "Search barangay, city or municipality" });
     const province = page.getByRole("combobox", { name: "Province" });
     const city = page.getByRole("combobox", { name: "City or municipality" });
     const filters = page.getByRole("search", { name: "Filter barangays" });
@@ -146,8 +147,11 @@ test.describe("admin barangay list", () => {
     await expect(page.getByText("Showing 1–1 of 1 barangays").locator("visible=true")).toBeVisible();
     await expect(page.getByText("Osmeña", { exact: true }).locator("visible=true")).toHaveCount(1);
 
-    // Clear filters → the whole list.
-    await filters.getByRole("link", { name: "Clear filters" }).click();
+    // One "Clear filters" only, the no-match card's (slice 2.3.0): the form has none.
+    await expect(filters.getByRole("link", { name: "Clear filters" })).toHaveCount(0);
+    // An empty search → the whole list.
+    await search.fill("");
+    await filters.getByRole("button", { name: "Search" }).click();
     await expect(page).toHaveURL(/\/en\/admin\/barangays$/);
     await expect(search).toHaveValue("");
 
@@ -160,13 +164,24 @@ test.describe("admin barangay list", () => {
     await expect(page.getByText("Showing 1–50 of 54 barangays in City of Surigao").locator("visible=true")).toBeVisible();
     await expectFits(page);
 
-    // Keyboard: the arrow keys step through a dropdown that applies at once, and focus
-    // stays on it after each apply (WCAG 3.2.2). Phones use the native picker instead.
+    // Keyboard: the arrow keys step through a dropdown that applies on its own, and focus
+    // stays on it after each apply (WCAG 3.2.2). Several quick presses make one
+    // navigation, 400 ms after the last (slice 2.3.0). Phones use the native picker instead.
     if (!isPhone(page)) {
       await page.goto(`/en/admin/barangays?province=${SDN}`);
+      let navigations = 0;
+      page.on("request", (r) => {
+        const h = r.headers();
+        if (h["rsc"] === "1" && !h["next-router-prefetch"] && new URL(r.url()).pathname.endsWith("/admin/barangays")) navigations++;
+      });
       await city.focus();
       await page.keyboard.press("ArrowDown");
-      await expect(page).toHaveURL(new RegExp(`\\?province=${SDN}&city=\\d{10}$`));
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      const third = await city.locator("option").nth(3).getAttribute("value");
+      await expect.poll(() => new URL(page.url()).searchParams.get("city")).toBe(third);
+      await page.waitForTimeout(800); // longer than the delay: no second navigation follows
+      expect(navigations, "three arrow presses, one navigation").toBe(1);
       const firstCity = new URL(page.url()).searchParams.get("city");
       await expect(city).toBeFocused();
       await page.keyboard.press("ArrowDown");
@@ -196,7 +211,8 @@ test.describe("admin barangay list", () => {
     await search.press("Enter");
     await expect(page.getByRole("heading", { name: "No barangays match “Lahug”." })).toBeVisible();
     await expect(page.getByText("Check the spelling, or clear the filters to see all 336.")).toBeVisible();
-    await page.getByRole("main").getByRole("link", { name: "Clear filters" }).last().click();
+    await expect(page.getByRole("main").getByRole("link", { name: "Clear filters" })).toHaveCount(1);
+    await page.getByRole("main").getByRole("link", { name: "Clear filters" }).click();
     await expect(page.getByText("Showing 1–50 of 336 barangays").locator("visible=true")).toBeVisible();
 
     // Bad values are dropped quietly; a city alone gets its province; a city outside the province is dropped.
@@ -229,6 +245,94 @@ test.describe("admin barangay list", () => {
     await expectFits(page);
     await page.getByRole("link", { name: "Bisaya" }).click();
     await expect(testRow.getByText("Pagsulay", { exact: true })).toBeVisible();
+  });
+
+  test("status column and filter, every word over the barangay and its city, natural order (slice 2.3.0)", async ({ page }) => {
+    let invite: SeededInvite | undefined;
+    try {
+      invite = await seedInvite();
+      await setupClerkTestingToken({ page });
+      await completeFirstSignIn(page, admin!);
+      await page.goto("/en/admin/barangays");
+      const search = page.getByRole("searchbox", { name: "Search barangay, city or municipality" });
+      const status = page.getByRole("combobox", { name: "Status" });
+      // The seeded barangay's row by its exact name (it sits in its own element) and its
+      // city: a substring would also match "Barangay 10" for "Barangay 1", or a city
+      // named like the barangay (review, slice 2.3.0).
+      const rowsOf = (name: string, city: string) =>
+        (isPhone(page) ? page.getByRole("listitem") : page.getByRole("row")).filter({
+          has: page.getByText(name, { exact: true }),
+          hasText: city,
+          visible: true,
+        });
+      const seeded = () => rowsOf(invite!.barangay, invite!.city);
+
+      // The status choices, in the canvas's words.
+      await expect(status.getByRole("option")).toHaveText([
+        "All statuses",
+        "Not activated",
+        "Invited",
+        "Awaiting check",
+        "Returned",
+        "Activated · setting up",
+      ]);
+      if (!isPhone(page)) {
+        await expect(page.getByRole("columnheader", { name: "Status" })).toBeVisible();
+      }
+
+      // Words over the barangay and its city: "barangay dapa" finds Dapa's numbered
+      // barangays, in natural order (2 before 10).
+      await search.fill("barangay dapa");
+      await search.press("Enter");
+      await expect(page).toHaveURL(/\?q=barangay\+dapa$/);
+      await expect(page.getByText("Showing 1–13 of 13 barangays").locator("visible=true")).toBeVisible();
+      const names = isPhone(page)
+        ? page.getByRole("listitem").filter({ visible: true }).locator("strong > span:first-child")
+        : page.getByRole("table").getByRole("rowheader").locator("span > span:first-child");
+      await expect(names).toHaveText(Array.from({ length: 13 }, (_, i) => `Barangay ${i + 1}`));
+      await expectFits(page);
+
+      // The seeded invite's barangay shows "Invited"; the filter keeps it, the others drop it.
+      await search.fill(`${invite.barangay} ${invite.city}`);
+      await search.press("Enter");
+      await expect(seeded()).toContainText("Invited");
+      await status.selectOption({ label: "Invited" });
+      await expect(page).toHaveURL(/&status=invited$/);
+      await expect(seeded()).toContainText("Invited");
+      await status.selectOption({ label: "Not activated" });
+      await expect(page).toHaveURL(/&status=not_invited$/);
+      await expect(seeded()).toHaveCount(0);
+
+      // A status that nothing has (no return action before slice 2.3.3): the card says
+      // the filters match nothing, not a search term, and offers the whole list.
+      await page.goto("/en/admin/barangays?status=returned");
+      await expect(page.getByRole("heading", { name: "No barangays match these filters." })).toBeVisible();
+      // Nothing was typed, so no "Check the spelling" (design check, slice 2.3.0).
+      await expect(page.getByText(/^Clear the filters to see all \d+\.$/)).toBeVisible();
+      await page.goto("/en/admin/barangays?city=1606724000&status=returned");
+      await expect(page.getByRole("heading", { name: "No barangays match these filters." })).toBeVisible();
+      await expect(page.getByRole("main").getByRole("link", { name: "Clear filters" })).toHaveCount(1);
+
+      // A bad status in the address is dropped quietly.
+      await page.goto("/en/admin/barangays?status=live");
+      await expect(status).toHaveValue("");
+      await expect(page.getByText("Showing 1–50 of").locator("visible=true")).toBeVisible();
+
+      // Tagalog and Bisaya: the filter keeps its status through the switch, and the
+      // seeded barangay's chip is in that language.
+      await page.goto(`/en/admin/barangays?status=invited&q=${encodeURIComponent(`${invite.barangay} ${invite.city}`)}`);
+      await page.getByRole("link", { name: "Tagalog" }).click();
+      await expect(page).toHaveURL(/\/tl\/admin\/barangays\?.*status=invited/);
+      await expect(page.getByRole("combobox", { name: "Katayuan" })).toHaveValue("invited");
+      await expect(seeded()).toContainText("Naimbitahan");
+      await page.getByRole("link", { name: "Bisaya" }).click();
+      await expect(page).toHaveURL(/\/ceb\/admin\/barangays\?.*status=invited/);
+      await expect(page.getByRole("combobox", { name: "Kahimtang" })).toHaveValue("invited");
+      await expect(page.getByRole("combobox", { name: "Kahimtang" }).getByRole("option")).toContainText(["Wala pa na-activate", "Gidapit"]);
+      await expect(seeded()).toContainText("Gidapit");
+    } finally {
+      await deleteSeededInvite(invite);
+    }
   });
 
   test("an admin who lost the role is signed out with a message", async ({ page }) => {

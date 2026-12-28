@@ -5,6 +5,7 @@ import { startTransition, useActionState, useId, useState, useTransition, type F
 import { sendInviteAction, type InviteFormState } from "@/app/[locale]/admin/(console)/invites/actions";
 import { Link, useRouter } from "@/i18n/navigation";
 import { LOCALE_NAMES, routing, type Locale } from "@/i18n/routing";
+import { useApplyLater } from "./use-apply-later";
 import type { InviteBarangay, InviteField, InviteProvince, InviteResult } from "@/server/admin/invites";
 import { matchBarangays } from "./barangay-match";
 import { TestChip } from "./TestChip";
@@ -57,14 +58,23 @@ export function InviteForm({
     setQuery("");
     setBarangayId(null);
   }
+  // The new province loads 400 ms after the last change (slice 2.3.0): arrowing through
+  // the closed select makes one navigation, not one per key. Waiting counts as loading.
   const [loadingProvince, startProvince] = useTransition();
+  const [waitingProvince, setWaitingProvince] = useState(false);
+  const later = useApplyLater();
+  const busyProvince = waitingProvince || loadingProvince;
   function chooseProvince(code: string) {
     setProvinceCode(code);
     setQuery("");
     setBarangayId(null);
     dismiss();
+    setWaitingProvince(true);
     const query = listPage > 1 ? { province: code, page: String(listPage) } : { province: code };
-    startProvince(() => router.replace({ pathname: "/admin/invites", query }, { scroll: false }));
+    later.schedule(() => {
+      setWaitingProvince(false);
+      startProvince(() => router.replace({ pathname: "/admin/invites", query }, { scroll: false }));
+    });
   }
 
   // After a saved invite, clear the form (once per answer; a React "adjust state
@@ -172,7 +182,7 @@ export function InviteForm({
             dismiss();
           }}
           placeholder={placeholderExample ? t("barangayPlaceholder", { example: placeholderExample }) : t("barangayPlaceholderPlain")}
-          disabled={loadingProvince}
+          disabled={busyProvince}
           autoComplete="off"
           aria-controls={ids.picker}
           aria-invalid={badField === "barangayId" || undefined}
@@ -180,14 +190,19 @@ export function InviteForm({
           className={fieldClass(badField === "barangayId")}
         />
       </label>
+      {/* aria-busy alone isn't announced: say when the new province's list is in
+          (empty while it loads, so the same text is read again after each change). */}
+      <p role="status" className="sr-only">
+        {busyProvince ? "" : t("pickerShowing", { province: province.name })}
+      </p>
       <div
         id={ids.picker}
         role="radiogroup"
         aria-label={t("barangayLabel", { province: province.name })}
-        aria-busy={loadingProvince || undefined}
+        aria-busy={busyProvince || undefined}
         // The old province's rows can't be picked while the new ones load.
-        inert={loadingProvince}
-        className={`flex flex-col overflow-hidden rounded-xl border border-border ${loadingProvince ? "opacity-60" : ""}`}
+        inert={busyProvince}
+        className={`flex flex-col overflow-hidden rounded-xl border border-border ${busyProvince ? "opacity-60" : ""}`}
       >
         {shown.length === 0 ? (
           <p className="px-3 py-2.5 text-[13px] text-muted [overflow-wrap:anywhere]">{t("noMatches", { term: query.trim() })}</p>
@@ -262,7 +277,7 @@ export function InviteForm({
 
       <button
         type="submit"
-        disabled={pending || loadingProvince}
+        disabled={pending || busyProvince}
         className="h-[50px] rounded-full bg-coral font-heading text-sm font-semibold text-night hover:bg-[#ff8f73] disabled:opacity-70"
       >
         {pending ? t("sending") : t("send")}

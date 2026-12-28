@@ -59,6 +59,7 @@ export default async function AdminInvitesPage({ searchParams }: PageProps<"/[lo
     email: r.email,
     barangay: r.barangay,
     city: r.city,
+    isTest: r.isTest,
     status: r.status,
     canResend: canResend(r.status),
     canRevoke: canRevoke(r.status),

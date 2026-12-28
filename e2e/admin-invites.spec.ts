@@ -318,6 +318,8 @@ test.describe("admin invites a captain", () => {
     await expect(rows.first()).toContainText(TEST_BARANGAY);
     await expect(rows.first()).toContainText("Bagong Pag-asa-Test · No captain yet");
     await expect(rows.first().getByText("Test", { exact: true })).toBeVisible();
+    // A polite status says the new list is in (slice 2.3.0: aria-busy alone isn't read out).
+    await expect(page.getByRole("status").filter({ hasText: "Showing barangays in Bukidnon" })).toHaveCount(1);
     await expect(page.getByLabel("Captain's full name")).toHaveValue("E2E Test Captain");
     await expect(page.getByLabel("Email", { exact: true })).toHaveValue(email);
     await expect(page.getByRole("radiogroup", { name: bukidnon }).getByRole("radio", { checked: true })).toHaveCount(0);
@@ -335,6 +337,26 @@ test.describe("admin invites a captain", () => {
     await page.goto("/en/admin/invites?province=9999999999");
     await expect(province).toHaveValue(SDN);
 
+    // Keyboard (wider screens; phones use the native picker): quick arrow presses on the
+    // closed select make one navigation, 400 ms after the last (slice 2.3.0).
+    if (page.viewportSize()!.width > 480) {
+      await page.goto("/en/admin/invites");
+      let navigations = 0;
+      page.on("request", (r) => {
+        const h = r.headers();
+        if (h["rsc"] === "1" && !h["next-router-prefetch"] && new URL(r.url()).pathname.endsWith("/admin/invites")) navigations++;
+      });
+      await province.focus();
+      await page.keyboard.press("ArrowUp"); // Bukidnon
+      await page.keyboard.press("ArrowDown"); // Surigao del Norte
+      await page.keyboard.press("ArrowUp"); // Bukidnon
+      await expect(page).toHaveURL(new RegExp(`/en/admin/invites\\?province=${BUKIDNON}$`));
+      await expect(page.getByRole("status").filter({ hasText: "Showing barangays in Bukidnon" })).toHaveCount(1);
+      await page.waitForTimeout(800); // longer than the delay: no second navigation follows
+      expect(navigations, "three arrow presses, one navigation").toBe(1);
+      await expect(province).toBeFocused();
+    }
+
     if (!sends) return;
     await page.goto(`/en/admin/invites?province=${BUKIDNON}`);
     const since = Date.now();
@@ -350,6 +372,8 @@ test.describe("admin invites a captain", () => {
     expect(message.subject).toBe(`Your SkillsPinas invite: captain of ${TEST_BARANGAY}`);
     expect(await inviteRow(email)).toMatchObject({ status: "sent", created_by: admin!.userId });
     await expect(inviteRowFor(page, email)).toContainText(TEST_BARANGAY);
+    // Sent invites label it too (slice 2.3.0).
+    await expect(inviteRowFor(page, email).getByText("Test", { exact: true })).toBeVisible();
     await expect(await pickBarangay(page, TEST_BARANGAY, bukidnon)).toContainText("Invite sent");
   });
 
