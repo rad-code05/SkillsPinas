@@ -3,6 +3,7 @@
 import Form from "next/form";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { Link } from "@/i18n/navigation";
 import { BARANGAY_STATUSES } from "@/lib/barangay-status";
 import type { BarangayFilters as Filters, CityOption, PlaceOption } from "@/server/admin/barangays";
 import { useApplyLater } from "./use-apply-later";
@@ -14,7 +15,8 @@ const FIELD = "h-12 rounded-xl border border-field-border px-3 text-[15px]";
 // (`?q=&province=&city=&status=`) and the server checks them. The dropdowns apply on
 // their own, 400 ms after the last change (one navigation while arrowing through a
 // closed select, slice 2.3.0); the search applies on the Search button, Enter or the
-// phone's search key. The one "Clear filters" is the no-match card's (slice 2.3.0).
+// phone's search key. One "Clear filters" at a time (user, 2026-12-28): the form's while
+// results show, the no-match card's when nothing matches.
 // Not remounted after a navigation (that would drop keyboard focus, e.g. while stepping
 // through a dropdown with the arrow keys): the fields follow the URL instead (Clear
 // filters, back button, language switch).
@@ -22,8 +24,11 @@ export function BarangayFilters({
   filters,
   provinces,
   cities,
+  showClear,
 }: {
   filters: Filters;
+  /** The form's "Clear filters": filtered, with results (the no-match card has its own). */
+  showClear: boolean;
   provinces: PlaceOption[];
   cities: CityOption[];
 }) {
@@ -172,6 +177,15 @@ export function BarangayFilters({
           ))}
         </select>
       </label>
+
+      {showClear && (
+        <Link
+          href="/admin/barangays"
+          className="inline-flex h-12 items-center rounded-full border border-night bg-surface px-[18px] font-heading text-[13px] font-semibold text-night hover:bg-field"
+        >
+          {t("clearFilters")}
+        </Link>
+      )}
     </Form>
   );
 }

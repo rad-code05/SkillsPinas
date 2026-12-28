@@ -147,13 +147,11 @@ test.describe("admin barangay list", () => {
     await expect(page.getByText("Showing 1–1 of 1 barangays").locator("visible=true")).toBeVisible();
     await expect(page.getByText("Osmeña", { exact: true }).locator("visible=true")).toHaveCount(1);
 
-    // One "Clear filters" only, the no-match card's (slice 2.3.0): the form has none.
-    await expect(filters.getByRole("link", { name: "Clear filters" })).toHaveCount(0);
-    // An empty search → the whole list.
-    await search.fill("");
-    await filters.getByRole("button", { name: "Search" }).click();
+    // Clear filters (the form's, while results show) → the whole list; then the form has none.
+    await filters.getByRole("link", { name: "Clear filters" }).click();
     await expect(page).toHaveURL(/\/en\/admin\/barangays$/);
     await expect(search).toHaveValue("");
+    await expect(filters.getByRole("link", { name: "Clear filters" })).toHaveCount(0);
 
     // The dropdowns apply at once; the city follows the province.
     await province.selectOption({ label: "Surigao del Norte" });

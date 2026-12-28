@@ -7,6 +7,7 @@ import { Pager } from "@/components/admin/Pager";
 import { Link, redirect } from "@/i18n/navigation";
 import {
   filtersFromParams,
+  isFiltered,
   listBarangaysForAdmin,
   listQuery,
   pageFromParam,
@@ -65,7 +66,12 @@ export default async function AdminBarangaysPage({ searchParams }: PageProps<"/[
         </div>
 
         {places && (
-          <BarangayFilters filters={filters} provinces={places.provinces} cities={places.cities} />
+          <BarangayFilters
+            filters={filters}
+            provinces={places.provinces}
+            cities={places.cities}
+            showClear={isFiltered(filters) && result.kind === "ok"}
+          />
         )}
 
         {result.kind === "ok" ? (
