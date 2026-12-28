@@ -24,7 +24,7 @@ Traps we already fell into, so the next session doesn't. Read the section that m
 - **A PR's preview can't run its own new database functions:** previews use the hosted database, which gets a PR's migrations only when db-deploy runs after the merge. Until then a call fails with `PGRST202` (function not found) and the page says "Something went wrong" (seen 2026-12-17 on the 2.2.0 join check). Try such screens on production after the merge and db-deploy, or locally.
 
 ## Database (Supabase)
-- **`npx supabase db push --remote --dry-run` fails from a laptop** (CLI 3.5 makes a temporary write role without `SUPABASE_DB_PASSWORD`; our token lacks `database_write`). By design: CI's local `db reset` + pgTAP is the check, the deploy log shows what was applied. Never run `--remote` without `--dry-run`.
+- **`npx supabase db push --remote --dry-run` fails from a laptop** (CLI 3.5–3.7 makes a temporary write role without `SUPABASE_DB_PASSWORD`; our token lacks `database_write`). By design: CI's local `db reset` + pgTAP is the check, the deploy log shows what was applied. Never run `--remote` without `--dry-run`.
 - **Partial unique indexes can't be deferred:** an official swap deletes first, then inserts, as separate statements in one transaction (a CTE with both runs in no set order).
 - **Duplicate-key errors** from the official indexes arrive as `23505` with the index name; turn them into a translated message.
 - **pgTAP counts:** a substring search finds more than you think (e.g. "san" in City of Surigao matches 7, Day-asan and Cagutsan too). Query the local database before writing the number.
@@ -91,7 +91,7 @@ Traps we already fell into, so the next session doesn't. Read the section that m
 - In Python on Windows, set `PYTHONIOENCODING=utf-8` before printing canvas text.
 - **Python on Windows writes CRLF in text mode**: open files with `newline=''` when editing repo files (seen 2026-12-16). `SKILLSPINAS_NOTES.md` is CRLF in the working copy: match its endings.
 
-## Supabase CLI 3.5 splits a migration wrongly at `case … end` inside a PL/pgSQL body (2.2.2)
+## Supabase CLI 3.5 splits a migration wrongly at `case … end` inside a PL/pgSQL body (2.2.2; not checked on 3.7)
 `db reset` failed with "syntax error at end of input" and showed the statement cut just after `… end then`: the CLI's statement splitter took the `end` of a `case` expression inside a `$$` function body as the end of the block. Use a lookup instead (e.g. a `jsonb` map, `->>`), or a separate `if`. `db push` uses the same splitter, so CI's `db reset` catches it before the hosted deploy.
 - **Chromium opens a file input on Space only, not Enter** (found by `e2e/join-keyboard.spec.ts`, slice 2.2.5). A hidden file input styled as a button needs an `onKeyDown` that always calls `preventDefault()` on Enter and `click()` only when `!event.repeat`, as in `JoinDocuments.tsx`: returning early on a repeat lets the browser's own Enter action open a picker per repeat (2.2.5's design check; the e2e holds Enter and counts one picker). Phase 3's worker documents need the same.
 - **The fake outbox (`.outbox/`) is never cleared**, and e2e invites pick random barangays whose names repeat across cities ("Poblacion") and runs. A test that finds the admins' shared-address email by barangay name counted 3 (slice 2.2.5's full run). Match the exact subject and pass `outboxFor(to, since)` with the test's start time; tests that read their own throwaway address are safe.

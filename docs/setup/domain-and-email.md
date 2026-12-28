@@ -1,4 +1,4 @@
-# skillspinas.com and Resend (planned 23 December 2026, together)
+# skillspinas.com and Resend (planned 4 January 2027, together; moved from 23 December)
 
 Prepared 2026-12-17 from the Vercel connector (read-only: project `skills-pinas`, team `rad-3547`, which today has only `skills-pinas.vercel.app`) and Resend's docs (Context7). Re-check the menus on the day: the connector and docs can lag the dashboards. **Every write in Vercel needs the user's explicit go-ahead; Claude reads only.** The site stays on the Clerk development instance and the `skillspinas-dev` database until the go-live story.
 
