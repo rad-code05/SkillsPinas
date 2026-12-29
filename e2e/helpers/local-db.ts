@@ -13,6 +13,11 @@ const BREAKS = {
     revoke: "revoke execute on function public.admin_list_barangays(integer, text, text, text, text) from authenticated",
     grant: "grant execute on function public.admin_list_barangays(integer, text, text, text, text) to authenticated",
   },
+  /** The application screen's database call (slice 2.3.1): the page shows its error card. */
+  barangayApplication: {
+    revoke: "revoke execute on function public.admin_barangay_application(uuid) from authenticated",
+    grant: "grant execute on function public.admin_barangay_application(uuid) to authenticated",
+  },
   /** The invite form's barangay picker (slice 2.1.0): the invites page shows its error card. */
   invitePicker: {
     revoke: "revoke execute on function public.admin_invite_barangays(text) from authenticated",

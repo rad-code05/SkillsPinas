@@ -32,9 +32,6 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 - A barangay whose only invite failed to send ("Not sent" in Sent invites) shows "Invited" in the barangay list: the approved rule counts every open invite (2.3.0 design check). Keep it, or show a not-sent invite as "Not activated". Decide in the canvas pass.
 - AdminHome / m-AdminHome still show the Phase 1 console (no Invites card; slice 2.1.0 added one in the app). Redraw in the next canvas pass, with the user's OK.
 
-## Test places (slice 2.2.7 design check)
-- The admin's application screen needs the same "Test" label as Sent invites (which got it in slice 2.3.0). Planned: slice 2.3.1 (criterion in #46).
-
 ## 2-step reset runbook (slice 2.2.6)
 - Runbook `admin-2fa-reset.md` step 2 now has another admin set a random password in the Clerk dashboard (a reset can't change it without the lost authenticator). That dashboard step hasn't been tried yet: do it once with a throwaway `+clerk_test` account in the Development instance and write the menu's result into the runbook, as step 4 and 5 were tested on 2026-12-14. Owner: the user (Claude can't open the Clerk dashboard; Claude writes the result in), before the Phase 2 demo.
 
@@ -53,8 +50,14 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 - Dates in Tagalog and Bisaya show English month names (the join's invite card: "Dec 25, 2026"); found by 2.2.4's design check, older than that slice. Check what the `tl`/`ceb` date formats give and choose the month names with the translator. Planned: mid-January translation review.
 - Bisaya title "Pagpili og imong password" is a noun; "Pilia ang imong password" would match the other titles. Planned: mid-January translation review.
 
+## Application screen (slice 2.3.1)
+- Vercel caps a Function's response body at 4.5 MB (docs, functions/limitations); proof files can be up to 10 MB and our document route streams them. Whether a streamed answer is held to that cap wasn't settled by the docs (searched through the Vercel connector on 2026-12-29); search again before the preview test. Check on a preview with an ID photo over 4.5 MB once a preview join can upload (after the 4 January email setup); if it's refused, lower the upload limit to 4 MB or serve large files another way (asked of the user first). Owner: Claude, the first session after 4 January.
+- The application screen sits on its own page, not beside the list as the canvas draws it (decision 2026-12-29); its "Back" link goes to the whole list, not the filtered queue the admin came from. Redraw AdminBarangays as list + own page in the canvas pass, and choose there whether "Back" keeps the list's filters. Planned: the canvas pass after 2.3.
+- "Open" on the application screen leaves a tab per file open; a PDF opens in the browser's own viewer, not tried on a phone yet (desktop Chromium e2e covers the headers and the image). Try an image and a PDF on a real Android phone, and a PDF in desktop Chrome, Firefox and Safari (the file answer carries the admin pages' headers: `object-src 'none'`, `X-Frame-Options: DENY`; headless Chromium downloads PDFs, so e2e can't show the viewer), on a preview. Owner: the user, with the Phase 2 demo's run-through.
+- The application screen shows the canvas's help line only when there is no application yet; for "Awaiting check" the canvas line ("Open each document, confirm the office with DILG, then activate…") names actions that come in 2.3.2. Planned: slice 2.3.2, with Activate. Also there: the list rows' `::after` link covers the whole row, so any action put in a row later needs `relative z-10`.
+- On the barangay list the keyboard focus ring circles the name only, though the whole row is clickable (2.3.1 design check; visible and passing). A `focus-within` row style would show the row. Planned: the canvas pass after 2.3.
+
 ## Proof of office (slice 2.2.2)
-- The database can't read file bytes, so `record_proof_document` trusts that our server checked them; a captain calling it directly could record a mislabelled file of their own. The admin's application screen reads each file's first bytes again before showing it (`sniffFileType`), and serves it with the checked type. Planned: slice 2.3 (the application screen).
 - The daily cleanup on the hosted project has run (session 27: counts only, no errors) but had no file to delete there yet. Once a preview join uploads a test file (after the 4 January email setup), check that the next day's run logs at least "1 file(s) deleted". Planned: the first session after 4 January.
 - A real iPhone photo (HEIC) tried by hand once: expected that the picker sends JPEG. Owner: the user (Claude has no iPhone; gaps check, session 27), on a preview after the 4 January email setup, before the Phase 2 demo (user, 2026-12-22).
 - Canvas: the Join `proof` step's Upload button is drawn 40 px tall; the app uses 44 px (our tap-target rule, 2.2.2 design check). Update the canvas to match. Planned: the canvas pass after 2.3.

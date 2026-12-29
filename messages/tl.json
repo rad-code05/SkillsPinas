@@ -376,6 +376,66 @@
     "noMatchFilters": "Walang barangay na tugma sa mga filter na ito",
     "noMatchFiltersText": "Alisin ang mga filter para makita ang lahat ng {total}."
   },
+  "AdminApplication": {
+    "metaTitle": "Aplikasyon ng barangay",
+    "back": "Mga barangay",
+    "place": "{city}, {province}",
+    "stepsLabel": "Mga hakbang",
+    "stepDone": "tapos na",
+    "stepToDo": "gagawin pa",
+    "stepReturned": "ibinalik",
+    "steps": {
+      "joined": {
+        "title": "Sumali ang kapitan",
+        "text": "Naitakda ang password at 2-step na pag-log in, naipadala ang mga dokumento"
+      },
+      "activated": {
+        "title": "Nasuri at na-activate",
+        "text": "Nasuri ang mga dokumento, kinumpirma ng DILG ang puwesto",
+        "returned": "Ibinalik na may mga dahilan · naghihintay ng bagong dokumento"
+      },
+      "page": {
+        "title": "Naayos ang pahina ng barangay",
+        "text": "Tungkol, bulwagan, mga opisyal, mga proyekto"
+      },
+      "workers": {
+        "title": "Handa para sa mga manggagawa",
+        "text": "Bubukas ang pag-sign up ng manggagawa sa Phase 3"
+      }
+    },
+    "application": "Aplikasyon",
+    "email": "{email} · email mula sa imbitasyon",
+    "attested": "Pinatunayan ang “Totoo ang impormasyon at ako ang kasalukuyang kapitan ng barangay” noong {date}",
+    "documentsLabel": "Mga dokumento",
+    "documents": {
+      "id": "Government ID",
+      "oath": "Panunumpa sa tungkulin",
+      "proclamation": "Sertipiko ng proklamasyon"
+    },
+    "required": "Kailangan",
+    "optional": "Hindi kailangan",
+    "fileInfo": "{type} · {size}",
+    "notUploaded": "hindi na-upload",
+    "open": "Buksan",
+    "opensNewTab": "(magbubukas sa bagong tab)",
+    "filesNote": "Bawat file ay nagbubukas sa bagong tab, habang naka-sign in ka lang bilang admin. Hindi kailanman pampubliko ang mga file.",
+    "fileProblem": {
+      "missing": "Wala na ang {document}. Hilingin sa kapitan na ipadala ito muli.",
+      "mismatch": "Hindi tugma ang {document} sa uri ng file na ipinadala, kaya hindi ito binuksan. Huwag i-activate: humingi ng bagong file sa kapitan.",
+      "failed": "Hindi mabuksan ang {document}. Subukan muli mamaya."
+    },
+    "help": {
+      "not_invited": "Wala pang kapitan. Imbitahan ang kapitan sa email matapos kumpirmahin ang address sa telepono.",
+      "invited": "May naipadalang imbitasyon. Lalabas dito ang aplikasyon kapag sumali ang kapitan at naipadala ang mga dokumento.",
+      "awaiting_check": "Lalabas dito ang aplikasyon kapag naipadala ng kapitan ang mga dokumento.",
+      "returned": "Makikita ng kapitan ang mga dahilan at ia-upload muli ang mga nabanggit na dokumento. Babalik ito dito bilang Hinihintay ang pagsusuri.",
+      "activated": "Na-activate na ang kapitan at maaari nang ayusin ang pahina ng barangay."
+    },
+    "invite": "Mag-imbita ng kapitan",
+    "errorTitle": "Hindi namin ma-load ang barangay na ito",
+    "errorText": "Subukan muli mamaya. Kung patuloy itong mangyari, sabihan ang ibang admin.",
+    "tryAgain": "Subukan muli"
+  },
   "Pager": {
     "pages": "Mga pahina",
     "previous": "Nakaraan",

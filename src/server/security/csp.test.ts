@@ -105,3 +105,15 @@ describe("clerkFrontendApiHost", () => {
     expect(clerkFrontendApiHost(value)).toBeUndefined();
   });
 });
+
+describe("the admin pages' policy (slice 2.3.1)", () => {
+  it("lets no Supabase host in: proof files come through our own server", async () => {
+    const { default: config } = await import("../../../next.config");
+    const rules = await config.headers!();
+    const admin = rules.find((r) => r.source.endsWith("/admin/:path*"));
+    const csp = admin?.headers.find((h) => h.key === "Content-Security-Policy")?.value ?? "";
+    expect(csp).toContain("img-src 'self' data: blob:");
+    expect(csp).not.toMatch(/supabase|127\.0\.0\.1|localhost/);
+    expect(csp).toContain("object-src 'none'");
+  });
+});

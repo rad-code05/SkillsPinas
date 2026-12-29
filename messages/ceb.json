@@ -376,6 +376,66 @@
     "noMatchFilters": "Walay barangay nga motakdo niining mga filter",
     "noMatchFiltersText": "Kuhaa ang mga filter aron makita ang tanang {total}."
   },
+  "AdminApplication": {
+    "metaTitle": "Aplikasyon sa barangay",
+    "back": "Mga barangay",
+    "place": "{city}, {province}",
+    "stepsLabel": "Mga lakang",
+    "stepDone": "nahuman",
+    "stepToDo": "buhaton pa",
+    "stepReturned": "gibalik",
+    "steps": {
+      "joined": {
+        "title": "Ni-apil ang kapitan",
+        "text": "Nabutang ang password ug 2-step nga pag-log in, napadala ang mga dokumento"
+      },
+      "activated": {
+        "title": "Nasusi ug na-activate",
+        "text": "Nasusi ang mga dokumento, gikumpirma sa DILG ang katungdanan",
+        "returned": "Gibalik uban ang mga hinungdan · naghulat og bag-ong dokumento"
+      },
+      "page": {
+        "title": "Nahan-ay ang panid sa barangay",
+        "text": "Mahitungod, hawanan, mga opisyal, mga proyekto"
+      },
+      "workers": {
+        "title": "Andam alang sa mga trabahante",
+        "text": "Moabli ang pag-sign up sa trabahante sa Phase 3"
+      }
+    },
+    "application": "Aplikasyon",
+    "email": "{email} · email gikan sa imbitasyon",
+    "attested": "Gipamatud-an ang “Tinuod ang impormasyon ug ako ang kasamtangang kapitan sa barangay” niadtong {date}",
+    "documentsLabel": "Mga dokumento",
+    "documents": {
+      "id": "Government ID",
+      "oath": "Panumpa sa katungdanan",
+      "proclamation": "Sertipiko sa proklamasyon"
+    },
+    "required": "Gikinahanglan",
+    "optional": "Dili kinahanglan",
+    "fileInfo": "{type} · {size}",
+    "notUploaded": "wala ma-upload",
+    "open": "Ablihi",
+    "opensNewTab": "(moabli sa bag-ong tab)",
+    "filesNote": "Matag file moabli sa bag-ong tab, samtang naka-sign in ka isip admin. Dili gayud publiko ang mga file.",
+    "fileProblem": {
+      "missing": "Wala na ang {document}. Hangyoa ang kapitan nga ipadala kini pag-usab.",
+      "mismatch": "Dili motakdo ang {document} sa klase sa file nga gipadala, busa wala kini abliha. Ayaw i-activate: pangayo og bag-ong file sa kapitan.",
+      "failed": "Dili maablihan ang {document}. Sulayi pag-usab unya."
+    },
+    "help": {
+      "not_invited": "Wala pay kapitan. Imbitaha ang kapitan pinaagi sa email human makumpirma ang address sa telepono.",
+      "invited": "Adunay napadalang imbitasyon. Makita dinhi ang aplikasyon kung moapil ang kapitan ug mapadala ang mga dokumento.",
+      "awaiting_check": "Makita dinhi ang aplikasyon kung mapadala sa kapitan ang mga dokumento.",
+      "returned": "Makita sa kapitan ang mga hinungdan ug i-upload pag-usab ang mga gihisgutang dokumento. Mobalik kini dinhi isip Naghulat sa pagsusi.",
+      "activated": "Na-activate na ang kapitan ug mahimo nang han-ayon ang panid sa barangay."
+    },
+    "invite": "Pag-imbita og kapitan",
+    "errorTitle": "Dili namo ma-load kining barangay",
+    "errorText": "Sulayi pag-usab unya. Kung magpadayon kini, sultihi ang laing admin.",
+    "tryAgain": "Sulayi pag-usab"
+  },
   "Pager": {
     "pages": "Mga panid",
     "previous": "Nauna",

@@ -50,6 +50,33 @@ test("the barangay list can't load: error card, then Try again works", async ({ 
   await expect(page.getByText("Showing 51–100 of 336 barangays").locator("visible=true")).toBeVisible();
 });
 
+test("the application screen can't load: error card, then Try again works (slice 2.3.1)", async ({ page }) => {
+  await setupClerkTestingToken({ page });
+  await completeFirstSignIn(page, admin!);
+  // Any barangay's page: the first one in the list.
+  await page.goto("/en/admin/barangays");
+  await page.locator('main a[href*="/admin/barangays/"]').filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/en\/admin\/barangays\/[0-9a-f-]{36}$/);
+  const address = page.url();
+
+  await breakGrant("barangayApplication");
+  try {
+    await page.reload();
+    const card = page.getByRole("alert").filter({ hasText: "We couldn't load this barangay" });
+    await expect(card).toBeVisible();
+    await expect(card.getByText("Try again in a moment. If it keeps happening, tell another admin.")).toBeVisible();
+    await expect(page.getByRole("list", { name: "Steps" })).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Admin" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Barangays" }).last()).toBeVisible();
+  } finally {
+    await repairGrant("barangayApplication");
+  }
+
+  await page.getByRole("link", { name: "Try again" }).click();
+  await expect(page).toHaveURL(address);
+  await expect(page.getByRole("list", { name: "Steps" })).toBeVisible();
+});
+
 test("the invites page can't load the barangays: error card, then Try again works (slice 2.1.0)", async ({ page }) => {
   await setupClerkTestingToken({ page });
   await completeFirstSignIn(page, admin!);

@@ -285,8 +285,8 @@ test.describe("admin barangay list", () => {
       await expect(page).toHaveURL(/\?q=barangay\+dapa$/);
       await expect(page.getByText("Showing 1–13 of 13 barangays").locator("visible=true")).toBeVisible();
       const names = isPhone(page)
-        ? page.getByRole("listitem").filter({ visible: true }).locator("strong > span:first-child")
-        : page.getByRole("table").getByRole("rowheader").locator("span > span:first-child");
+        ? page.getByRole("listitem").filter({ visible: true }).locator("a > span:first-child") /* the name, in its link (slice 2.3.1) */
+        : page.getByRole("table").getByRole("rowheader").locator("a > span:first-child");
       await expect(names).toHaveText(Array.from({ length: 13 }, (_, i) => `Barangay ${i + 1}`));
       await expectFits(page);
 
