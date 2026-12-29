@@ -42,7 +42,9 @@ const STEP_OF: Record<Screen, number> = {
   finishSetup: 2,
   otherAccount: 0,
 };
-const FIRST_SCREEN: Record<JoinStart["kind"], Screen> = {
+/** The page sends an activated captain away first (slice 2.3.2). */
+type ShownStart = Exclude<JoinStart, { kind: "captain" }>;
+const FIRST_SCREEN: Record<ShownStart["kind"], Screen> = {
   visitor: "code",
   "finish-setup": "finishSetup",
   documents: "documents",
@@ -90,7 +92,7 @@ function Join({
   /** `<SignInLogo />` from the server page. */
   logo: React.ReactNode;
   /** Where this browser starts, from the server (join-start.ts). */
-  start: JoinStart;
+  start: ShownStart;
   checkCode: (code: string) => Promise<CodeCheckResult>;
   /** "Continue": the code again and a sign-up ticket for the invite's email. */
   beginJoin: (code: string) => Promise<BeginResult>;

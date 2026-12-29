@@ -427,14 +427,38 @@
     "help": {
       "not_invited": "Wala pay kapitan. Imbitaha ang kapitan pinaagi sa email human makumpirma ang address sa telepono.",
       "invited": "Adunay napadalang imbitasyon. Makita dinhi ang aplikasyon kung moapil ang kapitan ug mapadala ang mga dokumento.",
-      "awaiting_check": "Makita dinhi ang aplikasyon kung mapadala sa kapitan ang mga dokumento.",
+      "awaiting_check": "Ablihi ang matag dokumento, kumpirmaha ang katungdanan sa DILG, unya i-activate. Makadawat og email ang kapitan.",
       "returned": "Makita sa kapitan ang mga hinungdan ug i-upload pag-usab ang mga gihisgutang dokumento. Mobalik kini dinhi isip Naghulat sa pagsusi.",
-      "activated": "Na-activate na ang kapitan ug mahimo nang han-ayon ang panid sa barangay."
+      "activated": "Gihan-ay sa kapitan ang panid sa barangay. Andam na kini alang sa mga mamumuo kung naa nay paghulagway, detalye sa barangay hall ug labing menos usa ka opisyal."
     },
     "invite": "Pag-imbita og kapitan",
     "errorTitle": "Dili namo ma-load kining barangay",
     "errorText": "Sulayi pag-usab unya. Kung magpadayon kini, sultihi ang laing admin.",
-    "tryAgain": "Sulayi pag-usab"
+    "tryAgain": "Sulayi pag-usab",
+    "activate": {
+      "dilgLabel": "Gikumpirma ang katungdanan sa DILG niadtong",
+      "dilgHint": "Kinahanglan. Tawag o mag-email sa DILG city office aron makumpirma nga siya ang kasamtangang kapitan.",
+      "dateLabel": "Petsa sa pagkumpirma",
+      "dateHint": "Karon o hangtod 60 ka adlaw ang milabay.",
+      "submit": "I-activate ang barangay",
+      "submitting": "Gina-activate…",
+      "done": "Na-activate. Napadala ang email sa kapitan.",
+      "doneNoEmail": "Na-activate, apan wala mapadala ang email sa kapitan. Sultihi siya sa telepono.",
+      "errors": {
+        "dilgConfirmed": "I-tsek ang “Gikumpirma ang katungdanan sa DILG” sa dili pa mag-activate.",
+        "dilgDate": "Ibutang ang petsa nga gikumpirma sa DILG ang katungdanan.",
+        "badDate": "Pagbutang og petsa gikan karon hangtod 60 ka adlaw ang milabay.",
+        "wrongState": "Adunay desisyon na o nausab na kini nga aplikasyon. Gipakita na sa panid ang kahimtang niini.",
+        "notFound": "Wala na kini nga aplikasyon. Balik sa mga barangay.",
+        "captainTaken": "Aduna nay kapitan kini nga barangay, busa dili na kini ma-activate pag-usab.",
+        "failed": "Wala na-activate ang barangay. Sulayi pag-usab unya."
+      }
+    },
+    "record": {
+      "title": "Gi-activate ni {name} niadtong {date} · Gikumpirma sa DILG niadtong {dilg}",
+      "titleNoName": "Gi-activate niadtong {date} · Gikumpirma sa DILG niadtong {dilg}",
+      "text": "Nagsugod ang katungdanan isip kapitan niadtong {date}. Mahimo nang han-ayon sa kapitan ang panid sa barangay."
+    }
   },
   "Pager": {
     "pages": "Mga panid",
@@ -710,6 +734,15 @@
     "fallback": "Kon dili mogana ang button, kopyaha kini nga address ngadto sa imong browser:",
     "footer": "SkillsPinas · hanas nga mga trabahante nga giaprobahan sa ilang barangay"
   },
+  "CaptainActivatedEmail": {
+    "subject": "Na-activate na ang {barangay} sa SkillsPinas",
+    "greeting": "Maayong adlaw, {name},",
+    "activated": "Gisusi sa admin sa SkillsPinas ang imong mga dokumento, gikumpirma sa DILG ang imong katungdanan ug gi-activate ang {barangay}, {city}. Ikaw na ang kapitan niini sa SkillsPinas.",
+    "next": "Pag-sign in gamit ang imong email, password ug authenticator app. Sunod, han-ayon nimo ang panid sa barangay: paghulagway, hall, mga opisyal ug mga proyekto.",
+    "button": "Pag-sign in sa SkillsPinas",
+    "fallback": "Kung dili molihok ang button, kopyaha kining address sa imong browser:",
+    "footer": "SkillsPinas · hanas nga mga trabahante nga giaprobahan sa ilang barangay"
+  },
   "SignIn": {
     "metaTitle": "Pag-sign in",
     "kicker": "Giaprobahan sa inyong barangay",
@@ -814,7 +847,8 @@
       "label": "Aplikasyon isip captain",
       "place": "{barangay}, {city}",
       "nav": "Captain",
-      "application": "Akong aplikasyon"
+      "application": "Akong aplikasyon",
+      "captainLabel": "Kapitan sa barangay"
     },
     "kicker": "Imong aplikasyon · {barangay}",
     "required": "kinahanglan",
@@ -861,6 +895,13 @@
       "title": "Wala gidawat ang imong aplikasyon",
       "lead": "Gisalikway sa admin sa SkillsPinas. Kontaka ang SkillsPinas kung sa imong hunahuna sayop kini.",
       "chip": "Gisalikway"
+    },
+    "activated": {
+      "title": "Na-activate na ang {barangay}",
+      "lead": "Gi-activate sa admin sa SkillsPinas niadtong {date}. Ikaw na ang kapitan sa {barangay} sa SkillsPinas.",
+      "chip": "Na-activate",
+      "nextHeading": "Sunod: han-aya ang panid sa imong barangay",
+      "nextText": "Pagbutang og mubo nga paghulagway, ang address, hotline ug oras sa opisina sa barangay hall, ang mga kagawad ug ubang opisyal, ug ang imong mga proyekto. Makasign up ang mga trabahante kung naa nay paghulagway, detalye sa hall ug labing menos usa ka opisyal ang panid."
     }
   }
 }

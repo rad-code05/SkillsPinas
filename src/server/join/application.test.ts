@@ -16,6 +16,7 @@ describe("documentStates", () => {
 
   it("after sending: every recorded file is sent, whatever its age", () => {
     expect(documentStates("awaiting_check", [row("id", 30)], NOW).map((d) => d.state)).toEqual(["sent", "missing", "missing"]);
+    expect(documentStates("activated", [row("id", 30)], NOW).map((d) => d.state)).toEqual(["sent", "missing", "missing"]);
   });
 
   it("keeps the join's order whatever the rows' order", () => {

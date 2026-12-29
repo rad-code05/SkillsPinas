@@ -15,23 +15,27 @@ import { PROOF_KINDS, PROOF_TYPES, type ProofKind, type ProofType } from "@/lib/
 export const SENDABLE_HOURS = 23;
 
 export type OpenStatus = "unfinished" | "awaiting_check" | "returned" | "rejected";
+/** Every status My application shows: the open ones and activated (slice 2.3.2). */
+export type ApplicationStatus = OpenStatus | "activated";
 
 export type DocumentState =
   | { kind: ProofKind; state: "uploaded" | "sent"; type: ProofType; size: number; uploadedAt: string }
   | { kind: ProofKind; state: "expired" | "missing" };
 
 export type ApplicationView = {
-  status: OpenStatus;
+  status: ApplicationStatus;
   barangay: string;
   city: string;
   submittedAt: string | null;
+  /** When the admin activated, returned or rejected it (latest decision). */
+  decidedAt: string | null;
   documents: DocumentState[];
 };
 
 type DocumentRow = { kind: ProofKind; mime_type: ProofType; size_bytes: number; created_at: string };
 
 /** Each kind's state, in the join's order (pure; `now` from the caller). */
-export function documentStates(status: OpenStatus, rows: readonly DocumentRow[], now: Date): DocumentState[] {
+export function documentStates(status: ApplicationStatus, rows: readonly DocumentRow[], now: Date): DocumentState[] {
   return PROOF_KINDS.map((kind): DocumentState => {
     const row = rows.find((r) => r.kind === kind);
     if (!row) return { kind, state: "missing" };
@@ -46,6 +50,7 @@ const applicationRow = z.object({
   id: z.uuid(),
   status: z.enum(["unfinished", "awaiting_check", "returned", "rejected", "activated"]),
   submitted_at: z.string().nullable(),
+  decided_at: z.string().nullable(),
   barangays: z.object({ name: z.string(), cities: z.object({ name: z.string() }) }),
 });
 const documentRow = z.object({
@@ -56,21 +61,21 @@ const documentRow = z.object({
 });
 
 /**
- * The applicant's open (or last rejected) application with its documents, or null
- * when there is none. Throws on a database error (the page shows its error card).
+ * The captain's application with its documents: the open or activated one, else the
+ * last rejected one; null when there is none. Throws on a database error (the page shows its error card).
  */
 export async function readOwnApplication(db: Db, userId: string, now: Date = new Date()): Promise<ApplicationView | null> {
   const { data, error } = await db
     .from("captain_applications")
-    .select("id, status, submitted_at, barangays(name, cities(name))")
+    .select("id, status, submitted_at, decided_at, barangays(name, cities(name))")
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(5);
   if (error) throw new Error(`application read failed (${error.code})`);
   const rows = z.array(applicationRow).parse(data);
-  // Open ones are unique per person; otherwise the latest.
+  // Open (or activated) ones are unique per person; otherwise the latest.
   const app = rows.find((r) => r.status !== "rejected") ?? rows[0];
-  if (!app || app.status === "activated") return null;
+  if (!app) return null;
 
   const docs = await db.from("application_documents").select("kind, mime_type, size_bytes, created_at").eq("application_id", app.id);
   if (docs.error) throw new Error(`documents read failed (${docs.error.code})`);
@@ -79,6 +84,7 @@ export async function readOwnApplication(db: Db, userId: string, now: Date = new
     barangay: app.barangays.name,
     city: app.barangays.cities.name,
     submittedAt: app.submitted_at,
+    decidedAt: app.decided_at,
     documents: documentStates(app.status, z.array(documentRow).parse(docs.data), now),
   };
 }

@@ -188,6 +188,21 @@ export const joinedApplication = (code: string) =>
     return rows[0];
   });
 
+/** The invite's application and barangay ids (slice 2.3.2: the admin opens its page). */
+export const applicationIds = (code: string) =>
+  withDb(async (sql) => {
+    const [row] = await sql<{ application_id: string; barangay_id: string }[]>`
+      select a.id as application_id, a.barangay_id from public.captain_applications a
+      join public.captain_invites ci on ci.id = a.invite_id
+      where ci.code_hash = encode(extensions.digest(${code}, 'sha256'), 'hex')`;
+    if (!row) throw new Error("applicationIds: no application for this invite");
+    return { applicationId: row.application_id, barangayId: row.barangay_id };
+  });
+
+/** Sets an application's status by hand, e.g. another admin returning it meanwhile (slice 2.3.2). */
+export const setApplicationStatus = (applicationId: string, status: "returned") =>
+  withDb((sql) => sql`update public.captain_applications set status = ${status} where id = ${applicationId}`);
+
 /** Sets a seeded invite's status, e.g. revoked while the captain is on the password step. */
 export const setInviteStatus = (code: string, status: "revoked" | "sent") =>
   withDb((sql) => sql`update public.captain_invites set status = ${status}
@@ -264,8 +279,11 @@ export type SentApplication = SeededInvite & { barangayId: string; applicationId
  * check must refuse it). No oath. On a random real barangay, or the one named (e.g. the
  * test barangay, only from a test that runs alone: other specs use it). Local stack only.
  */
-export async function seedSentApplication(stack: { url: string; secretKey: string }, opts: { barangay?: string } = {}): Promise<SentApplication> {
-  const email = `applicant-${randomCode().toLowerCase()}@example.com`;
+export async function seedSentApplication(
+  stack: { url: string; secretKey: string },
+  opts: { barangay?: string; email?: string } = {},
+): Promise<SentApplication> {
+  const email = opts.email ?? `applicant-${randomCode().toLowerCase()}@example.com`;
   const invite = await seedInvite({ status: "used", email, ...(opts.barangay && { barangay: opts.barangay }) });
   const seeded = await withDb(async (sql) => {
     const [row] = await sql<{ barangay_id: string; application_id: string }[]>`

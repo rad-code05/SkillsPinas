@@ -253,3 +253,70 @@ describe("requireApplicant", () => {
     expect(deps.logDenied).toHaveBeenCalledWith({ userId: "u-1", role: "applicant", reason: "end-session-failed" });
   });
 });
+
+describe("captains (slice 2.3.2)", () => {
+  const captainUser: DirectoryUser = { id: "u-9", displayName: "Kap. Juana", status: "active", roles: ["captain"] };
+
+  it("requireRole: a captain signs in with an authenticator only, like an admin", async () => {
+    await expect(createAuth(fakeDeps({ user: captainUser })).requireRole("captain")).resolves.toEqual({ id: "u-9", displayName: "Kap. Juana", roles: ["captain"] });
+    const phone = fakeDeps({ user: captainUser, readAccount: async () => ({ authenticatorOn: true, hasPhoneNumber: true }) });
+    await expect(createAuth(phone).requireRole("captain")).rejects.toThrow("captain:not-allowed");
+    expect(phone.logDenied).toHaveBeenCalledWith({ userId: "u-9", role: "captain", reason: "sms-not-allowed" });
+    const noApp = fakeDeps({ user: captainUser, readAccount: async () => ({ authenticatorOn: false, hasPhoneNumber: false }) });
+    await expect(createAuth(noApp).requireRole("captain")).rejects.toThrow("captain:not-allowed");
+  });
+
+  it("getCaptain: the captain, or null (never signs out)", async () => {
+    await expect(createAuth(fakeDeps({ user: captainUser })).getCaptain()).resolves.toEqual({ id: "u-9", displayName: "Kap. Juana", roles: ["captain"] });
+    for (const deps of [
+      fakeDeps({ user: adminUser }),
+      fakeDeps({ user: { ...captainUser, status: "disabled" } }),
+      fakeDeps({ user: captainUser, readSession: async () => null }),
+      fakeDeps({ user: captainUser, readSession: async () => ({ ...session, secondFactorAgeMinutes: null }) }),
+      fakeDeps({ user: captainUser, readAccount: async () => ({ authenticatorOn: true, hasPhoneNumber: true }) }),
+    ]) {
+      await expect(createAuth(deps).getCaptain()).resolves.toBeNull();
+      expect(deps.endSession).not.toHaveBeenCalled();
+    }
+  });
+
+  it("getCaptain asks the sign-in provider only about a captain with 2-step", async () => {
+    const readAccount = vi.fn(async () => ({ authenticatorOn: true, hasPhoneNumber: false }));
+    await createAuth(fakeDeps({ user: adminUser, readAccount })).getCaptain();
+    expect(readAccount).not.toHaveBeenCalled();
+  });
+
+  it("requireApplicantOrCaptain: an applicant, or an activated captain", async () => {
+    const applicant = fakeDeps({ user: { ...captainUser, roles: [] }, readOwnApplication: async () => ({ status: "awaiting_check" }) });
+    await expect(createAuth(applicant).requireApplicantOrCaptain()).resolves.toMatchObject({ kind: "applicant", applicant: { id: "u-9", applicationStatus: "awaiting_check" } });
+    await expect(createAuth(fakeDeps({ user: captainUser })).requireApplicantOrCaptain()).resolves.toEqual({
+      kind: "captain",
+      captain: { id: "u-9", displayName: "Kap. Juana", roles: ["captain"] },
+    });
+  });
+
+  it("requireApplicantOrCaptain: a captain with a phone number is signed out with an explanation", async () => {
+    const deps = fakeDeps({ user: captainUser, readAccount: async () => ({ authenticatorOn: true, hasPhoneNumber: true }) });
+    await expect(createAuth(deps).requireApplicantOrCaptain()).rejects.toThrow("captain:not-allowed");
+    expect(deps.endSession).toHaveBeenCalledWith("sess_1");
+  });
+
+  it("requireApplicantOrCaptain: a captain without 2-step in this session goes back to the sign-in, not signed out", async () => {
+    const deps = fakeDeps({ user: captainUser, readSession: async () => ({ ...session, secondFactorAgeMinutes: null }) });
+    await expect(createAuth(deps).requireApplicantOrCaptain()).rejects.toThrow(/^captain:signed-out$/);
+    expect(deps.endSession).not.toHaveBeenCalled();
+  });
+
+  it("requireApplicantOrCaptain: anyone else is signed out, as on the applicant's pages", async () => {
+    const admin = fakeDeps({ user: adminUser });
+    await expect(createAuth(admin).requireApplicantOrCaptain()).rejects.toThrow("applicant:not-allowed");
+    const visitor = fakeDeps({ readSession: async () => null });
+    await expect(createAuth(visitor).requireApplicantOrCaptain()).rejects.toThrow("applicant:signed-out");
+  });
+
+  it("checkApplicantAccount: lets a captain on to the general sign-in, still refuses an admin", async () => {
+    await expect(createAuth(fakeDeps({ user: captainUser })).checkApplicantAccount()).resolves.toBe("allowed");
+    await expect(createAuth(fakeDeps({ user: { ...captainUser, roles: ["captain", "admin"] } })).checkApplicantAccount()).resolves.toBe("refused");
+    await expect(createAuth(fakeDeps({ user: adminUser })).checkApplicantAccount()).resolves.toBe("refused");
+  });
+});

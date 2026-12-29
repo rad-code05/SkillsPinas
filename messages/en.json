@@ -427,14 +427,38 @@
     "help": {
       "not_invited": "No captain yet. Invite the captain by email after confirming the address by phone.",
       "invited": "An invite is out. The application shows here once the captain joins and sends the documents.",
-      "awaiting_check": "The application shows here once the captain sends the documents.",
+      "awaiting_check": "Open each document, confirm the office with DILG, then activate. The captain gets an email.",
       "returned": "The captain sees the reasons and uploads the named documents again. It comes back here as Awaiting check.",
-      "activated": "The captain is activated and can set up the barangay page."
+      "activated": "The captain is filling in the barangay page. It is ready for workers once it has an about text, hall details and at least one official."
     },
     "invite": "Invite a captain",
     "errorTitle": "We couldn't load this barangay",
     "errorText": "Try again in a moment. If it keeps happening, tell another admin.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "activate": {
+      "dilgLabel": "Office confirmed with DILG on",
+      "dilgHint": "Required. Call or email the DILG city office to confirm this person is the current captain.",
+      "dateLabel": "Date confirmed",
+      "dateHint": "Today or up to 60 days back.",
+      "submit": "Activate barangay",
+      "submitting": "Activating…",
+      "done": "Activated. The captain was emailed.",
+      "doneNoEmail": "Activated, but the email to the captain couldn't be sent. Tell them by phone.",
+      "errors": {
+        "dilgConfirmed": "Tick “Office confirmed with DILG” before you activate.",
+        "dilgDate": "Enter the date DILG confirmed the office.",
+        "badDate": "Enter a date from today back to 60 days ago.",
+        "wrongState": "This application was already decided or has changed. The page now shows where it stands.",
+        "notFound": "This application isn't there any more. Go back to the barangays.",
+        "captainTaken": "This barangay already has a captain, so it can't be activated again.",
+        "failed": "The barangay couldn't be activated. Try again in a moment."
+      }
+    },
+    "record": {
+      "title": "Activated by {name} on {date} · DILG confirmed on {dilg}",
+      "titleNoName": "Activated on {date} · DILG confirmed on {dilg}",
+      "text": "Captain role started {date}. The captain can set up the barangay page."
+    }
   },
   "Pager": {
     "pages": "Pages",
@@ -710,6 +734,15 @@
     "fallback": "If the button doesn't work, copy this address into your browser:",
     "footer": "SkillsPinas · skilled workers cleared by their barangay"
   },
+  "CaptainActivatedEmail": {
+    "subject": "{barangay} is activated on SkillsPinas",
+    "greeting": "Hello {name},",
+    "activated": "The SkillsPinas admin checked your documents, confirmed your office with DILG and activated {barangay}, {city}. You are now its captain on SkillsPinas.",
+    "next": "Sign in with your email, password and authenticator app. Next, you set up the barangay page: about, hall, officials and projects.",
+    "button": "Sign in to SkillsPinas",
+    "fallback": "If the button doesn't work, copy this address into your browser:",
+    "footer": "SkillsPinas · skilled workers cleared by their barangay"
+  },
   "SignIn": {
     "metaTitle": "Sign in",
     "kicker": "Cleared by your barangay",
@@ -814,7 +847,8 @@
       "label": "Captain application",
       "place": "{barangay}, {city}",
       "nav": "Captain",
-      "application": "My application"
+      "application": "My application",
+      "captainLabel": "Barangay captain"
     },
     "kicker": "Your application · {barangay}",
     "required": "required",
@@ -861,6 +895,13 @@
       "title": "Your application was not accepted",
       "lead": "Rejected by the SkillsPinas admin. Contact SkillsPinas if you think this is a mistake.",
       "chip": "Rejected"
+    },
+    "activated": {
+      "title": "{barangay} is activated",
+      "lead": "Activated by the SkillsPinas admin on {date}. You are now the captain of {barangay} on SkillsPinas.",
+      "chip": "Activated",
+      "nextHeading": "Next: set up your barangay page",
+      "nextText": "Add a short about text, the hall's address, hotline and office hours, your kagawads and other officials, and your projects. Workers can sign up once the page has an about text, hall details and at least one official."
     }
   }
 }

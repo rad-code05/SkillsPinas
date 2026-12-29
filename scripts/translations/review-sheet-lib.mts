@@ -41,7 +41,10 @@ export const SECTIONS: Section[] = [
   { title: "16. Captain lost authenticator", prefixes: ["SignInRecover.tabs", "SignInRecover.lost"] },
   { title: "17. My application (unfinished, sent for checking)", prefixes: ["CaptainApplication"] },
   { title: "18. Admin: a barangay's application (documents opened through the server)", prefixes: ["AdminApplication"] },
-  { title: "19. Shared: page titles, header, home, footer, page not found", prefixes: ["Metadata", "Header", "Home", "Footer", "NotFound"] },
+  { title: "19. Admin: activate a barangay (DILG tick and date, the record)", prefixes: ["AdminApplication.activate", "AdminApplication.record"] },
+  { title: "20. Captain email: barangay activated", prefixes: ["CaptainActivatedEmail"] },
+  { title: "21. My application: activated", prefixes: ["CaptainApplication.activated", "CaptainApplication.bar.captainLabel"] },
+  { title: "22. Shared: page titles, header, home, footer, page not found", prefixes: ["Metadata", "Header", "Home", "Footer", "NotFound"] },
 ];
 
 export type Row = { key: string; en: string; tl: string; ceb: string };

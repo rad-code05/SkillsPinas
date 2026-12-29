@@ -46,9 +46,11 @@ select st.barangay_id, 'Captain ' || x.n, 'cap' || x.n || '@example.com', 'en',
 from (values (2, 'used', true), (3, 'used', true), (4, 'used', true), (5, 'sent', true), (6, 'sent', false),
              (7, 'revoked', true), (8, 'used', true), (9, 'used', true), (10, 'not_sent', true), (12, 'used', true)) x(n, status, open)
 join st on st.n = x.n;
-insert into public.captain_applications (invite_id, barangay_id, user_id, status)
+insert into public.captain_applications (invite_id, barangay_id, user_id, status, dilg_confirmed_on, decided_at)
 select ci.id, ci.barangay_id, ('00000000-0000-0000-0000-0000000001' || lpad(x.u::text, 2, '0'))::uuid,
-       x.status::public.captain_application_status
+       x.status::public.captain_application_status,
+       -- An activated application carries its record (slice 2.3.2).
+       case when x.status = 'activated' then current_date end, case when x.status = 'activated' then now() end
 from (values (2, 2, 'awaiting_check'), (3, 3, 'returned'), (4, 4, 'unfinished'), (8, 5, 'rejected'), (9, 6, 'activated'), (12, 7, 'awaiting_check')) x(n, u, status)
 join st on st.n = x.n
 join public.captain_invites ci on ci.barangay_id = st.barangay_id;

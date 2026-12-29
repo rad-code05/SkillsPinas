@@ -19,6 +19,9 @@ export type AccessDecision =
   | { allowed: true }
   | { allowed: false; reason: "missing-role" | "disabled" | "no-second-factor" | "sms-not-allowed" | "no-authenticator" };
 
+/** Roles that sign in with an authenticator app only (CLAUDE.md, Stack: Sign-in). */
+export const AUTHENTICATOR_ONLY: readonly AppRole[] = ["admin", "captain", "mayor"];
+
 export function decideAccess(
   role: AppRole,
   user: { status: "active" | "disabled"; roles: readonly AppRole[] },
@@ -31,9 +34,10 @@ export function decideAccess(
   // second factor never opens a role's pages.
   if (session.secondFactorAgeMinutes === null) return { allowed: false, reason: "no-second-factor" };
 
-  if (role === "admin") {
-    // Admin = authenticator only. Clerk tokens don't say which factor was used, so
-    // the account itself must make SMS impossible (docs/decisions.md, 2026-12-09).
+  if (AUTHENTICATOR_ONLY.includes(role)) {
+    // Authenticator only (accounts that approve people: CLAUDE.md). Clerk tokens don't
+    // say which factor was used, so the account itself must make SMS impossible
+    // (docs/decisions.md, 2026-12-09; captains from slice 2.3.2).
     if (account.hasPhoneNumber) return { allowed: false, reason: "sms-not-allowed" };
     if (!account.authenticatorOn) return { allowed: false, reason: "no-authenticator" };
   }
