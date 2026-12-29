@@ -1,10 +1,10 @@
 import { unstable_rethrow } from "next/navigation";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import { getPathname } from "@/i18n/navigation";
+import { getPathname, redirect } from "@/i18n/navigation";
 import { JoinCaptain } from "@/components/auth/JoinCaptain";
 import { SkyShell } from "@/components/SkyShell";
-import { currentUserDb, getApplicant, sessionState } from "@/server/auth";
+import { currentUserDb, getApplicant, getCaptain, sessionState } from "@/server/auth";
 import { readOwnApplication } from "@/server/join/application";
 import { joinStart, type JoinStart } from "@/server/join/join-start";
 import { applicantReady, beginJoin, checkJoinCode, claimJoin, finishDocumentUpload, sendApplication, startDocumentUpload } from "./actions";
@@ -19,6 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function JoinPage() {
   const locale = await getLocale();
   const start = await whereToStart();
+  // An activated captain has nothing left to join (slice 2.3.2).
+  if (start.kind === "captain") return redirect({ href: "/captain/application", locale });
   return (
     <SkyShell languageHref="/join">
       <JoinCaptain
@@ -45,6 +47,7 @@ async function whereToStart(): Promise<JoinStart> {
     return await joinStart({
       sessionState,
       applicant: getApplicant,
+      isCaptain: async () => (await getCaptain()) !== null,
       async readApplication(userId) {
         const db = await currentUserDb();
         return db ? readOwnApplication(db, userId) : null;

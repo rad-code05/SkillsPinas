@@ -9,11 +9,17 @@ const view = (status: ApplicationView["status"]): ApplicationView => ({
   barangay: "Lipata",
   city: "Surigao City",
   submittedAt: null,
+  decidedAt: null,
   documents: [{ kind: "id", state: "missing" }],
 });
 
-function deps(state: SessionState, who: Applicant | null, app: ApplicationView | null = view("unfinished")) {
-  return { sessionState: async () => state, applicant: vi.fn(async () => who), readApplication: vi.fn(async () => app) };
+function deps(state: SessionState, who: Applicant | null, app: ApplicationView | null = view("unfinished"), captain = false) {
+  return {
+    sessionState: async () => state,
+    applicant: vi.fn(async () => who),
+    isCaptain: vi.fn(async () => captain),
+    readApplication: vi.fn(async () => app),
+  };
 }
 
 describe("joinStart", () => {
@@ -48,6 +54,16 @@ describe("joinStart", () => {
     await expect(joinStart(deps("verified", applicant("unfinished"), null))).resolves.toEqual({ kind: "other-account" });
   });
 
+  it("sends an activated captain to My application (slice 2.3.2)", async () => {
+    await expect(joinStart(deps("verified", null, null, true))).resolves.toEqual({ kind: "captain" });
+  });
+
+  it("doesn't ask about a captain when the applicant is found", async () => {
+    const d = deps("verified", applicant("awaiting_check"));
+    await joinStart(d);
+    expect(d.isCaptain).not.toHaveBeenCalled();
+  });
+
   it("lets a read error through (the page shows its error)", async () => {
     const d = deps("verified", applicant("unfinished"));
     d.readApplication.mockRejectedValueOnce(new Error("application read failed (500)"));
@@ -60,6 +76,10 @@ describe("applicantDestination", () => {
     await expect(applicantDestination(deps("verified", applicant("unfinished")))).resolves.toEqual({ kind: "go", path: "/join" });
     await expect(applicantDestination(deps("verified", applicant("awaiting_check")))).resolves.toEqual({ kind: "go", path: "/captain/application" });
     await expect(applicantDestination(deps("verified", applicant("returned")))).resolves.toEqual({ kind: "go", path: "/captain/application" });
+  });
+
+  it("sends an activated captain to My application (slice 2.3.2)", async () => {
+    await expect(applicantDestination(deps("verified", null, null, true))).resolves.toEqual({ kind: "go", path: "/captain/application" });
   });
 
   it("asks a session without a second factor to sign in again", async () => {

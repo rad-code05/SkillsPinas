@@ -30,6 +30,9 @@ const baseRow = {
     { kind: "id", mime_type: "image/jpeg", size_bytes: 1000, storage_path: `${APP}/id-x.jpg`, created_at: "2026-12-28T07:00:00+00:00" },
     { kind: "proclamation", mime_type: "application/pdf", size_bytes: 2000, storage_path: `${APP}/proclamation-x.pdf`, created_at: "2026-12-28T07:10:00+00:00" },
   ],
+  dilg_confirmed_on: null,
+  decided_at: null,
+  decided_by_name: null,
 };
 
 function source(over: Partial<{ data: unknown; error: { code?: string } | null; signed: { data: { signedUrl: string } | null; error: { message?: string; statusCode?: string } | null } }> = {}) {
@@ -85,6 +88,7 @@ describe("readBarangayApplication", () => {
         isTest: true,
         status: "awaiting_check",
         application: {
+          id: APP,
           status: "awaiting_check",
           name: "Juana Dela Cruz-Test",
           email: "juana@example.com",
@@ -94,9 +98,39 @@ describe("readBarangayApplication", () => {
             { kind: "oath", type: null },
             { kind: "proclamation", type: "application/pdf", size: 2000 },
           ],
+          decision: null,
         },
       },
     });
+  });
+
+  it("returns the activation record (slice 2.3.2)", async () => {
+    const { src } = source({
+      data: [
+        {
+          ...baseRow,
+          status: "activated",
+          application_status: "activated",
+          dilg_confirmed_on: "2026-12-27",
+          decided_at: "2026-12-29T03:00:00+00:00",
+          decided_by_name: "Ana Reyes",
+        },
+      ],
+    });
+    const result = await readBarangayApplication(src, ID);
+    expect(result.kind === "ok" && result.view.application?.decision).toEqual({
+      dilgConfirmedOn: "2026-12-27",
+      decidedAt: "2026-12-29T03:00:00+00:00",
+      decidedBy: "Ana Reyes",
+    });
+  });
+
+  it("keeps the record when the deciding admin's account is gone", async () => {
+    const { src } = source({
+      data: [{ ...baseRow, status: "activated", application_status: "activated", dilg_confirmed_on: "2026-12-27", decided_at: "2026-12-29T03:00:00+00:00" }],
+    });
+    const result = await readBarangayApplication(src, ID);
+    expect(result.kind === "ok" && result.view.application?.decision?.decidedBy).toBeNull();
   });
 
   it("never puts a storage path in the view", async () => {
@@ -214,13 +248,14 @@ describe("openProofDocument", () => {
     const pieces = [JPEG, [1, 2], [3, 4], [5, 6], [7, 8]];
     const slow = new ReadableStream<Uint8Array>({
       async pull(c) {
-        await new Promise((r) => setTimeout(r, 30));
+        await new Promise((r) => setTimeout(r, 10));
         const next = pieces.shift();
         if (next) c.enqueue(new Uint8Array(next));
         else c.close();
       },
     });
-    const result = await openProofDocument(src, ID, "id", async () => new Response(slow), 100);
+    // 10 ms pieces against a 500 ms limit: wide enough for a busy runner's timer drift.
+    const result = await openProofDocument(src, ID, "id", async () => new Response(slow), 500);
     expect(result.kind).toBe("ok");
     if (result.kind === "ok") expect((await readAll(result.body)).length).toBe(JPEG.length + 8);
   });

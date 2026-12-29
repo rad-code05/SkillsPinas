@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { AdminBar } from "@/components/admin/AdminBar";
+import { ActivateForm } from "@/components/admin/ActivateForm";
 import { StatusChip } from "@/components/admin/StatusChip";
 import { TestChip } from "@/components/admin/TestChip";
 import { Link } from "@/i18n/navigation";
 import { PROOF_TYPES, REQUIRED_PROOF_KINDS, type ProofKind } from "@/lib/proof-files";
 import type { BarangayStatus } from "@/lib/barangay-status";
+import { dilgDateRange } from "@/lib/dilg-date";
 import {
   barangayIdParam,
   proofKindParam,
@@ -27,7 +29,7 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 
 // Canvas AdminBarangays (Phase 2), the panel on a page of its own (decision 2026-12-29):
 // one barangay, its steps, and the captain's application with each document. Read only
-// in slice 2.3.1; Activate, Return and Reject come in 2.3.2–2.3.4. The database decides
+// in slice 2.3.1; Activate in 2.3.2; Return and Reject come in 2.3.3–2.3.4. The database decides
 // who may read it (public.admin_barangay_application); requireRole() sends everyone else
 // away first. `?file=<kind>&problem=` comes back from the document route.
 export default async function AdminBarangayPage({ params, searchParams }: PageProps<"/[locale]/admin/barangays/[barangayId]">) {
@@ -108,6 +110,9 @@ async function Panel({
   const app = view.application && (view.application.status === "awaiting_check" || view.application.status === "returned") ? view.application : null;
   const level = LEVEL[view.status];
   const returned = view.status === "returned";
+  const decision = view.status === "activated" ? view.application?.decision : null;
+  const range = dilgDateRange(new Date());
+  const day = (iso: string) => nbsp(format.dateTime(new Date(iso), { dateStyle: "medium", timeZone: "Asia/Manila" }));
 
   return (
     <article className="flex flex-col gap-3.5 rounded-[20px] border border-border bg-surface p-5 text-sm">
@@ -227,20 +232,50 @@ async function Panel({
           </ul>
           <p className="text-xs text-muted">{t("filesNote")}</p>
         </section>
-      ) : (
-        <>
-          {/* Canvas order: the button, then the help line. */}
-          {view.status === "not_invited" && (
-            <Link
-              href="/admin/invites"
-              className="inline-flex h-12 items-center self-start rounded-full bg-night px-5 font-heading text-sm font-semibold text-white hover:bg-[#11495A]"
-            >
-              {t("invite")}
-            </Link>
-          )}
-          <p className="text-[13px] text-muted">{t(`help.${view.status}`)}</p>
-        </>
+      ) : null}
+
+      {decision && (
+        <div className="flex items-start gap-2.5 rounded-[14px] border border-night px-3.5 py-3 text-[13px]">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B2B36" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-px flex-none">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M8 12.5l2.5 2.5L16 9.5" />
+          </svg>
+          <p>
+            <strong className="block">
+              {(() => {
+                const date = day(decision.decidedAt);
+                // A date-only value: shown as the calendar day it is, whatever the server's zone.
+                const dilg = decision.dilgConfirmedOn
+                  ? nbsp(format.dateTime(new Date(`${decision.dilgConfirmedOn}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" }))
+                  : "";
+                return decision.decidedBy ? t("record.title", { name: decision.decidedBy, date, dilg }) : t("record.titleNoName", { date, dilg });
+              })()}
+            </strong>
+            <span className="text-muted">{t("record.text", { date: day(decision.decidedAt) })}</span>
+          </p>
+        </div>
       )}
+
+      {/* Canvas order: the button, then the help line. */}
+      {view.status === "not_invited" && (
+        <Link
+          href="/admin/invites"
+          className="inline-flex h-12 items-center self-start rounded-full bg-night px-5 font-heading text-sm font-semibold text-white hover:bg-[#11495A]"
+        >
+          {t("invite")}
+        </Link>
+      )}
+      {/* Always in this place, so its answer stays on screen after the page refreshes. */}
+      {view.application && (
+        <ActivateForm
+          key={view.application.id}
+          applicationId={view.application.id}
+          canActivate={view.application.status === "awaiting_check"}
+          min={range.min}
+          max={range.max}
+        />
+      )}
+      <p className="text-[13px] text-muted">{t(`help.${view.status}`)}</p>
     </article>
   );
 }

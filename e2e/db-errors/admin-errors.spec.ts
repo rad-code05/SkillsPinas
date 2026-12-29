@@ -1,6 +1,7 @@
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
 import { expect, test } from "@playwright/test";
-import { createTestAdmin, deleteTestAccount, type TestAccount } from "../helpers/accounts";
+import { createTestAdmin, deleteTestAccount, localStack, type TestAccount } from "../helpers/accounts";
+import { deleteSentApplication, seedSentApplication } from "../helpers/invites";
 import { completeFirstSignIn } from "../helpers/admin-sign-in";
 import { breakGrant, repairAllGrants, repairGrant } from "../helpers/local-db";
 
@@ -75,6 +76,34 @@ test("the application screen can't load: error card, then Try again works (slice
   await page.getByRole("link", { name: "Try again" }).click();
   await expect(page).toHaveURL(address);
   await expect(page.getByRole("list", { name: "Steps" })).toBeVisible();
+});
+
+test("Activate refused by the database: the form says so and keeps the tick and date, then works (slice 2.3.2)", async ({ page }) => {
+  const app = await seedSentApplication(localStack());
+  try {
+    await setupClerkTestingToken({ page });
+    await completeFirstSignIn(page, admin!);
+    await page.goto(`/en/admin/barangays/${app.barangayId}`);
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date());
+    await page.getByRole("checkbox", { name: /^Office confirmed with DILG on/ }).check();
+    await page.getByLabel("Date confirmed").fill(today);
+
+    await breakGrant("activate");
+    try {
+      await page.getByRole("button", { name: "Activate barangay" }).click();
+      await expect(page.locator("main [role=alert]")).toHaveText("The barangay couldn't be activated. Try again in a moment.", { timeout: 30_000 });
+      await expect(page.getByText("Awaiting check", { exact: true })).toBeVisible();
+      await expect(page.getByRole("checkbox", { name: /^Office confirmed with DILG on/ })).toBeChecked();
+      await expect(page.getByLabel("Date confirmed")).toHaveValue(today);
+    } finally {
+      await repairGrant("activate");
+    }
+
+    await page.getByRole("button", { name: "Activate barangay" }).click();
+    await expect(page.getByRole("main").getByRole("status").filter({ hasText: "Activated. The captain was emailed." })).toBeVisible({ timeout: 30_000 });
+  } finally {
+    await deleteSentApplication(app, localStack());
+  }
 });
 
 test("the invites page can't load the barangays: error card, then Try again works (slice 2.1.0)", async ({ page }) => {

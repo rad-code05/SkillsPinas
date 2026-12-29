@@ -51,17 +51,23 @@ const row = z.object({
   attested_at: z.string().nullable(),
   submitted_at: z.string().nullable(),
   documents: z.array(documentJson).nullable(),
+  dilg_confirmed_on: z.string().nullable(),
+  decided_at: z.string().nullable(),
+  decided_by_name: z.string().nullable(),
 });
 
 export type AdminDocument = { kind: ProofKind; type: ProofType; size: number } | { kind: ProofKind; type: null };
 
 export type AdminApplication = {
+  id: string;
   status: "awaiting_check" | "returned" | "rejected" | "activated";
   name: string;
   email: string;
   attestedAt: string | null;
   /** One entry per kind, in the join's order; type null = not uploaded. */
   documents: AdminDocument[];
+  /** The latest decision (slice 2.3.2): DILG date (YYYY-MM-DD), when, and the admin's name (null if their account is gone). */
+  decision: { dilgConfirmedOn: string | null; decidedAt: string; decidedBy: string | null } | null;
 };
 
 export type AdminBarangayView = {
@@ -117,6 +123,7 @@ async function readRow(source: AdminApplicationSource, id: string): Promise<{ ki
   const application: AdminApplication | null =
     r.application_id && r.application_status && r.full_name !== null && r.email !== null
       ? {
+          id: r.application_id,
           status: r.application_status,
           name: r.full_name,
           email: r.email,
@@ -125,6 +132,7 @@ async function readRow(source: AdminApplicationSource, id: string): Promise<{ ki
             const d = docs.find((x) => x.kind === kind);
             return d ? { kind, type: d.mime_type, size: d.size_bytes } : { kind, type: null };
           }),
+          decision: r.decided_at ? { dilgConfirmedOn: r.dilg_confirmed_on, decidedAt: r.decided_at, decidedBy: r.decided_by_name } : null,
         }
       : null;
   return {

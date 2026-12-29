@@ -18,6 +18,11 @@ const BREAKS = {
     revoke: "revoke execute on function public.admin_barangay_application(uuid) from authenticated",
     grant: "grant execute on function public.admin_barangay_application(uuid) to authenticated",
   },
+  /** Activate (slice 2.3.2): the form says the barangay couldn't be activated. */
+  activate: {
+    revoke: "revoke execute on function public.admin_activate_barangay(uuid, date) from authenticated",
+    grant: "grant execute on function public.admin_activate_barangay(uuid, date) to authenticated",
+  },
   /** The invite form's barangay picker (slice 2.1.0): the invites page shows its error card. */
   invitePicker: {
     revoke: "revoke execute on function public.admin_invite_barangays(text) from authenticated",

@@ -2,7 +2,7 @@
 // Built from small dependencies so tests can use fakes; the real ones (Clerk,
 // Supabase, Next redirects) are wired in ./index.ts.
 
-import { decideAccess, isApplicant, type AccountFacts, type ApplicationStatus } from "./access";
+import { AUTHENTICATOR_ONLY, decideAccess, isApplicant, type AccountFacts, type ApplicationStatus } from "./access";
 import type { AppRole, CurrentUser } from "./types";
 import type { UserDirectory } from "@/server/users/directory";
 
@@ -56,12 +56,12 @@ export function createAuth(deps: AuthDeps) {
 
     const user = await deps.directoryFor(session).findByExternalId("clerk", session.externalId);
     // Role, status and 2-step first (no API call); the account facts come from the
-    // sign-in provider (an API call), so only for admins who passed that.
+    // sign-in provider (an API call), so only for authenticator-only roles that passed that.
     const noAccountRules: AccountFacts = { authenticatorOn: true, hasPhoneNumber: false };
     let decision = user
       ? decideAccess(role, user, session, noAccountRules)
       : ({ allowed: false, reason: "unknown-user" } as const);
-    if (user && decision.allowed && role === "admin") {
+    if (user && decision.allowed && AUTHENTICATOR_ONLY.includes(role)) {
       decision = decideAccess(role, user, session, await deps.readAccount(session.externalId));
     }
 
@@ -132,7 +132,8 @@ export function createAuth(deps: AuthDeps) {
     if (!session) return "signed-out";
     const user = await deps.directoryFor(session).findByExternalId("clerk", session.externalId);
     if (!user) return "needs-invite";
-    if (user.status === "active" && user.roles.length === 0) return "allowed";
+    // No role: an applicant. Captain only: an activated captain (slice 2.3.2).
+    if (user.status === "active" && (user.roles.length === 0 || isOnlyCaptain(user.roles))) return "allowed";
     deps.logDenied({ userId: user.id, role: "applicant", reason: user.status === "active" ? "has-role" : "disabled" });
     try {
       await deps.endSession(session.sessionId);
@@ -163,5 +164,55 @@ export function createAuth(deps: AuthDeps) {
     return deps.redirectToLogin("applicant", "not-allowed");
   }
 
-  return { getCurrentUser, requireRole, mayHaveRole, getApplicant, sessionState, checkApplicantAccount, requireApplicant };
+  /**
+   * The signed-in captain (an activated application, slice 2.3.2), or null: the captain
+   * role, 2-step, authenticator only. Unlike requireRole() it never signs out.
+   */
+  async function getCaptain(): Promise<CurrentUser | null> {
+    const session = await deps.readSession();
+    if (!session) return null;
+    const user = await deps.directoryFor(session).findByExternalId("clerk", session.externalId);
+    if (!user || !user.roles.includes("captain") || session.secondFactorAgeMinutes === null) return null;
+    const decision = decideAccess("captain", user, session, await deps.readAccount(session.externalId));
+    return decision.allowed ? { id: user.id, displayName: user.displayName, roles: user.roles } : null;
+  }
+
+  /**
+   * The captain's own pages (My application): a captain applicant or an activated
+   * captain. Anyone else as requireApplicant(): to the general sign-in, signed out
+   * if signed in as someone else. A captain refused by the rules (e.g. a phone number
+   * on the account) goes through requireRole(), which logs, signs out and explains.
+   */
+  async function requireApplicantOrCaptain(): Promise<{ kind: "applicant"; applicant: Applicant } | { kind: "captain"; captain: CurrentUser }> {
+    const applicant = await getApplicant();
+    if (applicant) return { kind: "applicant", applicant };
+    const session = await deps.readSession();
+    if (session) {
+      const user = await deps.directoryFor(session).findByExternalId("clerk", session.externalId);
+      if (user?.roles.includes("captain")) {
+        // Signed in but 2-step not done in this session: back to the sign-in, as an
+        // applicant would be, not signed out as "not allowed".
+        if (session.secondFactorAgeMinutes === null) return deps.redirectToLogin("captain");
+        return { kind: "captain", captain: await requireRole("captain") };
+      }
+    }
+    return { kind: "applicant", applicant: await requireApplicant() };
+  }
+
+  return {
+    getCurrentUser,
+    requireRole,
+    mayHaveRole,
+    getApplicant,
+    getCaptain,
+    sessionState,
+    checkApplicantAccount,
+    requireApplicant,
+    requireApplicantOrCaptain,
+  };
+}
+
+/** Holds the captain role and nothing else (an activated captain at the general sign-in). */
+function isOnlyCaptain(roles: readonly AppRole[]): boolean {
+  return roles.length === 1 && roles[0] === "captain";
 }

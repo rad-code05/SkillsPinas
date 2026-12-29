@@ -19,7 +19,17 @@ export type { Applicant, ApplicantAccountCheck, SessionState } from "./service";
 // general one (slice 2.2.3). Other roles get theirs in later phases.
 const LOGIN_PATH = { admin: "/admin/login", captain: "/sign-in", applicant: "/sign-in" } as const;
 
-export const { getCurrentUser, requireRole, mayHaveRole, getApplicant, sessionState, checkApplicantAccount, requireApplicant } = createAuth({
+export const {
+  getCurrentUser,
+  requireRole,
+  mayHaveRole,
+  getApplicant,
+  getCaptain,
+  sessionState,
+  checkApplicantAccount,
+  requireApplicant,
+  requireApplicantOrCaptain,
+} = createAuth({
   readSession: readClerkSession,
   readSessionIncludingPending: readClerkSessionIncludingPending,
   readAccount: readClerkAccount,

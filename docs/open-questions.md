@@ -14,7 +14,7 @@ Questions waiting for the user, most blocking first where it matters. Remove a q
     2. Who can be our **Data Protection Officer** as a small startup: the founder, or an outside service?
     3. What must the **Privacy Notice and Terms** say? They go live before the first public sign-up.
     4. Is recorded **consent** (who, when, uploaded by whom) enough to show **officials' photos** on public pages?
-    5. How long may we **keep proof of office** (oath, proclamation, ID) after checking it? Our proposal: delete 30 days after activation or return.
+    5. How long may we **keep proof of office** (oath, proclamation, ID) after checking it? Our rule (user, 2026-12-29): kept while the person is captain; once the role ends, kept 60 days for admins only, then deleted; a returned application never sent again, and a rejected one, deleted 30 days later. Is keeping an ID for the whole term allowed, and must the Privacy Notice say so?
     6. What do the **friendly captains** need to sign for the late-January real use?
     7. Do we need **processing agreements** with Vercel, Supabase (Singapore), Clerk and Resend? Data leaves the Philippines.
   - One-page brief for the lawyer: written 2026-12-16 as a private page (link in the Phase 2 kickoff PR); no real captain documents are collected before the answer, except the consented real-use test (decided 2026-12-16).

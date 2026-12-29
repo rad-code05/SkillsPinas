@@ -6,8 +6,9 @@ import { Link } from "@/i18n/navigation";
 
 // The captain applicant's bar (canvas CaptainStatus header, slice 2.2.3): logo,
 // "Captain application · barangay, city", My application, the language switch and
-// Sign out. Built like the admin bar; "Barangay page" joins once activated (2.3).
-export async function CaptainBar({ place, languageHref }: { place: string; languageHref: LanguageHref }) {
+// Sign out. Built like the admin bar; an activated captain's says "Barangay captain"
+// (slice 2.3.2); "Barangay page" joins with the page itself (2.5).
+export async function CaptainBar({ place, languageHref, captain = false }: { place: string; languageHref: LanguageHref; captain?: boolean }) {
   const t = await getTranslations("CaptainApplication.bar");
   return (
     <header className="on-dark border-b border-white/14 bg-night text-white">
@@ -23,7 +24,7 @@ export async function CaptainBar({ place, languageHref }: { place: string; langu
           </span>
         </Link>
         <span className="border-l border-white/28 pl-3.5 font-heading text-[11px] font-medium uppercase tracking-[.24em] text-mist wrap-anywhere">
-          {t("label")}
+          {captain ? t("captainLabel") : t("label")}
           {place ? ` · ${place}` : null}
         </span>
         <nav aria-label={t("nav")} className="flex flex-1 flex-wrap gap-x-[18px] font-heading text-[13px] font-medium max-lg:order-3 max-lg:basis-full">

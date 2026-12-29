@@ -38,7 +38,11 @@ A gap is closed only when the fix is merged and its line is removed in that same
 5. Keep the slice small; anything found outside its scope → `docs/follow-ups.md` at once.
 
 ## 4. Before opening the PR
-1. `npm run check`, `npm run build`, `npm run e2e` (local stack running), `npx supabase test db`, Semgrep (command in CLAUDE.md), `npm audit`.
+1. `npm run check`, `npm run build`, local e2e (below; local stack running, one suite at a time), `npx supabase test db`, Semgrep (command in CLAUDE.md, after staging new files: it scans only files git tracks), `npm audit`.
+   Local e2e (user, 2026-12-29, from slice 2.3.3):
+   - **Shared code touched** (`src/server/auth/`, `src/proxy.ts`, any `layout.tsx`, a message group used on more than one screen, a migration that changes an existing function, policy or grant, `e2e/helpers/`, `playwright.config.ts`): the whole per-PR set, `E2E_SCOPE=pr npm run e2e`.
+   - **Otherwise:** the specs of the screens the slice touches on desktop, 360 and 430 (`npx playwright test <specs> --project=desktop --project=phone-360 --project=phone-430`), plus `npx playwright test --project=db-errors --no-deps` (without `--no-deps` it first reruns all of desktop and 360).
+   - Read `test-results/.last-run.json` after each. CI still runs the whole per-PR set on every push and the merge waits for it; the security checks above never shrink. A CI failure in a spec the local run skipped is fixed in the same PR and its cause goes in docs/gotchas.md, so the shared-code list grows.
    Screenshot baselines (`e2e/screenshots.spec.ts`) don't run on Windows: if the change touches a screen they cover (admin login, home, barangays, invites; or the AdminBar, which is on all of them), delete those baselines in the same push and add a shot for a new key screen, so CI writes fresh images to check (missed in 2.1.0, 2026-12-17; steps in docs/gotchas.md). CI on a PR runs desktop and 360 only: such a branch also gets one full run by hand (Actions → E2E full matrix → Run workflow, on the branch), so the 430 baselines are checked before the merge, not by the next nightly.
 2. Run `reviewer` and `design-checker` (every touched screen, all sizes, three languages); fix what they find or record why not.
 3. Walk the story's acceptance criteria one by one: evidence for each (file:line, test name). A criterion met differently → a decision line in `changes/<branch>.md`.
