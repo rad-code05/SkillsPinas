@@ -113,7 +113,8 @@ select is(
 select is(
   (select array_agg(cmd order by cmd)::text from pg_policies where schemaname = 'storage' and tablename = 'objects'
      and policyname like 'proof-of-office:%' and roles = '{authenticated}'),
-  '{DELETE,INSERT,SELECT}', 'insert, read and delete, for signed-in accounts only');
+  -- Two SELECT policies since slice 2.3.1: the applicant's own files and the admins' read.
+  '{DELETE,INSERT,SELECT,SELECT}', 'insert, read and delete, for signed-in accounts only');
 
 -- ── Reservations (reserve_proof_upload) ───────────────────────────────────────
 select pg_temp.as_user('user_a');

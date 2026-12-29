@@ -279,7 +279,12 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "admin_create_captain_invite":
+            "admin_barangay_application":
+{ Args: { "p_barangay_id": string }; Returns: {
+              "application_id": string,"application_status": string,"attested_at": string,"barangay_id": string,"barangay_name": string,"city_name": string,"documents": Json,"email": string,"full_name": string,"is_test": boolean,"province_name": string,"status": string,"submitted_at": string
+            }[]
+                           },
+"admin_create_captain_invite":
 { Args: { "p_barangay_id": string,"p_email": string,"p_full_name": string,"p_language": string }; Returns: {
               "code": string,"expires_at": string,"invite_id": string,"send_id": string
             }[]

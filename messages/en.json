@@ -376,6 +376,66 @@
     "noMatchFilters": "No barangays match these filters",
     "noMatchFiltersText": "Clear the filters to see all {total}."
   },
+  "AdminApplication": {
+    "metaTitle": "Barangay application",
+    "back": "Barangays",
+    "place": "{city}, {province}",
+    "stepsLabel": "Steps",
+    "stepDone": "done",
+    "stepToDo": "to do",
+    "stepReturned": "returned",
+    "steps": {
+      "joined": {
+        "title": "Captain joined",
+        "text": "Password and 2-step login set, documents sent"
+      },
+      "activated": {
+        "title": "Checked and activated",
+        "text": "Documents checked, office confirmed with DILG",
+        "returned": "Returned with reasons · waiting for new documents"
+      },
+      "page": {
+        "title": "Barangay page set up",
+        "text": "About, hall, officials, projects"
+      },
+      "workers": {
+        "title": "Ready for workers",
+        "text": "Worker sign-up opens in Phase 3"
+      }
+    },
+    "application": "Application",
+    "email": "{email} · email from the invite",
+    "attested": "Attested “The information is true and I am the current barangay captain” on {date}",
+    "documentsLabel": "Documents",
+    "documents": {
+      "id": "Government ID",
+      "oath": "Oath of office",
+      "proclamation": "Certificate of proclamation"
+    },
+    "required": "Required",
+    "optional": "Optional",
+    "fileInfo": "{type} · {size}",
+    "notUploaded": "not uploaded",
+    "open": "Open",
+    "opensNewTab": "(opens in a new tab)",
+    "filesNote": "Each file opens in a new tab, only while you are signed in as an admin. Files are never public.",
+    "fileProblem": {
+      "missing": "The {document} isn't there any more. Ask the captain to send it again.",
+      "mismatch": "The {document} isn't the kind of file it was sent as, so it wasn't opened. Don't activate: ask the captain for a new file.",
+      "failed": "The {document} couldn't be opened. Try again in a moment."
+    },
+    "help": {
+      "not_invited": "No captain yet. Invite the captain by email after confirming the address by phone.",
+      "invited": "An invite is out. The application shows here once the captain joins and sends the documents.",
+      "awaiting_check": "The application shows here once the captain sends the documents.",
+      "returned": "The captain sees the reasons and uploads the named documents again. It comes back here as Awaiting check.",
+      "activated": "The captain is activated and can set up the barangay page."
+    },
+    "invite": "Invite a captain",
+    "errorTitle": "We couldn't load this barangay",
+    "errorText": "Try again in a moment. If it keeps happening, tell another admin.",
+    "tryAgain": "Try again"
+  },
   "Pager": {
     "pages": "Pages",
     "previous": "Previous",
