@@ -33,6 +33,13 @@ const baseRow = {
   dilg_confirmed_on: null,
   decided_at: null,
   decided_by_name: null,
+  decision_emailed_at: null,
+  return_reasons: null,
+  return_documents: null,
+  return_note: null,
+  returned_at: null,
+  returned_by_name: null,
+  resent_at: null,
 };
 
 function source(over: Partial<{ data: unknown; error: { code?: string } | null; signed: { data: { signedUrl: string } | null; error: { message?: string; statusCode?: string } | null } }> = {}) {
@@ -99,6 +106,7 @@ describe("readBarangayApplication", () => {
             { kind: "proclamation", type: "application/pdf", size: 2000 },
           ],
           decision: null,
+          lastReturn: null,
         },
       },
     });
@@ -122,7 +130,45 @@ describe("readBarangayApplication", () => {
       dilgConfirmedOn: "2026-12-27",
       decidedAt: "2026-12-29T03:00:00+00:00",
       decidedBy: "Ana Reyes",
+      emailed: false,
     });
+  });
+
+  it("returns whether the decision's email went out, and the latest return (slice 2.3.3)", async () => {
+    const { src } = source({
+      data: [
+        {
+          ...baseRow,
+          status: "returned",
+          application_status: "returned",
+          decided_at: "2026-12-30T03:00:00+00:00",
+          decided_by_name: "Ana Reyes",
+          decision_emailed_at: "2026-12-30T03:00:01+00:00",
+          return_reasons: ["unreadable", "other"],
+          return_documents: ["id"],
+          return_note: "The ID photo is blurry.",
+          returned_at: "2026-12-30T03:00:00+00:00",
+          returned_by_name: "Ana Reyes",
+        },
+      ],
+    });
+    const result = await readBarangayApplication(src, ID);
+    const app = result.kind === "ok" ? result.view.application : null;
+    expect(app?.decision?.emailed).toBe(true);
+    expect(app?.lastReturn).toEqual({
+      reasons: ["unreadable", "other"],
+      documents: ["id"],
+      note: "The ID photo is blurry.",
+      returnedAt: "2026-12-30T03:00:00+00:00",
+      returnedBy: "Ana Reyes",
+      resentAt: null,
+    });
+  });
+
+  it("fails on a return reason it doesn't know", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { src } = source({ data: [{ ...baseRow, return_reasons: ["not_the_holder"], return_documents: ["id"], returned_at: "2026-12-30T03:00:00+00:00" }] });
+    await expect(readBarangayApplication(src, ID)).resolves.toEqual({ kind: "failed" });
   });
 
   it("keeps the record when the deciding admin's account is gone", async () => {

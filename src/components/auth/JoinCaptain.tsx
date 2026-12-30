@@ -43,7 +43,7 @@ const STEP_OF: Record<Screen, number> = {
   otherAccount: 0,
 };
 /** The page sends an activated captain away first (slice 2.3.2). */
-type ShownStart = Exclude<JoinStart, { kind: "captain" }>;
+type ShownStart = Exclude<JoinStart, { kind: "captain" | "returned" }>;
 const FIRST_SCREEN: Record<ShownStart["kind"], Screen> = {
   visitor: "code",
   "finish-setup": "finishSetup",

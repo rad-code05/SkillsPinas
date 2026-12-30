@@ -11,6 +11,7 @@ const view = (status: ApplicationView["status"]): ApplicationView => ({
   submittedAt: null,
   decidedAt: null,
   documents: [{ kind: "id", state: "missing" }],
+  lastReturn: null,
 });
 
 function deps(state: SessionState, who: Applicant | null, app: ApplicationView | null = view("unfinished"), captain = false) {
@@ -39,7 +40,15 @@ describe("joinStart", () => {
     expect(d.readApplication).toHaveBeenCalledWith("u-1");
   });
 
-  it.each(["awaiting_check", "returned", "rejected"] as const)("shows a %s application as sent", async (status) => {
+  it("sends a returned applicant to My application (slice 2.3.3)", async () => {
+    const d = deps("verified", applicant("returned"));
+    await expect(joinStart(d)).resolves.toEqual({ kind: "returned" });
+    expect(d.readApplication).not.toHaveBeenCalled();
+    // Returned between the two reads (the admin acted meanwhile).
+    await expect(joinStart(deps("verified", applicant("unfinished"), view("returned")))).resolves.toEqual({ kind: "returned" });
+  });
+
+  it.each(["awaiting_check", "rejected"] as const)("shows a %s application as sent", async (status) => {
     const d = deps("verified", applicant(status));
     await expect(joinStart(d)).resolves.toEqual({ kind: "sent" });
     expect(d.readApplication).not.toHaveBeenCalled();

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemorySender } from "@/server/email/fake";
 import { activateApplication, captainSignInUrl, type ActivateStore } from "./activate";
+import type { DecisionEmailStore } from "./decision-email";
 
 const APP = "aaaaaaaa-0000-4000-8000-00000000000a";
 const form = { applicationId: APP, dilgConfirmed: "on", dilgDate: "2026-12-27" };
@@ -16,17 +17,20 @@ const refusal = (outcome: string) => ({ outcome, full_name: null, email: null, l
 
 function setup(answer: { data: unknown; error: { code?: string } | null } = { data: [activatedRow], error: null }) {
   const store: ActivateStore = { activate: vi.fn(async () => answer) };
+  const emailStore: DecisionEmailStore = { markEmailed: vi.fn(async () => ({ data: true, error: null })), read: vi.fn() };
   const email = createMemorySender();
-  return { store, email, deps: { store, email, baseUrl: "https://skills-pinas.vercel.app" } };
+  return { store, emailStore, email, deps: { store, emailStore, email, baseUrl: "https://skills-pinas.vercel.app" } };
 }
 
 afterEach(() => vi.restoreAllMocks());
 
 describe("activateApplication (slice 2.3.2)", () => {
   it("activates, then emails the captain in their language with a sign-in link", async () => {
-    const { store, email, deps } = setup();
+    const { store, emailStore, email, deps } = setup();
     await expect(activateApplication(deps, form)).resolves.toEqual({ kind: "activated", emailed: true });
     expect(store.activate).toHaveBeenCalledWith(APP, "2026-12-27");
+    // The email is recorded (slice 2.3.3), so the screen offers no "Send the email again".
+    expect(emailStore.markEmailed).toHaveBeenCalledWith(APP, "activated", null);
     expect(email.sent).toHaveLength(1);
     expect(email.sent[0]).toMatchObject({ to: "juana@example.com", idempotencyKey: `captain-activated/${APP}` });
     expect(email.sent[0].text).toContain("https://skills-pinas.vercel.app/tl/sign-in");
@@ -81,6 +85,7 @@ describe("activateApplication (slice 2.3.2)", () => {
     const { email, deps } = setup();
     email.fail = "resend_403";
     await expect(activateApplication(deps, form)).resolves.toEqual({ kind: "activated", emailed: false });
+    expect(deps.emailStore.markEmailed).not.toHaveBeenCalled();
     expect(JSON.stringify(log.mock.calls)).not.toContain("juana@example.com");
     expect(JSON.stringify(log.mock.calls)).not.toContain("Juana");
   });

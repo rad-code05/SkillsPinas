@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { AdminBar } from "@/components/admin/AdminBar";
-import { ActivateForm } from "@/components/admin/ActivateForm";
+import { DecideBox } from "@/components/admin/DecideBox";
+import { EmailAgain } from "@/components/admin/EmailAgain";
 import { StatusChip } from "@/components/admin/StatusChip";
 import { TestChip } from "@/components/admin/TestChip";
 import { Link } from "@/i18n/navigation";
-import { PROOF_TYPES, REQUIRED_PROOF_KINDS, type ProofKind } from "@/lib/proof-files";
+import { PROOF_KINDS, PROOF_TYPES, REQUIRED_PROOF_KINDS, type ProofKind } from "@/lib/proof-files";
+import { RETURN_REASONS, RETURN_REASON_KEY, type ReturnReason } from "@/lib/return-reasons";
 import type { BarangayStatus } from "@/lib/barangay-status";
 import { dilgDateRange } from "@/lib/dilg-date";
 import {
@@ -29,7 +31,8 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 
 // Canvas AdminBarangays (Phase 2), the panel on a page of its own (decision 2026-12-29):
 // one barangay, its steps, and the captain's application with each document. Read only
-// in slice 2.3.1; Activate in 2.3.2; Return and Reject come in 2.3.3–2.3.4. The database decides
+// in slice 2.3.1; Activate in 2.3.2; Return with reasons and "Send the email again" in 2.3.3;
+// Reject comes in 2.3.4. The database decides
 // who may read it (public.admin_barangay_application); requireRole() sends everyone else
 // away first. `?file=<kind>&problem=` comes back from the document route.
 export default async function AdminBarangayPage({ params, searchParams }: PageProps<"/[locale]/admin/barangays/[barangayId]">) {
@@ -111,6 +114,13 @@ async function Panel({
   const level = LEVEL[view.status];
   const returned = view.status === "returned";
   const decision = view.status === "activated" ? view.application?.decision : null;
+  const lastReturn = view.application?.lastReturn ?? null;
+  const returnRecord = returned ? lastReturn : null;
+  // A decision whose email to the captain is tracked (activated or returned).
+  const decided = (view.status === "activated" || returned) && view.application?.decision ? view.application : null;
+  const reasonList = (reasons: ReturnReason[]) =>
+    format.list(RETURN_REASONS.filter((r) => reasons.includes(r)).map((r) => t(`returnForm.reasons.${RETURN_REASON_KEY[r]}`)), { type: "conjunction" });
+  const documentList = (kinds: ProofKind[]) => format.list(PROOF_KINDS.filter((k) => kinds.includes(k)).map((k) => t(`documents.${k}`)), { type: "conjunction" });
   const range = dilgDateRange(new Date());
   const day = (iso: string) => nbsp(format.dateTime(new Date(iso), { dateStyle: "medium", timeZone: "Asia/Manila" }));
 
@@ -182,6 +192,11 @@ async function Panel({
                 // No break inside the date ("2:29 / PM" was left alone on a line).
                 date: nbsp(format.dateTime(new Date(app.attestedAt), { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" })),
               })}
+            </p>
+          )}
+          {view.status === "awaiting_check" && lastReturn?.resentAt && (
+            <p className="text-muted">
+              {t("resent", { date: day(lastReturn.resentAt), returned: day(lastReturn.returnedAt), reasons: reasonList(lastReturn.reasons) })}
             </p>
           )}
           <ul aria-label={t("documentsLabel")} className="flex flex-col border-t border-border">
@@ -256,6 +271,25 @@ async function Panel({
         </div>
       )}
 
+      {returnRecord && (
+        <div className="flex items-start gap-2.5 rounded-[14px] border-2 border-error px-3.5 py-3 text-[13px]">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B3261E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-px flex-none">
+            <path d="M9 14L4 9l5-5" />
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+          </svg>
+          <div className="flex min-w-0 flex-col gap-1">
+            <strong className="text-error">
+              {returnRecord.returnedBy
+                ? t("returnRecord.title", { name: returnRecord.returnedBy, date: day(returnRecord.returnedAt) })
+                : t("returnRecord.titleNoName", { date: day(returnRecord.returnedAt) })}
+            </strong>
+            <span>{t("returnRecord.reasons", { reasons: reasonList(returnRecord.reasons) })}</span>
+            <span>{t("returnRecord.documents", { documents: documentList(returnRecord.documents) })}</span>
+            {returnRecord.note && <span className="text-muted [overflow-wrap:anywhere] whitespace-pre-line">{t("returnRecord.note", { note: returnRecord.note })}</span>}
+          </div>
+        </div>
+      )}
+
       {/* Canvas order: the button, then the help line. */}
       {view.status === "not_invited" && (
         <Link
@@ -267,14 +301,16 @@ async function Panel({
       )}
       {/* Always in this place, so its answer stays on screen after the page refreshes. */}
       {view.application && (
-        <ActivateForm
+        <DecideBox
           key={view.application.id}
           applicationId={view.application.id}
-          canActivate={view.application.status === "awaiting_check"}
+          canDecide={view.application.status === "awaiting_check"}
           min={range.min}
           max={range.max}
         />
       )}
+      {/* Under the decision's answer, which says "Send it again below" (2.3.3 review). */}
+      {decided?.decision && <EmailAgain key={decided.decision.decidedAt} applicationId={decided.id} emailed={decided.decision.emailed} />}
       <p className="text-[13px] text-muted">{t(`help.${view.status}`)}</p>
     </article>
   );

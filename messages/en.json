@@ -427,8 +427,8 @@
     "help": {
       "not_invited": "No captain yet. Invite the captain by email after confirming the address by phone.",
       "invited": "An invite is out. The application shows here once the captain joins and sends the documents.",
-      "awaiting_check": "Open each document, confirm the office with DILG, then activate. The captain gets an email.",
-      "returned": "The captain sees the reasons and uploads the named documents again. It comes back here as Awaiting check.",
+      "awaiting_check": "Open each document, confirm the office with DILG, then activate. Or return it with reasons; the captain gets an email each time.",
+      "returned": "The captain sees the reasons and note, and uploads the named documents again. It comes back here as Awaiting check.",
       "activated": "The captain is filling in the barangay page. It is ready for workers once it has an about text, hall details and at least one official."
     },
     "invite": "Invite a captain",
@@ -443,7 +443,7 @@
       "submit": "Activate barangay",
       "submitting": "Activating…",
       "done": "Activated. The captain was emailed.",
-      "doneNoEmail": "Activated, but the email to the captain couldn't be sent. Tell them by phone.",
+      "doneNoEmail": "Activated, but the email to the captain couldn't be sent. Send it again below, or tell them by phone.",
       "errors": {
         "dilgConfirmed": "Tick “Office confirmed with DILG” before you activate.",
         "dilgDate": "Enter the date DILG confirmed the office.",
@@ -458,6 +458,49 @@
       "title": "Activated by {name} on {date} · DILG confirmed on {dilg}",
       "titleNoName": "Activated on {date} · DILG confirmed on {dilg}",
       "text": "Captain role started {date}. The captain can set up the barangay page."
+    },
+    "returnForm": {
+      "open": "Return with reasons",
+      "reasonsLegend": "Why are you returning it? Pick one or more.",
+      "reasons": {
+        "nameMismatch": "The name doesn't match the ID",
+        "unreadable": "A document is unreadable or cut off",
+        "other": "Other"
+      },
+      "documentsLegend": "Which documents should they send again? Pick one or more.",
+      "noteLabel": "Note to the captain (optional)",
+      "noteLabelRequired": "Note to the captain (required for Other)",
+      "notePlaceholder": "What should they send or fix?",
+      "noteHint": "The captain reads it after signing in; it isn't in the email. Up to {max} characters.",
+      "submit": "Return to captain",
+      "submitting": "Returning…",
+      "cancel": "Cancel",
+      "done": "Returned. The captain was emailed.",
+      "doneNoEmail": "Returned, but the email to the captain couldn't be sent. Send it again below, or tell them by phone.",
+      "errors": {
+        "reasons": "Pick at least one reason so the captain knows what to fix.",
+        "documents": "Pick at least one document for the captain to send again.",
+        "note": "Write a note: “Other” needs one, up to {max} characters.",
+        "wrongState": "This application was already decided or has changed. The page now shows where it stands.",
+        "notFound": "This application isn't there any more. Go back to the barangays.",
+        "failed": "The application couldn't be returned. Try again in a moment."
+      }
+    },
+    "returnRecord": {
+      "title": "Returned by {name} on {date} · waiting for new documents",
+      "titleNoName": "Returned on {date} · waiting for new documents",
+      "reasons": "Reasons: {reasons}",
+      "documents": "To send again: {documents}",
+      "note": "Note: {note}"
+    },
+    "resent": "Sent again on {date}, after it was returned on {returned}. Reasons then: {reasons}.",
+    "emailAgain": {
+      "notSent": "The email to the captain wasn't sent.",
+      "button": "Send the email again",
+      "sending": "Sending…",
+      "done": "The email to the captain was sent.",
+      "failed": "The email couldn't be sent. Try again in a moment, or tell the captain by phone.",
+      "notFound": "This application has changed. The page now shows where it stands."
     }
   },
   "Pager": {
@@ -699,8 +742,14 @@
         "filesExpired": "Some files are too old to send. Upload them again: {docs}.",
         "busy": "Wait for the upload to finish.",
         "notOpen": "Your application can't be sent now. Contact SkillsPinas.",
-        "failed": "Your application wasn't sent. Check your connection and try again."
-      }
+        "failed": "Your application wasn't sent. Check your connection and try again.",
+        "notReplaced": "Upload a new file for: {docs}."
+      },
+      "named": "Named by the admin · upload a new file",
+      "sentFile": "Sent · {type}, {size} MB",
+      "uploadNew": "Upload new file",
+      "sendAgain": "Send again for checking",
+      "fileRulesReturned": "JPG, PNG or PDF, up to 10 MB each. Files you don't replace are kept."
     },
     "allDone": "All done",
     "sent": {
@@ -739,6 +788,28 @@
     "greeting": "Hello {name},",
     "activated": "The SkillsPinas admin checked your documents, confirmed your office with DILG and activated {barangay}, {city}. You are now its captain on SkillsPinas.",
     "next": "Sign in with your email, password and authenticator app. Next, you set up the barangay page: about, hall, officials and projects.",
+    "button": "Sign in to SkillsPinas",
+    "fallback": "If the button doesn't work, copy this address into your browser:",
+    "footer": "SkillsPinas · skilled workers cleared by their barangay"
+  },
+  "CaptainReturnedEmail": {
+    "subject": "Your SkillsPinas application for {barangay} was returned",
+    "greeting": "Hello {name},",
+    "returned": "The SkillsPinas admin checked your application for {barangay}, {city} and returned it to you.",
+    "reasonsTitle": "What to fix:",
+    "reasons": {
+      "nameMismatch": "The name doesn't match the ID",
+      "unreadable": "A document is unreadable or cut off",
+      "other": "Something else: the admin left you a note"
+    },
+    "documentsTitle": "Upload these documents again:",
+    "documents": {
+      "id": "Government ID",
+      "oath": "Oath of office",
+      "proclamation": "Certificate of proclamation"
+    },
+    "next": "Sign in to read the admin's note, upload the documents and send your application again.",
+    "nextNoNote": "Sign in to upload the documents and send your application again.",
     "button": "Sign in to SkillsPinas",
     "fallback": "If the button doesn't work, copy this address into your browser:",
     "footer": "SkillsPinas · skilled workers cleared by their barangay"
@@ -888,8 +959,16 @@
     },
     "returned": {
       "title": "Your application was returned",
-      "lead": "Returned by the SkillsPinas admin. Contact SkillsPinas to find out what to fix.",
-      "chip": "Returned"
+      "lead": "Returned by the SkillsPinas admin on {date}. Fix what's listed below, then send it again.",
+      "chip": "Returned",
+      "fixHeading": "What to fix",
+      "noteHeading": "Note from the admin",
+      "docsHeading": "Upload the named documents again",
+      "reasons": {
+        "nameMismatch": "The name doesn't match the ID",
+        "unreadable": "A document is unreadable or cut off",
+        "other": "Something else: see the admin's note"
+      }
     },
     "rejected": {
       "title": "Your application was not accepted",

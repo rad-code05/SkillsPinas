@@ -427,8 +427,8 @@
     "help": {
       "not_invited": "Wala pang kapitan. Imbitahan ang kapitan sa email matapos kumpirmahin ang address sa telepono.",
       "invited": "May naipadalang imbitasyon. Lalabas dito ang aplikasyon kapag sumali ang kapitan at naipadala ang mga dokumento.",
-      "awaiting_check": "Buksan ang bawat dokumento, kumpirmahin ang puwesto sa DILG, saka i-activate. Makakatanggap ng email ang kapitan.",
-      "returned": "Makikita ng kapitan ang mga dahilan at ia-upload muli ang mga nabanggit na dokumento. Babalik ito dito bilang Hinihintay ang pagsusuri.",
+      "awaiting_check": "Buksan ang bawat dokumento, kumpirmahin ang puwesto sa DILG, saka i-activate. O ibalik ito nang may mga dahilan; may email ang kapitan sa bawat isa.",
+      "returned": "Makikita ng kapitan ang mga dahilan at tala, at ia-upload muli ang mga nabanggit na dokumento. Babalik ito rito bilang Hinihintay ang pagsusuri.",
       "activated": "Inaayos ng kapitan ang pahina ng barangay. Handa na ito para sa mga manggagawa kapag may paglalarawan, detalye ng barangay hall at kahit isang opisyal na."
     },
     "invite": "Mag-imbita ng kapitan",
@@ -443,7 +443,7 @@
       "submit": "I-activate ang barangay",
       "submitting": "Ina-activate…",
       "done": "Na-activate. Naipadala ang email sa kapitan.",
-      "doneNoEmail": "Na-activate, pero hindi naipadala ang email sa kapitan. Sabihan siya sa telepono.",
+      "doneNoEmail": "Na-activate, pero hindi naipadala ang email sa kapitan. Ipadala muli sa ibaba, o sabihan sila sa telepono.",
       "errors": {
         "dilgConfirmed": "I-tsek ang “Kinumpirma ang puwesto sa DILG” bago mag-activate.",
         "dilgDate": "Ilagay ang petsa ng kumpirmasyon ng DILG.",
@@ -458,6 +458,49 @@
       "title": "Na-activate ni {name} noong {date} · Kinumpirma ng DILG noong {dilg}",
       "titleNoName": "Na-activate noong {date} · Kinumpirma ng DILG noong {dilg}",
       "text": "Nagsimula ang tungkulin bilang kapitan noong {date}. Maaari nang ayusin ng kapitan ang pahina ng barangay."
+    },
+    "returnForm": {
+      "open": "Ibalik nang may mga dahilan",
+      "reasonsLegend": "Bakit mo ito ibinabalik? Pumili ng isa o higit pa.",
+      "reasons": {
+        "nameMismatch": "Hindi tugma ang pangalan sa ID",
+        "unreadable": "Hindi mabasa o putol ang isang dokumento",
+        "other": "Iba pa"
+      },
+      "documentsLegend": "Aling mga dokumento ang dapat nilang ipadala muli? Pumili ng isa o higit pa.",
+      "noteLabel": "Tala sa kapitan (hindi kailangan)",
+      "noteLabelRequired": "Tala sa kapitan (kailangan para sa Iba pa)",
+      "notePlaceholder": "Ano ang dapat nilang ipadala o ayusin?",
+      "noteHint": "Mababasa ito ng kapitan pagka-sign in; wala ito sa email. Hanggang {max} na character.",
+      "submit": "Ibalik sa kapitan",
+      "submitting": "Ibinabalik…",
+      "cancel": "Kanselahin",
+      "done": "Naibalik na. May email na ang kapitan.",
+      "doneNoEmail": "Naibalik, pero hindi naipadala ang email sa kapitan. Ipadala muli sa ibaba, o sabihan sila sa telepono.",
+      "errors": {
+        "reasons": "Pumili ng kahit isang dahilan para malaman ng kapitan ang aayusin.",
+        "documents": "Pumili ng kahit isang dokumentong ipapadala muli ng kapitan.",
+        "note": "Sumulat ng tala: kailangan ito ng “Iba pa”, hanggang {max} na character.",
+        "wrongState": "Napagpasyahan na o nagbago ang aplikasyong ito. Ipinapakita na ng pahina kung nasaan na ito.",
+        "notFound": "Wala na rito ang aplikasyong ito. Bumalik sa mga barangay.",
+        "failed": "Hindi naibalik ang aplikasyon. Subukan muli maya-maya."
+      }
+    },
+    "returnRecord": {
+      "title": "Ibinalik ni {name} noong {date} · naghihintay ng bagong dokumento",
+      "titleNoName": "Ibinalik noong {date} · naghihintay ng bagong dokumento",
+      "reasons": "Mga dahilan: {reasons}",
+      "documents": "Ipapadala muli: {documents}",
+      "note": "Tala: {note}"
+    },
+    "resent": "Ipinadala muli noong {date}, matapos itong ibalik noong {returned}. Mga dahilan noon: {reasons}.",
+    "emailAgain": {
+      "notSent": "Hindi naipadala ang email sa kapitan.",
+      "button": "Ipadala muli ang email",
+      "sending": "Ipinapadala…",
+      "done": "Naipadala na ang email sa kapitan.",
+      "failed": "Hindi naipadala ang email. Subukan muli maya-maya, o sabihan ang kapitan sa telepono.",
+      "notFound": "Nagbago ang aplikasyong ito. Ipinapakita na ng pahina kung nasaan na ito."
     }
   },
   "Pager": {
@@ -699,8 +742,14 @@
         "filesExpired": "May mga file na masyado nang luma para ipadala. I-upload muli: {docs}.",
         "busy": "Hintaying matapos ang pag-upload.",
         "notOpen": "Hindi maipapadala ngayon ang iyong aplikasyon. Makipag-ugnayan sa SkillsPinas.",
-        "failed": "Hindi naipadala ang iyong aplikasyon. Suriin ang iyong koneksyon at subukan muli."
-      }
+        "failed": "Hindi naipadala ang iyong aplikasyon. Suriin ang iyong koneksyon at subukan muli.",
+        "notReplaced": "Mag-upload ng bagong file para sa: {docs}."
+      },
+      "named": "Binanggit ng admin · mag-upload ng bagong file",
+      "sentFile": "Naipadala · {type}, {size} MB",
+      "uploadNew": "Mag-upload ng bago",
+      "sendAgain": "Ipadala muli para suriin",
+      "fileRulesReturned": "JPG, PNG o PDF, hanggang 10 MB bawat isa. Mananatili ang mga file na hindi mo papalitan."
     },
     "allDone": "Tapos na",
     "sent": {
@@ -739,6 +788,28 @@
     "greeting": "Magandang araw, {name},",
     "activated": "Nasuri ng admin ng SkillsPinas ang mga dokumento mo, kinumpirma sa DILG ang puwesto mo at na-activate ang {barangay}, {city}. Ikaw na ang kapitan nito sa SkillsPinas.",
     "next": "Mag-sign in gamit ang email, password at authenticator app mo. Susunod, aayusin mo ang pahina ng barangay: paglalarawan, hall, mga opisyal at mga proyekto.",
+    "button": "Mag-sign in sa SkillsPinas",
+    "fallback": "Kung hindi gumagana ang button, kopyahin ang address na ito sa iyong browser:",
+    "footer": "SkillsPinas · mga bihasang manggagawa na aprubado ng kanilang barangay"
+  },
+  "CaptainReturnedEmail": {
+    "subject": "Ibinalik ang iyong aplikasyon sa SkillsPinas para sa {barangay}",
+    "greeting": "Magandang araw, {name},",
+    "returned": "Sinuri ng admin ng SkillsPinas ang iyong aplikasyon para sa {barangay}, {city} at ibinalik ito sa iyo.",
+    "reasonsTitle": "Ano ang aayusin:",
+    "reasons": {
+      "nameMismatch": "Hindi tugma ang pangalan sa ID",
+      "unreadable": "Hindi mabasa o putol ang isang dokumento",
+      "other": "Iba pa: may tala para sa iyo ang admin"
+    },
+    "documentsTitle": "I-upload muli ang mga dokumentong ito:",
+    "documents": {
+      "id": "Government ID",
+      "oath": "Panunumpa sa tungkulin",
+      "proclamation": "Sertipiko ng proklamasyon"
+    },
+    "next": "Mag-sign in para mabasa ang tala ng admin, i-upload ang mga dokumento at ipadala muli ang iyong aplikasyon.",
+    "nextNoNote": "Mag-sign in para i-upload ang mga dokumento at ipadala muli ang iyong aplikasyon.",
     "button": "Mag-sign in sa SkillsPinas",
     "fallback": "Kung hindi gumagana ang button, kopyahin ang address na ito sa iyong browser:",
     "footer": "SkillsPinas · mga bihasang manggagawa na aprubado ng kanilang barangay"
@@ -888,8 +959,16 @@
     },
     "returned": {
       "title": "Ibinalik ang iyong aplikasyon",
-      "lead": "Ibinalik ng admin ng SkillsPinas. Makipag-ugnayan sa SkillsPinas para malaman ang dapat ayusin.",
-      "chip": "Ibinalik"
+      "lead": "Ibinalik ng admin ng SkillsPinas noong {date}. Ayusin ang nakalista sa ibaba, saka ipadala muli.",
+      "chip": "Ibinalik",
+      "fixHeading": "Ano ang aayusin",
+      "noteHeading": "Tala mula sa admin",
+      "docsHeading": "I-upload muli ang mga nabanggit na dokumento",
+      "reasons": {
+        "nameMismatch": "Hindi tugma ang pangalan sa ID",
+        "unreadable": "Hindi mabasa o putol ang isang dokumento",
+        "other": "Iba pa: tingnan ang tala ng admin"
+      }
     },
     "rejected": {
       "title": "Hindi tinanggap ang iyong aplikasyon",

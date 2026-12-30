@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { CaptainBar } from "@/components/captain/CaptainBar";
-import { Link } from "@/i18n/navigation";
+import { ReturnedDocuments } from "@/components/captain/ReturnedDocuments";
+import { getPathname, Link } from "@/i18n/navigation";
+import { RETURN_REASONS, RETURN_REASON_KEY } from "@/lib/return-reasons";
 import { REQUIRED_PROOF_KINDS, type ProofType } from "@/lib/proof-files";
 import { currentUserDb, requireApplicantOrCaptain } from "@/server/auth";
 import { readOwnApplication, type ApplicationStatus, type ApplicationView } from "@/server/join/application";
@@ -9,9 +11,10 @@ import { readOwnApplication, type ApplicationStatus, type ApplicationView } from
 // My application (canvas CaptainStatus; slice 2.2.3): the captain applicant's own
 // application. Unfinished (the join's steps, "Upload your documents") and waiting
 // ("What happens next", "What you sent"); activated (slice 2.3.2: "Next: set up your
-// barangay page", its button comes with the page in 2.5). The returned and rejected
-// screens come with Return and Reject (2.3.3, 2.3.4); until then they show their title
-// only. Signed out → the general sign-in; anyone else → signed out there.
+// barangay page", its button comes with the page in 2.5); returned (slice 2.3.3:
+// "What to fix", the admin's note and the named documents sent again). The rejected
+// screen comes with Reject (2.3.4); until then it shows its title only. Signed out →
+// the general sign-in; anyone else → signed out there.
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("CaptainApplication");
@@ -53,6 +56,7 @@ export default async function CaptainApplicationPage() {
         <Heading application={application} />
         {application.status === "unfinished" ? <Unfinished /> : null}
         {application.status === "awaiting_check" ? <Waiting application={application} /> : null}
+        {application.status === "returned" ? <Returned application={application} /> : null}
         {application.status === "activated" ? <Activated /> : null}
         <p className="text-[13px] text-muted">{t("footer")}</p>
       </main>
@@ -64,9 +68,9 @@ async function Heading({ application }: { application: ApplicationView }) {
   const t = await getTranslations("CaptainApplication");
   const format = await getFormatter();
   const status = application.status;
-  // Activated: the day it was activated; the others: when it was sent.
+  // Activated: the day it was activated; returned: the day it came back; the others: when it was sent.
   const date =
-    status === "activated"
+    status === "activated" || status === "returned"
       ? application.decidedAt
         ? format.dateTime(new Date(application.decidedAt), { dateStyle: "medium", timeZone: "Asia/Manila" })
         : ""
@@ -176,6 +180,53 @@ async function Waiting({ application }: { application: ApplicationView }) {
             );
           })}
         </ul>
+      </section>
+    </>
+  );
+}
+
+/** Returned (canvas CaptainStatus): what to fix, the admin's note, the documents to send again. */
+async function Returned({ application }: { application: ApplicationView }) {
+  const t = await getTranslations("CaptainApplication");
+  const locale = await getLocale();
+  const last = application.lastReturn;
+  return (
+    <>
+      {last ? (
+        <section aria-labelledby="fix-heading" className="flex flex-col gap-3 rounded-[20px] border-2 border-error bg-surface p-5 sm:p-6">
+          <h2 id="fix-heading" className="font-heading text-[22px] font-semibold text-error">
+            {t("returned.fixHeading")}
+          </h2>
+          <ul className="flex flex-col gap-1.5">
+            {/* The same fixed order as the admin's record, whatever order they were stored in. */}
+            {RETURN_REASONS.filter((reason) => last.reasons.includes(reason)).map((reason) => (
+              <li key={reason} className="flex items-start gap-2 text-[15px] font-semibold text-ink">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B3261E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 8v4M12 16h.01" />
+                </svg>
+                {t(`returned.reasons.${RETURN_REASON_KEY[reason]}`)}
+              </li>
+            ))}
+          </ul>
+          {last.note ? (
+            <div className="flex flex-col gap-1 rounded-xl bg-field p-3">
+              <h3 className="font-heading text-[11px] font-medium uppercase tracking-[.24em] text-muted">{t("returned.noteHeading")}</h3>
+              <p className="whitespace-pre-line text-sm text-ink">{last.note}</p>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+      <section aria-labelledby="resend-heading" className="flex flex-col gap-3 rounded-[20px] border border-border bg-surface p-5 sm:p-6">
+        <h2 id="resend-heading" className="font-heading text-lg font-semibold text-ink">
+          {t("returned.docsHeading")}
+        </h2>
+        <ReturnedDocuments
+          barangay={application.barangay}
+          documents={application.documents}
+          named={last?.documents ?? []}
+          signInHref={getPathname({ href: "/sign-in", locale })}
+        />
       </section>
     </>
   );

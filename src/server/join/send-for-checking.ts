@@ -2,7 +2,8 @@ import { z } from "zod";
 import type { Db } from "@/server/db/supabase";
 import { PROOF_KINDS, type ProofKind } from "@/lib/proof-files";
 
-// "Send for checking" on the join's documents step (story 2.2, slice 2.2.3): the
+// "Send for checking" on the join's documents step (story 2.2, slice 2.2.3), and "Send
+// again for checking" for a returned application on My application (slice 2.3.3): the
 // attestation tick, then submit_captain_application (unfinished → awaiting_check),
 // then the admins' email "New application to check" (barangay and a sign-in link
 // only). The application is sent even when the email fails: the admin's queue (2.3)
@@ -27,11 +28,13 @@ export type SendDeps = {
 export type SendResult =
   | { kind: "sent"; sentAt: string }
   | { kind: "files-expired"; kinds: ProofKind[] }
+  /** Returned (slice 2.3.3): these named documents have no new file since the return. */
+  | { kind: "not-replaced"; kinds: ProofKind[] }
   | { kind: "invalid" | "not-attested" | "id-missing" | "not-open" | "signed-out" | "failed" };
 
 const input = z.object({ attested: z.boolean() });
 const row = z.object({
-  outcome: z.enum(["sent", "already_sent", "not_open", "not_attested", "files_expired", "id_missing"]),
+  outcome: z.enum(["sent", "already_sent", "not_open", "not_attested", "files_expired", "not_replaced", "id_missing"]),
   kinds: z.array(z.enum(PROOF_KINDS)).nullable(),
   application_id: z.uuid().nullable(),
   barangay_name: z.string().nullable(),
@@ -75,6 +78,8 @@ export async function sendForChecking(raw: unknown, deps: SendDeps): Promise<Sen
       return { kind: "id-missing" };
     case "files_expired":
       return { kind: "files-expired", kinds: first.kinds ?? [] };
+    case "not_replaced":
+      return { kind: "not-replaced", kinds: first.kinds ?? [] };
     case "sent":
     case "already_sent": {
       if (!first.application_id || !first.barangay_name || !first.city_name || !first.sent_at) {

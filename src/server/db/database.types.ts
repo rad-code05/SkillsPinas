@@ -43,6 +43,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"application_returns": {
+                  Row: {
+                    "application_id": string,"documents": (Database["public"]['Enums']["proof_document_kind"])[],"id": string,"note": string | null,"reasons": (string)[],"resent_at": string | null,"returned_at": string,"returned_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id": string,"documents": (Database["public"]['Enums']["proof_document_kind"])[],"id"?: string,"note"?: string | null,"reasons": (string)[],"resent_at"?: string | null,"returned_at"?: string,"returned_by"?: string | null
+                  }
+                  Update: {
+                    "application_id"?: string,"documents"?: (Database["public"]['Enums']["proof_document_kind"])[],"id"?: string,"note"?: string | null,"reasons"?: (string)[],"resent_at"?: string | null,"returned_at"?: string,"returned_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "application_returns_application_id_fkey"
+      columns: ["application_id"]
+isOneToOne: false
+      referencedRelation: "captain_applications"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "application_returns_returned_by_fkey"
+      columns: ["returned_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"barangays": {
                   Row: {
                     "city_id": string,"id": string,"is_test": boolean,"name": string,"psgc_code": string,"search_name": string | null
@@ -65,14 +91,14 @@ isOneToOne: false
                   ]
                 },"captain_applications": {
                   Row: {
-                    "attested_at": string | null,"barangay_id": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"dilg_confirmed_on": string | null,"id": string,"invite_id": string,"status": Database["public"]['Enums']["captain_application_status"],"submitted_at": string | null,"updated_at": string,"user_id": string
+                    "attested_at": string | null,"barangay_id": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_emailed_at": string | null,"dilg_confirmed_on": string | null,"id": string,"invite_id": string,"status": Database["public"]['Enums']["captain_application_status"],"submitted_at": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "attested_at"?: string | null,"barangay_id": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"dilg_confirmed_on"?: string | null,"id"?: string,"invite_id": string,"status"?: Database["public"]['Enums']["captain_application_status"],"submitted_at"?: string | null,"updated_at"?: string,"user_id": string
+                    "attested_at"?: string | null,"barangay_id": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_emailed_at"?: string | null,"dilg_confirmed_on"?: string | null,"id"?: string,"invite_id": string,"status"?: Database["public"]['Enums']["captain_application_status"],"submitted_at"?: string | null,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "attested_at"?: string | null,"barangay_id"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"dilg_confirmed_on"?: string | null,"id"?: string,"invite_id"?: string,"status"?: Database["public"]['Enums']["captain_application_status"],"submitted_at"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "attested_at"?: string | null,"barangay_id"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_emailed_at"?: string | null,"dilg_confirmed_on"?: string | null,"id"?: string,"invite_id"?: string,"status"?: Database["public"]['Enums']["captain_application_status"],"submitted_at"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -292,12 +318,17 @@ isOneToOne: false
                            },
 "admin_barangay_application":
 { Args: { "p_barangay_id": string }; Returns: {
-              "application_id": string,"application_status": string,"attested_at": string,"barangay_id": string,"barangay_name": string,"city_name": string,"decided_at": string,"decided_by_name": string,"dilg_confirmed_on": string,"documents": Json,"email": string,"full_name": string,"is_test": boolean,"province_name": string,"status": string,"submitted_at": string
+              "application_id": string,"application_status": string,"attested_at": string,"barangay_id": string,"barangay_name": string,"city_name": string,"decided_at": string,"decided_by_name": string,"decision_emailed_at": string,"dilg_confirmed_on": string,"documents": Json,"email": string,"full_name": string,"is_test": boolean,"province_name": string,"resent_at": string,"return_documents": (string)[],"return_note": string,"return_reasons": (string)[],"returned_at": string,"returned_by_name": string,"status": string,"submitted_at": string
             }[]
                            },
 "admin_create_captain_invite":
 { Args: { "p_barangay_id": string,"p_email": string,"p_full_name": string,"p_language": string }; Returns: {
               "code": string,"expires_at": string,"invite_id": string,"send_id": string
+            }[]
+                           },
+"admin_decision_email":
+{ Args: { "p_application_id": string }; Returns: {
+              "barangay_name": string,"city_name": string,"decided_at": string,"documents": (Database["public"]['Enums']["proof_document_kind"])[],"email": string,"emailed_at": string,"full_name": string,"has_note": boolean,"language": string,"reasons": (string)[],"status": string
             }[]
                            },
 "admin_invite_barangays":
@@ -318,9 +349,17 @@ isOneToOne: false
 "admin_mark_captain_invite_sent":
 { Args: { "p_send_id": string }; Returns: undefined
                            },
+"admin_mark_decision_emailed":
+{ Args: { "p_application_id": string,"p_decided_at"?: string,"p_status": string }; Returns: boolean
+                           },
 "admin_resend_captain_invite":
 { Args: { "p_invite_id": string }; Returns: {
               "barangay_name": string,"city_name": string,"code": string,"email": string,"expires_at": string,"full_name": string,"invite_id": string,"language": string,"send_id": string
+            }[]
+                           },
+"admin_return_application":
+{ Args: { "p_application_id": string,"p_documents": (Database["public"]['Enums']["proof_document_kind"])[],"p_note": string,"p_reasons": (string)[] }; Returns: {
+              "barangay_name": string,"city_name": string,"email": string,"full_name": string,"has_note": boolean,"language": string,"outcome": string,"returned_at": string
             }[]
                            },
 "admin_revoke_captain_invite":

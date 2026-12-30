@@ -11,7 +11,8 @@ import type { ActivateField, ActivateResult } from "@/server/admin/activate";
 // sending; the server and the database decide. Submitted by hand (as InviteForm): a
 // form action would reset the form, so a refusal would clear the tick and the date. The page keeps this component in the
 // same place after the activation, so its answer ("Activated…", or the email warning)
-// stays on screen once the page has refreshed to the activated record.
+// stays on screen once the page has refreshed to the activated record. "Return with
+// reasons" sits beside Activate (slice 2.3.3); DecideBox swaps in the return panel.
 
 const INITIAL: ActivateFormState = { seq: 0, result: null };
 
@@ -20,6 +21,9 @@ export function ActivateForm({
   canActivate,
   min,
   max,
+  onReturn,
+  returnLabel,
+  focusReturn,
 }: {
   applicationId: string;
   /** Awaiting check: the form shows. Otherwise only the last answer, if any. */
@@ -27,8 +31,17 @@ export function ActivateForm({
   /** The date field's range, YYYY-MM-DD (src/lib/dilg-date.ts). */
   min: string;
   max: string;
+  /** The decide box's second action, "Return with reasons" (slice 2.3.3; DecideBox). */
+  onReturn?: () => void;
+  returnLabel?: string;
+  /** Back from the return panel (Cancel): the focus goes to "Return with reasons" again. */
+  focusReturn?: boolean;
 }) {
   const t = useTranslations("AdminApplication.activate");
+  const returnRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (focusReturn) returnRef.current?.focus();
+  }, [focusReturn]);
   const ids = { tick: useId(), hint: useId(), date: useId(), dateHint: useId(), error: useId() };
   const [state, formAction, pending] = useActionState(activateAction, INITIAL);
   const [ticked, setTicked] = useState(false);
@@ -115,13 +128,27 @@ export function ActivateForm({
           </p>
         )}
       </div>
-      <button
-        type="submit"
-        disabled={pending}
-        className="inline-flex h-12 items-center justify-center rounded-full bg-coral px-6 font-heading text-sm font-semibold text-night hover:bg-[#ff8f73] disabled:cursor-wait disabled:bg-[#ffb7a5] min-[481px]:self-start min-[481px]:min-w-[220px]"
-      >
-        {pending ? t("submitting") : t("submit")}
-      </button>
+      {/* Canvas order: Activate, then Return with reasons (red outline). */}
+      <div className="flex flex-col gap-2.5 min-[481px]:flex-row min-[481px]:flex-wrap">
+        <button
+          type="submit"
+          disabled={pending}
+          className="inline-flex h-12 items-center justify-center rounded-full bg-coral px-6 font-heading text-sm font-semibold text-night hover:bg-[#ff8f73] disabled:cursor-wait disabled:bg-[#ffb7a5] min-[481px]:min-w-[220px]"
+        >
+          {pending ? t("submitting") : t("submit")}
+        </button>
+        {onReturn && returnLabel ? (
+          <button
+            ref={returnRef}
+            type="button"
+            onClick={onReturn}
+            disabled={pending}
+            className="inline-flex h-12 items-center justify-center rounded-full border border-error bg-surface px-6 font-heading text-sm font-semibold text-error hover:bg-[#FDF3F2] disabled:opacity-60"
+          >
+            {returnLabel}
+          </button>
+        ) : null}
+      </div>
     </form>
   );
 }

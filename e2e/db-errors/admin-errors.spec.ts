@@ -106,6 +106,36 @@ test("Activate refused by the database: the form says so and keeps the tick and 
   }
 });
 
+test("Return refused by the database: the form says so and keeps the picks and note, then works (slice 2.3.3)", async ({ page }) => {
+  const app = await seedSentApplication(localStack());
+  try {
+    await setupClerkTestingToken({ page });
+    await completeFirstSignIn(page, admin!);
+    await page.goto(`/en/admin/barangays/${app.barangayId}`);
+    await page.getByRole("button", { name: "Return with reasons" }).click();
+    await page.getByRole("checkbox", { name: "Other" }).check();
+    await page.getByRole("checkbox", { name: "Government ID" }).check();
+    await page.getByLabel("Note to the captain (required for Other)").fill("Send a clearer photo, please.");
+
+    await breakGrant("returnApplication");
+    try {
+      await page.getByRole("button", { name: "Return to captain" }).click();
+      await expect(page.locator("main [role=alert]")).toHaveText("The application couldn't be returned. Try again in a moment.", { timeout: 30_000 });
+      await expect(page.getByText("Awaiting check", { exact: true })).toBeVisible();
+      await expect(page.getByRole("checkbox", { name: "Other" })).toBeChecked();
+      await expect(page.getByRole("checkbox", { name: "Government ID" })).toBeChecked();
+      await expect(page.getByLabel("Note to the captain (required for Other)")).toHaveValue("Send a clearer photo, please.");
+    } finally {
+      await repairGrant("returnApplication");
+    }
+
+    await page.getByRole("button", { name: "Return to captain" }).click();
+    await expect(page.getByRole("main").getByRole("status").filter({ hasText: "Returned. The captain was emailed." })).toBeVisible({ timeout: 30_000 });
+  } finally {
+    await deleteSentApplication(app, localStack());
+  }
+});
+
 test("the invites page can't load the barangays: error card, then Try again works (slice 2.1.0)", async ({ page }) => {
   await setupClerkTestingToken({ page });
   await completeFirstSignIn(page, admin!);

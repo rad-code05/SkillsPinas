@@ -44,7 +44,21 @@ export const SECTIONS: Section[] = [
   { title: "19. Admin: activate a barangay (DILG tick and date, the record)", prefixes: ["AdminApplication.activate", "AdminApplication.record"] },
   { title: "20. Captain email: barangay activated", prefixes: ["CaptainActivatedEmail"] },
   { title: "21. My application: activated", prefixes: ["CaptainApplication.activated", "CaptainApplication.bar.captainLabel"] },
-  { title: "22. Shared: page titles, header, home, footer, page not found", prefixes: ["Metadata", "Header", "Home", "Footer", "NotFound"] },
+  { title: "22. Admin: return with reasons, the return record, send the email again", prefixes: ["AdminApplication.returnForm", "AdminApplication.returnRecord", "AdminApplication.resent", "AdminApplication.emailAgain"] },
+  { title: "23. Captain email: application returned", prefixes: ["CaptainReturnedEmail"] },
+  {
+    title: "24. My application: returned (what to fix, the named documents, send again)",
+    prefixes: [
+      "CaptainApplication.returned",
+      "JoinCaptain.documents.named",
+      "JoinCaptain.documents.sentFile",
+      "JoinCaptain.documents.uploadNew",
+      "JoinCaptain.documents.sendAgain",
+      "JoinCaptain.documents.fileRulesReturned",
+      "JoinCaptain.documents.sendErrors.notReplaced",
+    ],
+  },
+  { title: "25. Shared: page titles, header, home, footer, page not found", prefixes: ["Metadata", "Header", "Home", "Footer", "NotFound"] },
 ];
 
 export type Row = { key: string; en: string; tl: string; ceb: string };

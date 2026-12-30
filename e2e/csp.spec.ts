@@ -114,6 +114,17 @@ test("the captain join carries the sign-in policy plus Supabase, and Clerk loads
   expect(await problems()).toEqual([]);
 });
 
+// My application uploads a returned application's documents again (slice 2.3.3): the
+// join's policy there, the sign-in policy on the rest of the captain area.
+test("My application carries the join's policy (uploads), the other captain pages the sign-in policy", async ({ request }) => {
+  for (const locale of ["en", "tl", "ceb"]) {
+    const response = await request.get(`/${locale}/captain/application`, { maxRedirects: 0 });
+    expect(response.headers()["content-security-policy"]).toBe(joinPolicy);
+  }
+  const other = await request.get("/en/captain/barangay", { maxRedirects: 0 });
+  expect(other.headers()["content-security-policy"]).toBe(signInPolicy);
+});
+
 // Redirects and paths outside the locale routes (not matched by the proxy) carry it too.
 for (const path of ["/", "/foo.txt", "/_next/static/missing.js"]) {
   test(`${path} carries the exact production policy`, async ({ request }) => {

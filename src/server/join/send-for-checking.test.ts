@@ -67,6 +67,12 @@ describe("sendForChecking", () => {
     await expect(sendForChecking({ attested: true }, d.deps)).resolves.toEqual({ kind: "files-expired", kinds: ["id", "oath"] });
   });
 
+  it("names the returned application's documents that still need a new file (slice 2.3.3)", async () => {
+    const d = deps([refused("not_replaced", ["id"])]);
+    await expect(sendForChecking({ attested: true }, d.deps)).resolves.toEqual({ kind: "not-replaced", kinds: ["id"] });
+    expect(d.notifyAdmins).not.toHaveBeenCalled();
+  });
+
   it("tells a session that ended (42501, hint session_required) apart from a failure", async () => {
     const d = deps(null, { code: "42501", hint: "session_required" });
     await expect(sendForChecking({ attested: true }, d.deps)).resolves.toEqual({ kind: "signed-out" });

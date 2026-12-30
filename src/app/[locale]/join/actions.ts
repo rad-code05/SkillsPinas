@@ -112,9 +112,10 @@ export async function sendApplication(input: unknown): Promise<SendResult> {
 }
 
 /**
- * The applicant's own session (2-step, unfinished application): never the secret key.
- * No session at all is "signed-out" (sign in again); a session that isn't an
- * unfinished applicant's is "not-open" (2.2.2's review).
+ * The applicant's own session (2-step, an unfinished or returned application): never
+ * the secret key. No session at all is "signed-out" (sign in again); a session that
+ * isn't such an applicant's is "not-open" (2.2.2's review). A returned application
+ * takes new files for the documents the admin named (slice 2.3.3).
  */
 async function proofDeps(): Promise<ProofDeps | "not-open" | "signed-out" | "failed"> {
   const log = (message: string, detail: Record<string, string>) => console.error(message, detail);
@@ -122,14 +123,15 @@ async function proofDeps(): Promise<ProofDeps | "not-open" | "signed-out" | "fai
     const db = await currentUserDb();
     if (!db) return "signed-out";
     const applicant = await getApplicant();
-    if (applicant?.applicationStatus !== "unfinished") return "not-open";
+    const status = applicant?.applicationStatus;
+    if (!applicant || (status !== "unfinished" && status !== "returned")) return "not-open";
     return {
       async applicationId() {
         const { data, error } = await db
           .from("captain_applications")
           .select("id")
           .eq("user_id", applicant.id)
-          .eq("status", "unfinished")
+          .in("status", ["unfinished", "returned"])
           .maybeSingle();
         if (error) throw new Error(`application read failed (${error.code})`);
         return data?.id ?? null;

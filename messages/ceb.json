@@ -427,8 +427,8 @@
     "help": {
       "not_invited": "Wala pay kapitan. Imbitaha ang kapitan pinaagi sa email human makumpirma ang address sa telepono.",
       "invited": "Adunay napadalang imbitasyon. Makita dinhi ang aplikasyon kung moapil ang kapitan ug mapadala ang mga dokumento.",
-      "awaiting_check": "Ablihi ang matag dokumento, kumpirmaha ang katungdanan sa DILG, unya i-activate. Makadawat og email ang kapitan.",
-      "returned": "Makita sa kapitan ang mga hinungdan ug i-upload pag-usab ang mga gihisgutang dokumento. Mobalik kini dinhi isip Naghulat sa pagsusi.",
+      "awaiting_check": "Ablihi ang matag dokumento, kumpirmaha ang katungdanan sa DILG, dayon i-activate. O ibalik kini uban ang mga hinungdan; makadawat og email ang kapitan matag higayon.",
+      "returned": "Makita sa kapitan ang mga hinungdan ug nota, ug i-upload pag-usab ang mga gihisgotang dokumento. Mobalik kini dinhi isip Naghulat sa pagsusi.",
       "activated": "Gihan-ay sa kapitan ang panid sa barangay. Andam na kini alang sa mga mamumuo kung naa nay paghulagway, detalye sa barangay hall ug labing menos usa ka opisyal."
     },
     "invite": "Pag-imbita og kapitan",
@@ -443,7 +443,7 @@
       "submit": "I-activate ang barangay",
       "submitting": "Gina-activate…",
       "done": "Na-activate. Napadala ang email sa kapitan.",
-      "doneNoEmail": "Na-activate, apan wala mapadala ang email sa kapitan. Sultihi siya sa telepono.",
+      "doneNoEmail": "Na-activate, apan wala mapadala ang email sa kapitan. Ipadala pag-usab sa ubos, o sultihi sila pinaagi sa telepono.",
       "errors": {
         "dilgConfirmed": "I-tsek ang “Gikumpirma ang katungdanan sa DILG” sa dili pa mag-activate.",
         "dilgDate": "Ibutang ang petsa nga gikumpirma sa DILG ang katungdanan.",
@@ -458,6 +458,49 @@
       "title": "Gi-activate ni {name} niadtong {date} · Gikumpirma sa DILG niadtong {dilg}",
       "titleNoName": "Gi-activate niadtong {date} · Gikumpirma sa DILG niadtong {dilg}",
       "text": "Nagsugod ang katungdanan isip kapitan niadtong {date}. Mahimo nang han-ayon sa kapitan ang panid sa barangay."
+    },
+    "returnForm": {
+      "open": "Ibalik uban ang mga hinungdan",
+      "reasonsLegend": "Nganong imo kining ibalik? Pagpili og usa o labaw pa.",
+      "reasons": {
+        "nameMismatch": "Dili motakdo ang ngalan sa ID",
+        "unreadable": "Dili mabasa o putol ang usa ka dokumento",
+        "other": "Uban pa"
+      },
+      "documentsLegend": "Unsang mga dokumento ang angay nilang ipadala pag-usab? Pagpili og usa o labaw pa.",
+      "noteLabel": "Nota sa kapitan (dili kinahanglan)",
+      "noteLabelRequired": "Nota sa kapitan (kinahanglan para sa Uban pa)",
+      "notePlaceholder": "Unsa ang angay nilang ipadala o ayohon?",
+      "noteHint": "Mabasa kini sa kapitan human mag-sign in; wala kini sa email. Hangtod {max} ka character.",
+      "submit": "Ibalik sa kapitan",
+      "submitting": "Ginabalik…",
+      "cancel": "Kanselahon",
+      "done": "Nabalik na. Nakadawat og email ang kapitan.",
+      "doneNoEmail": "Nabalik, apan wala mapadala ang email sa kapitan. Ipadala pag-usab sa ubos, o sultihi sila pinaagi sa telepono.",
+      "errors": {
+        "reasons": "Pagpili og bisan usa ka hinungdan aron mahibal-an sa kapitan ang ayohon.",
+        "documents": "Pagpili og bisan usa ka dokumento nga ipadala pag-usab sa kapitan.",
+        "note": "Pagsulat og nota: kinahanglan kini sa “Uban pa”, hangtod {max} ka character.",
+        "wrongState": "Nadesisyonan na o nausab kining aplikasyon. Gipakita na sa panid kung asa na kini.",
+        "notFound": "Wala na dinhi kining aplikasyon. Balik sa mga barangay.",
+        "failed": "Wala mabalik ang aplikasyon. Sulayi pag-usab sa makadiyot."
+      }
+    },
+    "returnRecord": {
+      "title": "Gibalik ni {name} niadtong {date} · naghulat og bag-ong dokumento",
+      "titleNoName": "Gibalik niadtong {date} · naghulat og bag-ong dokumento",
+      "reasons": "Mga hinungdan: {reasons}",
+      "documents": "Ipadala pag-usab: {documents}",
+      "note": "Nota: {note}"
+    },
+    "resent": "Gipadala pag-usab niadtong {date}, human kini gibalik niadtong {returned}. Mga hinungdan kaniadto: {reasons}.",
+    "emailAgain": {
+      "notSent": "Wala mapadala ang email sa kapitan.",
+      "button": "Ipadala pag-usab ang email",
+      "sending": "Ginapadala…",
+      "done": "Napadala na ang email sa kapitan.",
+      "failed": "Wala mapadala ang email. Sulayi pag-usab sa makadiyot, o sultihi ang kapitan pinaagi sa telepono.",
+      "notFound": "Nausab kining aplikasyon. Gipakita na sa panid kung asa na kini."
     }
   },
   "Pager": {
@@ -699,8 +742,14 @@
         "filesExpired": "Adunay mga file nga karaan na kaayo para ipadala. I-upload pag-usab: {docs}.",
         "busy": "Hulata nga mahuman ang pag-upload.",
         "notOpen": "Dili mapadala karon ang imong aplikasyon. Kontaka ang SkillsPinas.",
-        "failed": "Wala mapadala ang imong aplikasyon. Susiha ang imong koneksyon ug sulayi pag-usab."
-      }
+        "failed": "Wala mapadala ang imong aplikasyon. Susiha ang imong koneksyon ug sulayi pag-usab.",
+        "notReplaced": "Pag-upload og bag-ong file para sa: {docs}."
+      },
+      "named": "Gihisgotan sa admin · pag-upload og bag-ong file",
+      "sentFile": "Napadala · {type}, {size} MB",
+      "uploadNew": "Pag-upload og bag-o",
+      "sendAgain": "Ipadala pag-usab para susihon",
+      "fileRulesReturned": "JPG, PNG o PDF, hangtod 10 MB matag usa. Magpabilin ang mga file nga dili nimo ilisan."
     },
     "allDone": "Nahuman na",
     "sent": {
@@ -739,6 +788,28 @@
     "greeting": "Maayong adlaw, {name},",
     "activated": "Gisusi sa admin sa SkillsPinas ang imong mga dokumento, gikumpirma sa DILG ang imong katungdanan ug gi-activate ang {barangay}, {city}. Ikaw na ang kapitan niini sa SkillsPinas.",
     "next": "Pag-sign in gamit ang imong email, password ug authenticator app. Sunod, han-ayon nimo ang panid sa barangay: paghulagway, hall, mga opisyal ug mga proyekto.",
+    "button": "Pag-sign in sa SkillsPinas",
+    "fallback": "Kung dili molihok ang button, kopyaha kining address sa imong browser:",
+    "footer": "SkillsPinas · hanas nga mga trabahante nga giaprobahan sa ilang barangay"
+  },
+  "CaptainReturnedEmail": {
+    "subject": "Gibalik ang imong aplikasyon sa SkillsPinas para sa {barangay}",
+    "greeting": "Maayong adlaw, {name},",
+    "returned": "Gisusi sa admin sa SkillsPinas ang imong aplikasyon para sa {barangay}, {city} ug gibalik kini kanimo.",
+    "reasonsTitle": "Unsa ang ayohon:",
+    "reasons": {
+      "nameMismatch": "Dili motakdo ang ngalan sa ID",
+      "unreadable": "Dili mabasa o putol ang usa ka dokumento",
+      "other": "Uban pa: adunay nota ang admin para kanimo"
+    },
+    "documentsTitle": "I-upload pag-usab kining mga dokumento:",
+    "documents": {
+      "id": "Government ID",
+      "oath": "Panumpa sa katungdanan",
+      "proclamation": "Sertipiko sa proklamasyon"
+    },
+    "next": "Pag-sign in aron mabasa ang nota sa admin, i-upload ang mga dokumento ug ipadala pag-usab ang imong aplikasyon.",
+    "nextNoNote": "Pag-sign in aron i-upload ang mga dokumento ug ipadala pag-usab ang imong aplikasyon.",
     "button": "Pag-sign in sa SkillsPinas",
     "fallback": "Kung dili molihok ang button, kopyaha kining address sa imong browser:",
     "footer": "SkillsPinas · hanas nga mga trabahante nga giaprobahan sa ilang barangay"
@@ -888,8 +959,16 @@
     },
     "returned": {
       "title": "Gibalik ang imong aplikasyon",
-      "lead": "Gibalik sa admin sa SkillsPinas. Kontaka ang SkillsPinas aron mahibal-an ang angay ayohon.",
-      "chip": "Gibalik"
+      "lead": "Gibalik sa admin sa SkillsPinas niadtong {date}. Ayoha ang nalista sa ubos, dayon ipadala pag-usab.",
+      "chip": "Gibalik",
+      "fixHeading": "Unsa ang ayohon",
+      "noteHeading": "Nota gikan sa admin",
+      "docsHeading": "I-upload pag-usab ang mga gihisgotang dokumento",
+      "reasons": {
+        "nameMismatch": "Dili motakdo ang ngalan sa ID",
+        "unreadable": "Dili mabasa o putol ang usa ka dokumento",
+        "other": "Uban pa: tan-awa ang nota sa admin"
+      }
     },
     "rejected": {
       "title": "Wala gidawat ang imong aplikasyon",

@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { Db } from "@/server/db/supabase";
 import { BARANGAY_STATUSES, type BarangayStatus } from "@/lib/barangay-status";
 import { PROOF_KINDS, PROOF_MAX_BYTES, PROOF_TYPES, type ProofKind, type ProofType } from "@/lib/proof-files";
+import { RETURN_REASONS, type ReturnReason } from "@/lib/return-reasons";
 import { SNIFF_BYTES, sniffFileType } from "@/server/files/file-type";
 
 // The admin's application screen (story 2.3, slice 2.3.1; canvas AdminBarangays). The
@@ -54,6 +55,13 @@ const row = z.object({
   dilg_confirmed_on: z.string().nullable(),
   decided_at: z.string().nullable(),
   decided_by_name: z.string().nullable(),
+  decision_emailed_at: z.string().nullable(),
+  return_reasons: z.array(z.enum(RETURN_REASONS)).nullable(),
+  return_documents: z.array(z.enum(PROOF_KINDS)).nullable(),
+  return_note: z.string().nullable(),
+  returned_at: z.string().nullable(),
+  returned_by_name: z.string().nullable(),
+  resent_at: z.string().nullable(),
 });
 
 export type AdminDocument = { kind: ProofKind; type: ProofType; size: number } | { kind: ProofKind; type: null };
@@ -66,8 +74,20 @@ export type AdminApplication = {
   attestedAt: string | null;
   /** One entry per kind, in the join's order; type null = not uploaded. */
   documents: AdminDocument[];
-  /** The latest decision (slice 2.3.2): DILG date (YYYY-MM-DD), when, and the admin's name (null if their account is gone). */
-  decision: { dilgConfirmedOn: string | null; decidedAt: string; decidedBy: string | null } | null;
+  /**
+   * The latest decision (slice 2.3.2): DILG date (YYYY-MM-DD), when, the admin's name (null
+   * if their account is gone), and whether the captain's email about it went out (2.3.3).
+   */
+  decision: { dilgConfirmedOn: string | null; decidedAt: string; decidedBy: string | null; emailed: boolean } | null;
+  /** The latest return (slice 2.3.3); `resentAt` set once the captain sent it again. */
+  lastReturn: {
+    reasons: ReturnReason[];
+    documents: ProofKind[];
+    note: string | null;
+    returnedAt: string;
+    returnedBy: string | null;
+    resentAt: string | null;
+  } | null;
 };
 
 export type AdminBarangayView = {
@@ -132,7 +152,20 @@ async function readRow(source: AdminApplicationSource, id: string): Promise<{ ki
             const d = docs.find((x) => x.kind === kind);
             return d ? { kind, type: d.mime_type, size: d.size_bytes } : { kind, type: null };
           }),
-          decision: r.decided_at ? { dilgConfirmedOn: r.dilg_confirmed_on, decidedAt: r.decided_at, decidedBy: r.decided_by_name } : null,
+          decision: r.decided_at
+            ? { dilgConfirmedOn: r.dilg_confirmed_on, decidedAt: r.decided_at, decidedBy: r.decided_by_name, emailed: r.decision_emailed_at !== null }
+            : null,
+          lastReturn:
+            r.returned_at && r.return_reasons && r.return_documents
+              ? {
+                  reasons: r.return_reasons,
+                  documents: r.return_documents,
+                  note: r.return_note,
+                  returnedAt: r.returned_at,
+                  returnedBy: r.returned_by_name,
+                  resentAt: r.resent_at,
+                }
+              : null,
         }
       : null;
   return {

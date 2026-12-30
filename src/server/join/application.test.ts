@@ -22,4 +22,11 @@ describe("documentStates", () => {
   it("keeps the join's order whatever the rows' order", () => {
     expect(documentStates("unfinished", [row("proclamation", 1), row("id", 1)], NOW).map((d) => d.kind)).toEqual(["id", "oath", "proclamation"]);
   });
+
+  it("returned: a file uploaded after the return is new (uploaded), older ones stay sent and never expire", () => {
+    const returnedAt = new Date(NOW.getTime() - 2 * 3_600_000).toISOString();
+    expect(documentStates("returned", [row("id", 1), row("oath", 48)], NOW, returnedAt).map((d) => d.state)).toEqual(["uploaded", "sent", "missing"]);
+    // Without a return row, nothing counts as new.
+    expect(documentStates("returned", [row("id", 1)], NOW).map((d) => d.state)).toEqual(["sent", "missing", "missing"]);
+  });
 });

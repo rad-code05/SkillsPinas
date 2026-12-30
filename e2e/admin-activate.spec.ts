@@ -11,6 +11,7 @@ import {
   outboxFor,
   seedInvite,
   seedSentApplication,
+  setApplicationEmail,
   setApplicationStatus,
   type SeededInvite,
   type SentApplication,
@@ -97,7 +98,7 @@ test("activate: the DILG tick and date first, then the record, the captain's ema
   await tab.goto(`/en/admin/barangays/${barangayId}`);
   const main = tab.getByRole("main");
   await expect(main.getByText("Awaiting check", { exact: true })).toBeVisible();
-  await expect(main.getByText("Open each document, confirm the office with DILG, then activate. The captain gets an email.")).toBeVisible();
+  await expect(main.getByText("Open each document, confirm the office with DILG, then activate. Or return it with reasons; the captain gets an email each time.")).toBeVisible();
   await expect(tick(tab)).toHaveAccessibleDescription(/^Required\. Call or email the DILG city office/);
   await expect(tab.getByLabel("Date confirmed", { exact: true })).toHaveAccessibleDescription("Today or up to 60 days back.");
   await expect(tab.getByLabel("Date confirmed")).toHaveAttribute("max", manilaDay());
@@ -176,8 +177,21 @@ test("a date out of range, the email failing, and an application another admin d
   // Today: activated, but the captain's email can't go out.
   await tab.getByLabel("Date confirmed").fill(manilaDay());
   await activate(tab).click();
-  await expect(alert(tab)).toHaveText("Activated, but the email to the captain couldn't be sent. Tell them by phone.", { timeout: 30_000 });
+  await expect(alert(tab)).toHaveText("Activated, but the email to the captain couldn't be sent. Send it again below, or tell them by phone.", { timeout: 30_000 });
   await expect(tab.getByText("Activated · setting up", { exact: true })).toBeVisible();
+
+  // "Send the email again" (slice 2.3.3): still refused, then the address is fixed and it goes.
+  const started = Date.now();
+  await expect(tab.getByText("The email to the captain wasn't sent.")).toBeVisible();
+  await tab.getByRole("button", { name: "Send the email again" }).click();
+  await expect(alert(tab).filter({ hasText: "The email couldn't be sent." })).toBeFocused({ timeout: 30_000 });
+  const fixed = `e2e-captain-${Date.now()}@example.com`;
+  await setApplicationEmail(sent!.applicationId, fixed);
+  await tab.getByRole("button", { name: "Send the email again" }).click();
+  await expect(tab.getByRole("main").getByRole("status").filter({ hasText: "The email to the captain was sent." })).toBeFocused({ timeout: 30_000 });
+  await expect(tab.getByRole("button", { name: "Send the email again" })).toHaveCount(0);
+  const mails = (await outboxFor(fixed, started)).filter((m) => m.subject === `${sent!.barangay} is activated on SkillsPinas`);
+  expect(mails).toHaveLength(1);
 
   // Another application, returned by another admin while this one has it open.
   await deleteSentApplication(sent, localStack());
@@ -190,4 +204,26 @@ test("a date out of range, the email failing, and an application another admin d
   await expect(alert(tab)).toHaveText("This application was already decided or has changed. The page now shows where it stands.", { timeout: 30_000 });
   await expect(tab.getByText("Returned", { exact: true })).toBeVisible();
   await expect(activate(tab)).toHaveCount(0);
+});
+
+test("activate by keyboard only: Space ticks, the date is typed, Enter activates (slice 2.3.3)", async ({ page }, info) => {
+  desktopOnly(info);
+  sent = await seedSentApplication(localStack());
+  const tab = await adminPage(page, info);
+  await tab.goto(`/en/admin/barangays/${sent.barangayId}`);
+
+  await tick(tab).focus();
+  await tab.keyboard.press("Space");
+  await expect(tick(tab)).toBeChecked();
+  await tab.keyboard.press("Tab");
+  await expect(tab.getByLabel("Date confirmed")).toBeFocused();
+  // The date's segment order follows the machine's own locale (not the browser
+  // context's), so the value goes in with fill() while the field has the keyboard focus;
+  // everything else is Tab, Space and Enter.
+  await tab.getByLabel("Date confirmed").fill(manilaDay());
+  await expect(tab.getByLabel("Date confirmed")).toBeFocused();
+  await expect(tab.getByLabel("Date confirmed")).toHaveValue(manilaDay());
+  await tab.keyboard.press("Enter");
+  await expect(tab.getByRole("main").getByRole("status").filter({ hasText: "Activated. The captain was emailed." })).toBeFocused({ timeout: 30_000 });
+  await expect(tab.getByText("Activated · setting up", { exact: true })).toBeVisible();
 });

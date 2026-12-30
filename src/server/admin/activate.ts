@@ -1,16 +1,17 @@
 import { z } from "zod";
 import type { Db } from "@/server/db/supabase";
-import type { Locale } from "@/i18n/routing";
 import { isCalendarDate } from "@/lib/dilg-date";
-import { captainActivatedEmail } from "@/server/email/captain-activated";
-import type { EmailSender } from "@/server/email/types";
+import { emailDecision, type DecisionEmailDeps } from "./decision-email";
 import { LANGUAGES } from "./invites";
+
+export { captainSignInUrl } from "./decision-email";
 
 // Activate (story 2.3, slice 2.3.2; canvas AdminBarangays): the admin ticks "Office
 // confirmed with DILG on" with the date, and the application becomes activated, its
 // applicant the barangay's captain. public.admin_activate_barangay decides who may
 // (app.is_admin()), the state and the date range; this service reads the form, maps
-// the outcome and emails the captain. The email failing never undoes the activation.
+// the outcome and emails the captain (decision-email.ts, which records the email). The
+// email failing never undoes the activation.
 
 /** The form, as the browser sends it. Field order = the order errors are reported in. */
 const activateInput = z.object({
@@ -44,6 +45,8 @@ export function supabaseActivateStore(db: Db): ActivateStore {
   return { activate: (id, date) => db.rpc("admin_activate_barangay", { p_application_id: id, p_dilg_confirmed_on: date }) };
 }
 
+export type ActivateDeps = Omit<DecisionEmailDeps, "store"> & { store: ActivateStore; emailStore: DecisionEmailDeps["store"] };
+
 const outcomeRow = z
   .array(
     z.object({
@@ -57,13 +60,8 @@ const outcomeRow = z
   )
   .length(1);
 
-/** Where the captain's email links: the general sign-in in their language. */
-export function captainSignInUrl(baseUrl: string, language: Locale): string {
-  return `${baseUrl}/${language}/sign-in`;
-}
-
 export async function activateApplication(
-  deps: { store: ActivateStore; email: EmailSender; baseUrl: string },
+  deps: ActivateDeps,
   form: Record<string, unknown>,
 ): Promise<ActivateResult> {
   const parsed = activateInput.safeParse(form);
@@ -107,20 +105,11 @@ export async function activateApplication(
     console.error("admin activate: email skipped", { application: applicationId, code: "missing-fields" });
     return { kind: "activated", emailed: false };
   }
-  let message: ReturnType<typeof captainActivatedEmail>;
-  try {
-    message = captainActivatedEmail({ locale: language, fullName, barangay, city, signInUrl: captainSignInUrl(deps.baseUrl, language) });
-  } catch (error) {
-    console.error("admin activate: email render failed", { application: applicationId, code: errorName(error) });
-    return { kind: "activated", emailed: false };
-  }
-  // One activation per application: the key makes a retried send a no-op.
-  const sent = await deps.email.send({ to: email, ...message, idempotencyKey: `captain-activated/${applicationId}` });
-  if (!sent.ok) {
-    console.error("admin activate: email failed", { application: applicationId, code: sent.code });
-    return { kind: "activated", emailed: false };
-  }
-  return { kind: "activated", emailed: true };
+  const emailed = await emailDecision(
+    { store: deps.emailStore, email: deps.email, baseUrl: deps.baseUrl },
+    { status: "activated", applicationId, fullName, email, language, barangay, city },
+  );
+  return { kind: "activated", emailed };
 }
 
 function errorName(error: unknown): string {

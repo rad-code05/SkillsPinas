@@ -14,13 +14,17 @@ import { putFile } from "./upload-file";
 // private bucket (signed URL), then the server checks its bytes and records it.
 // Then the attestation tick and "Send for checking" (slice 2.2.3). A captain who
 // comes back later starts with each document's state (uploaded, expired: upload
-// again, or missing; application.ts).
+// again, or missing; application.ts). A returned application (slice 2.3.3, canvas
+// CaptainStatus "Returned") uses the same rows on My application: the documents the
+// admin named need a new file, the others stay as sent unless replaced.
 
 type ErrorKey = "tooBig" | "heic" | "wrongType" | "empty" | "notReal" | "failed" | "stalled" | "notOpen" | "signedOut" | "rateLimited";
-type SendError = "idMissing" | "notAttested" | "filesExpired" | "busy" | "notOpen" | "failed";
+type SendError = "idMissing" | "notAttested" | "filesExpired" | "notReplaced" | "busy" | "notOpen" | "failed";
 type Row =
   | { state: "idle" }
   | { state: "expired" }
+  /** Returned: the file the admin already has (kept unless replaced). */
+  | { state: "sent"; type: ProofType; size: number }
   | { state: "uploading"; percent: number }
   | { state: "checking" }
   | { state: "done"; type: ProofType; size: number }
@@ -39,6 +43,7 @@ const START_ERROR = { invalid: "failed", "not-open": "notOpen", "signed-out": "s
 function initialRow(doc: DocumentState | undefined): Row {
   if (doc?.state === "uploaded") return { state: "done", type: doc.type, size: doc.size };
   if (doc?.state === "expired") return { state: "expired" };
+  if (doc?.state === "sent") return { state: "sent", type: doc.type, size: doc.size };
   return { state: "idle" };
 }
 
@@ -51,8 +56,9 @@ export function JoinDocuments({
   onSent,
   signInHref,
   onSignOut,
-  signingOut,
+  signingOut = false,
   onBusyChange,
+  named,
 }: {
   /** The invite's barangay, for the attestation ("… captain of {barangay}"; no "Brgy.", decision 2026-12-17). */
   barangay: string;
@@ -66,10 +72,13 @@ export function JoinDocuments({
   onSent: (sentAt: string) => void;
   /** The general sign-in, for a captain whose session ended meanwhile. */
   signInHref: string;
-  onSignOut: () => void;
-  signingOut: boolean;
+  /** "Sign out for now" (the join); none on My application, whose bar has its own. */
+  onSignOut?: () => void;
+  signingOut?: boolean;
   /** Told whenever an upload or the send starts or ends (the page warns before leaving mid-upload). */
   onBusyChange?: (busy: boolean) => void;
+  /** A returned application: the documents the admin named, each needing a new file. */
+  named?: readonly ProofKind[];
 }) {
   const t = useTranslations("JoinCaptain.documents");
   const format = useFormatter();
@@ -147,6 +156,8 @@ export function JoinDocuments({
     fail(kind, error, finish.kind === "not-real" ? null : file);
   }
 
+  const returned = named !== undefined;
+  const docList = (kinds: readonly ProofKind[]) => format.list(kinds.map((kind) => t(`kinds.${kind}.title`)), { type: "conjunction" });
   const uploading = PROOF_KINDS.some((kind) => rows[kind].state === "uploading" || rows[kind].state === "checking");
   const busy = uploading || sending;
   useEffect(() => onBusyChange?.(busy), [busy, onBusyChange]);
@@ -162,7 +173,9 @@ export function JoinDocuments({
     if (sending || signingOut) return;
     // Checked here first, like the canvas: the database checks both again.
     if (uploading) return sendFailed("busy");
-    if (rows.id.state !== "done") return sendFailed("idMissing");
+    if (rows.id.state !== "done" && rows.id.state !== "sent") return sendFailed("idMissing");
+    const notReplaced = (named ?? []).filter((kind) => rows[kind].state !== "done");
+    if (notReplaced.length > 0) return sendFailed("notReplaced", docList(notReplaced));
     if (!attested) return sendFailed("notAttested");
     setSendError(null);
     setSending(true);
@@ -183,8 +196,16 @@ export function JoinDocuments({
           for (const kind of result.kinds) next[kind] = { state: "expired" };
           return next;
         });
-        return sendFailed("filesExpired", format.list(result.kinds.map((kind) => t(`kinds.${kind}.title`)), { type: "conjunction" }));
+        return sendFailed("filesExpired", docList(result.kinds));
       }
+      case "not-replaced":
+        // The database knows of no new file for these (another tab, or an upload lost).
+        setRows((current) => {
+          const next = { ...current };
+          for (const kind of result.kinds) if (next[kind].state === "done") next[kind] = { state: "idle" };
+          return next;
+        });
+        return sendFailed("notReplaced", docList(result.kinds));
       case "id-missing":
         setRows((current) => ({ ...current, id: current.id.state === "done" ? { state: "expired" } : current.id }));
         return sendFailed("idMissing");
@@ -212,10 +233,14 @@ export function JoinDocuments({
           const statusId = `${inputId}-status`;
           const errorId = `${inputId}-error`;
           const working = row.state === "uploading" || row.state === "checking";
+          // Returned: a named document still waiting for its new file.
+          const wanted = named?.includes(kind) === true && (row.state === "sent" || row.state === "idle");
           return (
             <li key={kind} className="flex flex-col gap-2 border-b border-border py-3">
-              <div className="flex items-center gap-3">
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              {/* Returned: the longer "Upload new file" (tl, ceb) drops under the text on a
+                  narrow phone rather than squeezing it (canvas CaptainStatus rows wrap). */}
+              <div className={returned ? "flex flex-wrap items-center gap-x-3 gap-y-2" : "flex items-center gap-3"}>
+                <div className={`flex min-w-0 flex-col gap-0.5 ${returned ? "flex-[1_1_200px]" : "flex-1"}`}>
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <strong className="text-sm text-ink">{t(`kinds.${kind}.title`)}</strong>
                     <span
@@ -228,10 +253,14 @@ export function JoinDocuments({
                   </span>
                   <span
                     id={statusId}
-                    className={`text-xs text-pretty ${row.state === "done" ? "text-ink" : row.state === "expired" ? "font-semibold text-error" : "text-muted"}`}
+                    className={`text-xs text-pretty ${row.state === "done" || row.state === "sent" ? "text-ink" : row.state === "expired" ? "font-semibold text-error" : "text-muted"} ${wanted ? "font-semibold !text-error" : ""}`}
                   >
-                    {row.state === "expired"
+                    {wanted
+                      ? t("named")
+                      : row.state === "expired"
                       ? <KeepTogether>{t("expired")}</KeepTogether>
+                      : row.state === "sent"
+                      ? t("sentFile", { type: TYPE_LABEL[row.type], size: format.number(Math.max(0.1, row.size / 1_000_000), { maximumFractionDigits: 1, minimumFractionDigits: 1 }) })
                       : row.state === "done"
                       ? t("done", { type: TYPE_LABEL[row.type], size: format.number(Math.max(0.1, row.size / 1_000_000), { maximumFractionDigits: 1, minimumFractionDigits: 1 }) })
                       : row.state === "uploading"
@@ -246,11 +275,11 @@ export function JoinDocuments({
                 <label
                   htmlFor={inputId}
                   className={`inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-night px-4 font-heading text-xs font-semibold focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-night ${
-                    row.state === "done" ? "bg-night text-white" : "bg-surface text-night hover:bg-field"
+                    row.state === "done" || wanted ? "bg-night text-white" : "bg-surface text-night hover:bg-field"
                   } ${working || sending || signingOut || signedOut ? "pointer-events-none opacity-60" : ""}`}
                 >
                   {row.state === "done" ? <CheckIcon /> : null}
-                  {row.state === "done" ? t("uploaded") : t("upload")}
+                  {row.state === "done" ? t("uploaded") : returned ? t("uploadNew") : t("upload")}
                   <span className="sr-only">
                     {" "}
                     {row.state === "done" ? t("replaceFor", { doc: t(`kinds.${kind}.title`) }) : t(`kinds.${kind}.title`)}
@@ -307,7 +336,7 @@ export function JoinDocuments({
           );
         })}
       </ul>
-      <p className="text-xs text-muted">{t("fileRules")}</p>
+      <p className="text-xs text-muted">{returned ? t("fileRulesReturned") : t("fileRules")}</p>
       {signedOut ? (
         <p role="alert" className="flex items-start gap-1.5 rounded-xl border border-error bg-surface px-3 py-2.5 text-[13px] font-semibold text-error">
           <AlertIcon />
@@ -345,18 +374,20 @@ export function JoinDocuments({
               <KeepTogether>{t(`sendErrors.${sendError.key}`, { docs: sendError.docs ?? "" })}</KeepTogether>
             </p>
           ) : null}
-          <Submit busy={sending}>{sending ? t("sending") : t("send")}</Submit>
+          <Submit busy={sending}>{sending ? t("sending") : returned ? t("sendAgain") : t("send")}</Submit>
         </form>
       )}
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
-      <div className="flex flex-col items-start gap-1">
-        <button type="button" onClick={onSignOut} disabled={busy || signingOut} className={linkButton}>
-          {t("signOut")}
-        </button>
-        <p className="text-[13px] text-muted">{t("signOutNote")}</p>
-      </div>
+      {onSignOut ? (
+        <div className="flex flex-col items-start gap-1">
+          <button type="button" onClick={onSignOut} disabled={busy || signingOut} className={linkButton}>
+            {t("signOut")}
+          </button>
+          <p className="text-[13px] text-muted">{t("signOutNote")}</p>
+        </div>
+      ) : null}
     </div>
   );
 }

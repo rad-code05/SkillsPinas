@@ -29,13 +29,15 @@ const signInCsp = contentSecurityPolicy({ dev, clerkFrontendApi });
 const joinCsp = contentSecurityPolicy({ dev, clerkFrontendApi, supabaseOrigin: supabaseOrigin(process.env.NEXT_PUBLIC_SUPABASE_URL) });
 // Pages that load Clerk: the admin area, the captain join (story 2.2, it signs
 // captains up; uploads go to Supabase Storage), the general sign-in and the captain's
-// pages (slice 2.2.3).
+// pages (slice 2.2.3). My application uploads too: a returned application's documents
+// are sent again there (slice 2.3.3); listed after the captain area, so it wins.
 const area = (name: string) => `/:locale(${routing.locales.join("|")})/${name}/:path*`;
 const signInAreas = [
   { source: area("admin"), csp: signInCsp },
   { source: area("join"), csp: joinCsp },
   { source: area("sign-in"), csp: signInCsp },
   { source: area("captain"), csp: signInCsp },
+  { source: `/:locale(${routing.locales.join("|")})/captain/application`, csp: joinCsp },
 ];
 
 const nextConfig: NextConfig = {

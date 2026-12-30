@@ -19,8 +19,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function JoinPage() {
   const locale = await getLocale();
   const start = await whereToStart();
-  // An activated captain has nothing left to join (slice 2.3.2).
-  if (start.kind === "captain") return redirect({ href: "/captain/application", locale });
+  // An activated captain has nothing left to join (slice 2.3.2); a returned applicant
+  // sends the named documents again on My application (slice 2.3.3).
+  if (start.kind === "captain" || start.kind === "returned") return redirect({ href: "/captain/application", locale });
   return (
     <SkyShell languageHref="/join">
       <JoinCaptain

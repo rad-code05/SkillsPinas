@@ -22,8 +22,10 @@ export type JoinStart =
   | { kind: "finish-setup" }
   /** An unfinished application: straight to the documents, each with its state. */
   | { kind: "documents"; application: ApplicationView }
-  /** Already sent (or returned, rejected): My application. */
+  /** Already sent (or rejected): the join's "sent" screen. */
   | { kind: "sent" }
+  /** Returned by the admin (slice 2.3.3): the page goes to My application, where the named documents are sent again. */
+  | { kind: "returned" }
   /** An activated captain (slice 2.3.2): the page goes to My application. */
   | { kind: "captain" }
   /** Signed in as someone who isn't a captain applicant (e.g. an admin testing an invite). */
@@ -35,10 +37,12 @@ export async function joinStart(deps: StartDeps): Promise<JoinStart> {
   if (state !== "verified") return { kind: "finish-setup" };
   const applicant = await deps.applicant();
   if (!applicant) return (await deps.isCaptain()) ? { kind: "captain" } : { kind: "other-account" };
+  if (applicant.applicationStatus === "returned") return { kind: "returned" };
   if (applicant.applicationStatus !== "unfinished") return { kind: "sent" };
   const application = await deps.readApplication(applicant.id);
   if (!application) return { kind: "other-account" };
-  return application.status === "unfinished" ? { kind: "documents", application } : { kind: "sent" };
+  if (application.status === "unfinished") return { kind: "documents", application };
+  return application.status === "returned" ? { kind: "returned" } : { kind: "sent" };
 }
 
 /** After a finished sign-in on the general page: where to go. */

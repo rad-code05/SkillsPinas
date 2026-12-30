@@ -203,6 +203,11 @@ export const applicationIds = (code: string) =>
 export const setApplicationStatus = (applicationId: string, status: "returned") =>
   withDb((sql) => sql`update public.captain_applications set status = ${status} where id = ${applicationId}`);
 
+/** Changes the captain's email on an application's invite (where the decision email goes; slice 2.3.3). */
+export const setApplicationEmail = (applicationId: string, email: string) =>
+  withDb((sql) => sql`update public.captain_invites ci set email = ${email}
+                      from public.captain_applications a where a.id = ${applicationId} and ci.id = a.invite_id`);
+
 /** Sets a seeded invite's status, e.g. revoked while the captain is on the password step. */
 export const setInviteStatus = (code: string, status: "revoked" | "sent") =>
   withDb((sql) => sql`update public.captain_invites set status = ${status}
