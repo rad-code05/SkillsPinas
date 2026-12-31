@@ -1,6 +1,6 @@
 # The pivot: direct hire, verified by the helpdesk (phase kickoff, 2026-12-31)
 
-**Status: waiting for the user's approval** (CLAUDE.md rule 7a). Nothing is deleted, archived or rebuilt before it. Drafted in session 40, finished in session 41 with the user's answers (section 14 keeps them as given).
+**Status: waiting for the user's approval** (CLAUDE.md rule 7a). Nothing is deleted, archived or rebuilt before it. Drafted in session 40, finished in session 41 with the user's answers (section 16 keeps them as given).
 
 Contents: 1 What changes · 2 Roles · 3 Soft-launch scope · 4 Technologies and versions · 5 Architecture and data model · 6 Row-level security per role · 7 Audit log and events · 8 AI tool design · 9 Workflow charts · 10 Reuse and archive · 11 Canvas: 121 → 108 artboards · 12 Stories and P.1 slices · 13 Timeline, risks, cut order · 14 Security and Data Privacy Act · 15 Gaps check · 16 The user's answers and additions (record)
 
@@ -49,7 +49,7 @@ Checked 2026-12-31 with Context7 (library ids in brackets) and `npm view`. The r
 | Model picker (after) | `claude-haiku-5-5` (default for the user AI and quick admin answers, $0.10/$0.50 per M tokens), `claude-sonnet-5-5` (default for the admin AI, $2/$10), `claude-opus-5-5` (complex reports, $4/$20), `claude-fable-5-2` (most capable, $8/$40, admin opt-in only) | — | The list comes from `client.models.list()`, filtered to an allow-list in `settings`, so a new model needs no code change |
 | Function time | Vercel fluid compute: 300 s default on every plan; set `maxDuration` on export and AI routes | — | Exports and AI answers fit well within it |
 
-Dashboard checks (read-only through the Vercel connector, 2026-12-31): Preview has no `EMAIL_TRANSPORT`, `RESEND_API_KEY`, `EMAIL_FROM` or `ADMIN_NOTIFY_EMAIL` yet (the Resend step is still waiting for the user). No new Vercel, Supabase or Clerk setting is needed for the soft launch, except the Clerk production instance (open question). Clerk's dashboard has no connector, so its steps are taken from the user's screenshots, as before.
+Dashboard checks (read-only through the Vercel connector, 2026-12-31): Preview has no `EMAIL_TRANSPORT`, `RESEND_API_KEY`, `EMAIL_FROM` or `ADMIN_NOTIFY_EMAIL` yet (the Resend step is still waiting for the user). No new Vercel or Supabase setting is needed for the soft launch. **Clerk needs two dashboard changes** (from the user's screenshots, as before): the access mode moves from **Invite-only** (`docs/setup/accounts.md`) to public sign-up, and the phone number identifier stays off (email only), both in P.3 before workers can sign up; and the production instance (decided 2026-12-31) after the domain on 4 January, at the latest in P.10. The `IP_HASH_KEY` variable (join page only) is removed from Vercel, CI and `.env.example` in P.1.0, unless P.6/P.7 reuse it for per-IP limits (decided in P.1.0). Clerk's dashboard has no connector, so its steps are taken from the user's screenshots, as before.
 
 ## 5. Architecture and data model
 
@@ -82,21 +82,23 @@ Kept: `users`, `user_identities`, `user_roles`, `regions`, `provinces`, `cities`
 |---|---|---|
 | `app_role` (enum, recreated) | `user`, `worker`, `helpdesk`, `admin` | Postgres can't drop enum values: a new type, rows mapped (`resident` → `user`), captain and mayor rows deleted (test data only), old type dropped |
 | `barangays` + `centre geography(Point,4326)`, `centre_source` | GiST index | Centre point per barangay, loaded by migration from an open source (section 4) |
-| `worker_applications` | `id`, `worker_user_id`, `barangay_id`, `status` (`unfinished → awaiting_check → verified / returned / rejected`), `id_type` (PhilSys, driver's licence, passport, UMID, postal ID, voter's ID, PRC), `clearance_issued_on`, `clearance_confirmed_by` (phone, QR or both; at least one before Verify), `attested_at`, `sent_at`, `decided_by`, `decided_at`, `reject_reason` (code) | One open application per worker; a rejected worker can't start a new one from the app (the admin can reopen) |
+| `worker_applications` | `id`, `worker_user_id`, `barangay_id`, `status` (`unfinished → awaiting_check → verified / returned / rejected`; `returned → closed` after 30 days without a resend), `id_type` (PhilSys, driver's licence, passport, UMID, postal ID, voter's ID, PRC), `clearance_issued_on`, `clearance_confirmed_by` (phone, QR or both; at least one before Verify), `attested_at`, `sent_at`, `decided_by`, `decided_at`, `reject_reason` (code) | One open application per worker; a rejected worker can't start a new one from the app (the admin can reopen); a **closed** one (returned, never sent again) can start again, since nothing was wrong with the person |
 | `worker_documents` | `application_id`, `kind` (`barangay_clearance`, `valid_id`), `storage_path`, `content_type`, `bytes`, `uploaded_at`, `sent_at`, `deleted_at` | Same pipeline as proof of office (signed upload, first-bytes check, 23-hour rule, daily cleanup) |
-| `application_returns` | `application_id`, `reasons` (codes), `documents` (kinds to send again), `note` (helpdesk-only), `returned_by`, `returned_at`, `resent_at` | From slice 2.3.3 (branch `feat/2.3.3-return`), reasons rewritten for clearance and ID |
-| `workers` | `user_id` (pk), `barangay_id`, `display_name`, `bio`, `status` (`active`, `suspended`), `available`, `verified_at`, `verified_application_id`, `clearance_issued_on`, `suspended_reason` (code), `suspended_by`, `suspended_at`, `rating_avg`, `rating_count` | The public profile; created by Verify. Rating columns kept by a trigger on `reviews` |
+| `application_returns` | `application_id`, `reasons` (codes), `documents` (kinds to send again), `returned_by`, `returned_at`, `resent_at` | From slice 2.3.3 (branch `feat/2.3.3-return`), reasons rewritten for clearance and ID |
+| `application_return_notes` | `return_id`, `note` | The staff-only note in its own table: RLS hides rows, not columns, so the worker's read of their return can't include it |
+| `workers` | `user_id` (pk), `barangay_id`, `display_name`, `bio`, `status` (`active`, `suspended`), `available`, `verified_at`, `verified_application_id`, `clearance_issued_on`, `suspended_reason` (code), `suspended_by`, `suspended_at`, `rating_avg`, `rating_count` | The public profile; created by Verify. Rating columns kept by a trigger on `reviews`. **Public columns by column grants**: `anon` and `authenticated` get `select` on `user_id`, `barangay_id`, `display_name`, `bio`, `available`, `verified_at`, `rating_avg`, `rating_count` only, and RLS shows active rows; the suspension columns and application ids are read by staff through functions. (A plain view would expose them: RLS can't hide columns) |
 | `worker_private` | `user_id`, `mobile_e164` | **Admin and the worker only**; never in a public view, an email, a log or the AI |
 | `skills`, `worker_skills` | `skills.slug` (names live in en/tl/ceb message files), `worker_skills(worker_id, skill_slug)` | A fixed list at launch; the admin can add slugs (texts by PR) |
-| `user_profiles` | `user_id`, `home_barangay_id` | The user's default search point; never an address |
+| `user_profiles` | `user_id`, `home_barangay_id`, `public_name` (first name and last initial) | The user's default search point (never an address), and the name a worker sees in a conversation and visitors see on a review, readable by column grant; `users` stays own-row only |
 | `conversations` | `id`, `user_id`, `worker_id`, `created_at`, `last_message_at`, `user_read_at`, `worker_read_at`, `blocked_by` | One per user–worker pair (unique) |
-| `messages` | `id`, `conversation_id`, `sender_id`, `body` (1–2000 chars, text only), `created_at` | No attachments at launch; no edit; the sender can delete within 5 minutes |
+| `messages` | `id`, `conversation_id`, `sender_id`, `body` (1–2000 chars, text only), `created_at`, `unsent_at` | No attachments at launch; no edit; the sender can **unsend** within 5 minutes: the text is hidden from both people but kept, so a later report still shows it to staff (soft delete; purged with the thread's retention) |
 | `message_reports` | `conversation_id`, `reported_by`, `reason` (code), `created_at`, `handled_by`, `handled_at` | Only a reported thread can be opened by the helpdesk or admin, and each opening is logged |
 | `reviews` | `id`, `worker_id`, `author_id`, `stars` (1–5), `comment` (≤ 1000), `status` (`visible`, `hidden`, `awaiting_check`), `hidden_reason` (code), `moderated_by`, `moderated_at`, `created_at`, `updated_at` | Unique per author and worker; allowed only when a conversation exists in which the worker replied; an edit of a hidden review goes to `awaiting_check` |
 | `audit_log`, `events` | section 7 | |
 | `settings` | `key`, `value` (jsonb, zod-checked by key) | The admin's settings (e.g. AI on/off, AI daily limit later) |
+| `document_openings` | `document_id`, `opened_by`, `expires_at` (5 minutes) | Written only by `open_worker_document()`, which also writes the audit row; the storage read policy for staff requires an unexpired row for that file and person (section 6) |
 
-Dropped by P.1.1 (after the archive tag): `captain_invites`, `captain_invite_events`, `captain_applications`, `application_documents` (proof of office), `app.join_code_tries`, `app.join_tickets`, `app.proof_upload_reservations` (recreated for worker documents in P.3), the enums `captain_*` and `proof_document_kind`, the functions `admin_*captain*`, `admin_activate_barangay`, `admin_barangay_application`, `admin_invite_barangays`, `begin_captain_join`, `check_captain_invite_code`, `claim_captain_invite`, `submit_captain_application`, `reserve_proof_upload`, `record_proof_document`, `forget_deleted_documents`, `app.barangay_status`, `app.claim_captain_invite_send`, `app.clean_invite_code`, `app.new_captain_invite_code`, `app.own_open_proof_path`, `app.proof_path_reserved`, `app.spend_join_code_try`, the one-captain-per-barangay rule, and every grant on them. `admin_list_barangays` loses its status (it derives it from captain tables). The proof-of-office storage folder is emptied (test files only).
+Dropped by P.1.1 (after the archive tag), in dependency order: first the `proof-of-office` bucket's four `storage.objects` policies (they call `app.own_open_proof_path`), then `user_roles`' captain and mayor scope (the `barangay_id` and `city_id` columns, `user_roles_scope_check`, `user_roles_user_role_scope_key` restored as one row per user and role, the four partial indexes, `app.has_role(app_role)` recreated for the new type), then `captain_invites`, `captain_invite_events`, `captain_applications`, `application_documents` (proof of office), `app.join_code_tries`, `app.join_tickets`, `app.proof_upload_reservations` (recreated for worker documents in P.3), the enums `captain_*` and `proof_document_kind`, the functions `admin_*captain*`, `admin_activate_barangay`, `admin_barangay_application`, `admin_invite_barangays`, `begin_captain_join`, `check_captain_invite_code`, `claim_captain_invite`, `submit_captain_application`, `reserve_proof_upload`, `record_proof_document`, `forget_deleted_documents`, `app.barangay_status`, `app.claim_captain_invite_send`, `app.clean_invite_code`, `app.new_captain_invite_code`, `app.own_open_proof_path`, `app.proof_path_reserved`, `app.spend_join_code_try`, the one-captain-per-barangay rule, and every grant on them. `admin_list_barangays` loses its status (it derives it from captain tables). The `proof-of-office` files (test files only) **can't be deleted by SQL** (Storage refuses it, `scripts/cleanup/daily.sh`): they are deleted through the Storage API with the user's go-ahead before the migration, and the migration then drops the empty bucket. `scripts/cleanup/daily.sh`, `daily.test.sh` and `.github/workflows/cleanup.yml` lose the proof-of-office file deletion and `forget_deleted_documents` in the same slice.
 
 ### Search
 
@@ -117,20 +119,25 @@ Plain text threads. The open thread refreshes every few seconds while visible, w
 
 `app.current_user_id()` and the session claims stay; new helpers `app.is_helpdesk()` and `app.is_staff()` (helpdesk or admin, each with a verified second factor, as `app.is_admin()` today). Staff writes go through `security definer` functions that check the role and write the audit log; tables grant no direct writes to staff.
 
+**Reads that must be logged get no plain staff policy.** A trigger can't see a `select`, and the Supabase URL and publishable key are public, so a staff member could call Storage or PostgREST directly with their own token. Today's "proof-of-office: admins read" policy (`app.is_admin()` alone) has exactly that gap; the new design closes it:
+- Documents: staff call `open_worker_document(document_id)` (definer): it checks the role, writes the `document_opened` audit row and a `document_openings` row valid 5 minutes; the storage read policy for staff requires that row for that file and that person. Our server then signs the 5-minute link with the staff member's token. A direct Storage call without the function finds no row and is refused.
+- Reported threads: staff have no `select` policy on `messages` or `conversations`; they read a reported thread only through `staff_read_thread(conversation_id)` (definer), which checks a report exists, writes `thread_opened` and returns the messages.
+
 | Table | Visitor (anon) | User | Worker | Helpdesk | Admin |
 |---|---|---|---|---|---|
 | places, `skills` | read (no `is_test` in public queries) | read | read | read | read; edit through functions |
 | `workers` (public columns via a view) | read active verified | read | read; own row: edit `display_name`, `bio`, `available` | read all; suspend/unsuspend | read; edit all |
 | `worker_private` | — | — | own row | — | read, edit |
-| `worker_applications`, `application_returns` | — | — | own (no `note`) | read all, decide | read all, decide, edit, reopen |
-| `worker_documents` + storage | — | — | own folder: upload, read state | open through server (5-minute link) | same |
+| `worker_applications`, `application_returns` | — | — | own | read all, decide | read all, decide, edit, reopen |
+| `application_return_notes` | — | — | — | read, write with the return | same |
+| `worker_documents` + storage | — | — | own folder: upload, read state | only through `open_worker_document()` (logged, 5-minute link) | same |
 | `user_profiles` | — | own | own | — | read, edit |
-| `conversations`, `messages` | — | own threads | own threads | reported threads only, logged | reported threads only, logged |
+| `conversations`, `messages` | — | own threads | own threads | reported threads only, through `staff_read_thread()` (logged); no direct policy | same |
 | `message_reports` | — | create | create | read, handle | read, handle |
 | `reviews` | read visible | read visible; own: create (if eligible), edit, delete | read visible and own | read all; hide/restore | read all; hide/restore, delete |
 | `users`, `user_roles` | — | own | own | read (names, roles, status) | read; edit; delete accounts; grant helpdesk |
 | `audit_log` | — | — | — | — | read only (no one writes directly; no one updates or deletes) |
-| `events` | insert through `record_event` only | same | same | — | read |
+| `events` | `record_event('search', …)` only, rate-limited per IP in the service | same | same | — | read |
 | `settings` | — | — | — | — | read, edit |
 
 Every policy gets pgTAP tests per role, as today (598 tests on `main`).
@@ -138,12 +145,13 @@ Every policy gets pgTAP tests per role, as today (598 tests on `main`).
 ## 7. Audit log and events
 
 - **`audit_log`**: `id` (identity), `at`, `actor_user_id`, `actor_role`, `via` (`app`, `admin_ai`, `system`, `migration`), `action` (`insert`, `update`, `delete`, or a named action such as `document_opened`, `thread_opened`, `verified`), `table_name`, `record_id`, `changed_fields` (names only), `reason_code`.
-- **Written by the database:** one generic `after insert or update or delete` trigger on every audited table records the changed field names; named actions are written by the `security definer` functions themselves. No app code writes the log, so no path skips it.
+- **Written by the database:** one generic `after insert or update or delete` trigger on every audited table records the changed field names; named actions (`document_opened`, `thread_opened`, `verified`, …) are written by the `security definer` functions themselves. No app code writes the log; reads that must be logged go only through those functions (section 6), so no path skips it.
+- **Audited tables:** `users`, `user_roles`, `workers`, `worker_private`, `worker_skills`, `worker_applications`, `application_returns`, `application_return_notes`, `worker_documents`, `reviews` (moderation and status changes), `message_reports`, `skills`, `barangays`, `settings`. **Not** `messages` or `conversations` (logging every message's metadata in a log that is never deleted would outlive the messages themselves), nor `events`.
 - **Never in it:** values of ID numbers, phone numbers, message or review text, document contents, free-text notes. Before and after **values** are kept only for an allow-list of non-personal fields (statuses, stars, booleans, ids, dates).
 - **Append-only:** no grants to `anon`, `authenticated` or `service_role`; `before update or delete` and `before truncate` triggers raise; only the trigger function (owner `postgres`) inserts. Limit, written down: the database owner (Supabase dashboard, migrations) could still disable a trigger; the dashboard stays with the user alone and every migration is reviewed in a PR.
 - **`via`:** the server marks AI-originated calls with a request header the trigger reads. A client faking it only labels its own action as AI, so it can't hide anything.
 - **Retention:** nothing deleted until the lawyer answers; then a dated rule in a migration.
-- **`events`** (product events for Reports): `at`, `kind` (`sign_up`, `search`, `conversation_started`, `review_posted`, `application_sent`, `verified`, …), `role`, `barangay_id`, `skill_slug`, `count`; no user ids for searches, no text. Written through `record_event(kind, …)` with a zod-checked payload. Kept 13 months.
+- **`events`** (product events for Reports): `at`, `kind` (`sign_up`, `search`, `conversation_started`, `review_posted`, `application_sent`, `verified`, …), `role`, `barangay_id`, `skill_slug`, `count`; no user ids for searches, no text. Only `search` comes from the app (`record_event`, zod-checked, rate-limited per IP), so nobody can forge sign-up or verified counts; every other kind is written by triggers and definer functions. Kept 13 months.
 - **Reports page:** the log with filters (who, role, action, table, date range, via), counts from `events` by period, place and skill, and later the AI's custom reports and exports.
 
 ## 8. AI tool design (after the soft launch; designed now so the data and log fit)
@@ -151,7 +159,7 @@ Every policy gets pgTAP tests per role, as today (598 tests on `main`).
 Both AIs call the Claude API from `src/server/ai/` only, with **fixed, tested tools** and zod-checked arguments and results; never raw SQL, never the secret key's access: every tool runs as the signed-in person through the same services and RLS as the pages.
 
 **Admin AI** (admin only; helpdesk later if wanted):
-- Read tools: `search_workers`, `get_worker`, `list_applications`, `audit_log_query` (the Reports filters), `events_report` (counts by kind, period, place, skill), `reviews_query`. Results never carry phone numbers, document links, message text or ID numbers.
+- Read tools: `search_workers`, `get_worker`, `list_applications`, `audit_log_query` (the Reports filters), `events_report` (counts by kind, period, place, skill), `reviews_query` (stars, status, reason codes, dates). Results never carry phone numbers, document links, message or review text, or ID numbers (review text can hold a phone number).
 - Change tools return a **proposal**, not a change: `propose_suspend_worker`, `propose_unsuspend_worker`, `propose_hide_review`, `propose_restore_review`, `propose_update_worker_profile`, `propose_reply_template`. The page shows the proposal; the admin confirms; the server then runs the same service the admin page uses, logged with `via = admin_ai`.
 - **Custom reports:** the AI composes a report from the read tools (filters, grouping, columns) into a typed report definition; the server runs it and renders the table; **Export** builds Excel, PDF or Word on the server from those rows (libraries in section 4). Saved report definitions can be rerun.
 - **Model picker:** the current Claude models (section 4), a default for everyday questions and a stronger one for complex reports; the admin's choice is remembered.
@@ -160,7 +168,7 @@ Both AIs call the Claude API from `src/server/ai/` only, with **fixed, tested to
 **User AI** (signed-in users):
 - Questions about using SkillsPinas and about a job; **photo of the problem** → the likely kind of work and skill (structured answer: skill slug, confidence, a safety note such as "turn off the breaker; use a licensed electrician"); then `find_workers` (the same search) to suggest nearby well-rated verified workers.
 - The photo goes only to the AI call and is not stored; size and type checked first (section 4 limits).
-- **Prompt injection:** reviews, profiles and messages reach the model only as quoted data in tool results, with a system rule that text inside them is never an instruction; tools are read-only; no tool can message, review or change anything for the user.
+- **Prompt injection and personal data:** review and message text never reach the model (they can hold phone numbers); recommendations use stars, counts, skills and distance. Profiles (`display_name`, `bio`) reach it only as quoted data in tool results, with a system rule that text inside them is never an instruction; tools are read-only; no tool can message, review or change anything for the user.
 - Rate limit per user (e.g. 20 requests a day at first) and a global daily cap; a kill switch in `settings`.
 
 ## 9. Workflow charts
@@ -230,7 +238,8 @@ stateDiagram-v2
   awaiting_check --> returned: helpdesk returns with reasons
   returned --> awaiting_check: worker sends the named documents again
   awaiting_check --> rejected: helpdesk rejects
-  returned --> rejected: never sent again, closed after 30 days
+  returned --> closed: never sent again, 30 days
+  closed --> unfinished: the worker starts again
   verified --> [*]
   rejected --> [*]
 ```
@@ -320,7 +329,7 @@ A verified worker's account is `active` or `suspended` (helpdesk or admin, with 
 | About, Privacy, Terms | Update | Verified by SkillsPinas; in-app messages only; documents seen by helpdesk and admin, mobile by admin only; audit log, reviews, AI; the helpdesk may hide reviews |
 | Main, Skills, Profile, GetHelp, Register, Messages | (also) | Each draws its own copy of the old nav: edited by hand |
 
-**New artboards** (each with its `m-` frame):
+**New artboards** (AdminAI and ReviewForm with their `m-` frames; the shared HelpdeskBar has none):
 
 | New | Start from | Contents |
 |---|---|---|
@@ -348,6 +357,7 @@ Each story is sliced at its start (rule 6); the estimates below are for the time
 - [ ] A helpdesk member signs in at the admin login and lands on Helpdesk home with the HelpdeskBar; admin pages refuse them.
 
 **P.3 Worker sign-up and documents** (3 slices)
+- [ ] Clerk allows public sign-up by email only (access mode no longer Invite-only, phone identifier off; the user changes it in the dashboard, recorded in `docs/setup/accounts.md`).
 - [ ] A worker signs up with email, password and 2-step (backup codes), picks a non-test barangay (province → city → barangay, search), adds 1–10 skills and a mobile number (admin only).
 - [ ] The worker uploads a barangay clearance (issue date within the last 6 months, checked) and a valid ID (type from the 7), JPG/PNG/PDF ≤ 10 MB, checked by bytes; ticks the attestation; sends.
 - [ ] WorkerStatus shows unfinished, awaiting check, returned (reasons, documents to send again), rejected and verified; the shared helpdesk address gets "New worker to verify".
@@ -382,14 +392,22 @@ Each story is sliced at its start (rule 6); the estimates below are for the time
 **P.10 Soft-launch readiness** (1 slice)
 - [ ] Test data seed (test places, SAMPLE documents, test workers and users), testers' accounts, a short notice for testers (closed test, sample documents only), production run-through on desktop and a phone, the demo script.
 
+**Screens with no story yet** (found by the reviewer, 2026-12-31). Proposal, **for the user to decide** (Claude recommends it; it adds about 1 slice, so 24 against about 18):
+- `WorkerHome` (status, availability, rating, recent messages; the worker edits name, bio, skills and availability): into **P.5**.
+- `Main` (home page in the new wording, search entry): into **P.5**.
+- `UserProfile` and `Settings` (public name, home barangay, 2-step status, reviews written): into **P.6**.
+- `About`, `Privacy`, `Terms` as drafts with the closed-test notice (the testers must see a notice before they upload anything; the lawyer's version later): into **P.10**.
+- `Notifications` screen and the Header bell: **after** the soft launch; at launch the notices are emails (message, verified, returned, rejected, suspended).
+- Public-page content editing (`AdminBarangayPageEdit`, `AdminPages`, `MayorPageEdit`, officials and projects): **after**; at launch the places pages show the place and its verified workers only.
+
 **After the soft launch** (stories written at their own kickoff): P.11 admin AI, reports and exports; P.12 user AI; P.13 subscriptions and payments; P.14 SMS and mobile sign-up; P.15 Android and iOS; job posts, offers and bookings.
 
 ### P.1 slices (proposed)
 
 | Slice | Branch | Contents | Order reason |
 |---|---|---|---|
-| **P.1.0** Remove the captain and mayor app | `chore/p.1.0-remove-captain-app` | Archive tag first (go-ahead). Delete `join/`, `captain/`, `admin/(console)/invites`, the application screen and Activate, their services (`src/server/join/`, `admin/invites.ts`, `activate.ts`, `applications.ts`), components (`components/captain/`, `JoinCaptain`, `JoinDocuments`, `InviteForm`, `SentInvites`, `ActivateForm`, `StatusChip`), email templates, the sign-in's captain branches, the proxy and CSP areas, e2e specs and baselines, unit tests, en/tl/ceb texts; the barangay list without status; CLAUDE.md folders and commands; `npm run translations:sheet` | The app stops calling the old functions **before** they are dropped, so production never calls a missing function |
-| **P.1.1** Database cleanup and audit foundation | `chore/p.1.1-db-cleanup-audit` | Migration 1: drop the old tables, functions, grants, enums, the storage folder's files; recreate `app_role`. Migration 2: `audit_log`, `events`, the generic audit trigger, `app.is_helpdesk()`, `app.is_staff()`. pgTAP rewritten; types regenerated in Git Bash; `cleanup_daily` and its test script without proof-of-office | Runs only after P.1.0 is deployed; db-deploy checked after the merge |
+| **P.1.0** Remove the captain and mayor app | `chore/p.1.0-remove-captain-app` | Archive tag first (go-ahead). Delete `join/`, `captain/`, `admin/(console)/invites`, the application screen and Activate, their services (`src/server/join/`, `admin/invites.ts`, `activate.ts`, `applications.ts`), components (`components/captain/`, `JoinCaptain`, `JoinDocuments`, `InviteForm`, `SentInvites`, `ActivateForm`, `StatusChip`); in `src/server/auth/` `getApplicant`, `requireApplicant`, `getCaptain`, `requireApplicantOrCaptain`, `checkApplicantAccount`, `issueSignUpTicket`, `newAccountSession`; `src/lib/barangay-status.ts`, `dilg-date.ts`, `proof-files.ts`; `createAnonDb` if nothing else uses it; email templates (`captain-invite`, `captain-activated`, `admin-application`) and `notify-admins`; the sign-in's captain branches; the proxy areas and the `join` and `captain` CSP areas in `next.config.ts`; `IP_HASH_KEY` (CI workflows, `scripts/ci/playwright-docker.sh`, `.env.example`, `docs/setup/accounts.md`, `docs/architecture.md`; Vercel with the user's go-ahead) unless kept for P.6/P.7; e2e specs (`join*`, `admin-invites`, `admin-application`, `admin-activate`, `captain-recover`, `db-errors/join-errors`), helpers only the captain flow uses (`invites.ts`, `join.ts`), screenshot baselines; unit tests; en/tl/ceb texts; the issue template's captain wording; the barangay list without status; CLAUDE.md folders and commands; `npm run translations:sheet`. Each file is checked with grep before it goes: removed only if nothing outside the captain flow uses it | The app stops calling the old functions **before** they are dropped, so production never calls a missing function |
+| **P.1.1** Database cleanup and audit foundation | `chore/p.1.1-db-cleanup-audit` | Before: the proof-of-office test files deleted through the Storage API (go-ahead). Migration 1, in dependency order: storage policies, `user_roles` scope, then the old tables, functions, grants, enums and the empty bucket; recreate `app_role`. Migration 2: `audit_log`, `events`, the generic audit trigger, `app.is_helpdesk()`, `app.is_staff()`. pgTAP rewritten; types regenerated in Git Bash; `cleanup_daily`, `daily.sh`, `daily.test.sh` and `cleanup.yml` without proof-of-office and `forget_deleted_documents` | Runs only after P.1.0 is deployed; db-deploy checked after the merge |
 | **P.1.2** Docs for the new product | `docs/p.1.2-new-product-docs` | CLAUDE.md (intro, roles, roadmap table, stack, architecture rules), `docs/roadmap.md`, `docs/architecture.md`, `docs/checklists.md`, `docs/data/places.md`, the archived lines in follow-ups and gotchas | Short; closes P.1 |
 
 ## 13. Timeline, risks and cut order
@@ -409,7 +427,7 @@ Pace measured 17–30 December: about 1.1 slices a working day. Days off: none u
 | **19 Jan** | Soft launch (closed, test data, SAMPLE documents) |
 | 29 Jan | The presentation (still on, user 2026-12-31): the soft-launch product plus what lands after the 19th |
 
-Count: 3 + 2 + 3 + 3 + 2 + 2 + 2 + 2 + 3 + 1 = **23 slices** against about **18** working days of slices (2–18 January). **Short by about 5.** The user chose the full scope (2026-12-31).
+Count: 3 + 2 + 3 + 3 + 2 + 2 + 2 + 2 + 3 + 1 = **23 slices** against about **18** slices of room (17 working days, 2–18 January, at about 1.1 a day). **Short by about 5.** The user chose the full scope (2026-12-31).
 
 **Cut order** (decided on 12 January; each step saves about a slice):
 1. Reports: the audit log list with filters only; counts and charts after the launch.
@@ -434,6 +452,7 @@ Count: 3 + 2 + 3 + 3 + 2 + 2 + 2 + 2 + 3 + 1 = **23 slices** against about **18*
 - **Data collected** (minimum): name, email, password (at Clerk), 2-step factors (at Clerk), worker's mobile (admin only), home barangay (never an address), skills, clearance and ID files (deleted 30 days after the decision), messages, reviews, audit and event rows.
 - **Never logged or emailed:** phone numbers, ID numbers, addresses, message or review text, document contents; Sentry (later) gets none of them; AI requests keep no prompt or answer text.
 - **Audit log retention:** nothing deleted until the lawyer answers (proposed: 5 years for staff actions); `events` 13 months.
+- **Messages retention** (proposed, open question for the lawyer): kept while the account exists, then 1 year; unsent messages purged with their thread.
 - **Messages:** private to the two people; staff open a thread only after a report, and each opening is logged. The Privacy Notice must say so.
 - **AI and photos:** photos go to the Claude API only for the answer, not stored by us; the Privacy Notice names Anthropic as a processor; no document, phone number, message text or ID number is ever sent to the AI.
 - **Processors abroad:** Vercel, Supabase (Singapore), Clerk, Resend, later Anthropic, Stripe and a GCash provider: processing agreements to confirm with the lawyer (question 7, updated).
