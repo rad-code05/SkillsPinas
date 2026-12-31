@@ -27,7 +27,7 @@ Removed roles: captain, mayor, representative approver, mayor's office editor (`
 - **In:** P.1 cleanup and audit-log foundation; helpdesk accounts; worker sign-up and documents; helpdesk verification (verify, return, reject, suspend); barangay centre points and public worker profiles with ratings; user sign-up and nearest-worker search; in-app messages; reviews with moderation; admin pages with full editing; the Reports page.
 - **After:** admin AI (tools, custom reports, Excel/PDF/Word export, model picker); user AI (questions, photo check, recommendations); subscriptions and payments; Android and iOS; job posts, offers and bookings (`PostIssue`, `MyPosts`, `JobsNear`, `JobDetail`); SMS.
 - **Closed:** test data and a few consenting testers who upload **SAMPLE documents only** (marked "SAMPLE"); no real IDs before the lawyer. Public launch after the lawyer's answers.
-- **Capacity:** 23 slices against about 18 of room (section 13). The user chose the full scope; the cut order in section 13 is decided on **12 January** from where the plan stands.
+- **Capacity:** 24 slices against about 18 of room (section 13). The user chose the full scope; the cut order in section 13 is decided on **12 January** from where the plan stands.
 
 ## 4. Technologies and versions
 
@@ -134,7 +134,7 @@ Plain text threads. The open thread refreshes every few seconds while visible, w
 | `user_profiles` | — | own | own | — | read, edit |
 | `conversations`, `messages` | — | own threads | own threads | reported threads only, through `staff_read_thread()` (logged); no direct policy | same |
 | `message_reports` | — | create | create | read, handle | read, handle |
-| `reviews` | read visible | read visible; own: create (if eligible), edit, delete | read visible and own | read all; hide/restore | read all; hide/restore, delete |
+| `reviews` | read visible | read visible; own: create (if eligible), edit, delete | read visible and own | read all; hide/restore | read all; hide/restore (deleted only with the author's account) |
 | `users`, `user_roles` | — | own | own | read (names, roles, status) | read; edit; delete accounts; grant helpdesk |
 | `audit_log` | — | — | — | — | read only (no one writes directly; no one updates or deletes) |
 | `events` | `record_event('search', …)` only, rate-limited per IP in the service | same | same | — | read |
@@ -264,7 +264,7 @@ A verified worker's account is `active` or `suspended` (helpdesk or admin, with 
 | DILG confirmation, captain role, barangay activation, approvers, mayor plans | Archive | — |
 | CI, security scans, e2e helpers, CSP, theme, i18n | Reuse | Same |
 
-**Archive:** tag `archive/barangay-v1` on `main` before the cleanup (pushed with the user's go-ahead), plus the kept branch `feat/2.3.3-return`. "No dead code" is applied literally: P.1 deletes generic helpers that lose their last caller, and later slices restore them from the tag (`git checkout archive/barangay-v1 -- <path>`).
+**Archive:** tag `archive/barangay-v1` on `main` before the cleanup (pushed with the user's go-ahead), plus the kept branch `feat/2.3.3-return`. "No dead code" is applied literally, with one exception the user approved (2026-12-31): `src/server/files/file-type.ts`, `src/components/auth/upload-file.ts` and `src/server/email/notify-admins.ts` stay, with their unit tests, because P.3 uses them again a week later; nothing reaches them from a page and they hold no grants. Any other generic helper that loses its last caller is deleted, and a later slice restores it from the tag (`git checkout archive/barangay-v1 -- <path>`).
 
 ## 11. Canvas: 121 → 108 artboards
 
@@ -368,12 +368,15 @@ Each story is sliced at its start (rule 6); the estimates below are for the time
 - [ ] Suspend and unsuspend a verified worker with a reason code; a suspended worker disappears from search and can't receive new conversations.
 - [ ] Retention jobs as in section 5, tested against the local stack.
 
-**P.5 Centre points and public profiles** (2 slices)
+**P.5 Centre points, public profiles, home and worker home** (3 slices)
 - [ ] Every Surigao del Norte and test barangay has a centre point from the chosen source, loaded by migration; source and licence in `docs/data/places.md`; attribution shown where the licence asks.
 - [ ] Profile, Skills, Places, Province, City and Barangay show verified active workers only: name, skills, barangay, rating and count, reviews; never a phone number; "Verified by the SkillsPinas helpdesk"; no `is_test` place in public queries.
+- [ ] Main (home) in the new wording, with the skill search entry into GetHelp.
+- [ ] WorkerHome: status chip, availability, rating and reviews, clearance date, recent messages; the worker edits display name, bio, skills (1–10) and availability, each change logged.
 
 **P.6 User sign-up and search** (2 slices)
 - [ ] A user signs up with email, password and 2-step and picks a home barangay.
+- [ ] UserProfile and Settings: public name (first name and last initial), home barangay, 2-step status, reviews written; no address, no radius.
 - [ ] GetHelp finds active verified workers by skill within a distance (5/10/15/25 km between centre points) or a city, sorted by distance or rating, minimum stars filter, paged; works signed out (Message asks to sign in); each search records an `events` row.
 
 **P.7 Messages** (2 slices)
@@ -386,19 +389,14 @@ Each story is sliced at its start (rule 6); the estimates below are for the time
 - [ ] HelpdeskReviews lists reviews (newest, reported, awaiting check); the helpdesk hides or restores with a reason code; the author sees the reason and can edit, which sends it to awaiting check.
 
 **P.9 Admin editing and Reports** (3 slices)
-- [ ] The admin edits workers (profile, skills, barangay, status, mobile), users, applications (reopen), reviews (hide, restore, delete), helpdesk accounts and settings, each through a service with zod and a logged change; deletes an account with a confirmation.
+- [ ] The admin edits workers (profile, skills, barangay, status, mobile), users, applications (reopen), reviews (hide or restore with a reason, as the helpdesk; a review is deleted only by its author or with the author's account), helpdesk accounts and settings, each through a service with zod and a logged change; deletes an account with a confirmation.
 - [ ] Reports: the audit log with filters (actor, role, action, table, dates, via) and paging; counts from `events` by period, place and skill.
 
 **P.10 Soft-launch readiness** (1 slice)
 - [ ] Test data seed (test places, SAMPLE documents, test workers and users), testers' accounts, a short notice for testers (closed test, sample documents only), production run-through on desktop and a phone, the demo script.
+- [ ] About, Privacy and Terms as drafts with the closed-test notice (SAMPLE documents only; what is collected, who sees it, the audit log, retention as proposed), shown before a tester signs up; the lawyer's version replaces them before the public launch.
 
-**Screens with no story yet** (found by the reviewer, 2026-12-31). Proposal, **for the user to decide** (Claude recommends it; it adds about 1 slice, so 24 against about 18):
-- `WorkerHome` (status, availability, rating, recent messages; the worker edits name, bio, skills and availability): into **P.5**.
-- `Main` (home page in the new wording, search entry): into **P.5**.
-- `UserProfile` and `Settings` (public name, home barangay, 2-step status, reviews written): into **P.6**.
-- `About`, `Privacy`, `Terms` as drafts with the closed-test notice (the testers must see a notice before they upload anything; the lawyer's version later): into **P.10**.
-- `Notifications` screen and the Header bell: **after** the soft launch; at launch the notices are emails (message, verified, returned, rejected, suspended).
-- Public-page content editing (`AdminBarangayPageEdit`, `AdminPages`, `MayorPageEdit`, officials and projects): **after**; at launch the places pages show the place and its verified workers only.
+**Screens placed after the review** (the reviewer found screens with no story; the user approved Claude's placement, 2026-12-31): WorkerHome and Main into P.5 (now 3 slices), UserProfile and Settings into P.6, About/Privacy/Terms drafts into P.10. **After** the soft launch: the `Notifications` screen and the Header bell (at launch the notices are emails: message, verified, returned, rejected, suspended) and public-page content editing (`AdminBarangayPageEdit`, `AdminPages`, `MayorPageEdit`, officials and projects; at launch the places pages show the place and its verified workers only).
 
 **After the soft launch** (stories written at their own kickoff): P.11 admin AI, reports and exports; P.12 user AI; P.13 subscriptions and payments; P.14 SMS and mobile sign-up; P.15 Android and iOS; job posts, offers and bookings.
 
@@ -406,7 +404,7 @@ Each story is sliced at its start (rule 6); the estimates below are for the time
 
 | Slice | Branch | Contents | Order reason |
 |---|---|---|---|
-| **P.1.0** Remove the captain and mayor app | `chore/p.1.0-remove-captain-app` | Archive tag first (go-ahead). Delete `join/`, `captain/`, `admin/(console)/invites`, the application screen and Activate, their services (`src/server/join/`, `admin/invites.ts`, `activate.ts`, `applications.ts`), components (`components/captain/`, `JoinCaptain`, `JoinDocuments`, `InviteForm`, `SentInvites`, `ActivateForm`, `StatusChip`); in `src/server/auth/` `getApplicant`, `requireApplicant`, `getCaptain`, `requireApplicantOrCaptain`, `checkApplicantAccount`, `issueSignUpTicket`, `newAccountSession`; `src/lib/barangay-status.ts`, `dilg-date.ts`, `proof-files.ts`; `createAnonDb` if nothing else uses it; email templates (`captain-invite`, `captain-activated`, `admin-application`) and `notify-admins`; the sign-in's captain branches; the proxy areas and the `join` and `captain` CSP areas in `next.config.ts`; `IP_HASH_KEY` (CI workflows, `scripts/ci/playwright-docker.sh`, `.env.example`, `docs/setup/accounts.md`, `docs/architecture.md`; Vercel with the user's go-ahead) unless kept for P.6/P.7; e2e specs (`join*`, `admin-invites`, `admin-application`, `admin-activate`, `captain-recover`, `db-errors/join-errors`), helpers only the captain flow uses (`invites.ts`, `join.ts`), screenshot baselines; unit tests; en/tl/ceb texts; the issue template's captain wording; the barangay list without status; CLAUDE.md folders and commands; `npm run translations:sheet`. Each file is checked with grep before it goes: removed only if nothing outside the captain flow uses it | The app stops calling the old functions **before** they are dropped, so production never calls a missing function |
+| **P.1.0** Remove the captain and mayor app | `chore/p.1.0-remove-captain-app` | Archive tag first (go-ahead). Delete `join/`, `captain/`, `admin/(console)/invites`, the application screen and Activate, their services (`src/server/join/`, `admin/invites.ts`, `activate.ts`, `applications.ts`), components (`components/captain/`, `JoinCaptain`, `JoinDocuments`, `InviteForm`, `SentInvites`, `ActivateForm`, `StatusChip`); in `src/server/auth/` `getApplicant`, `requireApplicant`, `getCaptain`, `requireApplicantOrCaptain`, `checkApplicantAccount`, `issueSignUpTicket`, `newAccountSession`; `src/lib/barangay-status.ts`, `dilg-date.ts`, `proof-files.ts`; `createAnonDb` if nothing else uses it; email templates (`captain-invite`, `captain-activated`, `admin-application`; `notify-admins.ts`, `file-type.ts` and `upload-file.ts` stay, section 10); the sign-in's captain branches; the proxy areas and the `join` and `captain` CSP areas in `next.config.ts`; `IP_HASH_KEY` (CI workflows, `scripts/ci/playwright-docker.sh`, `.env.example`, `docs/setup/accounts.md`, `docs/architecture.md`; Vercel with the user's go-ahead) unless kept for P.6/P.7; e2e specs (`join*`, `admin-invites`, `admin-application`, `admin-activate`, `captain-recover`, `db-errors/join-errors`), helpers only the captain flow uses (`invites.ts`, `join.ts`), screenshot baselines; unit tests; en/tl/ceb texts; the issue template's captain wording; the barangay list without status; CLAUDE.md folders and commands; `npm run translations:sheet`. Each file is checked with grep before it goes: removed only if nothing outside the captain flow uses it | The app stops calling the old functions **before** they are dropped, so production never calls a missing function |
 | **P.1.1** Database cleanup and audit foundation | `chore/p.1.1-db-cleanup-audit` | Before: the proof-of-office test files deleted through the Storage API (go-ahead). Migration 1, in dependency order: storage policies, `user_roles` scope, then the old tables, functions, grants, enums and the empty bucket; recreate `app_role`. Migration 2: `audit_log`, `events`, the generic audit trigger, `app.is_helpdesk()`, `app.is_staff()`. pgTAP rewritten; types regenerated in Git Bash; `cleanup_daily`, `daily.sh`, `daily.test.sh` and `cleanup.yml` without proof-of-office and `forget_deleted_documents` | Runs only after P.1.0 is deployed; db-deploy checked after the merge |
 | **P.1.2** Docs for the new product | `docs/p.1.2-new-product-docs` | CLAUDE.md (intro, roles, roadmap table, stack, architecture rules), `docs/roadmap.md`, `docs/architecture.md`, `docs/checklists.md`, `docs/data/places.md`, the archived lines in follow-ups and gotchas | Short; closes P.1 |
 
@@ -427,7 +425,7 @@ Pace measured 17–30 December: about 1.1 slices a working day. Days off: none u
 | **19 Jan** | Soft launch (closed, test data, SAMPLE documents) |
 | 29 Jan | The presentation (still on, user 2026-12-31): the soft-launch product plus what lands after the 19th |
 
-Count: 3 + 2 + 3 + 3 + 2 + 2 + 2 + 2 + 3 + 1 = **23 slices** against about **18** slices of room (17 working days, 2–18 January, at about 1.1 a day). **Short by about 5.** The user chose the full scope (2026-12-31).
+Count: 3 + 2 + 3 + 3 + 3 + 2 + 2 + 2 + 3 + 1 = **24 slices** against about **18** slices of room (17 working days, 2–18 January, at about 1.1 a day). **Short by about 6.** The user chose the full scope (2026-12-31), and added WorkerHome, Main, UserProfile, Settings and the About/Privacy/Terms drafts after the review (+1 slice).
 
 **Cut order** (decided on 12 January; each step saves about a slice):
 1. Reports: the audit log list with filters only; counts and charts after the launch.
