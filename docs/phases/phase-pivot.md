@@ -2,7 +2,7 @@
 
 **Status: waiting for the user's approval** (CLAUDE.md rule 7a). Nothing is deleted, archived or rebuilt before it. Drafted in session 40, finished in session 41 with the user's answers (section 14 keeps them as given).
 
-Contents: 1 What changes · 2 Roles · 3 Soft-launch scope · 4 Technologies and versions · 5 Architecture and data model · 6 Row-level security per role · 7 Audit log and events · 8 AI tool design · 9 Workflow charts · 10 Reuse and archive · 11 Canvas: all 121 artboards · 12 Stories and P.1 slices · 13 Timeline, risks, cut order · 14 Security and Data Privacy Act · 15 Gaps check · 16 The user's answers and additions (record)
+Contents: 1 What changes · 2 Roles · 3 Soft-launch scope · 4 Technologies and versions · 5 Architecture and data model · 6 Row-level security per role · 7 Audit log and events · 8 AI tool design · 9 Workflow charts · 10 Reuse and archive · 11 Canvas: 121 → 108 artboards · 12 Stories and P.1 slices · 13 Timeline, risks, cut order · 14 Security and Data Privacy Act · 15 Gaps check · 16 The user's answers and additions (record)
 
 ## 1. What changes
 
@@ -27,7 +27,7 @@ Removed roles: captain, mayor, representative approver, mayor's office editor (`
 - **In:** P.1 cleanup and audit-log foundation; helpdesk accounts; worker sign-up and documents; helpdesk verification (verify, return, reject, suspend); barangay centre points and public worker profiles with ratings; user sign-up and nearest-worker search; in-app messages; reviews with moderation; admin pages with full editing; the Reports page.
 - **After:** admin AI (tools, custom reports, Excel/PDF/Word export, model picker); user AI (questions, photo check, recommendations); subscriptions and payments; Android and iOS; job posts, offers and bookings (`PostIssue`, `MyPosts`, `JobsNear`, `JobDetail`); SMS.
 - **Closed:** test data and a few consenting testers who upload **SAMPLE documents only** (marked "SAMPLE"); no real IDs before the lawyer. Public launch after the lawyer's answers.
-- **Capacity:** about 25 slices against about 18 of room (section 13). The user chose the full scope; the cut order in section 13 is decided on **12 January** from where the plan stands.
+- **Capacity:** 23 slices against about 18 of room (section 13). The user chose the full scope; the cut order in section 13 is decided on **12 January** from where the plan stands.
 
 ## 4. Technologies and versions
 
@@ -257,11 +257,13 @@ A verified worker's account is `active` or `suspended` (helpdesk or admin, with 
 
 **Archive:** tag `archive/barangay-v1` on `main` before the cleanup (pushed with the user's go-ahead), plus the kept branch `feat/2.3.3-return`. "No dead code" is applied literally: P.1 deletes generic helpers that lose their last caller, and later slices restore them from the tag (`git checkout archive/barangay-v1 -- <path>`).
 
-## 11. Canvas: all 121 artboards
+## 11. Canvas: 121 → 108 artboards
 
-Read in full on 2026-12-31 (live version `1798344053-a425`, identical to `canvas-hashes.txt`). The canvas has **121 artboards, not 89**: 64 desktop files (57 screens, the shared parts `Header`, `AdminBar`, `Join`, `Assistant`, `PublicBar`, `PublicFooter`, and the `Mobile` overview) and 57 `m-*` phone frames. SKILLSPINAS_NOTES.md said 89; corrected in this PR. Every `m-X` frame only imports `X` and adds a label strip, so changing `X` changes its phone version; a renamed `X` renames `m-X`.
+**Before:** read in full on 2026-12-31 (live version `1798344053-a425`, identical to `canvas-hashes.txt`): **121 artboards, not 89**: 64 desktop files (57 screens, the shared parts `Header`, `AdminBar`, `Join`, `Assistant`, `PublicBar`, `PublicFooter`, and the `Mobile` overview) and 57 `m-*` phone frames. SKILLSPINAS_NOTES.md said 89; rewritten in this PR. Every `m-X` frame only imports `X` and adds a label strip, so changing `X` changes its phone version; a renamed `X` renames `m-X`.
 
-**Rows:** delete "5 · Barangay captain", "6 · Mayor" and their mobile rows. Rename "3 · Resident" to "3 · User" and "7 · Admin" to "7 · Admin & helpdesk". "2 · Everyone — public pages" drops "(incl. the mayor's page)". New row **"Later (after the soft launch)"** for parked screens.
+**After (published with the user's go-ahead, version `1798737668-85fa`):** **108 artboards: 58 desktop, 50 `m-*`**, the changes in the table below. Checked again in session 42: the live version had moved to `1798738455-894f`, with every project file's hash unchanged (the Design tool updating its own files, not a design change), and seven key screens rendered from the live files.
+
+**Rows (as published):** 0 · Theme sample; 1 · Start; 2 · Everyone (public pages); 3 · User; 4 · Skilled worker; 5 · Helpdesk; Later (after the soft launch: posts, job board, offers, phone overview); 6 · Admin; Shared parts; then the mobile rows in the same order (Mobile views, Mobile · 1 … 6, Mobile · Later). The captain and mayor rows and their mobile rows are gone. The older row "Added 16 Dec" still holds Tour, About, Privacy, Terms, AdminPages, MayorPageEdit, PublicBar and PublicFooter; moving them into rows 2, 6 and Shared is a follow-up (titles and layout only).
 
 **Decisions for the canvas (Claude, for the user's approval with this plan):**
 - No barangay activation: every barangay is open to workers.
@@ -272,7 +274,7 @@ Read in full on 2026-12-31 (live version `1798344053-a425`, identical to `canvas
 
 | Artboard (and `m-` frame) | Action | What changes |
 |---|---|---|
-| ThemeDusk, Logo | Keep | Tagline "Cleared by your barangay" → "Verified by SkillsPinas" |
+| ThemeDusk, Logo | Keep | ThemeDusk's tagline "Cleared by your barangay" → "Verified by SkillsPinas" (Logo has no tagline) |
 | Auth (+ SignUp, Verify, TwoFactor wrappers) | Update | Persona cards User / Worker; no captain or mayor invite links, no invite code; "Staff sign-in"; sign-up "I am a…" user or worker |
 | Recover | Update | No "verify at your barangay hall / captain confirms"; the helpdesk checks the ID |
 | Mobile (overview) | Park | Jobs feed, post with radius, chat with offer |
@@ -283,12 +285,12 @@ Read in full on 2026-12-31 (live version `1798344053-a425`, identical to `canvas
 | Barangay | Update | Captain card as content (no "approves workers", no "Message the captain"); verified wording; "Projects posted by SkillsPinas"; reviews count instead of jobs done |
 | Profile | Update | "Verified by SkillsPinas on …; clearance from Brgy. X" (no clearance number); "Message" is the only contact; no booking stats, no reply; "Leave a review" moves to ReviewForm |
 | JoinResident | Rename → **JoinUser** | Join's user branch texts |
-| GetHelp | Update | Find workers: skill, distance from the barangay centre point, sort by distance or rating, minimum stars; "Message"; no "Or post it", no "Use my location"; AI photo tab drawn as "Later" |
+| GetHelp | Update | Find workers: skill, distance from the barangay centre point, sort by distance or rating, minimum stars; "Message"; no "Or post it", no "Use my location"; AI photo tab drawn as "Later". The drawn **map is not in the soft launch** (a list only; tile provider undecided): to be marked "Later" on the canvas (follow-up) |
 | PostIssue, MyPosts, JobsNear, JobDetail | Park | Out of the soft launch |
 | Messages | Update | No job-request panel (budget, booking, mark done); side panel: worker card, View profile, Leave a review (after a reply), Block, Report; "the helpdesk reviews reports" |
 | Notifications | Update | Messages, application verified / returned / rejected, suspended, new review; no jobs, offers, SMS |
 | ResidentProfile | Rename → **UserProfile** | Name, home barangay, 2-step, reviews written; no issues, jobs, radius, "what workers say" |
-| Settings | Update | Barangay instead of location and radius; no "Turn off two-step"; worker mobile "Only the admin sees this" |
+| Settings | Update | Barangay instead of location and radius; no "Turn off two-step"; worker mobile "Only the admin sees this" (not drawn yet: follow-up) |
 | Assistant | Update (later) | No "Post it for me"; verified wording; hidden at launch |
 | JoinWorker | Update | Any barangay; "the SkillsPinas helpdesk checks your documents" |
 | Register | Update | Helpdesk wording; valid ID step with the ID-type select; clearance issue date; attestation; "Send to SkillsPinas for checking"; SAMPLE-documents notice; mobile "only the admin sees it" |

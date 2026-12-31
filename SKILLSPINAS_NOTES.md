@@ -1,84 +1,102 @@
-# SkillsPinas — project notes
+# SkillsPinas: project notes
 
-SkillsPinas helps residents find skilled workers near them. Workers belong to a home barangay and are cleared by that barangay's captain (or one of up to two representative approvers).
+SkillsPinas helps people in the Philippines find skilled workers near them and hire them directly. A worker signs up, picks the barangay they live in and uploads a **barangay clearance** (issued within the last 6 months) and a **valid ID**. The **SkillsPinas helpdesk** checks the documents and verifies the worker. Users find the nearest active verified workers, message them in the app and review them afterwards. City, mayor and barangay information stays as public pages only.
+
+This is the product after the pivot of 31 December 2026: no captain, mayor or approver accounts. The plan is in [docs/phases/phase-pivot.md](docs/phases/phase-pivot.md); the old barangay-captain product is kept in the `archive/barangay-v1` tag and the branch `feat/2.3.3-return`.
 
 ## Where the design lives
 
-- Design canvas: **SkillsPinas prototype** — https://claude.ai/artifact/3PjVBhkeM4azvC14mV38gW
-- Artifact slug: `135ed2ba-0420-4d67-89bf-d5e8177b3a3f`
-- Built in a Claude session that was lost; recovered 2026-12-07.
-- 89 artboards: 47 desktop screens (1440 px wide; 3 of them are shared parts, plus a phone-screens overview) and 42 mobile screens (360–440 px).
-- Each screen is a file `project/<Name>.dc.html` on the canvas. Mobile versions are `project/m-<Name>.dc.html`.
-- The layout and screen titles are in `project/canvas.json`.
+- Design canvas: **SkillsPinas prototype**, https://claude.ai/artifact/3PjVBhkeM4azvC14mV38gW
+- Artifact slug: `135ed2ba-0420-4d67-89bf-d5e8177b3a3f`. Last known version and file hashes: [design/canvas-tools/canvas-hashes.txt](design/canvas-tools/canvas-hashes.txt).
+- **108 artboards: 58 desktop (1440 px wide) and 50 phone frames (`m-*`, 360–440 px).** The desktop files include the shared parts and the `Mobile` phone overview.
+- Each screen is a file `project/<Name>.dc.html`; its phone frame is `project/m-<Name>.dc.html`. A phone frame only imports its desktop screen and adds a label strip, so you change the screen, never the frame.
+- The layout, rows and screen titles are in `project/canvas.json`.
+- How to read, preview and publish the canvas: [docs/design-canvas.md](docs/design-canvas.md).
 
 To pick up in a new Claude Code session: "read the SkillsPinas canvas" (Claude uses the artifacts tools: `list_files`, then `read_file` on `project/canvas.json` and the screens).
 
-## Theme status (2026-12-08)
+## Theme
 
-A new "Dusk" theme was approved on 3 new artboards at the top of the canvas (row "0 · Theme sample": `ThemeDusk`, `m-ThemeDusk`, `Logo`). Every screen on the canvas (desktop and phone frames) was restyled to Dusk on 2026-12-08; content and flows are unchanged. Theme rules: CLAUDE.md → "Design: Dusk theme".
+The "Dusk" theme (approved 2026-12-08) covers every artboard. Reference artboards: `ThemeDusk`, `m-ThemeDusk` and `Logo` in row 0. Theme rules: CLAUDE.md, "Design: Dusk theme".
+
+## Canvas rows
+
+| Row | Artboards |
+|---|---|
+| 0 · Theme sample | `ThemeDusk`, `m-ThemeDusk`, `Logo` |
+| 1 · Start | `Auth` (log in), `SignUp` (user or worker), `Verify` (enter a code), `TwoFactor` (set up 2-step and backup codes), `Recover` |
+| 2 · Everyone: public pages | `Main`, `Skills`, `Places`, `Province`, `City`, `MayorPage`, `Barangay`, `Profile` |
+| 3 · User | `JoinUser`, `GetHelp`, `Messages`, `Notifications`, `UserProfile`, `Settings`, `Assistant` (later), `ReviewForm` |
+| 4 · Skilled worker | `JoinWorker`, `Register`, `WorkerStatus`, `WorkerHome` |
+| 5 · Helpdesk | `Helpdesk`, `HelpdeskWorker`, `HelpdeskReviews` |
+| Later (after the soft launch) | `PostIssue`, `MyPosts`, `JobsNear`, `JobDetail`, `Mobile` (phone overview with jobs and offers) |
+| 6 · Admin | `AdminLogin`, `AdminFirstLogin`, `AdminRecover`, `Admin`, `AdminHome`, `AdminBarangayList`, `AdminBarangayPageEdit`, `AdminHelpdeskTeam`, `AdminReports`, `AdminProfile`, `AdminAI` (later) |
+| Shared parts | `Header`, `AdminBar`, `Join`, `HelpdeskBar` |
+| Added 16 Dec (older row, to be sorted into the rows above) | `Tour`, `About`, `Privacy`, `Terms` (public); `AdminPages`, `MayorPageEdit` (admin); `PublicBar`, `PublicFooter` (shared) |
+| Mobile rows | `m-Devices` (the home page on all 8 phone sizes), then Mobile · 1 Start to Mobile · 6 Admin and Mobile · Later, each with the `m-` frames of the row above. `Assistant`, the shared bars and the `Mobile` overview have no phone frame. |
+
+Some artboard titles in `canvas.json` still use the old product's words (jobs, offers, SMS, mayor's office). The drawings don't. The list is in [docs/follow-ups.md](docs/follow-ups.md).
 
 ## Roles
 
-| Role | How they get in | What they can see |
+| Role | How they get in | What they can do and see |
 |---|---|---|
-| Resident | Signs up with a mobile number and SMS code | Public pages, their own posts, messages |
-| Skilled worker | Signs up and picks an open home barangay, then registers | Job board for their barangay, nearby, or within a radius |
-| Barangay captain | Invite code, proof of office, two-step login | Their own barangay only |
-| Representative approver (up to 2 per barangay; Phase 3) | Invite from the admin (captain notified), two-step login | Approves or returns workers in their barangay only |
-| Mayor | Invite code, proof of office, two-step login | Every barangay, captain, worker and skill in their city |
-| Admin | Log in only (no sign-up), authenticator app required | Everything; invites officials, activates barangays |
+| Visitor | Not signed in | Public pages, skills, places, verified workers' profiles and reviews. No phone numbers, documents or messages |
+| User | Signs up with email, password and 2-step (authenticator recommended, backup codes) | Find workers, message them, review a worker after the worker replied. Sees their own messages and reviews |
+| Worker | Signs up with email, password and 2-step | Profile, skills, availability; clearance and ID; send or fix the application; answer messages. Gives a mobile number that only the admin sees |
+| Helpdesk | Invited by the admin; signs in at the staff login with an **authenticator app only** | Verify, return with reasons, reject; suspend and unsuspend with a reason; hide and restore reviews with a reason; open documents through 5-minute links (each opening logged); open a message thread only after a report |
+| Admin | Log in only (no sign-up), **authenticator app only** | Everything the helpdesk does, plus: edit any record, delete accounts, invite and remove helpdesk members, edit public pages, Reports (the audit log), settings; later the admin AI. The only role that sees workers' phone numbers |
+
+At the soft launch on 19 January 2027 everyone signs up with email; mobile sign-up and SMS codes come later. Every action by staff is written to an append-only audit log by the database itself.
 
 ## Workflows
 
 ### 1. Start (everyone)
-1. Log in (`Auth`) or Sign up and choose a role (`SignUp`).
-2. Two-step: enter the SMS code (`Verify`); set up the method and backup codes (`TwoFactor`).
-3. Forgot password or lost the two-step phone → Recovery (`Recover`).
+1. Log in (`Auth`) or sign up as a user or a worker (`SignUp`).
+2. Two-step: set up an authenticator and backup codes (`TwoFactor`); enter a code (`Verify`).
+3. Forgot the password or lost the authenticator: `Recover`. Nobody resets their own 2-step login; the helpdesk checks the person's ID first.
+4. Staff (admin and helpdesk) use the staff login instead (`AdminLogin`, `AdminFirstLogin`, `AdminRecover`).
 
 ### 2. Public pages (anyone)
-Home (`Main`) → Skills directory (`Skills`) or Browse by place (`Places`) → Province (`Province`) → City (`City`, plus the mayor's page `MayorPage`) → Barangay (`Barangay`: top 3 workers of the month, officials, projects, top 10 skills) → Worker profile with work and reviews (`Profile`).
+Home (`Main`) → Skills directory (`Skills`) or Browse by place (`Places`) → `Province` → `City` (with the mayor's page `MayorPage`, content only) → `Barangay` (officials and projects as content, workers verified there) → Worker profile (`Profile`: verified by SkillsPinas, skills, barangay, rating and reviews; "Message" is the only contact). Also `Tour` (demo start), `About`, `Privacy`, `Terms`.
 
-### 3. Resident — find help and hire
-1. Sign up with a mobile number and code (`JoinResident`).
-2. Get help (`GetHelp`): search by photo (AI works out the skill) or by skill; see the nearest workers on a map.
-3. Or post an issue (`PostIssue`): AI fills in the post; the resident sets a radius or area.
-4. Workers send offers → My posts (`MyPosts`): compare offers, book one, mark it done, leave a review.
-5. Throughout: Messages, Notifications, Resident profile, Settings (security and two-step, devices, location and radius). The AI helper (`Assistant`) appears on every screen.
+### 3. User: find a worker and hire directly
+1. Sign up with email, password and 2-step, and pick a home barangay (`JoinUser`).
+2. Find workers (`GetHelp`): by skill, distance from the home barangay's centre point (5, 10, 15 or 25 km), sorted by distance or rating, with a minimum rating. Soft launch: a list. The drawn map and "Ask AI from a photo" come later.
+3. Message a worker (`Messages`): text only; block or report a thread.
+4. Once the worker has replied, leave a review (`ReviewForm`: 1–5 stars, an optional comment). If the helpdesk hides it, the author sees why and can edit it, and the edit goes back for a check.
+5. Throughout: `Notifications`, `UserProfile` (home barangay, 2-step, reviews written), `Settings`. The AI helper (`Assistant`) is hidden until the user AI arrives.
 
-### 4. Skilled worker — get cleared and win jobs
-1. Sign up and pick an open home barangay (`JoinWorker`).
-2. Register skills and documents (`Register`).
-3. The captain reviews it. If it comes back, the worker sees the reasons and fixes them (`Application`).
-4. Once cleared: Worker home (`WorkerHome`: schedule, offers, availability).
-5. Job board (`JobsNear`: my barangay / nearby / radius) → Job details → send an offer with a quote (`JobDetail`).
+### 4. Worker: get verified and get messages
+1. Sign up with email, password and 2-step, and pick any barangay (`JoinWorker`).
+2. Register (`Register`): skills, a mobile number (admin only), the barangay clearance with its issue date, a valid ID with its type (PhilSys, driver's licence, passport, UMID, postal ID, voter's ID, PRC), the attestation, then send to SkillsPinas for checking. Soft launch: SAMPLE documents only.
+3. My application (`WorkerStatus`): unfinished, waiting for check, returned (reasons and the documents to send again), rejected, verified, suspended.
+4. Once verified: `WorkerHome` (status, availability, rating and reviews, clearance date, recent messages) and `Messages`.
 
-### 5. Barangay captain — run their barangay
-1. Join with an invite code, proof of office and two-step login (`JoinCaptain`).
-2. Once the admin activates the barangay, set it up (`BarangaySetup`).
-3. Review worker applications: approve, or return them with reasons (`Captain`).
-4. Watch job posts in the barangay (`CaptainJobs`).
-5. Manage the worker roster: renew, or suspend with a reason (`CaptainRoster`).
-6. Captain profile (`CaptainProfile`).
+### 5. Helpdesk: verify workers and look after reviews
+1. Home and queue (`Helpdesk`): counts, tabs Waiting, Returned, Verified and Suspended, search by name or barangay, oldest first.
+2. A worker's page (`HelpdeskWorker`): the clearance (issued within 6 months; confirmed by phoning the barangay hall or scanning its QR code, at least one before Verify), the valid ID and its type, documents through 5-minute links, history. Decide: **Verify** (the profile goes public and the worker gets an email), **Return with reasons** (documents to send again, plus a note only staff see), or **Reject** with a reason. Suspend and unsuspend a verified worker with a reason.
+3. Reviews (`HelpdeskReviews`): newest, reported, awaiting check; hide or restore with a reason code. Nobody edits a user's words.
 
-### 6. Mayor — oversee the city
-1. Join with an invite code, proof of office and two-step login (`JoinMayor`).
-2. City desk (`MayorDesk`): all barangays, workers and skills, captains.
-3. Public mayor page with achievements and projects (`MayorPage`).
-
-### 7. Admin — run the platform
-1. Log in only, authenticator required (`AdminLogin`).
-2. Platform overview (`Admin`).
-3. Invite and verify captains and mayors (`AdminInvites`).
-4. Activate barangays, with reasons (`AdminBarangays`).
-5. Reports at national, province, city and barangay level (`Reports`).
-6. Moderation: user reports and posts the AI flags (`Moderation`).
-7. Admin profile: roles, permissions and people (`AdminProfile`).
+### 6. Admin: run the platform
+1. Log in with the authenticator (`AdminLogin`); the overview (`Admin`) and tiles (`AdminHome`).
+2. Helpdesk team (`AdminHelpdeskTeam`): invite by email, resend or revoke invites, disable, enable or remove members with a reason.
+3. Places and public pages: barangay list with centre points (`AdminBarangayList`), edit a barangay page (`AdminBarangayPageEdit`), officials as page content (`AdminPages`), the mayor page (`MayorPageEdit`).
+4. Reports (`AdminReports`): the audit log with filters (who, role, action, record, reason code, time, via; never contents) and counts from product events. Custom AI reports and Excel, PDF or Word export come later.
+5. People and roles (`AdminProfile`): what each role may do.
+6. Later: the admin AI (`AdminAI`): chat with a model picker; any change it proposes needs the admin's Confirm and is logged as "via AI".
 
 ### How the roles connect
-Admin invites a captain → the admin checks the documents and activates the barangay (one gate) → the captain sets it up → workers pick that barangay and register → the captain clears them → residents post issues → workers send offers → the resident books one, marks it done and leaves a review → the review shows on the worker profile and counts toward the barangay's "top workers of the month".
+A worker signs up and sends a clearance and an ID → the helpdesk checks them, phoning the barangay hall or scanning the QR code → **verified** (the profile goes public), **returned** (the worker fixes and sends again) or **rejected** → a user searches by skill and distance → messages the worker → the worker replies → the user reviews the worker → the helpdesk hides or restores reviews that break the rules → the admin manages the helpdesk team, edits any record and reads Reports. Every staff action lands in the audit log.
 
 ## Shared parts
-- `Header`: top bar on public and resident screens
-- `AdminBar`: bar on admin screens
-- `Join`: the sign-in part used by the 5 role sign-up screens
-- `Assistant`: the AI helper panel
+- `Header`: top bar on public, user and worker screens (Find workers, Messages, Worker home, Places).
+- `AdminBar`: bar on admin screens (Barangays, Workers, Helpdesk team, Reviews, Reports, People & roles, AI later; "View as" user, worker or helpdesk).
+- `HelpdeskBar`: bar on helpdesk screens (Queue, Workers, Reviews, Sign out).
+- `Join`: the role sign-up and staff login part behind `JoinUser`, `JoinWorker`, `AdminLogin` and `AdminFirstLogin`.
+- `Auth` (in row 1, also a component): the log-in screen, and behind `SignUp`, `Verify` and `TwoFactor`. `Recover` is likewise behind `AdminRecover`.
+- `Assistant`: the AI helper panel (hidden at the soft launch).
+- `PublicBar` and `PublicFooter`: bar and footer on the public pages.
+
+## Later (after the soft launch)
+Job posts, offers and bookings (`PostIssue`, `MyPosts`, `JobsNear`, `JobDetail`, the `Mobile` overview) are parked, not deleted. Also later: the admin AI, the user AI (photo of the problem → skill needed → well-rated workers nearby), subscriptions and payments (Stripe, GCash), SMS and mobile sign-up, Android and iOS apps.

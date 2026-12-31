@@ -2,7 +2,7 @@
 # Compare a new version's list_files with this to see which artboards changed; then
 # replace this file. Compute the hashes from the files sent and check them against list_files;
 # don't copy them by hand (four were mistyped that way on 2026-12-16).
-version 1798737668-85fa (2026-12-31: ours, the pivot: 18 artboards deleted, 9 renamed, 3 new, 108 artboards; hashes from the files sent)
+version 1798738455-894f (2026-12-31, checked in session 42: not ours, the Design tool updating its own files; every project file below unchanged since ours, 1798737668-85fa: the pivot, 18 artboards deleted, 9 renamed, 3 new, 108 artboards; hashes from list_files)
 About eedaa6e7
 Admin 2051452c
 AdminAI c3e509f9
