@@ -20,7 +20,7 @@ SkillsPinas no longer runs through barangay captains or mayors. A **worker** sig
 
 Removed roles: captain, mayor, representative approver, mayor's office editor (`city_editor`); helpdesk is no longer "after the pilot". Kagawads, mayors and councilors remain page content only.
 
-**Sign-up channel (proposed):** email for users and workers at the soft launch; mobile number sign-up and SMS codes wait for the SMS provider decision (open question, Clerk's SMS price to PH numbers is unpublished). A worker gives a mobile number for the admin only (stored apart, section 5).
+**Sign-up channel (decided by the user, 2026-12-31):** email for users and workers at the soft launch; mobile number sign-up and SMS codes wait for the SMS provider decision (open question, Clerk's SMS price to PH numbers is unpublished). A worker gives a mobile number for the admin only (stored apart, section 5).
 
 ## 3. Soft-launch scope (19 January 2027, decided by the user 2026-12-31)
 
@@ -392,7 +392,7 @@ Each story is sliced at its start (rule 6); the estimates below are for the time
 
 ## 13. Timeline, risks and cut order
 
-Pace measured 17–30 December: about 1.1 slices a working day. Days off: none planned after 1 January (user, 2026-12-16; confirm).
+Pace measured 17–30 December: about 1.1 slices a working day. Days off: none until 19 January (user, 2026-12-31).
 
 | Dates | Work |
 |---|---|
@@ -405,7 +405,7 @@ Pace measured 17–30 December: about 1.1 slices a working day. Days off: none p
 | 15–17 Jan | P.7 messages; P.8 reviews |
 | 17–18 Jan | P.9 admin editing and Reports (if not cut); P.10 readiness |
 | **19 Jan** | Soft launch (closed, test data, SAMPLE documents) |
-| 29 Jan | The presentation (if still on: open question) |
+| 29 Jan | The presentation (still on, user 2026-12-31): the soft-launch product plus what lands after the 19th |
 
 Count: 3 + 2 + 3 + 3 + 2 + 2 + 2 + 2 + 3 + 1 = **23 slices** against about **18** working days of slices (2–18 January). **Short by about 5.** The user chose the full scope (2026-12-31).
 
@@ -419,7 +419,7 @@ Count: 3 + 2 + 3 + 3 + 2 + 2 + 2 + 2 + 3 + 1 = **23 slices** against about **18*
 
 **Risks:**
 - **Pace:** above; the 12 January check and the cut order.
-- **Clerk development instance** for testers: a "development" banner, user caps and dev email limits; a production instance needs the domain (4 January). Recommended: move Clerk production with the domain, before P.10.
+- **Clerk production instance** (decided 2026-12-31): set up after the domain on 4 January, at the latest in P.10; a slip leaves testers on the development instance (banner, user caps).
 - **Production uses the dev database** (Supabase): fine for a closed test with test data; a separate production project before the public launch.
 - **Email on Preview/production** not working until the Resend steps are done (section 15, open question).
 - **Centre-point data**: names that don't match PSGC need hand matching (337 barangays): about half a slice of checking.
