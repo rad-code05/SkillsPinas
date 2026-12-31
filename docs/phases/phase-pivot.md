@@ -163,5 +163,46 @@ Recommended: closed launch on 19 January, public launch after the lawyer. The us
 3. Valid IDs: PhilSys, driver's licence, passport, UMID, postal ID, voter's ID, PRC. A clearance must be issued within the last 6 months, and the helpdesk confirms it by phoning the barangay hall or scanning the clearance's QR code where it has one.
 4. Barangay centre points only.
 5. 2-step for every user too, users included (as today). Accepted friction; revisit after the soft launch if sign-ups drop.
-6. Workers' phone numbers: signed-in users only.
+6. Workers' phone numbers: **superseded the same day** (see the additions below): admin only.
 7. Not answered yet. Default until the user says otherwise: the helpdesk verifies, returns with reasons, rejects, and suspends with a reason; only the admin deletes accounts.
+
+### Additions (user, 2026-12-31, second message), with Claude's notes
+
+**A. Workers' phone numbers are shown to no one but the admin.**
+- The helpdesk and users don't see them either.
+- Consequence: users must reach workers **inside the app**. Proposed: in-app messages, and later bookings, move into the soft-launch scope; an optional "request a call" the worker accepts comes later.
+- Masked calling (a relay number) is possible later but costs money per call.
+
+**B. The admin can amend anything in the admin pages**: worker profiles, applications, reviews, helpdesk accounts, settings.
+- Every change is logged (C).
+- Changing a user's own words or a document is a different kind of change. Proposed: hide or restore with a reason rather than rewrite; see E.
+
+**C. Everything is logged, for a Reports page.**
+- An append-only `audit_log` table: who, what action, on which record, when, from which role, and the before and after values of the fields that changed.
+- Written by the database functions themselves, so no path skips it. No one can update or delete it, not even the admin.
+- Under the Data Privacy Act the log stores record ids and field names, not ID numbers, phone numbers or document contents. Retention to be decided with the lawyer.
+- Product events for reports (searches, contacts, sign-ups) go to a separate events table.
+
+**D. An AI for admins** that does most admin work, builds custom reports on request, and exports them as Excel, PDF and Word, with a model picker.
+- Claude's notes:
+  - The AI works through fixed, tested tools (read-only report queries over the audit and events tables, plus specific admin actions), never raw SQL.
+  - Any change it proposes is shown and confirmed by the admin, then logged as "admin via AI".
+  - Text written by users (reviews, comments, messages) reaches the AI as data, not instructions, to guard against prompt injection.
+  - The model picker offers the current Claude models (e.g. Opus for complex reports, Haiku for quick answers), with a sensible default.
+  - Exports are built on the server from the report's rows, with a library per format (to choose with Context7 and `npm view`).
+
+**E. Reviews and comments.**
+- Users rate a worker 1 to 5 stars and comment, only after they actually contacted or hired that worker, so reviews can't be invented.
+- Search can sort by rating, e.g. "5-star workers near me".
+- The helpdesk (and admin) can moderate a review or comment. Proposed: hide or restore with a reason, and fix spelling or remove personal data with the original kept in the audit log, rather than freely rewriting what a user said. That keeps the ratings trustworthy and is fairer to users.
+
+**F. An AI for users**: answers questions, looks at a photo of the problem, recommends the kind of work and skill needed, and suggests the nearest well-rated verified workers.
+- Photos go only to the AI call and are not stored unless the user attaches them to a request.
+- AI calls are rate-limited per user.
+
+**G. Platforms.** Web app first, responsive and installable. Android and iOS later. The existing rule (logic in `src/server/`, `/api/v1` routes over the same services) keeps that move cheap.
+
+**Scope for the soft launch on 19 January (proposed, the user decides):**
+- In: worker sign-up and documents; helpdesk verification; user sign-up and nearest-worker search; in-app messages (needed now that phones are hidden); reviews and comments with moderation; the audit log (from the first migration, since it can't be added afterwards for past actions); admin pages with editing.
+- After: the admin AI with custom reports and exports, the user AI with photo checks, subscriptions and payments, mobile apps.
+- Reason: about 19 days at one slice a day. The audit log and messages are foundations; the AI features sit on top of them and are safer to add once the data and logs exist.
