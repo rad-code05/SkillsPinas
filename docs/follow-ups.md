@@ -80,3 +80,10 @@ All items below: planned in a canvas pass after slice 2.3 (user's OK before publ
 
 ## SMS (decided 2026-12-17)
 - `SmsSender` (interface, fake, provider adapter) beside `EmailSender`, off by default. Planned: the 5a kickoff decides the provider; built in 5a's sign-up slice. **Pivot (2026-12-31): carried to P.14 (after the soft launch).**
+
+## Pivot canvas update (session 41, 2026-12-31)
+- The canvas copies edited in session 41 changed Auth and Join directly; `design/canvas-tools/src/Auth.src.html` and `Join.src.html` still have the old captain and resident texts. Sync the sources from the canvas before anyone runs `build.js`. Planned: P.1.2.
+- HelpdeskBar at 360 px: "Sign out" wraps onto its own line under the logo and avatar (m-HelpdeskWorker). Shorten the bar on phones (avatar menu) when P.2 builds it. Planned: P.2.
+- Header shows a bell badge of 4 on every screen; Notifications now lists 3 unread. Planned: P.7 (messages and notices), or the next canvas pass.
+- Stray control bytes used as a text colour in CaptainJobs, CaptainProfile (both deleted), ResidentProfile (now UserProfile) and m-Devices: check UserProfile and m-Devices render the intended colour. Planned: P.6 (UserProfile) and the next canvas pass.
+- "Workers" in the AdminBar opens the helpdesk queue: there is no separate admin workers list on the canvas. Draw AdminWorkers (edit any worker, phone visible to the admin) when P.9 is sliced. Planned: P.9.
