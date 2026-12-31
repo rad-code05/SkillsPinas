@@ -156,3 +156,12 @@ Recommended: closed launch on 19 January, public launch after the lawyer. The us
 5. Does a user need 2-step at sign-up (current rule: every user)? It adds friction for people who only search.
 6. Do visitors see verified workers' phone numbers, or only signed-in users?
 7. The helpdesk's limits: can it suspend or delete workers, or only verify/return/reject?
+
+### Answers (user, 2026-12-31)
+1. Same repo, with an archive tag (`archive/barangay-v1`) before the cleanup.
+2. Soft launch on 19 January: closed, test data and a few consenting testers; public launch after the lawyer.
+3. Valid IDs: PhilSys, driver's licence, passport, UMID, postal ID, voter's ID, PRC. A clearance must be issued within the last 6 months, and the helpdesk confirms it by phoning the barangay hall or scanning the clearance's QR code where it has one.
+4. Barangay centre points only.
+5. 2-step for every user too, users included (as today). Accepted friction; revisit after the soft launch if sign-ups drop.
+6. Workers' phone numbers: signed-in users only.
+7. Not answered yet. Default until the user says otherwise: the helpdesk verifies, returns with reasons, rejects, and suspends with a reason; only the admin deletes accounts.
