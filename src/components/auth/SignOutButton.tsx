@@ -14,12 +14,9 @@ const TONES = {
 export function SignOutButton({
   beforeSignOut = async () => {},
   tone = "light",
-  signedOutPath = "/admin/login",
 }: {
   beforeSignOut?: () => Promise<void>;
   tone?: keyof typeof TONES;
-  /** Where the browser lands once signed out: the admin's sign-in, or the general one. */
-  signedOutPath?: "/admin/login" | "/sign-in";
 }) {
   const t = useTranslations("AdminConsole");
   const locale = useLocale();
@@ -42,7 +39,7 @@ export function SignOutButton({
         // leaves the admin signed in: let them retry.
         beforeSignOut()
           .catch(() => undefined)
-          .then(() => signOut({ redirectUrl: getPathname({ href: signedOutPath, locale }) }))
+          .then(() => signOut({ redirectUrl: getPathname({ href: "/admin/login", locale }) }))
           .catch(() => setBusy(false));
       }}
       className={`inline-flex items-center justify-center self-start rounded-full border font-heading font-semibold disabled:opacity-60 ${TONES[tone]}`}

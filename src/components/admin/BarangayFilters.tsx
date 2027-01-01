@@ -4,7 +4,6 @@ import Form from "next/form";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { Link } from "@/i18n/navigation";
-import { BARANGAY_STATUSES } from "@/lib/barangay-status";
 import type { BarangayFilters as Filters, CityOption, PlaceOption } from "@/server/admin/barangays";
 import { useApplyLater } from "./use-apply-later";
 
@@ -12,7 +11,7 @@ const LABEL = "flex flex-col gap-1 text-[13px] font-semibold";
 const FIELD = "h-12 rounded-xl border border-field-border px-3 text-[15px]";
 
 // Canvas AdminBarangayList (slice 1.6.1): a GET form, so the filters live in the URL
-// (`?q=&province=&city=&status=`) and the server checks them. The dropdowns apply on
+// (`?q=&province=&city=`) and the server checks them. The dropdowns apply on
 // their own, 400 ms after the last change (one navigation while arrowing through a
 // closed select, slice 2.3.0); the search applies on the Search button, Enter or the
 // phone's search key. One "Clear filters" at a time (user, 2026-12-28): the form's while
@@ -36,18 +35,16 @@ export function BarangayFilters({
   const [province, setProvince] = useState(filters.province ?? "");
   const [city, setCity] = useState(filters.city ?? "");
   const [q, setQ] = useState(filters.q ?? "");
-  const [status, setStatus] = useState<string>(filters.status ?? "");
   const later = useApplyLater();
   // New filters from the server (any navigation): take them over, during render
   // (React's "adjusting state when a prop changes"), so no stale value is ever shown.
-  const urlKey = `${filters.q ?? ""}|${filters.province ?? ""}|${filters.city ?? ""}|${filters.status ?? ""}`;
+  const urlKey = `${filters.q ?? ""}|${filters.province ?? ""}|${filters.city ?? ""}`;
   const [seenUrlKey, setSeenUrlKey] = useState(urlKey);
   if (urlKey !== seenUrlKey) {
     setSeenUrlKey(urlKey);
     setProvince(filters.province ?? "");
     setCity(filters.city ?? "");
     setQ(filters.q ?? "");
-    setStatus(filters.status ?? "");
   }
   // A new URL (Back, Clear filters, language switch) replaces any dropdown change still waiting.
   const { cancel } = later;
@@ -70,12 +67,6 @@ export function BarangayFilters({
   const onCity = (e: ChangeEvent<HTMLSelectElement>) => {
     const form = e.currentTarget.form;
     setCity(e.currentTarget.value);
-    submitSoon(form);
-  };
-
-  const onStatus = (e: ChangeEvent<HTMLSelectElement>) => {
-    const form = e.currentTarget.form;
-    setStatus(e.currentTarget.value);
     submitSoon(form);
   };
 
@@ -161,18 +152,6 @@ export function BarangayFilters({
           {shownCities.map((c) => (
             <option key={c.code} value={c.code}>
               {c.name}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className={`${LABEL} flex-[1_1_180px]`}>
-        {t("statusLabel")}
-        <select name="status" value={status} onChange={onStatus} className={`${FIELD} bg-surface`}>
-          <option value="">{t("allStatuses")}</option>
-          {BARANGAY_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {t(`status.${s}`)}
             </option>
           ))}
         </select>

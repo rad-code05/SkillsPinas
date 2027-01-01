@@ -32,8 +32,8 @@ export async function readAuthenticatorKey(page: Page) {
 }
 
 /**
- * The backup codes shown on the backup step. Scoped to the named list: the captain
- * join's step list has a one-word item ("Password") that a pattern alone also matched.
+ * The backup codes shown on the backup step. Scoped to the named list: a step list
+ * with a one-word item would also match a pattern alone.
  */
 export const backupCodeItems = (page: Page) =>
   page.getByRole("list", { name: "Your backup codes" }).getByRole("listitem");

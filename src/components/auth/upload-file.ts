@@ -1,7 +1,7 @@
 // Browser only: PUT a file to a Supabase signed upload URL with progress. XHR, not
 // fetch: fetch has no upload progress. The URL carries its own token, so no session
 // or key goes with it. A connection that sends nothing for STALL_MS is given up on
-// ("stalled"), so a captain on weak mobile data gets "Try again", not a frozen bar.
+// ("stalled"), so someone on weak mobile data gets "Try again", not a frozen bar.
 // Once every byte is sent, the server gets RESPONSE_MS to answer.
 
 export const STALL_MS = 30_000;

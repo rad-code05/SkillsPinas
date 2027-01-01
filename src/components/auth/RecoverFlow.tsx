@@ -13,14 +13,13 @@ import { afterSecondFactorEnded, recoverStart } from "./recover-start";
 import { LOGIN_TEXTS, type RecoverTexts } from "./recover-tab";
 import { CheckIcon, CodeField, ErrorText, Field, KeepTogether, Note, SignInFrame, SignInTextsContext, Submit, inputClass, useSignInIds } from "./sign-in-ui";
 
-// One password reset for two pages (slice 2.2.6), as `SignInFlow` is one sign-in:
-// the admin's (`/admin/recover`, canvas Recover admin variant, slice 1.5.0) and the
-// general sign-in's (`/sign-in/recover`, captains so far). Email → emailed code →
+// The password reset (slice 2.2.6) of the admin's `/admin/recover` (canvas Recover
+// admin variant, slice 1.5.0); the general sign-in's (archived in slice P.1.0) comes
+// back in P.3 with its own message group. Email → emailed code →
 // new password (signs out every other device) → 2-step code (authenticator, or a
 // backup code instead) → back in. A new password alone never opens an account:
 // Clerk still asks for the second factor, and the code step is the sign-in's own
-// (SecondFactorForm). The canvas's resident variant (mobile number, no 2-step step)
-// is for Phase 5a.
+// (SecondFactorForm). The canvas's user variant is for P.3 and P.6.
 //
 // Never reveals which emails have an account: an unknown email moves on to the code
 // step like a real one ("If … has an account, we sent it a code"), and every code is
@@ -30,20 +29,16 @@ import { CheckIcon, CodeField, ErrorText, Field, KeepTogether, Note, SignInFrame
 const FLOW = ["find", "resetCode", "newPassword", "totp", "done"] as const;
 type Step = (typeof FLOW)[number];
 
-export type LoginHref = { pathname: "/admin/login" | "/sign-in"; query: Record<string, string> };
+export type LoginHref = { pathname: "/admin/login"; query: Record<string, string> };
 
 export type RecoverFlowProps = {
   /** `<SignInLogo />` from the server page. */
   logo: React.ReactNode;
-  /** The page's message group (same keys in both); its sign-in's group comes with it. */
+  /** The page's message group; its sign-in's group comes with it. */
   texts: RecoverTexts;
   /** This page's sign-in, with the query it keeps (the admin's return page). */
   loginHref: LoginHref;
-  /**
-   * Where the done step's button leads (localised). Admin: the page asked for, or
-   * the console. General sign-in: the sign-in itself, which sends a signed-in
-   * account on to its page (a captain's join or My application) or refuses it.
-   */
+  /** Where the done step's button leads (localised): the page asked for, or the console. */
   doneHref: string;
   /** Server action once signed in: remember this browser had a session (admin: "Please sign in again"). */
   afterSignIn?: () => Promise<void>;
@@ -60,9 +55,8 @@ export function RecoverFlow(props: RecoverFlowProps) {
 }
 
 function Flow({ logo, texts, loginHref, doneHref, afterSignIn, tabs }: RecoverFlowProps) {
-  // Same keys in both groups (RecoverTexts), and in their sign-ins' groups.
-  const t = useTranslations(texts as "AdminRecover");
-  const tLogin = useTranslations(LOGIN_TEXTS[texts] as "AdminLogin");
+  const t = useTranslations(texts);
+  const tLogin = useTranslations(LOGIN_TEXTS[texts]);
   const locale = useLocale();
   const router = useRouter();
   const clerk = useClerk();
@@ -256,7 +250,7 @@ function Flow({ logo, texts, loginHref, doneHref, afterSignIn, tabs }: RecoverFl
           await signIn.reset();
           return goToLogin();
         case "notAllowed":
-          // No authenticator (admins and captains use one): leave no attempt behind.
+          // No authenticator (admins use one): leave no attempt behind.
           await signIn.reset();
           moveTo("find");
           return setError("notAllowed");

@@ -2,51 +2,21 @@ import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { createUserDb, type Db } from "@/server/db/supabase";
 import { supabaseDirectory } from "@/server/users/directory";
-import {
-  createClerkSignUpTicket,
-  deleteClerkUser,
-  endClerkSession,
-  readClerkAccount,
-  readClerkSession,
-  readClerkSessionIncludingPending,
-} from "./clerk";
+import { endClerkSession, readClerkAccount, readClerkSession, readClerkSessionIncludingPending } from "./clerk";
 import { createAuth } from "./service";
 
 export type { CurrentUser, AppRole } from "./types";
-export type { Applicant, ApplicantAccountCheck, SessionState } from "./service";
 
-// Admins have their own sign-in; captain applicants (story 2.2) and captains use the
-// general one (slice 2.2.3). Other roles get theirs in later phases.
-const LOGIN_PATH = { admin: "/admin/login", captain: "/sign-in", applicant: "/sign-in" } as const;
+// Admins have their own sign-in. Other roles get theirs in later slices (the helpdesk
+// signs in like the admin in P.2; workers and users at the general sign-in in P.3).
+const LOGIN_PATH = { admin: "/admin/login" } as const;
 
-export const {
-  getCurrentUser,
-  requireRole,
-  mayHaveRole,
-  getApplicant,
-  getCaptain,
-  sessionState,
-  checkApplicantAccount,
-  requireApplicant,
-  requireApplicantOrCaptain,
-} = createAuth({
+export const { getCurrentUser, requireRole, mayHaveRole } = createAuth({
   readSession: readClerkSession,
   readSessionIncludingPending: readClerkSessionIncludingPending,
   readAccount: readClerkAccount,
   endSession: endClerkSession,
   directoryFor: (session) => supabaseDirectory(createUserDb(session.getToken)),
-  async readOwnApplication(session, userId) {
-    // By user id: RLS also lets an admin read every application.
-    const { data, error } = await createUserDb(session.getToken)
-      .from("captain_applications")
-      .select("status")
-      .eq("user_id", userId)
-      .limit(2);
-    if (error) throw new Error(`captain application read failed (${error.code})`);
-    // Open ones are unique per person.
-    const open = data.find((row) => row.status !== "rejected") ?? data[0];
-    return open ?? null;
-  },
   async redirectToLogin(role, reason) {
     if (!(role in LOGIN_PATH)) throw new Error(`No sign-in page for role ${role} yet`);
     const locale = await getLocale();
@@ -65,22 +35,4 @@ export const {
 export async function currentUserDb(): Promise<Db | null> {
   const session = await readClerkSession();
   return session ? createUserDb(session.getToken) : null;
-}
-
-/** A sign-up ticket for the captain join (story 2.2): the browser signs up with it. */
-export const issueSignUpTicket = createClerkSignUpTicket;
-
-/**
- * The account of this request right after its sign-up (its session may still be
- * pending: 2-step not set up yet), for the join's claim only: a database client acting as it
- * (its session token carries the verified email the claim compares), and a way to delete
- * this very account (never another: the id comes from the session, not the browser).
- */
-export async function newAccountSession(): Promise<{ db: Db; deleteAccount: () => Promise<void> } | null> {
-  const session = await readClerkSessionIncludingPending();
-  if (!session) return null;
-  return {
-    db: createUserDb(session.getToken),
-    deleteAccount: () => deleteClerkUser(session.externalId),
-  };
 }

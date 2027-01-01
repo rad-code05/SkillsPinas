@@ -13,8 +13,8 @@ if (!process.env.SUPABASE_SECRET_KEY && /^http:\/\/(127\.0\.0\.1|localhost):/.te
   process.env.SUPABASE_SECRET_KEY = status.SECRET_KEY;
 }
 
-// The admins' "New application to check" email (slice 2.2.3) goes to the fake outbox
-// at this address; the e2e tests read it there.
+// The admins' shared address for notices (`notify-admins.ts`): the fake outbox writes
+// there. No e2e sends one between P.1.0 and P.3, which brings "New worker to verify".
 process.env.ADMIN_NOTIFY_EMAIL ??= "admins@e2e.skillspinas.test";
 
 // Set PORT to avoid testing a different app already running on 3000.

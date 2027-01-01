@@ -6,7 +6,7 @@ export type EmailMessage = {
   text: string;
   /**
    * The same key for the same logical send: a retry with it never sends twice
-   * (Resend keeps keys for 24 hours). One per invite and send.
+   * (Resend keeps keys for 24 hours). One per logical send.
    */
   idempotencyKey: string;
 };

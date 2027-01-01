@@ -21,7 +21,7 @@ const resendEnv = z.object({
 /**
  * Which way email goes (pure, unit-tested). `EMAIL_TRANSPORT=resend` needs
  * RESEND_API_KEY and EMAIL_FROM. Unset on Vercel (previews and production): every
- * send fails, so invites stay Not sent rather than claim Sent. Previews share the
+ * send fails (the caller records it as not sent), rather than claim Sent. Previews share the
  * database with production, and an outbox file on a function's disk reaches
  * nobody (decision 2026-12-17). Unset elsewhere (local dev, e2e, CI): the outbox fake.
  */

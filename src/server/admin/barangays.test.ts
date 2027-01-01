@@ -19,7 +19,6 @@ const row = (n: number, total = 335) => ({
   city_name: "City of Surigao",
   province_name: "Surigao del Norte",
   is_test: false,
-  status: "not_invited",
   total_count: total,
 });
 
@@ -59,8 +58,8 @@ describe("listBarangaysForAdmin", () => {
       from: 1,
       to: 2,
       rows: [
-        { id: row(1).barangay_id, name: "Barangay 1", city: "City of Surigao", province: "Surigao del Norte", isTest: false, status: "not_invited" },
-        { id: row(2).barangay_id, name: "Barangay 2", city: "City of Surigao", province: "Surigao del Norte", isTest: false, status: "not_invited" },
+        { id: row(1).barangay_id, name: "Barangay 1", city: "City of Surigao", province: "Surigao del Norte", isTest: false },
+        { id: row(2).barangay_id, name: "Barangay 2", city: "City of Surigao", province: "Surigao del Norte", isTest: false },
       ],
     });
   });
@@ -129,7 +128,6 @@ const places: PlaceOptions = {
 describe("filtersFromParams", () => {
   it("reads search, province and city", () => {
     expect(filtersFromParams({ q: "  Taft  ", province: SDN, city: SURIGAO })).toEqual({ q: "Taft", province: SDN, city: SURIGAO });
-    expect(filtersFromParams({ status: "awaiting_check" })).toEqual({ status: "awaiting_check" });
   });
 
   it.each([
@@ -171,7 +169,6 @@ describe("listQuery", () => {
   it("leaves out empty filters and page 1", () => {
     expect(listQuery({})).toEqual({});
     expect(listQuery({ q: "Taft", city: SURIGAO, province: SDN }, 2)).toEqual({ q: "Taft", province: SDN, city: SURIGAO, page: "2" });
-    expect(listQuery({ status: "returned" })).toEqual({ status: "returned" });
   });
 });
 
@@ -208,47 +205,27 @@ describe("listBarangaysForAdmin with filters", () => {
   });
 });
 
-describe("barangay status (slice 2.3.0)", () => {
-  it("drops an unknown status quietly", () => {
-    for (const status of ["live", "AWAITING_CHECK", "", ["x", "returned"]]) {
-      expect(filtersFromParams({ status })).toEqual({});
-    }
-    expect(filtersFromParams({ status: ["invited", "x"] })).toEqual({ status: "invited" });
-  });
-
-  it("keeps the status through resolveFilters and counts it as a filter", () => {
-    expect(resolveFilters({ status: "activated", province: "9999999999" }, { provinces: [], cities: [] })).toEqual({ status: "activated" });
-    expect(isFiltered({ status: "invited" })).toBe(true);
+describe("no barangay status (slice P.1.0)", () => {
+  it("ignores an old ?status= link", () => {
+    expect(filtersFromParams({ status: "awaiting_check" } as Parameters<typeof filtersFromParams>[0])).toEqual({});
     expect(isFiltered({})).toBe(false);
   });
 
-  it("passes the status to the database and carries it to the row", async () => {
-    const src = source({ data: [{ ...row(1, 1), status: "awaiting_check" }], error: null });
-    const result = await listBarangaysForAdmin(src, 1, { status: "awaiting_check" });
-    expect(src.list).toHaveBeenCalledWith({ page: 1, status: "awaiting_check" });
-    expect(result.kind === "ok" && result.rows[0].status).toBe("awaiting_check");
-  });
-
-  it("a status filter that matches nothing is a no-match, with the unfiltered total", async () => {
-    const list = vi
-      .fn<AdminBarangaysSource["list"]>()
-      .mockResolvedValueOnce({ data: [], error: null })
-      .mockResolvedValueOnce({ data: [row(1)], error: null });
-    expect(await listBarangaysForAdmin({ list }, 1, { status: "returned" })).toEqual({ kind: "no-match", total: 335 });
-    expect(list).toHaveBeenLastCalledWith({ page: 1 });
+  it("reads a row that still carries the database's status, and leaves it out (dropped in P.1.1)", async () => {
+    const result = await listBarangaysForAdmin(source({ data: [{ ...row(1, 1), status: "activated" }], error: null }), 1);
+    expect(result.kind === "ok" && result.rows[0]).toEqual({
+      id: row(1).barangay_id,
+      name: "Barangay 1",
+      city: "City of Surigao",
+      province: "Surigao del Norte",
+      isTest: false,
+    });
   });
 
   it("passes a several-word search folded, as one string (the database splits the words)", async () => {
     const src = source({ data: [row(1, 1)], error: null });
     await listBarangaysForAdmin(src, 1, { q: "San  Isidro   CLAVER" });
     expect(src.list).toHaveBeenCalledWith({ page: 1, search: "san isidro claver" });
-  });
-
-  it("refuses a row with an unknown status (the database and the app disagree)", async () => {
-    vi.spyOn(console, "error").mockImplementationOnce(() => {});
-    expect(await listBarangaysForAdmin(source({ data: [{ ...row(1, 1), status: "live" }], error: null }), 1)).toEqual({
-      kind: "failed",
-    });
   });
 });
 

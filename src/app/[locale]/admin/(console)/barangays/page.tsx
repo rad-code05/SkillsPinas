@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // Canvas AdminBarangayList: the list, its pages, and the filters and search in the URL
-// (`?q=&province=&city=&status=&page=`, checked here; bad values are dropped quietly). The
+// (`?q=&province=&city=&page=`, checked here; bad values are dropped quietly). The
 // database decides who may read it (public.admin_list_barangays); requireRole() sends
 // everyone else away first.
 export default async function AdminBarangaysPage({ searchParams }: PageProps<"/[locale]/admin/barangays">) {
@@ -92,9 +92,8 @@ export default async function AdminBarangaysPage({ searchParams }: PageProps<"/[
         ) : result.kind === "no-match" ? (
           <section aria-live="polite" className="flex flex-col items-start gap-2.5 rounded-[20px] border border-border bg-surface px-6 py-8">
             <h2 className="font-heading text-[22px] font-semibold [overflow-wrap:anywhere]">
-              {/* A search alone names its words; with a status (or places only) the filters
-                  together match nothing, so the title says that (slice 2.3.0 review). */}
-              {filters.q !== undefined && filters.status === undefined
+              {/* A search names its words; places alone match nothing, so the title says that. */}
+              {filters.q !== undefined
                 ? t("noMatchTitle", { term: filters.q })
                 : t("noMatchFilters")}
               <span className="text-coral">.</span>

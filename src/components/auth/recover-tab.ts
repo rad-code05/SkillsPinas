@@ -11,10 +11,13 @@ export function recoverTabFrom(value: string | string[] | undefined): RecoverTab
   return value === "authenticator" ? "authenticator" : "password";
 }
 
-/** The two recovery pages: the admin's and the general sign-in's (captains so far). */
-export type RecoverPath = "/admin/recover" | "/sign-in/recover";
+/**
+ * The recovery pages: the admin's for now; the general sign-in's (archived in slice
+ * P.1.0) comes back in P.3.
+ */
+export type RecoverPath = "/admin/recover";
 export type RecoverHref = { pathname: RecoverPath; query: Record<string, string> };
 
-/** Each recovery page's message group (same keys in both), and its sign-in's group. */
-export type RecoverTexts = "AdminRecover" | "SignInRecover";
-export const LOGIN_TEXTS = { AdminRecover: "AdminLogin", SignInRecover: "SignIn" } as const satisfies Record<RecoverTexts, string>;
+/** Each recovery page's message group, and its sign-in's group. */
+export type RecoverTexts = "AdminRecover";
+export const LOGIN_TEXTS = { AdminRecover: "AdminLogin" } as const satisfies Record<RecoverTexts, string>;

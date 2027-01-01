@@ -2,13 +2,13 @@ import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { captainInviteEmail, escapeHtml } from "./captain-invite";
+import { escapeHtml, safeHref } from "./render";
 import { appBaseUrl, pickTransport } from "./config";
 import { createMemorySender, createOutboxSender, createUnconfiguredSender } from "./fake";
 import { createResendSender, type ResendEmails } from "./resend";
 import type { EmailMessage } from "./types";
 
-const MESSAGE: EmailMessage = { to: "kap@example.com", subject: "S", html: "<p>h</p>", text: "t", idempotencyKey: "captain-invite/1" };
+const MESSAGE: EmailMessage = { to: "kap@example.com", subject: "S", html: "<p>h</p>", text: "t", idempotencyKey: "notice/1" };
 
 describe("pickTransport", () => {
   // Built from parts so secret scanners see no key-shaped literal; it only has to match ^re_\w{8,}$.
@@ -76,7 +76,7 @@ describe("createResendSender", () => {
     expect(result).toEqual({ ok: true });
     expect(calls[0]).toEqual([
       { from: "SkillsPinas <invites@skillspinas.com>", to: ["kap@example.com"], subject: "S", html: "<p>h</p>", text: "t" },
-      { idempotencyKey: "captain-invite/1" },
+      { idempotencyKey: "notice/1" },
     ]);
   });
   it("checks the returned error (Resend doesn't throw) and keeps only its name", async () => {
@@ -125,48 +125,14 @@ describe("fakes", () => {
   });
 });
 
-describe("captainInviteEmail", () => {
-  const base = {
-    fullName: "Rene Ancog",
-    barangay: "Trinidad",
-    city: "Surigao City",
-    code: "ABCDEFGHJK",
-    joinUrl: "https://skillspinas.com/en/join#code=ABCDEFGHJK",
-    expiresAt: new Date("2026-12-24T03:00:00Z"),
-  };
-
-  it.each(["en", "tl", "ceb"] as const)("renders in %s with the code, the link and the date", (locale) => {
-    const mail = captainInviteEmail({ ...base, locale });
-    expect(mail.subject).toContain("Trinidad");
-    for (const body of [mail.html, mail.text]) {
-      expect(body).toContain("ABCDEFGHJK");
-      expect(body).toContain("https://skillspinas.com/en/join#code=ABCDEFGHJK");
-      expect(body).toContain("Rene Ancog");
-      expect(body).toContain("Surigao City");
-      expect(body).toMatch(/24, 2026/);
-    }
-    expect(mail.html).toContain(`lang="${locale}"`);
-    expect(mail.text).not.toMatch(/<[a-z]/i);
-  });
-  it("uses different words per language", () => {
-    const en = captainInviteEmail({ ...base, locale: "en" });
-    const tl = captainInviteEmail({ ...base, locale: "tl" });
-    const ceb = captainInviteEmail({ ...base, locale: "ceb" });
-    expect(new Set([en.subject, tl.subject, ceb.subject]).size).toBe(3);
-    expect(tl.html).toContain("Disyembre");
-  });
-  it("escapes what the admin typed", () => {
-    const mail = captainInviteEmail({ ...base, locale: "en", fullName: `<img src=x onerror="alert(1)">&` });
-    expect(mail.html).not.toContain("<img");
-    expect(mail.html).toContain("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;&amp;");
-    expect(mail.text).toContain(`<img src=x onerror="alert(1)">&`);
-  });
-  it("refuses a link that isn't https (or http on localhost)", () => {
-    expect(() => captainInviteEmail({ ...base, locale: "en", joinUrl: "javascript:alert(1)" })).toThrow();
-    expect(() => captainInviteEmail({ ...base, locale: "en", joinUrl: "http://evil.example/join" })).toThrow();
-    expect(captainInviteEmail({ ...base, locale: "en", joinUrl: "http://localhost:3000/en/join#code=X" }).text).toContain("localhost:3000");
-  });
+describe("render helpers", () => {
   it("escapeHtml covers the five characters", () => {
     expect(escapeHtml(`&<>"'`)).toBe("&amp;&lt;&gt;&quot;&#39;");
+  });
+  it("safeHref allows https and http on localhost only", () => {
+    expect(safeHref("https://skillspinas.com/en/admin/login")).toBe("https://skillspinas.com/en/admin/login");
+    expect(safeHref("http://localhost:3000/en")).toBe("http://localhost:3000/en");
+    expect(() => safeHref("javascript:alert(1)")).toThrow();
+    expect(() => safeHref("http://evil.example/")).toThrow();
   });
 });

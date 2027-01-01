@@ -233,15 +233,14 @@ export function Note({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Which message group the sign-in screens read: the admin sign-in's, or the general
- * sign-in's (captains; slice 2.2.3). Both groups have the same keys.
+ * Which message group the sign-in screens read: the admin sign-in's for now. The
+ * general sign-in's group (archived in slice P.1.0) comes back in P.3, with the same keys.
  */
-export type SignInTexts = "AdminLogin" | "SignIn";
+export type SignInTexts = "AdminLogin";
 export const SignInTextsContext = createContext<SignInTexts>("AdminLogin");
 
 export function ErrorText({ error, detail }: { error: SignInErrorKey | null; detail: SignInError }) {
-  // Same keys in both groups (SignInTexts).
-  const t = useTranslations(`${useContext(SignInTextsContext)}.errors` as "AdminLogin.errors");
+  const t = useTranslations(`${useContext(SignInTextsContext)}.errors`);
   const ids = useContext(SignInIdsContext);
   const format = useFormatter();
   // Only shown after a failed attempt in the browser, so the browser's own time
@@ -292,9 +291,9 @@ function Icon({ children, className = "" }: { children: React.ReactNode; classNa
 }
 export const CheckIcon = () => <Icon className="mt-0 size-4"><path d="M5 12.5l4.5 4.5L19 7.5" /></Icon>;
 export const ClockIcon = () => <Icon className="mt-0 size-4"><circle cx="12" cy="12" r="9" /><path d="M12 7.5V12l3 2" /></Icon>;
-export const ShieldIcon = () => <Icon><path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z" /><path d="M9 12l2 2 4-4" /></Icon>;
-export const InfoIcon = () => <Icon className="text-night"><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5v.01" /></Icon>;
-export const AlertIcon = () => <Icon><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></Icon>;
+const ShieldIcon = () => <Icon><path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z" /><path d="M9 12l2 2 4-4" /></Icon>;
+const InfoIcon = () => <Icon className="text-night"><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5v.01" /></Icon>;
+const AlertIcon = () => <Icon><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></Icon>;
 export const PhoneIcon = () => <Icon className="text-night"><rect x="7" y="2.5" width="10" height="19" rx="2" /><path d="M11 18.5h2" /></Icon>;
 export const CopyIcon = () => <Icon className="mt-0 size-4"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></Icon>;
 export const DownloadIcon = () => <Icon className="mt-0 size-4"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></Icon>;

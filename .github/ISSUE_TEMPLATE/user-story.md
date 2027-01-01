@@ -5,7 +5,7 @@ title: ""
 labels: story
 ---
 
-**As a** <!-- resident / worker / captain / mayor / admin -->
+**As a** <!-- user / worker / helpdesk / admin -->
 **I want** <!-- what -->
 **so that** <!-- why -->
 
