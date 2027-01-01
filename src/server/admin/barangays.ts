@@ -198,7 +198,6 @@ const rows = z.array(
     city_name: z.string().min(1),
     province_name: z.string().min(1),
     is_test: z.boolean(),
-    // The database still returns `status` until slice P.1.1 drops it; zod leaves it out.
     total_count: z.number().int().nonnegative(),
   }),
 );

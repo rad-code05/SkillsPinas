@@ -10,8 +10,8 @@ const LOCAL_DB_URL = process.env.LOCAL_DB_URL ?? "postgresql://postgres:postgres
 const BREAKS = {
   /** The barangay list's database call: the page shows its inline error card. */
   barangayList: {
-    revoke: "revoke execute on function public.admin_list_barangays(integer, text, text, text, text) from authenticated",
-    grant: "grant execute on function public.admin_list_barangays(integer, text, text, text, text) to authenticated",
+    revoke: "revoke execute on function public.admin_list_barangays(integer, text, text, text) from authenticated",
+    grant: "grant execute on function public.admin_list_barangays(integer, text, text, text) to authenticated",
   },
   /** requireRole()'s user lookup: every console page shows the console error page. */
   userLookup: {

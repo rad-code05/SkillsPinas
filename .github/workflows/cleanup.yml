@@ -1,18 +1,15 @@
 name: Daily cleanup (dev)
 
-# Deletes what must not be kept (slice 2.2.2, decided 2026-12-19):
-# - proof-of-office files of a join left unfinished, 24 hours after upload, and files
-#   no document row points to (an upload whose check never ran);
-# - join-code tries of past hours (a keyed IP hash is pseudonymous personal data),
-#   and the join's sign-up ticket counts of past hours (slice 2.2.5).
-# Files can only be deleted through the Storage API, with a key that bypasses RLS:
-# the secret key lives only in the GitHub Environment "dev-database" (main only),
+# Deletes what must not be kept (slice 2.2.2, decided 2026-12-19). Since slice P.1.1:
+# product events older than 13 months (docs/phases/phase-pivot.md section 7). P.3 adds
+# back the unfinished uploads' deletion through the Storage API (worker documents).
+# The secret key lives only in the GitHub Environment "dev-database" (main only),
 # never in the app or on Vercel. scripts/cleanup/daily.sh does the work; CI tests it
 # against the local stack (scripts/cleanup/daily.test.sh).
 #
 # Daily at 18:00 UTC = 02:00 in the Philippines. GitHub may start a scheduled run late,
-# and turns schedules off on a public repo after 60 days without commits: then files
-# wait longer than 24 hours, never less.
+# and turns schedules off on a public repo after 60 days without commits: then
+# events wait longer than 13 months, never less.
 
 on:
   schedule:
@@ -28,7 +25,7 @@ concurrency:
 
 jobs:
   cleanup:
-    name: Delete unfinished uploads and past join-code tries
+    name: Delete events older than 13 months
     # Belt and braces with the environment's branch rule.
     if: github.ref == 'refs/heads/main'
     environment: dev-database

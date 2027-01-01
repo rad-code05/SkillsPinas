@@ -46,7 +46,7 @@ describe("requireRole", () => {
   });
 
   it("signs out and explains when the account isn't an admin", async () => {
-    const deps = fakeDeps({ user: { ...adminUser, roles: ["resident"] } });
+    const deps = fakeDeps({ user: { ...adminUser, roles: ["user"] } });
     await expect(createAuth(deps).requireRole("admin")).rejects.toThrow("admin:not-allowed");
     expect(deps.endSession).toHaveBeenCalledWith("sess_1");
     expect(deps.logDenied).toHaveBeenCalledWith({ userId: "u-1", role: "admin", reason: "missing-role" });
@@ -54,7 +54,7 @@ describe("requireRole", () => {
 
   it("refuses a non-admin without asking the sign-in provider about the account", async () => {
     const readAccount = vi.fn(async () => ({ authenticatorOn: true, hasPhoneNumber: false }));
-    const deps = fakeDeps({ user: { ...adminUser, roles: ["resident"] }, readAccount });
+    const deps = fakeDeps({ user: { ...adminUser, roles: ["user"] }, readAccount });
     await expect(createAuth(deps).requireRole("admin")).rejects.toThrow("admin:not-allowed");
     expect(readAccount).not.toHaveBeenCalled();
   });
@@ -112,7 +112,7 @@ describe("mayHaveRole", () => {
   });
 
   it("refuses a non-admin, ends the pending session and logs only our id", async () => {
-    const deps = fakeDeps({ user: { ...adminUser, roles: ["resident"] } });
+    const deps = fakeDeps({ user: { ...adminUser, roles: ["user"] } });
     await expect(createAuth(deps).mayHaveRole("admin")).resolves.toBe(false);
     expect(deps.endSession).toHaveBeenCalledWith("sess_1");
     expect(deps.logDenied).toHaveBeenCalledWith({ userId: "u-1", role: "admin", reason: "missing-role" });
@@ -132,7 +132,7 @@ describe("mayHaveRole", () => {
 
   it("still refuses when ending the session fails, and logs that", async () => {
     const deps = fakeDeps({
-      user: { ...adminUser, roles: ["resident"] },
+      user: { ...adminUser, roles: ["user"] },
       endSession: vi.fn(async () => {
         throw new Error("clerk down");
       }),

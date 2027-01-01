@@ -24,13 +24,13 @@ flowchart LR
 
   subgraph supabase["Supabase · skillspinas-dev · Singapore"]
     pg["Postgres + RLS<br/>Clerk as third-party auth"]
-    storage["Storage · private bucket<br/>proof-of-office"]
+    storage["Storage<br/>no bucket until P.3<br/>(worker documents)"]
   end
 
   subgraph gh["GitHub · rad-code05/SkillsPinas"]
     ci["CI and CodeQL<br/>on every PR and on main"]
     dbdeploy["db-deploy.yml<br/>migrations on merge"]
-    cleanup["cleanup.yml<br/>daily: unfinished uploads,<br/>past join-code tries"]
+    cleanup["cleanup.yml<br/>daily: events older<br/>than 13 months"]
     zap["zap.yml<br/>ZAP scan of previews"]
   end
 
@@ -92,7 +92,7 @@ Names only. Public-by-design values (publishable keys, the Supabase URL, the Cle
 | `VERCEL_AUTOMATION_BYPASS_SECRET` | | (created in Vercel → project → Security → Access → Deployment Protection → Protection Bypass for Automation) | ✓ (ZAP scan) | | | |
 
 - `dev-database` may be used by `main` only, so no PR workflow can read the database password, the cleanup's secret key, or push migrations.
-- The daily cleanup (`cleanup.yml`, 02:00 Philippine time) deletes proof-of-office files of joins left unfinished for 24 hours and past hours' join-code tries and join ticket counts. Files can only be deleted through the Storage API with a key that bypasses RLS, so the job holds a secret key; the app never does (decision 2026-12-19). Its script runs in CI against the local stack (`scripts/cleanup/daily.test.sh`).
+- The daily cleanup (`cleanup.yml`, 02:00 Philippine time) deletes product events older than 13 months (`cleanup_daily()`, since slice P.1.1; the proof-of-office files and join-code tries it deleted went with the captain app). It holds a secret key, which the app never does (decision 2026-12-19): P.3 brings back the deletion of unfinished uploads, which only the Storage API can do. Its script runs in CI against the local stack (`scripts/cleanup/daily.test.sh`).
 - Browser uploads to Storage (the captain's proof of office, through a signed upload URL made with the captain's own session, never through Vercel) were archived in P.1.0; P.3's worker documents bring them back, with the Supabase host in that page's `connect-src` only. Until then no page's CSP allows Supabase.
 - The local stack's own keys are well-known defaults; CI and Playwright read them from `npx supabase status`, never from a secret.
 - e2e tests create and delete their own throwaway accounts, so there is no test admin secret anywhere (decision 2026-12-11).

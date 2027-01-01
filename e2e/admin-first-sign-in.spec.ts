@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   backendSessionToken,
   createTestAdmin,
-  createTestResident,
+  createTestUser,
   deleteTestAccount,
   localStack,
   type TestAccount,
@@ -25,7 +25,7 @@ async function rolesVisibleTo(token: string) {
 
 test.describe("first admin sign-in", () => {
   let admin: TestAccount | undefined;
-  let resident: TestAccount | undefined;
+  let plainUser: TestAccount | undefined;
 
   // The hook shares the test's time, and the Clerk Backend API can be slow.
   test.describe.configure({ timeout: 90_000 });
@@ -34,12 +34,12 @@ test.describe("first admin sign-in", () => {
   // the other one fails.
   test.beforeEach(async () => {
     admin = undefined;
-    resident = undefined;
-    await Promise.all([createTestAdmin().then((a) => (admin = a)), createTestResident().then((r) => (resident = r))]);
+    plainUser = undefined;
+    await Promise.all([createTestAdmin().then((a) => (admin = a)), createTestUser().then((r) => (plainUser = r))]);
   });
 
   test.afterEach(async () => {
-    await Promise.all([deleteTestAccount(admin), deleteTestAccount(resident)]);
+    await Promise.all([deleteTestAccount(admin), deleteTestAccount(plainUser)]);
   });
 
   test("email code, authenticator setup and backup codes lead to the console", async ({ page }) => {
@@ -88,7 +88,7 @@ test.describe("first admin sign-in", () => {
     // Asserted, not skipped: without a token the check below would prove nothing.
     expect(pendingToken).not.toBeNull();
     const asPending = await rolesVisibleTo(pendingToken!);
-    expect(asPending.rows.map((r) => r.user_id)).not.toContain(resident!.userId);
+    expect(asPending.rows.map((r) => r.user_id)).not.toContain(plainUser!.userId);
 
     await page.getByLabel("6-digit code from the app").fill(authenticatorCode(key));
     await page.getByRole("button", { name: "Turn on 2-step login" }).click();
@@ -127,7 +127,7 @@ test.describe("first admin sign-in", () => {
     const token = await page.evaluate(() => (window as unknown as { Clerk: { session: { getToken(): Promise<string> } } }).Clerk.session.getToken());
     const asAdmin = await rolesVisibleTo(token);
     expect(asAdmin.status).toBe(200);
-    expect(asAdmin.rows.map((r) => r.user_id)).toEqual(expect.arrayContaining([admin!.userId, resident!.userId]));
+    expect(asAdmin.rows.map((r) => r.user_id)).toEqual(expect.arrayContaining([admin!.userId, plainUser!.userId]));
 
     // Sign out → login page; the console is closed again.
     await page.getByRole("button", { name: "Sign out" }).click();
@@ -137,9 +137,9 @@ test.describe("first admin sign-in", () => {
   });
 
   test("Supabase: a non-admin Clerk token reads only its own rows; a forged token is refused", async () => {
-    const asResident = await rolesVisibleTo(await backendSessionToken(resident!.externalId));
-    expect(asResident.status).toBe(200);
-    expect(asResident.rows).toEqual([{ user_id: resident!.userId, role: "resident" }]);
+    const asPlainUser = await rolesVisibleTo(await backendSessionToken(plainUser!.externalId));
+    expect(asPlainUser.status).toBe(200);
+    expect(asPlainUser.rows).toEqual([{ user_id: plainUser!.userId, role: "user" }]);
 
     // Signed with a key that isn't Clerk's: PostgREST rejects it outright.
     const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");

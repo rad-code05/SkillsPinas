@@ -1,60 +1,30 @@
 -- Slice 1.6.0 (story 1.6, #15): public.admin_list_barangays, admin-only paging.
 -- Slice 2.3.0 (story 2.3, #46): the derived status and its filter, search over the
 -- barangay and its city, natural order.
+-- Slice P.1.1 (#76): the status and its filter are gone (they came from the captain
+-- tables); helpdesk members are refused like everyone but an admin.
 -- Run with `npx supabase test db`. One transaction, rolled back at the end.
 -- Counts come from PSA PSGC as of 30 September 2026 (docs/data/places.md).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(59);
+select plan(45);
 
 -- ── Fixtures (as the owner, which bypasses RLS) ───────────────────────────────
 insert into public.users (id, display_name, status) values
   ('00000000-0000-0000-0000-0000000000a1', 'Test Admin', 'active'),
   ('00000000-0000-0000-0000-0000000000a2', 'Disabled Admin', 'disabled'),
-  ('00000000-0000-0000-0000-0000000000b1', 'Test Resident', 'active'),
-  ('00000000-0000-0000-0000-0000000000c1', 'Test Captain', 'active');
+  ('00000000-0000-0000-0000-0000000000b1', 'Test User', 'active'),
+  ('00000000-0000-0000-0000-0000000000c1', 'Test Helpdesk', 'active');
 insert into public.user_identities (provider, external_id, user_id) values
   ('clerk', 'user_admin', '00000000-0000-0000-0000-0000000000a1'),
   ('clerk', 'user_admin_off', '00000000-0000-0000-0000-0000000000a2'),
-  ('clerk', 'user_resident', '00000000-0000-0000-0000-0000000000b1'),
-  ('clerk', 'user_captain', '00000000-0000-0000-0000-0000000000c1');
-insert into public.user_roles (user_id, role, barangay_id) values
-  ('00000000-0000-0000-0000-0000000000a1', 'admin', null),
-  ('00000000-0000-0000-0000-0000000000a2', 'admin', null),
-  ('00000000-0000-0000-0000-0000000000b1', 'resident', null),
-  ('00000000-0000-0000-0000-0000000000c1', 'captain',
-   (select id from public.barangays where psgc_code like '1606724%' order by psgc_code limit 1));
-
--- Slice 2.3.0: one barangay of Dapa (1606707000) per status case. Applicants each
--- need their own user (one open application per person).
-insert into public.users (id, display_name, status)
-select ('00000000-0000-0000-0000-0000000001' || lpad(n::text, 2, '0'))::uuid, 'Applicant ' || n, 'active'
-from generate_series(1, 8) n;
-create temp table st (n int, barangay_id uuid);
-insert into st select n, (select b.id from public.barangays b join public.cities c on c.id = b.city_id
-                          where c.psgc_code = '1606707000' and b.name = 'Barangay ' || n)
-from generate_series(1, 13) n;
-insert into public.user_roles (user_id, role, barangay_id)
-select ('00000000-0000-0000-0000-0000000001' || case n when 1 then '01' else '08' end)::uuid, 'captain', barangay_id
-from st where n in (1, 12);
--- Invites: n, status, expires in the future?
-insert into public.captain_invites (barangay_id, full_name, email, language, code_hash, status, expires_at, created_by, send_id)
-select st.barangay_id, 'Captain ' || x.n, 'cap' || x.n || '@example.com', 'en',
-       encode(extensions.digest('st-' || x.n, 'sha256'), 'hex'), x.status::public.captain_invite_status,
-       now() + case when x.open then interval '7 days' else interval '-1 second' end,
-       '00000000-0000-0000-0000-0000000000a1', gen_random_uuid()
-from (values (2, 'used', true), (3, 'used', true), (4, 'used', true), (5, 'sent', true), (6, 'sent', false),
-             (7, 'revoked', true), (8, 'used', true), (9, 'used', true), (10, 'not_sent', true), (12, 'used', true)) x(n, status, open)
-join st on st.n = x.n;
-insert into public.captain_applications (invite_id, barangay_id, user_id, status, dilg_confirmed_on, decided_at)
-select ci.id, ci.barangay_id, ('00000000-0000-0000-0000-0000000001' || lpad(x.u::text, 2, '0'))::uuid,
-       x.status::public.captain_application_status,
-       -- An activated application carries its record (slice 2.3.2).
-       case when x.status = 'activated' then current_date end, case when x.status = 'activated' then now() end
-from (values (2, 2, 'awaiting_check'), (3, 3, 'returned'), (4, 4, 'unfinished'), (8, 5, 'rejected'), (9, 6, 'activated'), (12, 7, 'awaiting_check')) x(n, u, status)
-join st on st.n = x.n
-join public.captain_invites ci on ci.barangay_id = st.barangay_id;
-grant select on st to authenticated, anon;
+  ('clerk', 'user_plain', '00000000-0000-0000-0000-0000000000b1'),
+  ('clerk', 'user_helpdesk', '00000000-0000-0000-0000-0000000000c1');
+insert into public.user_roles (user_id, role) values
+  ('00000000-0000-0000-0000-0000000000a1', 'admin'),
+  ('00000000-0000-0000-0000-0000000000a2', 'admin'),
+  ('00000000-0000-0000-0000-0000000000b1', 'user'),
+  ('00000000-0000-0000-0000-0000000000c1', 'helpdesk');
 
 -- An accented test city, to show the city search folds accents like the barangay's.
 insert into public.cities (psgc_code, name, kind, province_id, is_test)
@@ -78,15 +48,19 @@ $$;
 grant execute on function pg_temp.as_user(jsonb), pg_temp.as_anon(), pg_temp.as_owner() to anon, authenticated;
 
 -- ── Structure ─────────────────────────────────────────────────────────────────
-select has_function('public', 'admin_list_barangays', array['integer', 'text', 'text', 'text', 'text'],
-  'admin_list_barangays(page, province, city, search, status) exists');
+select has_function('public', 'admin_list_barangays', array['integer', 'text', 'text', 'text'],
+  'admin_list_barangays(page, province, city, search) exists');
+select hasnt_function('public', 'admin_list_barangays', array['integer', 'text', 'text', 'text', 'text'],
+  'the old one with a status filter is gone (P.1.1)');
+select ok(pg_get_function_result('public.admin_list_barangays(integer, text, text, text)'::regprocedure) not like '%status%',
+  'it returns no status column (P.1.1)');
 select ok(
   (select not p.prosecdef and p.proconfig = array['search_path=""']
-   from pg_proc p where p.oid = 'public.admin_list_barangays(integer, text, text, text, text)'::regprocedure),
+   from pg_proc p where p.oid = 'public.admin_list_barangays(integer, text, text, text)'::regprocedure),
   'it is security invoker with an empty search_path');
-select ok(not has_function_privilege('anon', 'public.admin_list_barangays(integer, text, text, text, text)', 'execute'),
+select ok(not has_function_privilege('anon', 'public.admin_list_barangays(integer, text, text, text)', 'execute'),
   'anon cannot run it');
-select ok(has_function_privilege('authenticated', 'public.admin_list_barangays(integer, text, text, text, text)', 'execute'),
+select ok(has_function_privilege('authenticated', 'public.admin_list_barangays(integer, text, text, text)', 'execute'),
   'signed-in users can run it (the function itself checks for an admin)');
 
 -- ── An admin with 2-step and an active session ───────────────────────────────
@@ -159,33 +133,6 @@ select is(
         'Barangay 8', 'Barangay 9', 'Barangay 10', 'Barangay 11', 'Barangay 12', 'Barangay 13'],
   'numbered barangays sort naturally (2 before 10)');
 
--- Status (slice 2.3.0), derived from roles, applications and invites.
-create temp table got as
-  select barangay_name, status from public.admin_list_barangays(1, null, '1606707000', 'barangay');
-select is((select status from got where barangay_name = 'Barangay 1'), 'activated', 'a barangay with a captain is activated');
-select is((select status from got where barangay_name = 'Barangay 9'), 'activated', 'an activated application makes it activated');
-select is((select status from got where barangay_name = 'Barangay 2'), 'awaiting_check', 'an application sent for checking: awaiting_check');
-select is((select status from got where barangay_name = 'Barangay 3'), 'returned', 'a returned application: returned');
-select is((select status from got where barangay_name = 'Barangay 4'), 'invited', 'an unfinished application: invited');
-select is((select status from got where barangay_name = 'Barangay 5'), 'invited', 'an open, sent invite: invited');
-select is((select status from got where barangay_name = 'Barangay 10'), 'invited', 'an open invite not sent yet: invited');
-select is((select status from got where barangay_name = 'Barangay 6'), 'not_invited', 'an invite past its date: not_invited');
-select is((select status from got where barangay_name = 'Barangay 7'), 'not_invited', 'a revoked invite: not_invited');
-select is((select status from got where barangay_name = 'Barangay 8'), 'not_invited', 'a rejected application: not_invited');
-select is((select status from got where barangay_name = 'Barangay 11'), 'not_invited', 'no invite at all: not_invited');
-select is((select status from got where barangay_name = 'Barangay 12'), 'activated',
-  'signals overlap (a captain and an application awaiting check): activated wins');
-select is(
-  (select array_agg(r.barangay_name order by r.ordinality)
-   from public.admin_list_barangays(1, null, '1606707000', null, 'invited') with ordinality r),
-  array['Barangay 4', 'Barangay 5', 'Barangay 10'], 'the status filter lists only that status');
-select is((select total_count from public.admin_list_barangays(1, null, '1606707000', null, 'invited') limit 1), 3::bigint,
-  'and the total counts only that status');
-select is((select count(*)::int from public.admin_list_barangays(1, null, '1606707000', 'barangay', 'not_invited')), 5,
-  'status, city and search combine: Barangay 6, 7, 8, 11 and 13');
-select throws_ok($$select * from public.admin_list_barangays(1, null, null, null, 'live')$$, '22023', 'unknown status',
-  'an unknown status is refused');
-
 select throws_ok($$select * from public.admin_list_barangays(0)$$, '22023', null, 'page 0 is refused');
 select throws_ok($$select * from public.admin_list_barangays(null)$$, '22023', null, 'a null page is refused');
 select throws_ok($$select * from public.admin_list_barangays(100001)$$, '22023', null, 'a page above 100000 is refused');
@@ -193,11 +140,11 @@ select throws_ok($$select * from public.admin_list_barangays(1, null, null, repe
   'a search longer than 100 characters is refused');
 
 -- ── Everyone else is refused ──────────────────────────────────────────────────
-select pg_temp.as_user('{"sub":"user_resident","fva":[0,0],"sts":"active"}');
-select throws_ok($$select * from public.admin_list_barangays(1)$$, '42501', 'admins only', 'a resident is refused');
+select pg_temp.as_user('{"sub":"user_plain","fva":[0,0],"sts":"active"}');
+select throws_ok($$select * from public.admin_list_barangays(1)$$, '42501', 'admins only', 'a user is refused');
 
-select pg_temp.as_user('{"sub":"user_captain","fva":[0,0],"sts":"active"}');
-select throws_ok($$select * from public.admin_list_barangays(1)$$, '42501', 'admins only', 'a captain is refused');
+select pg_temp.as_user('{"sub":"user_helpdesk","fva":[0,0],"sts":"active"}');
+select throws_ok($$select * from public.admin_list_barangays(1)$$, '42501', 'admins only', 'a helpdesk member is refused');
 
 select pg_temp.as_user('{"sub":"user_admin","fva":[0,-1],"sts":"pending"}');
 select throws_ok($$select * from public.admin_list_barangays(1)$$, '42501', 'admins only',
