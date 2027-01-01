@@ -94,9 +94,10 @@ select is(app.has_role('user'), true, 'has_role sees user B''s own role');
 -- ── An admin with a verified second factor reads everything ───────────────────
 select pg_temp.as_user('{"sub":"user_admin","role":"authenticated","fva":[3,3]}');
 select is(app.is_admin(), true, 'admin with verified 2-step is admin');
-select is((select count(*)::int from public.users), 3, 'admin sees all users');
-select is((select count(*)::int from public.user_identities), 3, 'admin sees all identities');
-select is((select count(*)::int from public.user_roles), 3, 'admin sees all roles');
+-- Only this test's fixtures are counted: an e2e run may write other rows meanwhile.
+select is((select count(*)::int from public.users where id::text like '00000000-0000-0000-0000-00000000000_'), 3, 'admin sees all users');
+select is((select count(*)::int from public.user_identities where external_id in ('user_admin', 'user_b', 'user_c')), 3, 'admin sees all identities');
+select is((select count(*)::int from public.user_roles where user_id::text like '00000000-0000-0000-0000-00000000000_'), 3, 'admin sees all roles');
 
 -- ── Half-signed-in admins get only their own rows, in every table ─────────────
 create function pg_temp.sees_only_own_admin_rows(label text) returns setof text language sql as $$

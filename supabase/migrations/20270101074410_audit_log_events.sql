@@ -71,6 +71,9 @@ create index audit_log_record_idx on public.audit_log (table_name, record_id);
 
 alter table public.audit_log enable row level security;
 revoke all on public.audit_log from public, anon, authenticated, service_role;
+-- Its id sequence too (Supabase's defaults give service_role rights on it): a setval
+-- backwards would make log inserts collide and every audited write fail.
+revoke all on sequence public.audit_log_id_seq from public, anon, authenticated, service_role;
 
 -- Append-only: any update, delete or truncate fails, whoever runs it. Statement
 -- triggers, so even a statement that matches no row fails.
@@ -116,11 +119,16 @@ begin
     (actor_user_id, actor_role, via, action, table_name, record_id, changed_fields, old_values, new_values, reason_code)
   values (
     actor,
-    -- The actor's highest role (enum order: user < worker < helpdesk < admin).
-    (select max(r.role)::text from public.user_roles r where r.user_id = actor),
+    -- The actor's highest role, ranked here (not by enum order, so a role added later
+    -- with `alter type … add value` can't outrank admin by accident).
+    (select r.role::text from public.user_roles r where r.user_id = actor
+     order by case r.role when 'admin' then 4 when 'helpdesk' then 3 when 'worker' then 2 else 1 end desc
+     limit 1),
+    -- Any request carries claims (a visitor's say role anon); only the owner with no
+    -- request at all (a migration, the SQL editor) has none.
     case
       when claims ->> 'role' = 'service_role' then 'system'
-      when claims ->> 'sub' is not null then 'app'
+      when claims is not null then 'app'
       else 'migration'
     end,
     p_action, p_table_name, p_record_id, coalesce(p_changed_fields, '{}'), p_old_values, p_new_values, p_reason_code
@@ -217,6 +225,7 @@ create index events_barangay_id_idx on public.events (barangay_id);
 
 alter table public.events enable row level security;
 revoke all on public.events from public, anon, authenticated, service_role;
+revoke all on sequence public.events_id_seq from public, anon, authenticated, service_role;
 grant select on public.events to authenticated;
 
 create policy "events: admins read" on public.events

@@ -46,14 +46,12 @@ For demos and tests, so an admin can invite a test captain (and try 2.3's check-
 
 ### Removing them at go-live
 
-By a migration (never by hand in the dashboard), in this order, because the foreign keys refuse a place, invite or application that something still points at. Step 1's files and step 4's Clerk accounts are outside the database: a small script through the Storage API and Clerk's Backend API, run before the migration (a SQL delete on `storage.objects` would leave the files behind).
+By a migration (never by hand in the dashboard), in this order, because the foreign keys refuse a place that something still points at. Files and Clerk accounts are outside the database: a small script through the Storage API and Clerk's Backend API, run before the migration (a SQL delete on `storage.objects` would leave the files behind). The captain tables of the old steps went in slice P.1.1; P.1.2 rewrites this list for the new product's tables.
 
-1. The test captains' documents: the files in Storage first (the `proof-of-office` bucket, by `application_documents.storage_path`), then the rows of `application_documents` and `app.proof_upload_reservations` (both also go with their application, `on delete cascade`).
-2. The test applications (`captain_applications` whose barangay `is_test`).
-3. The test invites: `app.join_tickets` (cascade), `captain_invite_events`, then `captain_invites` whose barangay `is_test`.
-4. Roles tied to test places (`user_roles` with a test `barangay_id` or `city_id`), and the test captains' accounts in Clerk and `users`.
-5. The places: `barangays` where `is_test`, then `cities` where `is_test`; then Bukidnon and Region X only if no real place of theirs is loaded by then.
-6. A check at the end of the migration that no `is_test` row is left, and the pgTAP counts updated.
+1. Rows that point at a test place (from P.3 on: worker applications and their documents, workers; each listed here by the slice that creates its table).
+2. The test accounts in Clerk and `users`.
+3. The places: `barangays` where `is_test`, then `cities` where `is_test`; then Bukidnon and Region X only if no real place of theirs is loaded by then.
+4. A check at the end of the migration that no `is_test` row is left, and the pgTAP counts updated.
 
 ## Terms of use
 

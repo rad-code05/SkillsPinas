@@ -15,6 +15,12 @@ begin
     raise exception 'proof-of-office still holds files: delete them through the Storage API (dashboard) first'
       using errcode = '55000';
   end if;
+  -- An unfinished multipart upload also holds the bucket (its foreign key would refuse
+  -- the delete in step 7): say so here, with what to do.
+  if exists (select 1 from storage.s3_multipart_uploads where bucket_id = 'proof-of-office') then
+    raise exception 'proof-of-office has an unfinished multipart upload: abort it through the Storage API first'
+      using errcode = '55000';
+  end if;
 end
 $$;
 

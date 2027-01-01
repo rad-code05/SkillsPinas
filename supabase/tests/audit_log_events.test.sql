@@ -3,7 +3,7 @@
 -- Run with `npx supabase test db`. One transaction, rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(64);
+select plan(80);
 
 -- ── Fixtures (as the owner, which bypasses RLS) ───────────────────────────────
 insert into public.users (id, display_name, status) values
@@ -141,6 +141,10 @@ insert into public.user_roles (user_id, role) values ('00000000-0000-0000-0000-0
 select is((select via || ' ' || action || ' ' || table_name from pg_temp.last_audit()), 'system insert user_roles',
   'the secret key: via system');
 select is((select new_values ->> 'role' from pg_temp.last_audit()), 'worker', 'a role''s value is kept');
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+update public.users set status = 'active' where id = '00000000-0000-0000-0000-0000000000d1';
+select is((select via || ' ' || coalesce(actor_user_id::text, 'no actor') from pg_temp.last_audit()), 'app no actor',
+  'a visitor''s request (claims, no sub): via app, no actor, never migration');
 select set_config('request.jwt.claims', '', true);
 
 delete from public.user_roles where user_id = '00000000-0000-0000-0000-0000000000d1' and role = 'worker';
@@ -209,6 +213,33 @@ select pg_temp.as_user('{"sub":"user_admin","fva":[0,0],"sts":"active"}');
 select is(array[app.is_helpdesk(), app.is_staff()], array[false, true], 'an admin: staff, not helpdesk');
 select pg_temp.as_user('{"sub":"user_plain","fva":[0,0],"sts":"active"}');
 select is(array[app.is_helpdesk(), app.is_staff()], array[false, false], 'a user: neither');
+
+-- ── Dropped in P.1.1 stays dropped ───────────────────────────────────────────
+select hasnt_table('public', 'captain_invites', 'no captain_invites');
+select hasnt_table('public', 'captain_invite_events', 'no captain_invite_events');
+select hasnt_table('public', 'captain_applications', 'no captain_applications');
+select hasnt_table('public', 'application_documents', 'no application_documents');
+select hasnt_table('app', 'join_tickets', 'no app.join_tickets');
+select hasnt_table('app', 'join_code_tries', 'no app.join_code_tries');
+select hasnt_table('app', 'proof_upload_reservations', 'no app.proof_upload_reservations (P.3 recreates it)');
+select hasnt_enum('public', 'captain_application_status', 'no captain_application_status');
+select hasnt_enum('public', 'captain_invite_status', 'no captain_invite_status');
+select hasnt_enum('public', 'captain_invite_action', 'no captain_invite_action');
+select hasnt_enum('public', 'proof_document_kind', 'no proof_document_kind');
+select is((select count(*)::int from pg_policies where schemaname = 'storage' and policyname like 'proof-of-office%'), 0,
+  'no proof-of-office storage policy');
+select is((select count(*)::int from storage.buckets where id = 'proof-of-office'), 0, 'no proof-of-office bucket');
+select is(
+  (select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname in ('public', 'app') and (p.proname ~ 'captain|proof|join_code|barangay_status|forget_deleted')),
+  0, 'no captain, proof, join-code or barangay-status function');
+select is(
+  (select count(*)::int from information_schema.sequences s
+   where s.sequence_schema = 'public' and s.sequence_name in ('audit_log_id_seq', 'events_id_seq')
+     and (has_sequence_privilege('service_role', s.sequence_schema || '.' || s.sequence_name, 'usage,select,update')
+       or has_sequence_privilege('authenticated', s.sequence_schema || '.' || s.sequence_name, 'usage,select,update')
+       or has_sequence_privilege('anon', s.sequence_schema || '.' || s.sequence_name, 'usage,select,update'))),
+  0, 'no Data API role may use or set the log''s or the events'' id sequence');
 
 select pg_temp.as_owner();
 select * from finish();
