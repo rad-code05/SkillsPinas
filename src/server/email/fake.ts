@@ -22,9 +22,8 @@ export const OUTBOX_REFUSES = "@fail.invalid";
 
 /**
  * e2e and previews before the domain is verified: writes each message as a JSON
- * file in `dir` (git-ignored `.outbox/` locally), where e2e reads the invite code.
- * Kept out of the database on purpose, so no table ever holds plain codes
- * (decision 2026-12-17). A file name never contains the address.
+ * file in `dir` (git-ignored `.outbox/` locally), where e2e can read it.
+ * Kept out of the database on purpose (decision 2026-12-17). A file name never contains the address.
  */
 export function createOutboxSender(dir: string): EmailSender {
   return {
@@ -42,7 +41,7 @@ export function createOutboxSender(dir: string): EmailSender {
   };
 }
 
-/** Production before Resend is set up: every send fails, so invites stay Not sent. */
+/** Production before Resend is set up: every send fails. */
 export function createUnconfiguredSender(): EmailSender {
   return { send: async () => ({ ok: false, code: "email:not-configured" }) };
 }

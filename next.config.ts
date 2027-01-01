@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
-import { clerkFrontendApiHost, contentSecurityPolicy, supabaseOrigin } from "./src/server/security/csp";
+import { clerkFrontendApiHost, contentSecurityPolicy } from "./src/server/security/csp";
 import { routing } from "./src/i18n/routing";
 import { deploySupabaseEnvProblem } from "./src/server/db/deploy-env";
 
@@ -25,18 +25,10 @@ const supabaseProblem = vercelBuild
   : null;
 if (supabaseProblem) throw new Error(supabaseProblem);
 const signInCsp = contentSecurityPolicy({ dev, clerkFrontendApi });
-// The captain join also uploads proof of office from the browser straight to Supabase Storage (story 2.2).
-const joinCsp = contentSecurityPolicy({ dev, clerkFrontendApi, supabaseOrigin: supabaseOrigin(process.env.NEXT_PUBLIC_SUPABASE_URL) });
-// Pages that load Clerk: the admin area, the captain join (story 2.2, it signs
-// captains up; uploads go to Supabase Storage), the general sign-in and the captain's
-// pages (slice 2.2.3).
+// Pages that load Clerk: the admin area (the only one since slice P.1.0; src/proxy.ts
+// has the same list).
 const area = (name: string) => `/:locale(${routing.locales.join("|")})/${name}/:path*`;
-const signInAreas = [
-  { source: area("admin"), csp: signInCsp },
-  { source: area("join"), csp: joinCsp },
-  { source: area("sign-in"), csp: signInCsp },
-  { source: area("captain"), csp: signInCsp },
-];
+const signInAreas = [{ source: area("admin"), csp: signInCsp }];
 
 const nextConfig: NextConfig = {
   cacheComponents: true,

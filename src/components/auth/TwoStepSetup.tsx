@@ -6,8 +6,8 @@ import { Fragment, useId, useState } from "react";
 import type { SignInError, SignInErrorKey } from "./sign-in-errors";
 import { CodeField, CopyIcon, DownloadIcon, ErrorText, Note, PhoneIcon, Submit, secondaryButton, smallButton } from "./sign-in-ui";
 
-// The two steps every account with 2-step goes through once (story 1.3, reused by
-// the captain join in 2.2): add the authenticator app, then save the backup codes.
+// The two steps every account with 2-step goes through once (story 1.3): add the
+// authenticator app, then save the backup codes.
 // Each flow keeps its own title, lead, "authenticator only" note and file header;
 // the rest of the wording is shared (messages "TwoStepSetup").
 
@@ -32,7 +32,7 @@ export function AuthenticatorSetupForm({
   onCodeChange: (code: string) => void;
   onSubmit: (e: React.FormEvent) => void;
   onRetry: () => void;
-  /** "Admins/Captains use an authenticator app only…" */
+  /** "Admins use an authenticator app only…" */
   onlyNote: string;
   error: SignInErrorKey | null;
   errorDetail: SignInError;

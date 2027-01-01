@@ -11,10 +11,7 @@ import { beforeAdminSignOut } from "@/server/auth/admin-actions";
 // at 768 px in tl and ceb, so the admin bar breaks at lg, the sky header at md):
 // logo on row 1, languages + Sign out (right) on row 2,
 // the sections on row 3 (canvas 1797424318-7d09).
-const SECTIONS = [
-  { key: "barangays", href: "/admin/barangays" },
-  { key: "invites", href: "/admin/invites" },
-] as const;
+const SECTIONS = [{ key: "barangays", href: "/admin/barangays" }] as const;
 
 export type AdminSection = (typeof SECTIONS)[number]["key"] | "none";
 

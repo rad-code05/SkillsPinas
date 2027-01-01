@@ -79,16 +79,12 @@ jobs:
             *) echo "::error::Secrets NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY (Clerk development instance) are missing. Run: GH_ENVIRONMENT= bash scripts/push-ci-secrets.sh NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY CLERK_SECRET_KEY (and again with GH_APP=dependabot)"; exit 1 ;;
           esac
       - run: npm ci
-      # Storage too since slice 2.2.2 (the join's proof-of-office uploads).
+      # Storage too: the proof-of-office pgTAP and the daily cleanup's test until slice P.1.1,
+      # then P.3's worker document uploads.
       - name: Start the local Supabase stack (database, API, Storage)
         run: npx supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta
       - name: Local Supabase settings for the build and tests
         run: bash scripts/ci/supabase-env.sh
-      - name: Join page IP-hash key (new for each run, so no stored secret)
-        run: |
-          key=$(openssl rand -hex 32)
-          echo "::add-mask::$key"
-          echo "IP_HASH_KEY=$key" >> "$GITHUB_ENV"
       - run: npm run build
         env:
           NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}

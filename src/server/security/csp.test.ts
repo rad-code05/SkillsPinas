@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clerkFrontendApiHost, contentSecurityPolicy, supabaseOrigin } from "./csp";
+import { clerkFrontendApiHost, contentSecurityPolicy } from "./csp";
 
 describe("contentSecurityPolicy", () => {
   // Pinned on purpose: any loosening of the production policy must show up in review.
@@ -53,39 +53,6 @@ describe("contentSecurityPolicy", () => {
   });
 });
 
-describe("the captain join's policy (story 2.2)", () => {
-  it("adds only the Supabase host to connect-src, for the browser's direct upload", () => {
-    const join = contentSecurityPolicy({
-      dev: false,
-      clerkFrontendApi: "careful-iguana-9441.clerk.accounts.dev",
-      supabaseOrigin: "https://abcdefghijklmnop.supabase.co",
-    });
-    const signIn = contentSecurityPolicy({ dev: false, clerkFrontendApi: "careful-iguana-9441.clerk.accounts.dev" });
-    expect(join).toBe(
-      signIn.replace(
-        "connect-src 'self' https://careful-iguana-9441.clerk.accounts.dev https://*.protect.clerk.com:*;",
-        "connect-src 'self' https://careful-iguana-9441.clerk.accounts.dev https://*.protect.clerk.com:* https://abcdefghijklmnop.supabase.co;",
-      ),
-    );
-    expect(join).not.toBe(signIn);
-  });
-});
-
-describe("supabaseOrigin", () => {
-  it("keeps only the origin of the project URL", () => {
-    expect(supabaseOrigin("https://abcdefghijklmnop.supabase.co")).toBe("https://abcdefghijklmnop.supabase.co");
-    expect(supabaseOrigin("https://abcdefghijklmnop.supabase.co/rest/v1/")).toBe("https://abcdefghijklmnop.supabase.co");
-    expect(supabaseOrigin("http://127.0.0.1:55321")).toBe("http://127.0.0.1:55321");
-  });
-
-  it.each([undefined, "", "not a url", "ftp://x.supabase.co", "https://x.supabase.co; script-src *", "javascript:alert(1)"])(
-    "returns undefined for %j, so nothing odd reaches the policy",
-    (value) => {
-      expect(supabaseOrigin(value)).toBeUndefined();
-    },
-  );
-});
-
 describe("clerkFrontendApiHost", () => {
   const key = (host: string, prefix = "pk_test_") => prefix + Buffer.from(`${host}$`).toString("base64");
 
@@ -107,7 +74,7 @@ describe("clerkFrontendApiHost", () => {
 });
 
 describe("the admin pages' policy (slice 2.3.1)", () => {
-  it("lets no Supabase host in: proof files come through our own server", async () => {
+  it("lets no Supabase host in", async () => {
     const { default: config } = await import("../../../next.config");
     const rules = await config.headers!();
     const admin = rules.find((r) => r.source.endsWith("/admin/:path*"));
@@ -115,5 +82,11 @@ describe("the admin pages' policy (slice 2.3.1)", () => {
     expect(csp).toContain("img-src 'self' data: blob:");
     expect(csp).not.toMatch(/supabase|127\.0\.0\.1|localhost/);
     expect(csp).toContain("object-src 'none'");
+  });
+
+  it("is the only sign-in area (slice P.1.0: the captain join, the general sign-in and the captain's pages archived)", async () => {
+    const { default: config } = await import("../../../next.config");
+    const rules = await config.headers!();
+    expect(rules.map((r) => r.source)).toEqual(["/:path*", "/:locale(en|tl|ceb)/admin/:path*"]);
   });
 });

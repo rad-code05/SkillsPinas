@@ -80,7 +80,6 @@ Names only. Public-by-design values (publishable keys, the Supabase URL, the Cle
 |---|---|---|---|---|---|---|
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | ✓ | ✓ | ✓ (e2e build and tests) | ✓ | | |
 | `CLERK_SECRET_KEY` | ✓ | ✓ (Sensitive) | ✓ (e2e tests) | ✓ | | |
-| `IP_HASH_KEY` (join page rate limit, slice 2.2.0) | ✓ (any `openssl rand -hex 32`) | ✓ (Sensitive; one value for Preview + Production, set by the user) | (CI makes a new one for each run) | | | |
 | `RESEND_API_KEY`, `EMAIL_TRANSPORT`, `EMAIL_FROM` (email, story 2.1) | unset (the fake outbox) | from 4 January, set by the user ([domain-and-email.md](setup/domain-and-email.md)); the key Sensitive | (unset: the fake outbox) | | | ✓ (the key) |
 | `ADMIN_NOTIFY_EMAIL` (the admins' shared inbox for "New application to check", slice 2.2.3; not a secret) | optional (unset: applications are still sent, the log says `admin_notify_email_missing`) | from 4 January, set by the user with the email settings | (set by `playwright.config.ts` for e2e) | | | |
 | `NEXT_PUBLIC_SUPABASE_URL` | ✓ (local stack) | ✓ (`skillspinas-dev`) | (CI reads the local stack's) | | | |
@@ -94,7 +93,7 @@ Names only. Public-by-design values (publishable keys, the Supabase URL, the Cle
 
 - `dev-database` may be used by `main` only, so no PR workflow can read the database password, the cleanup's secret key, or push migrations.
 - The daily cleanup (`cleanup.yml`, 02:00 Philippine time) deletes proof-of-office files of joins left unfinished for 24 hours and past hours' join-code tries and join ticket counts. Files can only be deleted through the Storage API with a key that bypasses RLS, so the job holds a secret key; the app never does (decision 2026-12-19). Its script runs in CI against the local stack (`scripts/cleanup/daily.test.sh`).
-- The captain's browser uploads proof of office straight to Storage through a signed upload URL that our server makes with the captain's own session; the file never passes through Vercel. Only the join page's CSP allows the Supabase host in `connect-src`.
+- Browser uploads to Storage (the captain's proof of office, through a signed upload URL made with the captain's own session, never through Vercel) were archived in P.1.0; P.3's worker documents bring them back, with the Supabase host in that page's `connect-src` only. Until then no page's CSP allows Supabase.
 - The local stack's own keys are well-known defaults; CI and Playwright read them from `npx supabase status`, never from a secret.
 - e2e tests create and delete their own throwaway accounts, so there is no test admin secret anywhere (decision 2026-12-11).
 - How to copy secrets to GitHub: `bash scripts/push-ci-secrets.sh` (CLAUDE.md "Commands").

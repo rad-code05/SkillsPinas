@@ -23,28 +23,8 @@ export const SECTIONS: Section[] = [
   { title: "4. Lost authenticator", prefixes: ["AdminRecover.tabs", "AdminRecover.lost"] },
   { title: "5. Console home and the admin bar", prefixes: ["AdminConsole", "AdminBar", "AdminError"] },
   { title: "6. Barangays", prefixes: ["AdminBarangays", "Pager"] },
-  { title: "7. Invites: new invite, sent invites, Resend and Revoke", prefixes: ["AdminInvites"] },
-  { title: "8. Captain invite email", prefixes: ["CaptainInviteEmail"] },
-  { title: "9. Captain join: invite code", prefixes: ["JoinCaptain"] },
-  {
-    title: "10. Captain join: password, authenticator, backup codes (shared set-up texts on screen 2)",
-    prefixes: ["JoinCaptain.password", "JoinCaptain.authenticator", "JoinCaptain.backup", "JoinCaptain.error.taken", "JoinCaptain.error.exists"],
-  },
-  {
-    title: "11. Captain join: documents, attestation and Sent for checking",
-    prefixes: ["JoinCaptain.documents", "JoinCaptain.sent", "JoinCaptain.allDone"],
-  },
-  { title: "12. Admin email: new application to check", prefixes: ["AdminApplicationEmail"] },
-  { title: "13. Captain join when already signed in (finish setting up, another account)", prefixes: ["JoinCaptain.finishSetup", "JoinCaptain.otherAccount"] },
-  { title: "14. Sign-in page (captains: sign in later, link the invite)", prefixes: ["SignIn"] },
-  { title: "15. Captain password reset (Forgot? on the sign-in page)", prefixes: ["SignInRecover"] },
-  { title: "16. Captain lost authenticator", prefixes: ["SignInRecover.tabs", "SignInRecover.lost"] },
-  { title: "17. My application (unfinished, sent for checking)", prefixes: ["CaptainApplication"] },
-  { title: "18. Admin: a barangay's application (documents opened through the server)", prefixes: ["AdminApplication"] },
-  { title: "19. Admin: activate a barangay (DILG tick and date, the record)", prefixes: ["AdminApplication.activate", "AdminApplication.record"] },
-  { title: "20. Captain email: barangay activated", prefixes: ["CaptainActivatedEmail"] },
-  { title: "21. My application: activated", prefixes: ["CaptainApplication.activated", "CaptainApplication.bar.captainLabel"] },
-  { title: "22. Shared: page titles, header, home, footer, page not found", prefixes: ["Metadata", "Header", "Home", "Footer", "NotFound"] },
+  { title: "7. Admin email: new application to check (kept for P.3, which rewrites it)", prefixes: ["AdminApplicationEmail"] },
+  { title: "8. Shared: page titles, header, home, footer, page not found", prefixes: ["Metadata", "Header", "Home", "Footer", "NotFound"] },
 ];
 
 export type Row = { key: string; en: string; tl: string; ceb: string };

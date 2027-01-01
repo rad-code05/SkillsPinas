@@ -22,7 +22,7 @@ When to do each step: Vercel before story 0.1, Supabase before story 1.1, Clerk 
 | Project name | `skills-pinas` (team slug `rad-3547`), created 2026-12-09 |
 | Framework / root / build | Next.js (auto) / `./` / defaults |
 | Environment variables at import | **none**: each story adds its own (list in phase-1.md → "Where secrets live") |
-| `IP_HASH_KEY` | Secret key for the join page's per-IP rate limit (slice 2.2.0). Vercel → project `skills-pinas` → **Settings** → **Environment Variables** → Add: name `IP_HASH_KEY`, value from `openssl rand -hex 32` (Git Bash), environments **Production** and **Preview**, **Sensitive** on. Never in chat or the repo. Without it every invite-code check on Vercel says "Something went wrong" |
+| `IP_HASH_KEY` | **Removed in slice P.1.0** (it keyed the archived join page's per-IP limit; no code reads it since). Delete it from Vercel → project `skills-pinas` → **Settings** → **Environment Variables** (Production and Preview), by the user or with the user's go-ahead. Per-IP limits for P.6 and P.7 are designed in their slices |
 | Function region | Singapore `sin1`, set in `vercel.json` by story 0.1 |
 | Node.js | 24: `engines` is `24.x` in `package.json` (story 0.1); CI reads the same field. Also set Project → Settings → Build and Deployment → Node.js Version to **24.x** so the dashboard matches |
 | Deployment protection | keep the default Standard Protection + Vercel Authentication |

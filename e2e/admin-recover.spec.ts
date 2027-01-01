@@ -190,6 +190,26 @@ test.describe("admin password reset", () => {
     expect(await passwordIsValid(admin!.externalId, admin!.password)).toBe(true);
   });
 
+  test("a reset for an admin without 2-step yet goes on to the login's authenticator setup (slice 2.2.6, moved from the captain reset in P.1.0)", async ({ page }, testInfo) => {
+    desktopOnly(testInfo);
+    // A new admin who never finished the first sign-in (the runbook's step after another
+    // admin removed the authenticator is the same). Clerk finishes the reset into a
+    // session that must set up 2-step, and the reset sends it to the login's setup step.
+    await setupClerkTestingToken({ page });
+    await openForgot(page);
+    await page.getByLabel("Work email").fill(admin!.email);
+    await page.getByRole("button", { name: "Send code" }).click();
+    await expect(title(page, "Enter the code.")).toBeFocused();
+    await page.getByLabel("6-digit code").fill(EMAIL_TEST_CODE);
+    await page.getByRole("button", { name: "Confirm" }).click();
+    await page.getByLabel("New password (15 or more characters)").fill(newPassword());
+    await page.getByRole("button", { name: "Save password" }).click();
+    await expectUrlAfterClerk(page, /\/en\/admin\/login$/);
+    await expect(title(page, "Set up your authenticator app.")).toBeVisible({ timeout: 30_000 });
+    // Signed in already: no password to type again.
+    await expect(page.getByLabel("6-digit code from the app").filter({ visible: true })).toBeVisible();
+  });
+
   test("a lockout on the reset's 2-step step says so here, with when it ends (slice 2.2.6, gap from 1.5.0)", async ({ page, browser }, testInfo) => {
     desktopOnly(testInfo);
     test.setTimeout(180_000);
@@ -244,3 +264,65 @@ test("the reset page works in Tagalog and Bisaya too (slice 1.5.0)", async ({ pa
   await expect(title(page, "I-reset ang imong password.")).toBeVisible();
   await expectStepFits(page, "Ipadala ang code");
 });
+
+test("coming back to the reset after leaving it starts again at step 1 (slice 2.2.6, moved from the captain reset in P.1.0)", async ({ page }, testInfo) => {
+  desktopOnly(testInfo);
+  // No reloads: an admin arrives by client navigation, so Next keeps the login and the
+  // reset alive but hidden (Cache Components); fields are found among the visible ones.
+  const email = () => page.getByLabel("Work email").filter({ visible: true });
+  await setupClerkTestingToken({ page });
+  await page.goto("/en/admin/login");
+  await page.getByRole("link", { name: "Forgot?" }).click();
+  await expect(title(page, "Reset your password.")).toBeVisible();
+  await email().fill(`e2e-nobody-${randomBytes(4).toString("hex")}+clerk_test@example.com`);
+  await page.getByRole("button", { name: "Send code" }).click();
+  await expect(title(page, "Enter the code.")).toBeFocused();
+
+  // Leave by the page's own link.
+  await page.getByRole("link", { name: "Back to log in" }).click();
+  await expect(page).toHaveURL(/\/en\/admin\/login$/);
+  await expect(title(page, "Sign in to the admin console.")).toBeVisible();
+
+  // Back again by "Forgot?": step 1, nothing kept.
+  await page.getByRole("link", { name: "Forgot?" }).click();
+  await expect(title(page, "Reset your password.")).toBeVisible();
+  await expect(page.getByText("Step 1 of 5").filter({ visible: true })).toBeVisible();
+  await expect(email()).toHaveValue("");
+
+  // And by the browser's Back button, after moving on to the code step again.
+  await email().fill(`e2e-nobody-${randomBytes(4).toString("hex")}+clerk_test@example.com`);
+  await page.getByRole("button", { name: "Send code" }).click();
+  await expect(title(page, "Enter the code.")).toBeFocused();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/en\/admin\/login$/);
+  await page.goForward();
+  await expect(page).toHaveURL(/\/en\/admin\/recover$/);
+  await expect(title(page, "Reset your password.")).toBeVisible();
+  await expect(page.getByText("Step 1 of 5").filter({ visible: true })).toBeVisible();
+});
+
+for (const [from, forgot] of [
+  ["/en/admin/login", "Forgot?"],
+  ["/tl/admin/login", "Nakalimutan?"],
+] as const) {
+  test(`"Forgot?" never covers the password field on ${from} (slice 2.2.6 design check, moved in P.1.0)`, async ({ page }) => {
+    await setupClerkTestingToken({ page });
+    await page.goto(from);
+    const link = page.getByRole("link", { name: forgot });
+    const password = page.getByLabel("Password", { exact: true });
+    const email = page.locator("input[type='email']").first();
+    await expect(email).toBeEditable();
+    const [linkBox, fieldBox, emailBox] = await Promise.all([link.boundingBox(), password.boundingBox(), email.boundingBox()]);
+    if (!linkBox || !fieldBox || !emailBox) throw new Error("Forgot?, the email or the password field isn't on the page");
+    // The link's 44 px tap area sits between the two fields, over neither.
+    expect(linkBox.height).toBeGreaterThanOrEqual(44);
+    expect(linkBox.y + linkBox.height).toBeLessThanOrEqual(fieldBox.y);
+    expect(linkBox.y).toBeGreaterThanOrEqual(emailBox.y + emailBox.height);
+    // A tap on the field's top edge under the link reaches the field (16 px in: clear of the 12 px rounded corner).
+    const hit = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y)?.tagName ?? null,
+      [fieldBox.x + fieldBox.width - 16, fieldBox.y + 2] as const,
+    );
+    expect(hit).toBe("INPUT");
+  });
+}

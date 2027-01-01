@@ -1,5 +1,5 @@
-// The password reset's decisions about Clerk's answers (RecoverFlow: the admin's
-// and the captain's reset). Pure, so every branch is unit-tested.
+// The password reset's decisions about Clerk's answers (RecoverFlow). Pure, so
+// every branch is unit-tested.
 //
 // The page must not reveal which emails have an account. Clerk answers that would
 // say something about the account (none, locked, no password) look like success:

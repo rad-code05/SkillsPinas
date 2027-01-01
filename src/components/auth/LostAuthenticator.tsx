@@ -11,9 +11,8 @@ import type { LoginHref } from "./RecoverFlow";
 // "Lost my authenticator", the recovery pages' second tab, as drawn on the canvas
 // (Recover, admin variant): choose a way back in, then what to do. Guidance only:
 // no Clerk call. Nobody resets their own 2-step login: for an admin another admin
-// does it, for a captain a SkillsPinas admin, in the Clerk dashboard
-// (docs/runbooks/admin-2fa-reset.md). The second way's texts say who ("Ask another
-// admin" / "Contact SkillsPinas"); its id stays "admin" in both.
+// does it, in the Clerk dashboard (docs/runbooks/admin-2fa-reset.md). The second
+// way's id is "admin" ("Ask another admin").
 
 const FLOW = ["how", "done"] as const;
 type Step = (typeof FLOW)[number];
@@ -22,7 +21,7 @@ const WAYS: Way[] = ["backup", "admin"];
 
 type LostAuthenticatorProps = {
   tabs: React.ReactNode;
-  /** The page's message group (same keys in both); its sign-in's group comes with it. */
+  /** The page's message group; its sign-in's group comes with it. */
   texts: RecoverTexts;
   /** This page's sign-in, with the query it keeps (the admin's return page). */
   loginHref: LoginHref;
@@ -39,10 +38,9 @@ export function LostAuthenticator(props: LostAuthenticatorProps) {
 }
 
 function Lost({ tabs, texts, loginHref, logo }: LostAuthenticatorProps) {
-  // Same keys in both groups (RecoverTexts), and in their sign-ins' groups.
-  const t = useTranslations(texts as "AdminRecover");
-  const tl = useTranslations(`${texts}.lost` as "AdminRecover.lost");
-  const tLogin = useTranslations(LOGIN_TEXTS[texts] as "AdminLogin");
+  const t = useTranslations(texts);
+  const tl = useTranslations(`${texts}.lost`);
+  const tLogin = useTranslations(LOGIN_TEXTS[texts]);
   const ids = useSignInIds();
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -151,7 +149,7 @@ function Lost({ tabs, texts, loginHref, logo }: LostAuthenticatorProps) {
       ) : (
         <div className="flex flex-col gap-4">
           {way === "admin" ? (
-            <p className="inline-flex items-center gap-2 self-start rounded-full border border-sun-light-bg bg-[#FFF1D6] px-3.5 py-2 font-heading text-[13px] font-semibold text-ink">
+            <p className="inline-flex items-center gap-2 self-start rounded-full border border-sun-light-bg bg-sun-wash px-3.5 py-2 font-heading text-[13px] font-semibold text-ink">
               <ClockIcon />
               {tl("admin.chip")}
             </p>

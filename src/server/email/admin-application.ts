@@ -3,7 +3,7 @@ import ceb from "../../../messages/ceb.json";
 import en from "../../../messages/en.json";
 import tl from "../../../messages/tl.json";
 import type { Locale } from "@/i18n/routing";
-import { escapeHtml, safeHref, type RenderedEmail } from "./captain-invite";
+import { escapeHtml, safeHref, type RenderedEmail } from "./render";
 
 // "New application to check" to the admins (story 2.2, slice 2.2.3). Only the
 // barangay and a sign-in link (#45): no captain's name, no document names or links,

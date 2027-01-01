@@ -27,8 +27,6 @@ describe("LogoMark", () => {
     for (const page of [
       "src/app/[locale]/admin/login/page.tsx",
       "src/app/[locale]/admin/recover/page.tsx",
-      "src/app/[locale]/join/page.tsx",
-      "src/app/[locale]/sign-in/page.tsx",
     ]) {
       expect(readFileSync(page, "utf8")).toContain("logo={<SignInLogo />}");
     }

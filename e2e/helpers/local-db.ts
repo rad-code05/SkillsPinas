@@ -13,46 +13,6 @@ const BREAKS = {
     revoke: "revoke execute on function public.admin_list_barangays(integer, text, text, text, text) from authenticated",
     grant: "grant execute on function public.admin_list_barangays(integer, text, text, text, text) to authenticated",
   },
-  /** The application screen's database call (slice 2.3.1): the page shows its error card. */
-  barangayApplication: {
-    revoke: "revoke execute on function public.admin_barangay_application(uuid) from authenticated",
-    grant: "grant execute on function public.admin_barangay_application(uuid) to authenticated",
-  },
-  /** Activate (slice 2.3.2): the form says the barangay couldn't be activated. */
-  activate: {
-    revoke: "revoke execute on function public.admin_activate_barangay(uuid, date) from authenticated",
-    grant: "grant execute on function public.admin_activate_barangay(uuid, date) to authenticated",
-  },
-  /** The invite form's barangay picker (slice 2.1.0): the invites page shows its error card. */
-  invitePicker: {
-    revoke: "revoke execute on function public.admin_invite_barangays(text) from authenticated",
-    grant: "grant execute on function public.admin_invite_barangays(text) to authenticated",
-  },
-  /** The sent-invites list (slice 2.1.1): the list shows its error card, the form still works. */
-  inviteList: {
-    revoke: "revoke execute on function public.admin_list_captain_invites(integer) from authenticated",
-    grant: "grant execute on function public.admin_list_captain_invites(integer) to authenticated",
-  },
-  /** The join page's code check (slice 2.2.0): the page shows "Something went wrong". */
-  joinCodeCheck: {
-    revoke: "revoke execute on function public.check_captain_invite_code(text, text) from anon",
-    grant: "grant execute on function public.check_captain_invite_code(text, text) to anon",
-  },
-  /** The join's claim right after the sign-up (slice 2.2.1): "Something went wrong", the account is kept. */
-  joinClaim: {
-    revoke: "revoke execute on function public.claim_captain_invite(text) from authenticated",
-    grant: "grant execute on function public.claim_captain_invite(text) to authenticated",
-  },
-  /** The documents step's record after the byte check (slice 2.2.2): "The upload didn't work", Try again. */
-  recordDocument: {
-    revoke: "revoke execute on function public.record_proof_document(public.proof_document_kind, text) from authenticated",
-    grant: "grant execute on function public.record_proof_document(public.proof_document_kind, text) to authenticated",
-  },
-  /** "Send for checking" (slice 2.2.3): "Your application wasn't sent", the application stays unfinished. */
-  submitApplication: {
-    revoke: "revoke execute on function public.submit_captain_application(boolean) from authenticated",
-    grant: "grant execute on function public.submit_captain_application(boolean) to authenticated",
-  },
   /** requireRole()'s user lookup: every console page shows the console error page. */
   userLookup: {
     revoke: "revoke select on public.user_identities from authenticated",
