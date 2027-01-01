@@ -1,7 +1,7 @@
 # SkillsPinas — CLAUDE.md
 
 A web app that helps residents in the Philippines find skilled workers cleared by their barangay.
-Design, roles and workflows: see [SKILLSPINAS_NOTES.md](SKILLSPINAS_NOTES.md) (89-screen design canvas, link inside).
+Design, roles and workflows: see [SKILLSPINAS_NOTES.md](SKILLSPINAS_NOTES.md) (108-artboard design canvas, link inside).
 
 Keep this file current: update it in the same change whenever a command, folder or rule changes. It is loaded in full every session, so keep it to rules and facts used in most sessions; the rest is read when needed:
 
