@@ -1,9 +1,10 @@
 -- Story 1.1 (#10): row-level security on users, user_identities, user_roles.
+-- Slice P.1.1 (#76): roles user, worker, helpdesk, admin; the captain tables gone.
 -- Run with `npx supabase test db`. Everything happens in one transaction that
 -- is rolled back, so no test data is left behind.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(48);
+select plan(49);
 
 -- ── Fixtures (as the owner, which bypasses RLS) ───────────────────────────────
 insert into public.users (id, display_name, status) values
@@ -16,7 +17,7 @@ insert into public.user_identities (provider, external_id, user_id) values
   ('clerk', 'user_c', '00000000-0000-0000-0000-00000000000c');
 insert into public.user_roles (user_id, role) values
   ('00000000-0000-0000-0000-00000000000a', 'admin'),
-  ('00000000-0000-0000-0000-00000000000b', 'resident'),
+  ('00000000-0000-0000-0000-00000000000b', 'user'),
   ('00000000-0000-0000-0000-00000000000c', 'admin');
 
 -- Act as a signed-in Clerk session with the given claims.
@@ -38,8 +39,15 @@ select is(
   0, 'every table in public has row-level security on');
 select is(
   (select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-   where n.nspname = 'app' and p.prosecdef and p.proconfig = array['search_path=""']),
-  10, 'all ten app helpers are security definer with an empty search_path');
+   where n.nspname = 'app' and p.proconfig is distinct from array['search_path=""']),
+  0, 'every app function has an empty search_path');
+-- The only app function that runs as its caller: the audit log's refusal trigger
+-- (it only raises). Everything else is security definer (P.1.1).
+select results_eq(
+  $$select p.proname::text collate "C" from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'app' and not p.prosecdef$$,
+  $$values ('refuse_audit_log_change'::text collate "C")$$,
+  'every app helper but the audit log''s refusal trigger is security definer');
 select is(
   (select count(*)::int from pg_policies where schemaname = 'public' and cmd <> 'SELECT'),
   0, 'no insert, update or delete policies for clients');
@@ -57,10 +65,8 @@ select results_eq(
     group by grantee, table_name order by grantee, table_name$$,
   $$values ('anon' collate "C", 'barangays' collate "C", 'SELECT' collate "C"),
            ('anon', 'cities', 'SELECT'), ('anon', 'provinces', 'SELECT'), ('anon', 'regions', 'SELECT'),
-           ('authenticated', 'application_documents', 'SELECT'), ('authenticated', 'barangays', 'SELECT'),
-           ('authenticated', 'captain_applications', 'SELECT'),
-           ('authenticated', 'captain_invite_events', 'SELECT'),
-           ('authenticated', 'cities', 'SELECT'),
+           ('authenticated', 'barangays', 'SELECT'),
+           ('authenticated', 'cities', 'SELECT'), ('authenticated', 'events', 'SELECT'),
            ('authenticated', 'provinces', 'SELECT'), ('authenticated', 'regions', 'SELECT'),
            ('authenticated', 'user_identities', 'SELECT'),
            ('authenticated', 'user_roles', 'SELECT'),
@@ -81,9 +87,9 @@ select results_eq('select id from public.users',
 select results_eq('select external_id from public.user_identities',
   $$values ('user_b'::text)$$, 'user B sees only their own identity');
 select results_eq('select role::text from public.user_roles',
-  $$values ('resident'::text)$$, 'user B sees only their own role');
+  $$values ('user'::text)$$, 'user B sees only their own role');
 select is(app.is_admin(), false, 'user B is not an admin');
-select is(app.has_role('resident'), true, 'has_role sees user B''s own role');
+select is(app.has_role('user'), true, 'has_role sees user B''s own role');
 
 -- ── An admin with a verified second factor reads everything ───────────────────
 select pg_temp.as_user('{"sub":"user_admin","role":"authenticated","fva":[3,3]}');

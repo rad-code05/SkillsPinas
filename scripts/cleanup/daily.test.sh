@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Runs scripts/cleanup/daily.sh against the LOCAL Supabase stack (with Storage) and
-# checks it: a file older than 24 hours with no row is deleted, a fresh one is kept,
-# and past hours' join-code tries go. CI runs it in the e2e job; locally:
+# Runs scripts/cleanup/daily.sh against the LOCAL Supabase stack and checks it: an
+# event older than 13 months is deleted, a newer one is kept. CI runs it in the e2e
+# job; locally:
 #   bash scripts/cleanup/daily.test.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -23,28 +23,20 @@ sql() {
   fi
 }
 
-folder="ffffffff-0000-4000-8000-$(printf '%012d' $((RANDOM * RANDOM)))"
-old="$folder/id-00000000-0000-4000-8000-000000000001.jpg"
-new="$folder/id-00000000-0000-4000-8000-000000000002.jpg"
-for path in "$old" "$new"; do
-  printf '\xff\xd8\xff\xe0' | curl -sS --fail-with-body -X POST "$SUPABASE_URL/storage/v1/object/proof-of-office/$path" \
-    -H "apikey: $SUPABASE_SECRET_KEY" -H "content-type: image/jpeg" --data-binary @- >/dev/null
-done
-sql "update storage.objects set created_at = now() - interval '25 hours' where bucket_id = 'proof-of-office' and name = '$old'"
-sql "insert into app.join_code_tries (bucket, hour, tries) values ('$(printf 'e%.0s' {1..64})', date_trunc('hour', now()) - interval '2 hours', 1) on conflict do nothing"
+# Two events this test can recognise by their count (a value real events never reach).
+marker=$((900000 + RANDOM))
+old=$(sql "insert into public.events (at, kind, count) values (now() - interval '13 months 1 day', 'sign_up', $marker) returning id")
+new=$(sql "insert into public.events (at, kind, count) values (now() - interval '12 months', 'sign_up', $marker) returning id")
 
 bash scripts/cleanup/daily.sh
 
 fail=0
-[ "$(sql "select count(*) from storage.objects where bucket_id = 'proof-of-office' and name = '$old'")" = 0 ] \
-  || { echo "FAIL: the old file is still there"; fail=1; }
-[ "$(sql "select count(*) from storage.objects where bucket_id = 'proof-of-office' and name = '$new'")" = 1 ] \
-  || { echo "FAIL: the fresh file was deleted"; fail=1; }
-[ "$(sql "select count(*) from app.join_code_tries where hour < date_trunc('hour', now())")" = 0 ] \
-  || { echo "FAIL: past join-code tries remain"; fail=1; }
+[ "$(sql "select count(*) from public.events where id = $old")" = 0 ] \
+  || { echo "FAIL: the event older than 13 months is still there"; fail=1; }
+[ "$(sql "select count(*) from public.events where id = $new")" = 1 ] \
+  || { echo "FAIL: the newer event was deleted"; fail=1; }
 
-# Tidy up the fresh file (through the API).
-curl -sS --fail-with-body -X DELETE "$SUPABASE_URL/storage/v1/object/proof-of-office" \
-  -H "apikey: $SUPABASE_SECRET_KEY" -H "content-type: application/json" -d "{\"prefixes\":[\"$new\"]}" >/dev/null
+# Tidy up.
+sql "delete from public.events where count = $marker" >/dev/null
 [ "$fail" = 0 ] && echo "daily.test: ok"
 exit "$fail"

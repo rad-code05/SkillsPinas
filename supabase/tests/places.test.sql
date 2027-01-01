@@ -1,10 +1,10 @@
--- Story 1.2 (#11): places data, read access for everyone, and role scope on user_roles.
+-- Story 1.2 (#11): places data, read access for everyone, and user_roles without scope (P.1.1).
 -- Run with `npx supabase test db`. One transaction, rolled back at the end.
 -- Expected counts come from PSA PSGC as of 30 September 2026 (docs/data/places.md);
 -- a new publication that changes them must update this file in the same PR.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(32);
+select plan(30);
 
 create function pg_temp.as_owner() returns void language sql as $$
   select set_config('role', 'postgres', true);
@@ -78,48 +78,30 @@ select throws_ok($$insert into public.cities (psgc_code, name, kind, province_id
   '42501', null, 'a signed-in user cannot add a city');
 select pg_temp.as_owner();
 
--- ── Role scope on user_roles ──────────────────────────────────────────────────
+-- ── user_roles: no scope since slice P.1.1 ─────────────────────────────────────
+-- Captains and mayors had a barangay or city; the pivot's roles have none.
 insert into public.users (id, display_name) values
-  ('00000000-0000-0000-0000-0000000000d1', 'Test Captain'),
-  ('00000000-0000-0000-0000-0000000000d2', 'Test Mayor'),
   ('00000000-0000-0000-0000-0000000000d3', 'Test Admin');
 
-select lives_ok(
-  $$insert into public.user_roles (user_id, role, barangay_id)
-    select '00000000-0000-0000-0000-0000000000d1', 'captain', id from public.barangays where psgc_code = '1606724048'$$,
-  'a captain holds the role for one barangay');
-select throws_ok(
-  $$insert into public.user_roles (user_id, role, barangay_id)
-    select '00000000-0000-0000-0000-0000000000d1', 'captain', id from public.barangays where psgc_code = '1606724068'$$,
-  '23505', null, 'the same person cannot be captain of a second barangay (decision 2026-12-16)');
-select throws_ok(
-  $$insert into public.user_roles (user_id, role, barangay_id)
-    select '00000000-0000-0000-0000-0000000000d1', 'captain', id from public.barangays where psgc_code = '1606724048'$$,
-  '23505', null, 'the same captain role for the same barangay cannot be added twice');
-select throws_ok(
-  $$insert into public.user_roles (user_id, role) values ('00000000-0000-0000-0000-0000000000d1', 'captain')$$,
-  '23514', null, 'a captain needs a barangay');
-select lives_ok(
-  $$insert into public.user_roles (user_id, role, city_id)
-    select '00000000-0000-0000-0000-0000000000d2', 'mayor', id from public.cities where psgc_code = '1606724000'$$,
-  'a mayor holds the role for one city');
-select throws_ok(
-  $$insert into public.user_roles (user_id, role, barangay_id)
-    select '00000000-0000-0000-0000-0000000000d2', 'mayor', id from public.barangays limit 1$$,
-  '23514', null, 'a mayor is scoped to a city, not a barangay');
+select hasnt_column('public', 'user_roles', 'barangay_id', 'user_roles has no barangay scope (P.1.1)');
+select hasnt_column('public', 'user_roles', 'city_id', 'user_roles has no city scope (P.1.1)');
+select enum_has_labels('public', 'app_role', array['user', 'worker', 'helpdesk', 'admin'],
+  'the roles are user, worker, helpdesk and admin, in that order (P.1.1)');
 select lives_ok(
   $$insert into public.user_roles (user_id, role) values ('00000000-0000-0000-0000-0000000000d3', 'admin')$$,
-  'an admin has no scope');
+  'an admin role is added');
 select throws_ok(
   $$insert into public.user_roles (user_id, role) values ('00000000-0000-0000-0000-0000000000d3', 'admin')$$,
-  '23505', null, 'an unscoped role cannot be held twice (nulls not distinct)');
+  '23505', null, 'a role cannot be held twice by the same person');
+select lives_ok(
+  $$insert into public.user_roles (user_id, role) values ('00000000-0000-0000-0000-0000000000d3', 'user')$$,
+  'a person can hold two different roles');
 select throws_ok(
-  $$insert into public.user_roles (user_id, role, city_id)
-    select '00000000-0000-0000-0000-0000000000d3', 'resident', id from public.cities limit 1$$,
-  '23514', null, 'roles other than captain and mayor take no scope');
+  $$insert into public.user_roles (user_id, role) values ('00000000-0000-0000-0000-0000000000d3', 'captain')$$,
+  '22P02', null, 'captain is no longer a role');
 select throws_ok(
-  $$delete from public.barangays where psgc_code = '1606724048'$$,
-  '23503', null, 'a barangay with a captain cannot be deleted');
+  $$insert into public.user_roles (user_id, role) values ('00000000-0000-0000-0000-0000000000d3', 'resident')$$,
+  '22P02', null, 'resident became user');
 
 select * from finish();
 rollback;

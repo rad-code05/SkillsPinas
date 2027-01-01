@@ -79,10 +79,10 @@ jobs:
             *) echo "::error::Secrets NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY (Clerk development instance) are missing. Run: GH_ENVIRONMENT= bash scripts/push-ci-secrets.sh NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY CLERK_SECRET_KEY (and again with GH_APP=dependabot)"; exit 1 ;;
           esac
       - run: npm ci
-      # Storage too: the proof-of-office pgTAP and the daily cleanup's test until slice P.1.1,
-      # then P.3's worker document uploads.
-      - name: Start the local Supabase stack (database, API, Storage)
-        run: npx supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta
+      # No Storage since slice P.1.1: nothing calls the Storage API until P.3's worker
+      # document uploads, which add storage-api back to this list's complement.
+      - name: Start the local Supabase stack (database, API)
+        run: npx supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta,storage-api
       - name: Local Supabase settings for the build and tests
         run: bash scripts/ci/supabase-env.sh
       - run: npm run build
@@ -94,7 +94,7 @@ jobs:
           NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
           CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
         run: bash scripts/ci/playwright-docker.sh
-      # The daily cleanup job's script (.github/workflows/cleanup.yml) against this stack's Storage.
+      # The daily cleanup job's script (.github/workflows/cleanup.yml) against this stack.
       - name: Daily cleanup script (local stack)
         run: bash scripts/cleanup/daily.test.sh
       # Every run that wasn't cancelled, not only failed ones: a test that passes on

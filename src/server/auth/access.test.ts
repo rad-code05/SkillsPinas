@@ -11,7 +11,7 @@ describe("decideAccess", () => {
   });
 
   it("refuses a user without the role", () => {
-    expect(decideAccess("admin", { status: "active", roles: ["resident"] }, verified, authenticatorOnly)).toEqual({
+    expect(decideAccess("admin", { status: "active", roles: ["user"] }, verified, authenticatorOnly)).toEqual({
       allowed: false,
       reason: "missing-role",
     });

@@ -46,7 +46,10 @@ export default defineConfig({
   // fails and is not retried (so a retry can't pass against it). CI uploads the new images.
   use: {
     baseURL,
-    trace: "on-first-retry",
+    // In CI every attempt is traced and a failed one keeps its trace, so a flaky failure
+    // that passes on retry still leaves the first attempt's trace to read (slice P.1.1;
+    // "on-first-retry" recorded only the retry).
+    trace: process.env.CI ? "retain-on-failure" : "on-first-retry",
   },
   projects: [
     // Gets a Clerk Testing Token once, before any browser test.

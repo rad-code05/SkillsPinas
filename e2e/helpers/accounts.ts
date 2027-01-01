@@ -48,10 +48,10 @@ export async function createTestAdmin(): Promise<TestAccount> {
   return { ...account, ...ids };
 }
 
-/** A signed-up resident (no admin role), for "a non-admin token fails". */
-export async function createTestResident(): Promise<TestAccount> {
+/** A signed-up user (role `user`, no staff role), for "a non-admin token fails". */
+export async function createTestUser(): Promise<TestAccount> {
   const clerk = createClerkClient({ secretKey: clerkSecret() });
-  const account = { email: testEmail("resident"), password: `E2e-${randomBytes(12).toString("base64url")}`, name: "E2E Resident" };
+  const account = { email: testEmail("user"), password: `E2e-${randomBytes(12).toString("base64url")}`, name: "E2E User" };
   const user = await clerk.users.createUser({ emailAddress: [account.email], password: account.password, firstName: account.name });
   const { url, secretKey } = localStack();
   const db = createClient(url, secretKey, { auth: { persistSession: false } });
@@ -62,7 +62,7 @@ export async function createTestResident(): Promise<TestAccount> {
     userId = row.data.id;
     const identity = await db.from("user_identities").insert({ provider: "clerk", external_id: user.id, user_id: userId });
     if (identity.error) throw identity.error;
-    const role = await db.from("user_roles").insert({ user_id: userId, role: "resident" });
+    const role = await db.from("user_roles").insert({ user_id: userId, role: "user" });
     if (role.error) throw role.error;
   } catch (error) {
     // Leave nothing behind: the test never gets this account to clean up.
@@ -81,9 +81,9 @@ export async function deleteTestAccount(account: TestAccount | undefined): Promi
   if (failed) throw (failed as PromiseRejectedResult).reason;
 }
 
-// "captain": accounts from runs before slice P.1.0 that may still be in the shared
-// Clerk development instance.
-const LEFTOVER = /^e2e-(admin|resident|captain)-[0-9a-f]{8}\+clerk_test@example\.com$/;
+// "resident" and "captain": accounts from runs before slices P.1.1 and P.1.0 that may
+// still be in the shared Clerk development instance.
+const LEFTOVER = /^e2e-(admin|user|resident|captain)-[0-9a-f]{8}\+clerk_test@example\.com$/;
 
 /**
  * Deletes e2e accounts older than an hour that an interrupted run left in the

@@ -1,6 +1,6 @@
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { createTestAdmin, createTestResident, deleteTestAccount, endTestSessions, lockTestAccount, type TestAccount } from "./helpers/accounts";
+import { createTestAdmin, createTestUser, deleteTestAccount, endTestSessions, lockTestAccount, type TestAccount } from "./helpers/accounts";
 import { completeFirstSignIn, EMAIL_TEST_CODE, expectStepFits, expectUrlAfterClerk, formAlert, nextAuthenticatorCode } from "./helpers/admin-sign-in";
 
 // Story 1.4 (#13): a returning admin signs in with password + authenticator code,
@@ -212,24 +212,24 @@ test.describe("returning admin sign-in", () => {
 });
 
 test.describe("a non-admin at the admin sign-in", () => {
-  let resident: TestAccount | undefined;
+  let plainUser: TestAccount | undefined;
   let admin: TestAccount | undefined;
   test.describe.configure({ timeout: 90_000 });
 
   test.beforeEach(async () => {
-    resident = undefined;
+    plainUser = undefined;
     admin = undefined;
-    resident = await createTestResident();
+    plainUser = await createTestUser();
   });
 
   test.afterEach(async () => {
-    await Promise.all([deleteTestAccount(resident), deleteTestAccount(admin)]);
+    await Promise.all([deleteTestAccount(plainUser), deleteTestAccount(admin)]);
   });
 
-  async function refuseResident(page: Page) {
+  async function refusePlainUser(page: Page) {
     await page.goto("/en/admin/login");
-    await page.getByLabel("Work email").fill(resident!.email);
-    await page.getByLabel("Password").fill(resident!.password);
+    await page.getByLabel("Work email").fill(plainUser!.email);
+    await page.getByLabel("Password").fill(plainUser!.password);
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByLabel(/6-digit code sent to/).fill(EMAIL_TEST_CODE);
     await page.getByRole("button", { name: "Confirm" }).click();
@@ -240,7 +240,7 @@ test.describe("a non-admin at the admin sign-in", () => {
   test("then an admin in the same tab can reload during setup (slice 1.4.2)", async ({ page }) => {
     await setupClerkTestingToken({ page });
     admin = await createTestAdmin();
-    await refuseResident(page);
+    await refusePlainUser(page);
 
     await page.getByLabel("Work email").fill(admin.email);
     await page.getByLabel("Password").fill(admin.password);
@@ -260,8 +260,8 @@ test.describe("a non-admin at the admin sign-in", () => {
   test("is refused before setting up an authenticator (slice 1.4.2)", async ({ page }) => {
     await setupClerkTestingToken({ page });
     await page.goto("/en/admin/login");
-    await page.getByLabel("Work email").fill(resident!.email);
-    await page.getByLabel("Password").fill(resident!.password);
+    await page.getByLabel("Work email").fill(plainUser!.email);
+    await page.getByLabel("Password").fill(plainUser!.password);
     await page.getByRole("button", { name: "Continue" }).click();
     // A new device: the emailed code comes first (Clerk Device Trust).
     await page.getByLabel(/6-digit code sent to/).fill(EMAIL_TEST_CODE);
