@@ -33,15 +33,15 @@ A gap is closed only when the fix is merged and its line is removed in that same
 ## 3. While building
 1. Test first: a failing test for each criterion or bug, then the code.
 2. Business rules in `src/server/`; UI only renders; zod at every boundary; no text in components (en/tl/ceb). Changed or new texts: `npm run translations:sheet` (a new message group needs its screen added to `SECTIONS` in `scripts/translations/review-sheet-lib.mts`, in demo order), and commit `docs/translations/review-sheet.md`; a unit test fails while it is out of date.
-3. Database only by migration; RLS on every table; a pgTAP test for each policy and function; regenerate types.
-4. No personal data in logs, emails or error reports.
+3. Database only by migration; RLS on every table; a pgTAP test for each policy and function, per role; regenerate types (Git Bash). Staff writes and logged reads only through `security definer` functions; a new audited table gets its `app.audit_row()` trigger with a value allow-list of non-personal fields, and a pgTAP test that its personal fields are logged by name only; each staff action's audit-log row is tested (plan sections 6 and 7).
+4. No personal data in logs, emails or error reports: never phone numbers, IDs, addresses, or message or review text.
 5. Keep the slice small; anything found outside its scope → `docs/follow-ups.md` at once.
 
 ## 4. Before opening the PR
 1. `npm run check`, `npm run build`, local e2e (below; local stack running, one suite at a time), `npx supabase test db`, Semgrep (command in CLAUDE.md, after staging new files: it scans only files git tracks), `npm audit`.
    Local e2e (user, 2026-12-29, from slice 2.3.3):
    - **Shared code touched** (`src/server/auth/`, `src/proxy.ts`, any `layout.tsx`, a message group used on more than one screen, a migration that changes an existing function, policy or grant, `e2e/helpers/`, `playwright.config.ts`): the whole per-PR set, `E2E_SCOPE=pr npm run e2e`.
-   - **Otherwise:** the specs of the screens the slice touches on desktop, 360 and 430 (`npx playwright test <specs> --project=desktop --project=phone-360 --project=phone-430`), plus `npx playwright test --project=db-errors --no-deps` (without `--no-deps` it first reruns all of desktop and 360).
+   - **Otherwise:** the specs of the screens the slice touches on desktop, 360 and 430 (`npx playwright test <specs> --project=desktop --project=phone-360 --project=phone-430`), plus `npx playwright test --project=db-errors`, with its dependencies (it first reruns desktop and 360: slower, but `--no-deps` skips the Clerk token setup and breaks it; docs/gotchas.md).
    - Read `test-results/.last-run.json` after each. CI still runs the whole per-PR set on every push and the merge waits for it; the security checks above never shrink. A CI failure in a spec the local run skipped is fixed in the same PR and its cause goes in docs/gotchas.md, so the shared-code list grows.
    Screenshot baselines (`e2e/screenshots.spec.ts`) don't run on Windows: if the change touches a screen they cover (admin login, home, barangays; or the AdminBar, which is on all of them), delete those baselines in the same push and add a shot for a new key screen, so CI writes fresh images to check (missed in 2.1.0, 2026-12-17; steps in docs/gotchas.md). CI on a PR runs desktop and 360 only: such a branch also gets one full run by hand (Actions → E2E full matrix → Run workflow, on the branch), so the 430 baselines are checked before the merge, not by the next nightly.
 2. Run `reviewer` and `design-checker` (every touched screen, all sizes, three languages); fix what they find or record why not.
@@ -53,7 +53,7 @@ A gap is closed only when the fix is merged and its line is removed in that same
 
 ## 5. After the user merges
 1. Watch main's CI, the production deploy and, with a migration, db-deploy until green; say so.
-2. On the story's last slice: tick the issue's criteria with evidence (and a "Changed:" line where it differs) after the user agrees.
+2. On the story's last slice: tick the issue's criteria with evidence, with a "Changed:" line where it differs, after the user agrees. The story's last PR is the only one with "Closes #N".
 3. Delete the merged branch; pull `main`.
 
 ## 6. End of a phase

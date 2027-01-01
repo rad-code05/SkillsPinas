@@ -29,7 +29,7 @@ The counts match the workbook's own "Prov Sum" sheet and are pinned in `supabase
 
 ## Test places (slice 2.2.7)
 
-For demos and tests, so an admin can invite a test captain (and try 2.3's check-and-activate) without touching a real barangay. Migration `supabase/migrations/20261222121633_test_places.sql`, pinned in `supabase/tests/test_places.test.sql`.
+For demos, tests and the closed soft launch, so test workers can sign up and be verified (P.3, P.4) without touching a real barangay. Migration `supabase/migrations/20261222121633_test_places.sql`, pinned in `supabase/tests/test_places.test.sql`.
 
 | Level | Row | Code | `is_test` |
 |---|---|---|---|
@@ -39,16 +39,16 @@ For demos and tests, so an admin can invite a test captain (and try 2.3's check-
 | Barangay | Masagana-Test | `9901301001` (invented) | true |
 
 - Invented places have a `-Test` name and a code starting with `99`: no PSGC code does (regions run 01-19), so they never clash with real data. None of Bukidnon's 464 real barangays are loaded.
-- `cities.is_test` and `barangays.is_test` mark them. A province counts as test while all its places are (Bukidnon, for now): the invite form's default province is the first, by name, with a real (not test) city.
-- The admin sees them with a "Test" label (barangay list, invite picker).
-- **Phase 4 rule: every public query filters `is_test`** (`where not b.is_test`, and `not c.is_test` for cities): test places never appear on public pages, in search or in counts. Each Phase 4 story that reads places has it as an acceptance criterion, with a pgTAP or e2e test.
-- The local e2e uses Masagana-Test (`e2e/admin-invites.spec.ts`, phone 360): it deletes any invite to it first, including one made there by hand on the local stack.
+- `cities.is_test` and `barangays.is_test` mark them. A province counts as test while all its places are (Bukidnon, for now).
+- The admin sees them with a "Test" label on the barangay list. P.3's worker sign-up offers only non-test barangays to real sign-ups (plan section 12), test ones to test accounts.
+- **Public rule: every public query filters `is_test`** (`where not b.is_test`, and `not c.is_test` for cities): test places never appear on public pages, in search (`find_workers`) or in counts, except in the test environment and the soft launch's test data (plan section 5, "Search"). Each story that reads places publicly (P.5, P.6) has it as an acceptance criterion, with a pgTAP or e2e test.
+- The local e2e uses Masagana-Test for the barangay list's test label (`e2e/admin-barangays.spec.ts`).
 
-### Removing them at go-live
+### Removing them before the public launch
 
-By a migration (never by hand in the dashboard), in this order, because the foreign keys refuse a place that something still points at. Files and Clerk accounts are outside the database: a small script through the Storage API and Clerk's Backend API, run before the migration (a SQL delete on `storage.objects` would leave the files behind). The captain tables of the old steps went in slice P.1.1; P.1.2 rewrites this list for the new product's tables.
+By a migration (never by hand in the dashboard), in this order, because the foreign keys refuse a place that something still points at. Files and Clerk accounts are outside the database: a small script through the Storage API and Clerk's Backend API, run before the migration (a SQL delete on `storage.objects` would leave the files behind).
 
-1. Rows that point at a test place (from P.3 on: worker applications and their documents, workers; each listed here by the slice that creates its table).
+1. Rows that point at a test place: the test workers' documents (files in Storage first), `worker_documents`, `application_returns`, `worker_applications`, `worker_skills`, `workers`, and users' `user_profiles.home_barangay_id`; conversations, messages and reviews of test accounts; `events` of test barangays. Each slice that creates one of these tables checks this list (plan section 5).
 2. The test accounts in Clerk and `users`.
 3. The places: `barangays` where `is_test`, then `cities` where `is_test`; then Bukidnon and Region X only if no real place of theirs is loaded by then.
 4. A check at the end of the migration that no `is_test` row is left, and the pgTAP counts updated.
@@ -57,14 +57,14 @@ By a migration (never by hand in the dashboard), in this order, because the fore
 
 From the workbook's Metadata sheet: access constraints **none**; use constraint **"Acknowledgement of the Philippine Statistics Authority (PSA) as the source"**; distributed without warranty, and PSA is not liable for damages from its use.
 
-So every public screen that shows place names must credit the source, e.g. "Places: Philippine Statistics Authority (PSGC)". This becomes an acceptance criterion in Phase 4 (public discovery), when places first appear publicly. The admin barangay list (story 1.6) is not public.
+So every public screen that shows place names must credit the source, e.g. "Places: Philippine Statistics Authority (PSGC)". This becomes an acceptance criterion in P.5 (public places pages), when places first appear publicly. The admin barangay list (story 1.6) is not public.
 
 ## Rules applied
 
 - Names are kept exactly as published (accents and `ñ` included, e.g. `Osmeña`, `Santo Niño`; official forms like "City of Surigao"). The only change: leading and trailing spaces are trimmed (42 of the loaded Surigao del Norte rows have a stray trailing space, all marked "Pob." or "Capital"; 2,854 across the whole file). The script stops on a double or unusual space inside a name, because the database search rule doesn't fold those.
 - `barangays.search_name` and `cities.search_name` (slice 2.3.0) are the lowercase name without accents, for search; `src/lib/search-name.ts` applies the same rule to the search text. The admin list matches every typed word against the barangay or its city or municipality, and sorts with the ICU collation `public.natural_sort` ("Barangay 2" before "Barangay 10").
 - Only regions, provinces, cities/municipalities and barangays. Districts and sub-municipalities (Manila) make the script stop until we decide how to handle them.
-- No coordinates yet (kickoff decision): they come with the first map.
+- No coordinates yet: barangay centre points come in P.5 (source decided there), for the distance search; no map at the soft launch.
 
 ## Refreshing (new quarterly publication) or adding a province
 
@@ -73,5 +73,5 @@ PSA's site blocks automated downloads (Cloudflare check), so the file is downloa
 1. Download the new datafile from the PSGC page into `scripts/psgc/source/` (git-ignored; the file is not committed, its SHA-256 is recorded instead).
 2. `npx supabase migration new places_<province>` and then
    `python -I scripts/psgc/psgc_to_migration.py scripts/psgc/source/<file>.xlsx <10-digit province code> supabase/migrations/<new file>.sql`
-3. The migration upserts by `psgc_code`, so renamed places update in place. A place PSA **re-codes, merges or removes** is not deleted automatically: the migration ends with a check that **fails** if the database still has a place of that province the publication no longer lists. Handle those by hand in an earlier migration of the same PR (check who references them first, e.g. a captain's `user_roles` row).
+3. The migration upserts by `psgc_code`, so renamed places update in place. A place PSA **re-codes, merges or removes** is not deleted automatically: the migration ends with a check that **fails** if the database still has a place of that province the publication no longer lists. Handle those by hand in an earlier migration of the same PR (check who references them first, e.g. a worker's barangay from P.3 or a user's home barangay from P.6).
 4. Update the table above, the expected counts in `supabase/tests/places.test.sql`, and the CHANGELOG.

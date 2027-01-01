@@ -1,6 +1,6 @@
 # The pivot: direct hire, verified by the helpdesk (phase kickoff, 2026-12-31)
 
-**Status: waiting for the user's approval** (CLAUDE.md rule 7a). Nothing is deleted, archived or rebuilt before it. Drafted in session 40, finished in session 41 with the user's answers (section 16 keeps them as given).
+**Status: approved** (merged in #75, 2026-12-31; CLAUDE.md rule 7a). Drafted in session 40, finished in session 41 with the user's answers (section 16 keeps them as given). P.1 built on 1 January 2027 (#86, #87; closes with the P.1.2 docs PR). Changed since: `document_openings` is created in P.4 with `open_worker_document()`, not in P.1.1 (user, 2027-01-01; `changes/chore-p.1.1-db-cleanup-audit.md`).
 
 Contents: 1 What changes · 2 Roles · 3 Soft-launch scope · 4 Technologies and versions · 5 Architecture and data model · 6 Row-level security per role · 7 Audit log and events · 8 AI tool design · 9 Workflow charts · 10 Reuse and archive · 11 Canvas: 121 → 108 artboards · 12 Stories and P.1 slices · 13 Timeline, risks, cut order · 14 Security and Data Privacy Act · 15 Gaps check · 16 The user's answers and additions (record)
 

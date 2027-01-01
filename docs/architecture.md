@@ -6,7 +6,7 @@ This page doesn't repeat the rules or settings kept elsewhere:
 - rules, stack, versions and decisions: [CLAUDE.md](../CLAUDE.md);
 - account settings and dashboard values: [docs/setup/accounts.md](setup/accounts.md);
 - commands, deployments and security checks: [README.md](../README.md);
-- the plan and timeline: [docs/roadmap.md](roadmap.md).
+- the plan and timeline: [docs/roadmap.md](roadmap.md) and [docs/phases/phase-pivot.md](phases/phase-pivot.md) (data model, RLS per role, audit log).
 
 ## How the parts connect
 
@@ -55,7 +55,7 @@ flowchart LR
 - **Sign-in:** our sign-in screens use Clerk's browser SDK; Clerk issues a session token. The server reads it only in `src/server/auth/` and in the proxy (`src/proxy.ts`, which runs `clerkMiddleware` on admin paths); see the rule "Sign-in is swappable" in CLAUDE.md.
 - **Data:** the server talks to Supabase with the signed-in person's own token (a per-user client, `src/server/db/supabase.ts`), so row-level security decides what each role sees. The app never holds a Supabase secret key.
 - **Clerk runs only on admin pages:** public pages load no Clerk script (decision 2026-12-11).
-- **Dashed lines are not built yet:** the domain (DNS still points at GoDaddy parking), Resend (from 4 January 2027, with the domain) and Sentry (before the pilot).
+- **Dashed lines are not built yet:** the domain (DNS still points at GoDaddy parking), Resend (from 4 January 2027, with the domain) and Sentry (before the public launch).
 
 ## Environments
 
@@ -64,7 +64,7 @@ flowchart LR
 | **When** | `npm run dev`, `npm run e2e` on a laptop | every PR and every push to `main` | every push to a PR branch | every merge to `main` |
 | **URL** | `http://localhost:3000` | none (tests run against the build on the runner) | `skills-pinas-<hash>-rad-3547.vercel.app`, link posted by the Vercel bot on the PR; behind Vercel Authentication | `https://skills-pinas.vercel.app` (public); `skillspinas.com` once DNS is connected |
 | **Supabase** | local stack in Docker (ports 553xx) | local stack started on the runner | `skillspinas-dev` (shared with production) | `skillspinas-dev` |
-| **Clerk** | development instance | development instance, test mode (`+clerk_test` accounts) | development instance | development instance (production instance at pilot readiness) |
+| **Clerk** | development instance | development instance, test mode (`+clerk_test` accounts) | development instance | development instance (production instance after the domain on 4 January 2027, at the latest in P.10) |
 | **How migrations get there** | `npx supabase db reset` (all migrations + seed) | rebuilt from scratch in each run ("Database: migrations and RLS" job, and the e2e job's `supabase start`) | they don't: previews use whatever `main` has already applied | `db-deploy.yml` runs `supabase db push` after a merge that touches `supabase/migrations/` (or run by hand from the Actions tab, on `main` only) |
 | **Build check on Supabase values** | none | none (it uses the local stack on purpose) | fails on missing, local-stack, http, non-`supabase.co`, secret or legacy JWT Supabase values (`src/server/db/deploy-env.ts`); any Vercel build also fails without a valid Clerk key (`next.config.ts`) | same |
 
@@ -93,7 +93,7 @@ Names only. Public-by-design values (publishable keys, the Supabase URL, the Cle
 
 - `dev-database` may be used by `main` only, so no PR workflow can read the database password, the cleanup's secret key, or push migrations.
 - The daily cleanup (`cleanup.yml`, 02:00 Philippine time) deletes product events older than 13 months (`cleanup_daily()`, since slice P.1.1; the proof-of-office files and join-code tries it deleted went with the captain app). It holds a secret key, which the app never does (decision 2026-12-19): P.3 brings back the deletion of unfinished uploads, which only the Storage API can do. Its script runs in CI against the local stack (`scripts/cleanup/daily.test.sh`).
-- Browser uploads to Storage (the captain's proof of office, through a signed upload URL made with the captain's own session, never through Vercel) were archived in P.1.0; P.3's worker documents bring them back, with the Supabase host in that page's `connect-src` only. Until then no page's CSP allows Supabase.
+- No page uploads files today. P.3's worker documents (barangay clearance and valid ID) go from the browser straight to a private Storage bucket through a signed upload URL made with the worker's own session, never through Vercel (the pattern of the archived proof-of-office upload), with the Supabase host in that page's `connect-src` only. Staff open them through `open_worker_document()` (logged, 5-minute link; P.4). Until P.3 no page's CSP allows Supabase.
 - The local stack's own keys are well-known defaults; CI and Playwright read them from `npx supabase status`, never from a secret.
 - e2e tests create and delete their own throwaway accounts, so there is no test admin secret anywhere (decision 2026-12-11).
 - How to copy secrets to GitHub: `bash scripts/push-ci-secrets.sh` (CLAUDE.md "Commands").

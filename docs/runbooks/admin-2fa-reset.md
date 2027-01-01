@@ -32,7 +32,7 @@ If A's mailbox may also be in someone else's hands (the mail app was on the lost
 ## 3. Find A's account in Clerk
 
 1. Sign in to the [Clerk dashboard](https://dashboard.clerk.com) with your own account (it must have 2-step on).
-2. Open the SkillsPinas application and the right instance: **Production** once the pilot is live (**Development** until then).
+2. Open the SkillsPinas application and the right instance: **Production** once the soft launch runs on production (**Development** until then).
 3. **Users** → search A's work email → open A.
 
 ## 4. Sign A out everywhere

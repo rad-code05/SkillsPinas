@@ -17,18 +17,10 @@
 <p style="margin: 0; font: 500 11px Poppins, sans-serif; letter-spacing: .24em; text-transform: uppercase; color: #4F5D63">{{stepOf}}</p>
 <h2 style="margin: 0; font-family: Poppins, sans-serif; font-weight: 600; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em">{{titleMain}}<span style="color: #FF7A59">{{titleEnd}}</span></h2>
 <p style="margin: 0; color: #4F5D63">{{lead}}</p>
+<sc-if value="{{showSetUp}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; display: flex; gap: 6px; align-items: flex-start; font-size: 13px; font-weight: 600; color: #4F5D63"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B2B36" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.5M12 7.5v.01"></path></svg>Your authenticator is set up. Log in again with a code from it.</p></sc-if>
 
 <sc-if value="{{isDetails}}" hint-placeholder-val="{{ false }}">
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Full name<input value="{{name}}" onChange="{{onName}}" autoComplete="name" style="height: 48px; border: {{bdName}}; border-radius: 12px; padding: 0 14px; font-size: 16px; color: #0E1A1F; background: #F6F8F7"></label>
-<div style="display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font: 500 11px Poppins, sans-serif; letter-spacing: .24em; text-transform: uppercase; color: #4F5D63">Sign up with</p>
-<div role="radiogroup" aria-label="Sign up with" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-<sc-for list="{{channels}}" as="c" hint-placeholder-count="2">
-<button type="button" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="height: 44px; border-radius: 999px; border: 1px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font: 600 13px Poppins, sans-serif; cursor: pointer">{{c.label}}</button>
-</sc-for>
-</div></div>
-<sc-if value="{{byMobile}}" hint-placeholder-val="{{ true }}">
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Mobile number<input value="{{mobile}}" onChange="{{onMobile}}" inputMode="tel" autoComplete="tel" style="height: 48px; border: {{bdMobile}}; border-radius: 12px; padding: 0 14px; font-size: 16px; color: #0E1A1F; background: #F6F8F7"></label>
-</sc-if>
 <sc-if value="{{byEmail}}" hint-placeholder-val="{{ false }}">
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Email<input type="email" value="{{mail}}" onChange="{{onMail}}" autoComplete="email" style="height: 48px; border: {{bdMail}}; border-radius: 12px; padding: 0 14px; font-size: 16px; color: #0E1A1F; background: #F6F8F7"></label>
 </sc-if>
@@ -46,27 +38,11 @@
 <p style="margin: 0; font-size: 12px; color: #4F5D63">{{placeNote}}</p></div>
 </sc-if>
 
-<sc-if value="{{closedPick}}" hint-placeholder-val="{{ false }}">
-<div style="border: 1px solid #B3261E; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 13px"><strong style="color: #B3261E">Brgy. {{closedName}} isn’t open for workers yet.</strong><span>Workers can only register in a barangay the SkillsPinas admin has activated, because the captain has to vouch for you. We’ll tell you when it opens.</span>
-<button type="button" onClick="{{notify}}" style="height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #0B2B36; background: #fff; color: #0B2B36; font: 600 14px Poppins, sans-serif; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; align-self: flex-start">{{notifyT}}</button></div>
-</sc-if>
-
 <sc-if value="{{isTwoStep}}" hint-placeholder-val="{{ false }}">
-<div role="radiogroup" aria-label="Two-step login method" style="display: flex; flex-direction: column; gap: 8px">
-<sc-for list="{{mfa}}" as="m" hint-placeholder-count="2">
-<button type="button" role="radio" aria-checked="{{m.on}}" onClick="{{m.pick}}" style="display: flex; gap: 12px; align-items: center; text-align: left; min-height: 44px; padding: 12px 14px; border-radius: 14px; border: {{m.border}}; background: #fff; cursor: pointer; font: inherit; color: #0E1A1F">
-<span style="flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #0B2B36; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{m.dot}}"></span></span>
-<span style="flex: 1; min-width: 0"><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px"><strong style="font-family: Poppins, sans-serif; font-weight: 600">{{m.t}}</strong><sc-if value="{{m.rec}}" hint-placeholder-val="{{ false }}"><span style="font: 600 10px Poppins, sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: #0B2B36; color: #fff">Recommended</span></sc-if></span><span style="display: block; font-size: 12px; color: #4F5D63">{{m.d}}</span></span>
-</button>
-</sc-for>
-</div>
 <sc-if value="{{mfaApp}}" hint-placeholder-val="{{ true }}">
 <div style="background: #F6F8F7; border: 1px solid #D7E0E2; border-radius: 14px; padding: 14px; display: flex; gap: 14px; align-items: center">
 <span style="width: 92px; height: 92px; flex: none; border: 2px solid #0B2B36; border-radius: 8px; box-sizing: border-box; background: #fff; display: flex; align-items: center; justify-content: center; font: 500 10px Poppins, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #4F5D63">QR code</span>
 <span style="font-size: 13px; min-width: 0; color: #4F5D63"><strong style="display: block; color: #0E1A1F">Scan with Google Authenticator</strong>Or Microsoft Authenticator. Can’t scan? Type this key: <strong style="color: #0E1A1F; letter-spacing: .06em; overflow-wrap: anywhere">SKPN 4K7Q 9WXM 2RTA</strong></span></div>
-</sc-if>
-<sc-if value="{{mfaNeedsPhone}}" hint-placeholder-val="{{ false }}">
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Mobile number for login codes<input value="{{mobile}}" onChange="{{onMobile}}" inputMode="tel" autoComplete="tel" style="height: 48px; border: {{bdMobile}}; border-radius: 12px; padding: 0 14px; font-size: 16px; color: #0E1A1F; background: #F6F8F7"></label>
 </sc-if>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">{{mfaCodeLabel}}<input value="{{code}}" onChange="{{onCode}}" inputMode="numeric" autoComplete="one-time-code" maxLength="6" placeholder="••••••" style="height: 56px; border: {{bdCode}}; border-radius: 12px; padding: 0 14px; font: 600 24px Poppins, sans-serif; letter-spacing: .4em; color: #0E1A1F; background: #F6F8F7"></label>
 <div style="border: 1px solid #D7E0E2; border-radius: 14px; padding: 12px 14px">
@@ -77,47 +53,45 @@
 <p style="margin: 0; font-size: 13px; color: #4F5D63">Demo code: <strong style="color: #0E1A1F">123456</strong></p>
 </sc-if>
 
-<sc-if value="{{isInvite}}" hint-placeholder-val="{{ false }}">
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Invite code<input value="{{invite}}" onChange="{{onInvite}}" placeholder="SP-XXXX-XXXX" style="height: 48px; border: {{bdInvite}}; border-radius: 12px; padding: 0 14px; font: 600 16px Poppins, sans-serif; color: #0E1A1F; background: #F6F8F7; text-transform: uppercase; letter-spacing: .12em"></label>
-<p style="margin: 0; font-size: 13px; color: #4F5D63">Demo code: <strong style="color: #0E1A1F">{{demoInvite}}</strong>. Codes come from the SkillsPinas admin by SMS and email and expire after 7 days.</p>
-</sc-if>
-
-<sc-if value="{{inviteOk}}" hint-placeholder-val="{{ false }}">
-<div style="background: #F6F8F7; border: 1px solid #0B2B36; border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center"><span style="width: 42px; height: 42px; border-radius: 50%; background: #0B2B36; color: #fff; display: flex; align-items: center; justify-content: center; font: 600 15px Poppins, sans-serif; flex: none">{{inv.ini}}</span><span style="font-size: 13px"><strong style="display: block; font-family: Poppins, sans-serif; font-weight: 600; font-size: 15px">{{inv.who}}</strong>{{inv.where}}<span style="display: block; color: #4F5D63">Invited by SkillsPinas admin · expires in 6 days</span></span></div>
-</sc-if>
-
-<sc-if value="{{isProof}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; border-top: 1px solid #D7E0E2">
-<sc-for list="{{docs}}" as="d" hint-placeholder-count="3">
-<div style="display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #D7E0E2"><span style="flex: 1; min-width: 0"><strong style="display: block; font-size: 14px">{{d.t}}</strong><span style="font-size: 12px; color: {{d.subCol}}">{{d.sub}}</span></span><button type="button" onClick="{{d.pick}}" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid {{d.bd}}; background: {{d.bg}}; color: {{d.fg}}; font: 600 12px Poppins, sans-serif; cursor: pointer; white-space: nowrap">{{d.btn}}</button></div>
-</sc-for>
-</div>
-<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px"><input type="checkbox" checked="{{oath}}" onChange="{{onOath}}" style="width: 18px; height: 18px; accent-color: #0B2B36; margin: 2px 0 0; flex: none">{{oathText}}</label>
-</sc-if>
-
-<sc-if value="{{isSecure}}" hint-placeholder-val="{{ false }}">
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Create a password (8 or more characters)<input type="password" value="{{pw}}" onChange="{{onPw}}" autoComplete="new-password" style="height: 48px; border: {{bdPw}}; border-radius: 12px; padding: 0 14px; font-size: 16px; color: #0E1A1F; background: #F6F8F7"></label>
-<div style="background: #F6F8F7; border: 1px solid #D7E0E2; border-radius: 14px; padding: 14px; display: flex; gap: 14px; align-items: center">
-<span style="width: 92px; height: 92px; flex: none; border: 2px solid #0B2B36; border-radius: 8px; box-sizing: border-box; background: #fff; display: flex; align-items: center; justify-content: center; font: 500 10px Poppins, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #4F5D63">QR code</span>
-<span style="font-size: 13px; color: #4F5D63"><strong style="display: block; color: #0E1A1F">Scan with an authenticator app</strong>Officials must use an authenticator app. Text-message codes aren’t allowed for accounts that approve people.</span></div>
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Code from the app<input value="{{code}}" onChange="{{onCode}}" inputMode="numeric" autoComplete="one-time-code" maxLength="6" placeholder="••••••" style="height: 56px; border: {{bdCode}}; border-radius: 12px; padding: 0 14px; font: 600 24px Poppins, sans-serif; letter-spacing: .4em; color: #0E1A1F; background: #F6F8F7"></label>
+<sc-if value="{{isSetup}}" hint-placeholder-val="{{ false }}">
+<div style="background: #F6F8F7; border: 1px solid #D7E0E2; border-radius: 14px; padding: 14px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center">
+<span style="width: 116px; height: 116px; flex: none; border: 2px solid #0B2B36; border-radius: 8px; box-sizing: border-box; background: #fff; display: flex; align-items: center; justify-content: center; font: 500 10px Poppins, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #4F5D63">QR code</span>
+<span style="flex: 1; min-width: 180px; font-size: 13px; color: #4F5D63"><strong style="display: block; color: #0E1A1F">Scan with Google Authenticator</strong>Or Microsoft Authenticator. Can’t scan? Type this key in the app:<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px"><code style="font: 600 15px Inter, sans-serif; letter-spacing: .08em; color: #0E1A1F; background: #fff; border: 1px solid #C9D5D8; border-radius: 8px; padding: 6px 10px; overflow-wrap: anywhere">SKPN 4K7Q 9WXM 2RTA</code><button type="button" onClick="{{copyKey}}" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #0B2B36; background: #fff; color: #0B2B36; font: 600 12px Poppins, sans-serif; cursor: pointer">{{copyKeyT}}</button></span></span></div>
+<p style="margin: 0; display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #4F5D63"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B2B36" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><rect x="7" y="2.5" width="10" height="19" rx="2"></rect><path d="M11 18.5h2"></path></svg>{{setupNote}}</p>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">6-digit code from the app<input value="{{code}}" onChange="{{onCode}}" inputMode="numeric" autoComplete="one-time-code" maxLength="6" placeholder="••••••" style="height: 58px; border: {{bdCode}}; border-radius: 12px; padding: 0 14px; font: 600 26px Poppins, sans-serif; letter-spacing: .4em; color: #0E1A1F; background: #F6F8F7"></label>
 <p style="margin: 0; font-size: 13px; color: #4F5D63">Demo code: <strong style="color: #0E1A1F">123456</strong></p>
+</sc-if>
+
+<sc-if value="{{isBackup}}" hint-placeholder-val="{{ false }}">
+<div style="border: 1px solid #D7E0E2; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font: 500 11px Poppins, sans-serif; letter-spacing: .24em; text-transform: uppercase; color: #0E1A1F">Your backup codes</p>
+<ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px 12px; font: 600 15px Inter, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .06em; white-space: nowrap; color: #0E1A1F"><sc-for list="{{backupCodes}}" as="b" hint-placeholder-count="10"><li>{{b}}</li></sc-for></ol>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" onClick="{{copyCodes}}" style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #0B2B36; background: #fff; color: #0B2B36; font: 600 13px Poppins, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>{{copyCodesT}}</button><button type="button" onClick="{{downloadCodes}}" style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #0B2B36; background: #fff; color: #0B2B36; font: 600 13px Poppins, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>{{downloadT}}</button></div>
+</div>
+<p style="margin: 0; display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #4F5D63; background: #F6F8F7; border-radius: 12px; padding: 10px 12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B2B36" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.5M12 7.5v.01"></path></svg>Each code works once. Keep them somewhere safe away from this phone, like a password manager or on paper. You won’t see them again.</p>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; font-weight: 600"><input type="checkbox" checked="{{saved}}" onChange="{{onSaved}}" style="width: 20px; height: 20px; accent-color: #0B2B36; margin: 1px 0 0; flex: none">I’ve saved these backup codes</label>
 </sc-if>
 
 <sc-if value="{{isSignin}}" hint-placeholder-val="{{ false }}">
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Work email<input value="{{email}}" onChange="{{onEmail}}" autoComplete="username" style="height: 48px; border: {{bdEmail}}; border-radius: 12px; padding: 0 14px; font-size: 16px; color: #0E1A1F; background: #F6F8F7"></label>
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600"><span style="display: flex; justify-content: space-between; gap: 8px">Password<a href="Recover.dc.html" style="font-weight: 600">Forgot?</a></span><input type="password" value="{{pw}}" onChange="{{onPw}}" autoComplete="current-password" style="height: 48px; border: {{bdPw}}; border-radius: 12px; padding: 0 14px; font-size: 16px; color: #0E1A1F; background: #F6F8F7"></label>
-<p style="margin: 0; display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #4F5D63; background: #F6F8F7; border-radius: 12px; padding: 10px 12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B2B36" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.5M12 7.5v.01"></path></svg>There is no sign-up for admins. A new admin is added by an existing admin in People &amp; roles.</p>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600"><span style="display: flex; justify-content: space-between; gap: 8px">Password<a href="{{forgotHref}}" style="font-weight: 600">Forgot?</a></span><input type="password" value="{{pw}}" onChange="{{onPw}}" autoComplete="current-password" style="height: 48px; border: {{bdPw}}; border-radius: 12px; padding: 0 14px; font-size: 16px; color: #0E1A1F; background: #F6F8F7"></label>
+<p style="margin: 0; display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #4F5D63; background: #F6F8F7; border-radius: 12px; padding: 10px 12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B2B36" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.5M12 7.5v.01"></path></svg>There is no sign-up for staff. The admin invites helpdesk members by email.</p>
 </sc-if>
 
-<sc-if value="{{isTotp}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{isTotpApp}}" hint-placeholder-val="{{ false }}">
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Code from your authenticator app<input value="{{code}}" onChange="{{onCode}}" inputMode="numeric" autoComplete="one-time-code" maxLength="6" placeholder="••••••" style="height: 58px; border: {{bdCode}}; border-radius: 12px; padding: 0 14px; font: 600 26px Poppins, sans-serif; letter-spacing: .4em; color: #0E1A1F; background: #F6F8F7"></label>
-<p style="margin: 0; font-size: 13px; color: #4F5D63">Demo code: <strong style="color: #0E1A1F">123456</strong>. Lost your device? Another admin must reset it; admins can’t reset their own 2-step login.</p>
+<button type="button" onClick="{{toBackup}}" style="border: 0; background: none; padding: 0; min-height: 44px; align-self: flex-start; font: 600 13px Inter, sans-serif; color: #0B2B36; text-decoration: underline; cursor: pointer">Use a backup code instead</button>
+<p style="margin: 0; display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #4F5D63; background: #F6F8F7; border-radius: 12px; padding: 10px 12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B2B36" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.5M12 7.5v.01"></path></svg><span><a href="AdminRecover.dc.html" style="font-weight: 600; color: #0B2B36">Lost your authenticator?</a> Use one of your backup codes. Then ask the admin to reset your 2-step login; staff can’t reset their own. Demo code: 123456.</span></p>
+</sc-if>
+<sc-if value="{{isTotpBackup}}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">One of your saved backup codes<input value="{{bcode}}" onChange="{{onBcode}}" autoComplete="one-time-code" autoCapitalize="none" spellCheck="false" maxLength="40" style="height: 58px; border: {{bdBcode}}; border-radius: 12px; padding: 0 14px; font: 600 20px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .06em; color: #0E1A1F; background: #F6F8F7"></label>
+<button type="button" onClick="{{toApp}}" style="border: 0; background: none; padding: 0; min-height: 44px; align-self: flex-start; font: 600 13px Inter, sans-serif; color: #0B2B36; text-decoration: underline; cursor: pointer">Use your authenticator code instead</button>
+<p style="margin: 0; display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #4F5D63; background: #F6F8F7; border-radius: 12px; padding: 10px 12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B2B36" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.5M12 7.5v.01"></path></svg>Each backup code works once. After signing in, ask the admin to reset your 2-step login. Demo code: 4821-0937 (works once).</p>
 </sc-if>
 
 <sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; color: #B3261E; font-size: 13px; font-weight: 600; display: flex; gap: 6px; align-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B3261E" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.01"></path></svg>{{err}}</p></sc-if>
 <sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center"><button type="button" onClick="{{next}}" style="height: 52px; border-radius: 999px; border: 0; background: #FF7A59; color: #0B2B36; font: 600 15px Poppins, sans-serif; cursor: pointer; flex: 1; min-width: 200px">{{nextT}}</button><sc-if value="{{canBack}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{back}}" style="height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid #0B2B36; background: #fff; color: #0B2B36; font: 600 14px Poppins, sans-serif; cursor: pointer; display: inline-flex; align-items: center; justify-content: center">Back</button></sc-if></div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center"><button type="button" onClick="{{next}}" style="height: 52px; border-radius: 999px; border: 0; background: #FF7A59; color: #0B2B36; font: 600 15px Poppins, sans-serif; cursor: pointer; flex: 1; min-width: 160px">{{nextT}}</button><sc-if value="{{canBack}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{back}}" style="height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid #0B2B36; background: #fff; color: #0B2B36; font: 600 14px Poppins, sans-serif; cursor: pointer; display: inline-flex; align-items: center; justify-content: center">Back</button></sc-if></div>
 <p style="margin: 0; font-size: 13px; color: #4F5D63">{{footA}} <a href="{{footHref}}" style="font-weight: 600">{{footB}}</a></p>
 </sc-if>
 
@@ -129,62 +103,58 @@
 </section>
 
 @@FOOT@@
-<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":"enum","options":["resident","worker","captain","mayor","admin"],"default":"resident"},"$preview":{"width":1440,"height":960}}'>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":"enum","options":["user","worker","admin"],"default":"user"},"first":{"editor":"boolean","default":false},"setUp":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":960}}'>
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { i: 0, name: p.role === 'worker' ? 'Ramon Dela Cruz' : 'Maricel Tan', mobile: '0917 555 0142', email: 'admin@skillspinas.ph', mail: p.role === 'worker' ? 'ramon.delacruz@example.com' : 'maricel.tan@example.com', channel: 'mobile', mfa: 'app', pw: '', code: '', place: '', invite: '', docs: {}, oath: false, err: '', bad: '', resent: false, notified: false, lang: 'EN' }; }
+  constructor(p) { super(p); this.state = { i: 0, name: p.role === 'worker' ? 'Ramon Dela Cruz' : 'Maricel Tan', mobile: '0917 555 0142', email: 'admin@skillspinas.ph', mail: p.role === 'worker' ? 'ramon.delacruz@gmail.com' : 'maricel.tan@gmail.com', channel: 'email', mfa: 'app', pw: '', code: '', place: '', err: '', bad: '', resent: false, saved: false, copied: '', lang: 'EN', useBackup: false, bcode: '', used: [] }; }
   renderVals() {
-    const S = this.state, role = this.props.role ?? 'resident';
+    const S = this.state, role = (this.props.role === 'resident' ? 'user' : this.props.role) ?? 'user';
     const R = {
-      resident: { kicker: 'Residents · sign up', h1a: 'Get help from ', h1b: 'neighbours', intro: 'Anyone living in the Philippines can join to post a problem, ask the AI, and hire cleared workers near them.', steps: [['details', 'Your details'], ['code', 'Confirm your mobile'], ['place', 'Where you live'], ['twostep', '2-step login'], ['done', 'Start']], rule: 'Every SkillsPinas account uses 2-step login. An authenticator app like Google Authenticator is free and works without signal or load.', foot: ['Already have an account?', 'Log in', 'Auth.dc.html'] },
-      worker: { kicker: 'Skilled workers · sign up', h1a: 'Get hired in your ', h1b: 'barangay', intro: 'Create your account, then register your skills. Your barangay captain checks your clearance before residents can see you.', steps: [['details', 'Your details'], ['code', 'Confirm your mobile'], ['place', 'Home barangay'], ['twostep', '2-step login'], ['done', 'Register your skills']], rule: 'Only barangays activated by the SkillsPinas admin accept workers, because the captain must vouch for you.', foot: ['Already have an account?', 'Log in', 'Auth.dc.html'] },
-      captain: { kicker: 'Barangay captains · invite only', h1a: 'Run your barangay’s ', h1b: 'roster', intro: 'Captains can’t sign up on their own. The SkillsPinas admin sends an invite once your barangay asks to join.', steps: [['invite', 'Enter your invite code'], ['proof', 'Prove you’re the captain'], ['secure', 'Password and 2-step login'], ['done', 'Admin check']], rule: 'Captains approve real people, so the admin checks your oath of office before your desk opens.', foot: ['No invite yet?', 'Ask the admin to activate your barangay', 'Messages.dc.html'] },
-      mayor: { kicker: 'City & municipal mayors · invite only', h1a: 'See your whole ', h1b: 'city', intro: 'Mayors get a city desk that shows every barangay, captain, worker and skill under them. Accounts are by invite from the SkillsPinas admin.', steps: [['invite', 'Enter your invite code'], ['proof', 'Prove you’re the mayor'], ['secure', 'Password and 2-step login'], ['done', 'Admin check']], rule: 'Mayors can see everything in their city but can’t approve workers or activate barangays.', foot: ['No invite yet?', 'Contact SkillsPinas', 'Messages.dc.html'] },
-      admin: { kicker: 'SkillsPinas admin · log in', h1a: 'Admin ', h1b: 'sign in', intro: 'Admins can see and change everything, so sign-in always needs a password and an authenticator code.', steps: [['signin', 'Email and password'], ['totp', 'Authenticator code'], ['done', 'Admin console']], rule: '2-step login is always on for admins. There is no public sign-up.', foot: ['Not an admin?', 'Go to the normal log in', 'Auth.dc.html'] }
+      user: { kicker: 'Users · sign up', h1a: 'Get help from ', h1b: 'neighbours', intro: 'Anyone living in the Philippines can join to find workers verified by SkillsPinas near them, message them in the app and review them.', steps: [['details', 'Your details'], ['code', 'Confirm your email'], ['place', 'Where you live'], ['twostep', '2-step login'], ['done', 'Start']], rule: 'Every SkillsPinas account uses 2-step login. An authenticator app like Google Authenticator is free and works without signal or load.', foot: ['Already have an account?', 'Log in', 'Auth.dc.html'] },
+      worker: { kicker: 'Skilled workers · sign up', h1a: 'Get hired in your ', h1b: 'barangay', intro: 'Create your account, then register your skills. The SkillsPinas helpdesk checks your documents before users can see you.', steps: [['details', 'Your details'], ['code', 'Confirm your email'], ['place', 'Home barangay'], ['twostep', '2-step login'], ['done', 'Register your skills']], rule: 'You need a barangay clearance issued in the last 6 months and a valid ID. The SkillsPinas helpdesk checks both.', foot: ['Already have an account?', 'Log in', 'Auth.dc.html'] },
+      admin: { kicker: 'SkillsPinas staff · log in', h1a: 'Staff ', h1b: 'sign in', intro: 'The admin and the helpdesk see private documents, so sign-in always needs a password and an authenticator code.', steps: [['signin', 'Email and password'], ['totp', 'Authenticator code'], ['done', 'Staff pages']], rule: '2-step login is always on for staff. There is no public sign-up.', foot: ['Not staff?', 'Go to the normal log in', 'Auth.dc.html'] }
     }[role];
+    const first = role === 'admin' && !!this.props.first;
+    if (first) { R.kicker = 'SkillsPinas staff · first sign-in'; R.intro = 'Your first sign-in sets up 2-step login: confirm your email, add your authenticator app, then save your backup codes.'; R.steps = [['signin', 'Email and password'], ['mail', 'Code from your email'], ['setup', 'Authenticator app'], ['backup', 'Backup codes'], ['done', 'Staff pages']]; }
     const byEmail = S.channel === 'email';
     R.steps = R.steps.map((s) => s[0] === 'code' ? ['code', byEmail ? 'Confirm your email' : 'Confirm your mobile'] : s);
     const ids = R.steps.map((s) => s[0]); const id = ids[S.i];
-    const isOfficial = role === 'captain' || role === 'mayor';
-    const INV = { captain: { code: 'SP-LIPATA-7Q2K', ini: 'ED', who: 'Kap. Elmer Daguplo', where: 'Punong barangay · Brgy. Lipata, Surigao City' }, mayor: { code: 'SP-SURIGAO-M4YR', ini: 'ER', who: 'Mayor Elena Ramos', where: 'City Mayor · Surigao City, Surigao del Norte' } }[role] || { code: '', ini: '', who: '', where: '' };
-    const DOCS = role === 'mayor' ? [['Oath of office', 'Signed copy, photo or PDF'], ['Certificate of canvass and proclamation', 'From the city board of canvassers'], ['Government ID with selfie', 'Name must match the invite']] : [['Oath of office', 'Signed copy, photo or PDF'], ['Certificate of proclamation', 'From the barangay board of canvassers'], ['Government ID with selfie', 'Name must match the invite']];
-    const resP = [['Washington', 1], ['Taft', 1], ['Luna', 1], ['San Juan', 1], ['Lipata', 0], ['Nonoc', 0]];
+    const resP = [['Washington', 1], ['Taft', 1], ['Luna', 1], ['San Juan', 1], ['Lipata', 1], ['Nonoc', 1]];
     const pill = (on, off) => ({ on, bg: on ? '#0B2B36' : '#fff', fg: on ? '#fff' : (off ? '#4F5D63' : '#0E1A1F'), border: on ? '#0B2B36' : '#C9D5D8', deco: 'none' });
     const bd = (k) => S.bad === k ? '2px solid #B3261E' : '1px solid #C9D5D8';
     const fail = (msg, k) => this.setState({ err: msg, bad: k || '' });
     const go = () => this.setState({ i: S.i + 1, err: '', bad: '', code: id === 'code' || id === 'secure' || id === 'totp' ? S.code : '' });
     const placeOpen = resP.find((p) => p[0] === S.place);
     const next = () => {
-      if (id === 'twostep') { if (S.mfa === 'sms' && byEmail && S.mobile.replace(/\D/g, '').length < 11) return fail('Enter an 11-digit mobile number, like 0917 555 0142.', 'mobile'); if (S.code !== '123456') return fail('That code is wrong or expired. Try again (demo: 123456).', 'code'); return this.setState({ i: S.i + 1, err: '', bad: '', code: '' }); }
+      if (id === 'twostep') { if (S.code !== '123456') return fail('That code is wrong or expired. Try again (demo: 123456).', 'code'); return this.setState({ i: S.i + 1, err: '', bad: '', code: '' }); }
       if (id === 'details') { if (!S.name.trim()) return fail('Enter your full name.', 'name'); if (byEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.mail.trim())) return fail('Enter a valid email, like juan@gmail.com.', 'mail'); if (!byEmail && S.mobile.replace(/\D/g, '').length < 11) return fail('Enter an 11-digit mobile number, like 0917 555 0142.', 'mobile'); if (S.pw.length < 8) return fail('Use a password with at least 8 characters.', 'pw'); return this.setState({ i: S.i + 1, err: '', bad: '', code: '' }); }
-      if (id === 'code' || id === 'totp') { if (S.code !== '123456') return fail('That code is wrong or expired. Try again (demo: 123456).', 'code'); return this.setState({ i: S.i + 1, err: '', bad: '', code: '' }); }
-      if (id === 'place') { if (!S.place) return fail(role === 'worker' ? 'Pick your home barangay.' : 'Pick the barangay where you live.'); if (role === 'worker' && placeOpen && !placeOpen[1]) return fail('Pick a barangay that is open for workers.'); return go(); }
-      if (id === 'invite') { if (S.invite.trim().toUpperCase() !== INV.code) return fail('We can’t find that invite. Check the code, or ask the admin to resend it.', 'invite'); return go(); }
-      if (id === 'proof') { const miss = DOCS.filter((d) => !S.docs[d[0]]).map((d) => d[0].toLowerCase()); if (miss.length) return fail('Upload your ' + miss.join(', ') + '.'); if (!S.oath) return fail('Tick the box to confirm you hold this office.'); return go(); }
-      if (id === 'secure') { if (S.pw.length < 8) return fail('Use a password with at least 8 characters.', 'pw'); if (S.code !== '123456') return fail('That authenticator code is wrong. Try again (demo: 123456).', 'code'); return go(); }
+      if (id === 'backup') { if (!S.saved) return fail('Tick the box to confirm you’ve saved your backup codes.', 'saved'); return this.setState({ i: S.i + 1, err: '', bad: '' }); }
+      if (id === 'totp' && S.useBackup) { const c = S.bcode.trim().toLowerCase(); if (!c) return fail('Enter one of your backup codes.', 'bcode'); if (c !== '4821-0937' || S.used.includes(c)) return fail('That code didn’t work. Check it, or try another backup code.', 'bcode'); return this.setState({ i: S.i + 1, err: '', bad: '', bcode: '', useBackup: false, used: S.used.concat(c) }); }
+      if (id === 'code' || id === 'totp' || id === 'mail' || id === 'setup') { if (S.code !== '123456') return fail('That code is wrong or expired. Try again (demo: 123456).', 'code'); return this.setState({ i: S.i + 1, err: '', bad: '', code: '' }); }
+      if (id === 'place') { if (!S.place) return fail(role === 'worker' ? 'Pick your home barangay.' : 'Pick the barangay where you live.'); return go(); }
       if (id === 'signin') { if (!/@/.test(S.email)) return fail('Enter your work email.', 'email'); if (S.pw.length < 8) return fail('Wrong email or password.', 'pw'); return this.setState({ i: S.i + 1, err: '', bad: '', code: '' }); }
     };
-    const T = {
+    let T = {
       details: ['Create your account', byEmail ? 'We’ll email you a code to confirm it’s yours.' : 'We’ll text a code to confirm your number.', 'Send code'],
       code: ['Enter the code we sent', 'Codes expire after 5 minutes.', 'Confirm'],
-      twostep: ['Turn on 2-step login', 'Required for every account. You’ll confirm it’s you when you log in on a new device.', 'Turn on and continue'],
-      place: role === 'worker' ? ['Your home barangay', 'This is where your captain will check your clearance.', 'Continue'] : ['Where do you live?', 'Workers nearby see your posts. Your exact address stays hidden until you book someone.', 'Finish sign-up'],
-      invite: ['Enter your invite code', 'Check the SMS or email from SkillsPinas.', 'Check invite'],
-      proof: [role === 'mayor' ? 'Show you’re the mayor' : 'Show you’re the captain', 'The admin compares these with the invite. Files are only seen by the admin.', 'Send for checking'],
-      secure: ['Set your password and 2-step login', 'You’ll need both every time you log in.', 'Turn on and continue'],
-      signin: ['Sign in to the admin console', 'Use the email your fellow admin added.', 'Continue'],
+      twostep: ['Turn on 2-step login', 'Required for every account. Use a free authenticator app; you’ll confirm it’s you when you log in on a new device.', 'Turn on and continue'],
+      place: role === 'worker' ? ['Your home barangay', 'Pick the barangay you live in. Your barangay clearance must come from it.', 'Continue'] : ['Where do you live?', 'We show the workers nearest your barangay’s centre point. We never ask for your address.', 'Finish sign-up'],
+      signin: ['Sign in as SkillsPinas staff', 'Use the email your invite was sent to.', 'Continue'],
       totp: ['Enter your authenticator code', 'This proves it’s really you.', 'Sign in'],
+      mail: ['Check your email', 'This is a new device, so we emailed you a 6-digit code to confirm it’s you.', 'Confirm'],
+      setup: ['Set up your authenticator app', 'You’ll enter a code from this app every time you sign in.', 'Turn on 2-step login'],
+      backup: ['Save your backup codes', 'If you lose your phone, a backup code lets you sign in. The admin can also reset your 2-step login.', 'Continue'],
       done: ['', '', '']
     }[id];
+    if (id === 'totp' && S.useBackup) T = ['Enter a backup code', 'Use one of the codes you saved when you set up 2-step login.', 'Sign in'];
     const DONE = {
-      resident: { title: 'You’re in, ' + S.name.split(' ')[0] + '!', lead: 'Your account is ready.', chip: 'Account ready', look: ['#0B2B36', '#fff', '#0B2B36'], list: [['1', 'Snap a photo and ask the AI who can fix it'], ['2', 'Or post an issue to your barangay or a radius'], ['3', 'Compare quotes, book, then rate the worker']], go: ['Get help now', 'GetHelp.dc.html'], go2: ['Go to home', 'Main.dc.html'] },
-      worker: { title: 'Account ready. Now register your skills.', lead: 'Residents will see you only after Kap. Lourdes Santos approves your application for Brgy. ' + (S.place || 'Washington') + '.', chip: 'Next: registration', look: ['#FFF1D6', '#0E1A1F', '#E8A21A'], list: [['1', 'Add your skills and photos of past work'], ['2', 'Upload your barangay clearance and ID'], ['3', 'The captain approves, or returns it with what to fix']], go: ['Register my skills', 'Register.dc.html'], go2: ['Go to worker home', 'WorkerHome.dc.html'] },
-      captain: { title: 'Sent for checking', lead: 'The SkillsPinas admin checks your documents, usually within 1 working day. We’ll text you when your desk opens.', chip: 'Awaiting admin check', look: ['#FFF1D6', '#0E1A1F', '#E8A21A'], list: [['1', 'Admin checks your oath and proclamation'], ['2', 'Your barangay desk opens'], ['3', 'Complete your barangay page, then open worker registration']], go: ['Preview barangay setup', 'BarangaySetup.dc.html'], go2: ['My profile', 'CaptainProfile.dc.html'] },
-      mayor: { title: 'Sent for checking', lead: 'The SkillsPinas admin checks your documents, usually within 1 working day. Then your city desk and public mayor page open.', chip: 'Awaiting admin check', look: ['#FFF1D6', '#0E1A1F', '#E8A21A'], list: [['1', 'Admin checks your oath and proclamation'], ['2', 'Your city desk opens with every barangay under you'], ['3', 'Fill in your public page: achievements and projects']], go: ['Preview city desk', 'MayorDesk.dc.html'], go2: ['Preview public page', 'MayorPage.dc.html'] },
-      admin: { title: 'Signed in', lead: 'Every admin action is written to the activity log.', chip: 'Admin · 2-step verified', look: ['#0B2B36', '#fff', '#0B2B36'], list: [['1', 'Activate barangays that have asked to join'], ['2', 'Verify invited captains and mayors'], ['3', 'Handle escalated reports']], go: ['Open admin console', 'Admin.dc.html'], go2: ['Officials & invites', 'AdminInvites.dc.html'] }
+      user: { title: 'You’re in, ' + S.name.split(' ')[0] + '!', lead: 'Your account is ready.', chip: 'Account ready', look: ['#0B2B36', '#fff', '#0B2B36'], list: [['1', 'Pick a skill and see verified workers nearest your barangay'], ['2', 'Message them in the app. Their phone numbers stay private'], ['3', 'After a worker replies, you can review them']], go: ['Find workers', 'GetHelp.dc.html'], go2: ['Go to home', 'Main.dc.html'] },
+      worker: { title: 'Account ready. Now register your skills.', lead: 'Users will see you only after the SkillsPinas helpdesk verifies your application.', chip: 'Next: registration', look: ['#FFF1D6', '#0E1A1F', '#E8A21A'], list: [['1', 'Add your skills and photos of past work'], ['2', 'Upload your barangay clearance (issued in the last 6 months) and a valid ID'], ['3', 'The helpdesk verifies you, or returns it with what to fix']], go: ['Register my skills', 'Register.dc.html'], go2: ['Go to worker home', 'WorkerHome.dc.html'] },
+      admin: { title: 'Signed in', lead: 'Every staff action is written to the audit log.', chip: 'Staff · 2-step verified', look: ['#0B2B36', '#fff', '#0B2B36'], list: [['1', 'Check the workers waiting in the queue'], ['2', 'Hide or restore reviews, always with a reason'], ['3', 'The admin also edits pages and reads Reports']], go: ['Open the helpdesk queue', 'Helpdesk.dc.html'], go2: ['Admin console', 'Admin.dc.html'] }
     }[role];
     const done = id === 'done';
     const ttl = done ? DONE.title : T[0], hasEnd = /[.!?]$/.test(ttl);
     return {
+      forgotHref: role === 'admin' ? 'AdminRecover.dc.html' : 'Recover.dc.html',
       langs: ['EN', 'TL', 'CEB'].map((t) => { const on = S.lang === t; return { t, on, col: on ? '#fff' : '#CFE6EA', line: on ? '1px solid #fff' : '1px solid transparent', pick: () => this.setState({ lang: t }) }; }),
       titleMain: hasEnd ? ttl.slice(0, -1) : ttl, titleEnd: hasEnd ? ttl.slice(-1) : '.',
       kicker: R.kicker, h1a: R.h1a, h1b: R.h1b, intro: R.intro, rule: R.rule,
@@ -193,26 +163,28 @@ class Component extends DCLogic {
       title: done ? DONE.title : T[0], lead: done ? DONE.lead : T[1], nextT: T[2],
       channels: [['mobile', 'Mobile number'], ['email', 'Email']].map((c) => { const on = S.channel === c[0]; return { label: c[1], on, bd: on ? '#0B2B36' : '#C9D5D8', bg: on ? '#0B2B36' : '#fff', fg: on ? '#fff' : '#0E1A1F', pick: () => this.setState({ channel: c[0], err: '', bad: '' }) }; }),
       byMobile: !byEmail, byEmail, mail: S.mail, onMail: (e) => this.setState({ mail: e.target.value, err: '', bad: '' }), bdMail: bd('mail'),
-      dest: byEmail ? S.mail : S.mobile,
+      dest: id === 'mail' ? 'a•••••@skillspinas.ph' : (byEmail ? S.mail : S.mobile),
       isTwoStep: id === 'twostep',
-      mfa: [['app', 'Authenticator app', 'Google Authenticator or Microsoft Authenticator. Free, works without signal or load', true], ['sms', 'Text message (SMS)', byEmail ? 'We’ll send codes to a mobile number you add' : 'A 6-digit code to ' + S.mobile, false]].map((m) => { const on = S.mfa === m[0]; return { t: m[1], d: m[2], rec: m[3], on, border: on ? '2px solid #0B2B36' : '1px solid #C9D5D8', dot: on ? '#0B2B36' : 'transparent', pick: () => this.setState({ mfa: m[0], code: '', err: '', bad: '' }) }; }),
-      mfaApp: S.mfa === 'app', mfaNeedsPhone: S.mfa === 'sms' && byEmail,
-      mfaCodeLabel: S.mfa === 'app' ? 'Code from the app' : '6-digit code sent to ' + S.mobile,
-      isDetails: id === 'details', isCode: id === 'code', isPlace: id === 'place', isInvite: id === 'invite', isProof: id === 'proof', isSecure: id === 'secure', isSignin: id === 'signin', isTotp: id === 'totp', isDone: done, notDone: !done, canBack: S.i > 0,
-      name: S.name, mobile: S.mobile, pw: S.pw, code: S.code, email: S.email, invite: S.invite,
+      mfaApp: true,
+      mfaCodeLabel: 'Code from the app',
+      isDetails: id === 'details', isCode: id === 'code' || id === 'mail', isSetup: id === 'setup', isBackup: id === 'backup', isPlace: id === 'place', showSetUp: (this.props.setUp ?? false) && id === 'signin', isSignin: id === 'signin', isTotpApp: id === 'totp' && !S.useBackup, isTotpBackup: id === 'totp' && S.useBackup, bcode: S.bcode,
+      onBcode: (e) => this.setState({ bcode: e.target.value.slice(0, 20), err: '', bad: '' }), bdBcode: bd('bcode'),
+      toBackup: () => this.setState({ useBackup: true, code: '', err: '', bad: '' }), toApp: () => this.setState({ useBackup: false, bcode: '', err: '', bad: '' }), isDone: done, notDone: !done, canBack: S.i > 0 && id !== 'setup' && id !== 'backup',
+      name: S.name, mobile: S.mobile, pw: S.pw, code: S.code, email: S.email,
       onName: (e) => this.setState({ name: e.target.value, err: '', bad: '' }), onMobile: (e) => this.setState({ mobile: e.target.value, err: '', bad: '' }), onPw: (e) => this.setState({ pw: e.target.value, err: '', bad: '' }),
-      onCode: (e) => this.setState({ code: e.target.value.replace(/\D/g, '').slice(0, 6), err: '', bad: '' }), onEmail: (e) => this.setState({ email: e.target.value, err: '', bad: '' }), onInvite: (e) => this.setState({ invite: e.target.value, err: '', bad: '' }),
-      bdName: bd('name'), bdMobile: bd('mobile'), bdPw: bd('pw'), bdCode: bd('code'), bdEmail: bd('email'), bdInvite: bd('invite'),
+      onCode: (e) => this.setState({ code: e.target.value.replace(/\D/g, '').slice(0, 6), err: '', bad: '' }), onEmail: (e) => this.setState({ email: e.target.value, err: '', bad: '' }),
+      bdName: bd('name'), bdMobile: bd('mobile'), bdPw: bd('pw'), bdCode: bd('code'), bdEmail: bd('email'),
+      backupCodes: ['4821-0937', '7710-5528', '0395-8812', '6624-1170', '9083-4416', '2257-6649', '5138-2290', '8846-0371', '1962-7735', '3407-5584'],
+      saved: S.saved, onSaved: (e) => this.setState({ saved: e.target.checked, err: '', bad: '' }),
+      copyKey: () => this.setState({ copied: 'key' }), copyKeyT: S.copied === 'key' ? 'Copied' : 'Copy key',
+      copyCodes: () => this.setState({ copied: 'codes' }), copyCodesT: S.copied === 'codes' ? 'Copied' : 'Copy codes',
+      downloadCodes: () => this.setState({ copied: 'file' }), downloadT: S.copied === 'file' ? 'Downloaded' : 'Download as a file',
       resend: () => this.setState({ resent: true }), resendT: S.resent ? 'New code sent' : 'Send a new code',
       placeLabel: role === 'worker' ? 'Barangays in Surigao City' : 'Your barangay in Surigao City',
-      placeNote: role === 'worker' ? 'Greyed-out barangays aren’t activated yet.' : 'Every barangay can post. In barangays not yet on SkillsPinas, help comes from cleared workers in nearby barangays.',
-      places: resP.map((p) => { const on = S.place === p[0], off = role === 'worker' && !p[1]; return { t: p[0] + (off ? ' · not open' : ''), ...pill(on, off), pick: () => this.setState({ place: p[0], err: '', notified: false }) }; }),
-      closedPick: role === 'worker' && placeOpen && !placeOpen[1] && id === 'place', closedName: S.place, notify: () => this.setState({ notified: true }), notifyT: S.notified ? 'We’ll text you ✓' : 'Text me when it opens',
-      demoInvite: INV.code, inviteOk: id === 'invite' && S.invite.trim().toUpperCase() === INV.code, inv: INV,
-      docs: DOCS.map((d) => { const up = !!S.docs[d[0]]; return { t: d[0], sub: up ? 'Uploaded · ' + d[0].toLowerCase().replace(/[^a-z]+/g, '-') + '.jpg' : d[1], subCol: up ? '#0E1A1F' : '#4F5D63', btn: up ? '✓ Uploaded' : 'Upload', bg: up ? '#0B2B36' : '#fff', fg: up ? '#fff' : '#0B2B36', bd: '#0B2B36', pick: () => this.setState({ docs: { ...S.docs, [d[0]]: !up }, err: '' }) }; }),
-      oath: S.oath, onOath: (e) => this.setState({ oath: e.target.checked, err: '' }),
-      oathText: role === 'mayor' ? 'I confirm I am the elected mayor of Surigao City and these documents are true.' : 'I confirm I am the elected punong barangay of Brgy. Lipata and these documents are true.',
-      err: S.err, next, back: () => this.setState({ i: S.i - 1, err: '', bad: '' }),
+      placeNote: role === 'worker' ? 'Every barangay is open to workers.' : 'Only your barangay is saved, never your street address.',
+      places: resP.map((p) => { const on = S.place === p[0]; return { t: p[0], ...pill(on, false), pick: () => this.setState({ place: p[0], err: '' }) }; }),
+      setupNote: 'Staff use an authenticator app only. Text-message codes aren’t allowed for staff accounts.',
+      err: S.err, next, back: () => this.setState({ i: S.i - 1, err: '', bad: '', useBackup: false, bcode: '', code: '' }),
       footA: R.foot[0], footB: R.foot[1], footHref: R.foot[2],
       doneChip: DONE.chip, doneBg: DONE.look[0], doneFg: DONE.look[1], doneBd: DONE.look[2], doneList: DONE.list.map((x) => ({ n: x[0], t: x[1] })),
       goT: DONE.go[0], goHref: DONE.go[1], go2T: DONE.go2[0], go2Href: DONE.go2[1]
