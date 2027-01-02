@@ -26,12 +26,16 @@ export function AdminSignIn({
   authenticatorSetUp: boolean;
   /** "Forgot?": the password reset, keeping the page to return to. */
   recoverHref: RecoverHref;
-  /** Where to go once signed in: the admin page asked for (checked on the server) or the console. */
+  /** Where to go if afterSignIn fails: the staff page asked for (checked on the server) or the console. */
   returnPath: string;
   /** Server action: may the signed-in (pending) account be an admin? Refuses and ends it if not. */
   checkAdminAccount: () => Promise<boolean>;
-  /** Server action: remember this browser had a session (for "Please sign in again"). */
-  afterSignIn: () => Promise<void>;
+  /**
+   * Server action: remember this browser had a session (for "Please sign in again")
+   * and answer where to go: the page asked for if the person's roles open it, else
+   * their home (the console, or Helpdesk home: slice P.2.0).
+   */
+  afterSignIn: () => Promise<string>;
 }) {
   return (
     <SignInFlow
@@ -45,9 +49,10 @@ export function AdminSignIn({
       recoverHref={recoverHref}
       checkAccount={async () => ((await checkAdminAccount()) ? "allowed" : "refused")}
       destination={async (): Promise<SignInDestination> => {
-        // A failure only loses the "Please sign in again" message later: go on anyway.
-        await afterSignIn().catch(() => undefined);
-        return { kind: "go", href: returnPath };
+        // A failure only loses the "Please sign in again" message and the role's home:
+        // go to the page asked for anyway (its own check sends a helpdesk member home).
+        const href = await afterSignIn().catch(() => returnPath);
+        return { kind: "go", href };
       }}
     />
   );

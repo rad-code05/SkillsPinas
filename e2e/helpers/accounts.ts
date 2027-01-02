@@ -48,6 +48,13 @@ export async function createTestAdmin(): Promise<TestAccount> {
   return { ...account, ...ids };
 }
 
+/** A helpdesk member (slice P.2.0), made like an admin: authenticator only, no phone. */
+export async function createTestHelpdesk(): Promise<TestAccount> {
+  const account = { email: testEmail("helpdesk"), password: `E2e-${randomBytes(12).toString("base64url")}`, name: "E2E Helpdesk" };
+  const ids = await createAdmin({ ...account, role: "helpdesk" }, ports());
+  return { ...account, ...ids };
+}
+
 /** A signed-up user (role `user`, no staff role), for "a non-admin token fails". */
 export async function createTestUser(): Promise<TestAccount> {
   const clerk = createClerkClient({ secretKey: clerkSecret() });
@@ -83,7 +90,7 @@ export async function deleteTestAccount(account: TestAccount | undefined): Promi
 
 // "resident" and "captain": accounts from runs before slices P.1.1 and P.1.0 that may
 // still be in the shared Clerk development instance.
-const LEFTOVER = /^e2e-(admin|user|resident|captain)-[0-9a-f]{8}\+clerk_test@example\.com$/;
+const LEFTOVER = /^e2e-(admin|helpdesk|user|resident|captain)-[0-9a-f]{8}\+clerk_test@example\.com$/;
 
 /**
  * Deletes e2e accounts older than an hour that an interrupted run left in the

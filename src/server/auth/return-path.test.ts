@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideAdminRequest, isPageLoad, safeReturnPath, type AdminRequest } from "./return-path";
+import { decideAdminRequest, isPageLoad, safeReturnPath, signInDestination, staffHome, type AdminRequest } from "./return-path";
 
 describe("safeReturnPath", () => {
   it.each([
@@ -54,8 +54,57 @@ describe("safeReturnPath", () => {
     "/en/admin/recover",
     "/en/admin/recover/?next=/en/admin",
     `/en/admin/${"x".repeat(600)}`,
+    "/en/helpdeskx",
+    "/helpdesk",
+    "//evil.example/en/helpdesk",
+    "/en/helpdesk/../../evil",
   ])("refuses %j", (raw) => {
     expect(safeReturnPath(raw, "en")).toBeNull();
+  });
+});
+
+describe("safeReturnPath in the helpdesk area (slice P.2.0)", () => {
+  it.each([
+    ["/en/helpdesk", "/en/helpdesk"],
+    ["/ceb/helpdesk/", "/en/helpdesk/"],
+    ["/tl/helpdesk?tab=returned", "/en/helpdesk?tab=returned"],
+  ])("keeps %s as %s", (raw, expected) => {
+    expect(safeReturnPath(raw, "en")).toBe(expected);
+  });
+
+  it("has no login or password reset of its own: those paths are plain helpdesk pages", () => {
+    expect(safeReturnPath("/en/helpdesk/login", "en")).toBe("/en/helpdesk/login");
+  });
+});
+
+describe("staffHome", () => {
+  it.each([
+    [["admin"], "/admin"],
+    [["helpdesk"], "/helpdesk"],
+    [["helpdesk", "admin"], "/admin"],
+    [["user"], null],
+    [["worker"], null],
+    [[], null],
+  ] as const)("%j → %s", (roles, home) => {
+    expect(staffHome(roles)).toBe(home);
+  });
+});
+
+describe("signInDestination", () => {
+  it("an admin goes to the page asked for in either staff area, else the console", () => {
+    expect(signInDestination(["admin"], "/tl/admin/barangays", "tl")).toBe("/tl/admin/barangays");
+    expect(signInDestination(["admin"], "/en/helpdesk", "en")).toBe("/en/helpdesk");
+    expect(signInDestination(["admin"], null, "ceb")).toBe("/ceb/admin");
+  });
+
+  it("a helpdesk member goes to a helpdesk page asked for, never an admin page: Helpdesk home instead", () => {
+    expect(signInDestination(["helpdesk"], "/en/helpdesk?tab=returned", "en")).toBe("/en/helpdesk?tab=returned");
+    expect(signInDestination(["helpdesk"], "/en/admin/barangays", "en")).toBe("/en/helpdesk");
+    expect(signInDestination(["helpdesk"], null, "tl")).toBe("/tl/helpdesk");
+  });
+
+  it("anyone else gets the console, whose own check refuses them", () => {
+    expect(signInDestination(["user"], "/en/helpdesk", "en")).toBe("/en/admin");
   });
 });
 
@@ -66,6 +115,16 @@ describe("decideAdminRequest", () => {
     expect(decideAdminRequest({ ...base, pathname: "/tl/admin/barangays", search: "?page=2" })).toEqual({
       redirectTo: "/tl/admin/login?next=%2Ftl%2Fadmin%2Fbarangays%3Fpage%3D2",
     });
+  });
+
+  it("signed out on a helpdesk page: to the admin login, with the page to come back to (slice P.2.0)", () => {
+    expect(decideAdminRequest({ ...base, pathname: "/ceb/helpdesk" })).toEqual({ redirectTo: "/ceb/admin/login?next=%2Fceb%2Fhelpdesk" });
+    expect(decideAdminRequest({ ...base, pathname: "/en/helpdesk", hasMarker: true })).toEqual({
+      redirectTo: "/en/admin/login?next=%2Fen%2Fhelpdesk&reason=expired",
+    });
+    expect(decideAdminRequest({ ...base, pathname: "/en/helpdesk", session: "active" })).toEqual({});
+    // Not a login or a reset there: a signed-out visit is sent to the login too.
+    expect(decideAdminRequest({ ...base, pathname: "/en/helpdesk/recover" }).redirectTo).toMatch(/^\/en\/admin\/login\?next=/);
   });
 
   it("a session that ended: also says 'Please sign in again' (the login then forgets the marker)", () => {

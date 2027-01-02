@@ -1,6 +1,6 @@
 // Who may open a role's pages, decided from plain facts (no Clerk, no database),
-// so the rules are unit-tested on their own. The database repeats the admin rule
-// in RLS (app.is_admin()): this check is for the page, RLS is for the data.
+// so the rules are unit-tested on their own. The database repeats the staff rules
+// in RLS (app.is_admin(), app.is_helpdesk()): this check is for the page, RLS is for the data.
 
 import type { AppRole } from "./types";
 
@@ -19,8 +19,8 @@ export type AccessDecision =
   | { allowed: true }
   | { allowed: false; reason: "missing-role" | "disabled" | "no-second-factor" | "sms-not-allowed" | "no-authenticator" };
 
-/** Roles that sign in with an authenticator app only (CLAUDE.md, Stack: Sign-in). */
-export const AUTHENTICATOR_ONLY: readonly AppRole[] = ["admin"];
+/** Roles that sign in with an authenticator app only (CLAUDE.md, Stack: Sign-in): the staff. */
+export const AUTHENTICATOR_ONLY: readonly AppRole[] = ["admin", "helpdesk"];
 
 export function decideAccess(
   role: AppRole,

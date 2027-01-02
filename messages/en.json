@@ -240,7 +240,19 @@
     "label": "Admin",
     "nav": "Admin",
     "barangays": "Barangays",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "helpdeskHome": "Helpdesk home",
+    "helpdeskLabel": "Helpdesk"
+  },
+  "HelpdeskHome": {
+    "metaTitle": "Helpdesk",
+    "kicker": "SkillsPinas helpdesk",
+    "title": "Helpdesk",
+    "signedInAs": "Signed in as {name}.",
+    "chip": "Helpdesk · 2-step verified",
+    "chipAdmin": "Admin · 2-step verified",
+    "emptyTitle": "No workers to check",
+    "emptyText": "Workers who send their barangay clearance and valid ID will show here, oldest first."
   },
   "AdminBarangays": {
     "metaTitle": "Barangays",

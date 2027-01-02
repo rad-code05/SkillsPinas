@@ -31,7 +31,15 @@ describe("createAdmin", () => {
     const ports = fakes();
     await expect(createAdmin(input, ports)).resolves.toEqual({ userId: "u-new", externalId: "user_new" });
     expect(ports.clerk.createUser).toHaveBeenCalledWith({ email: "ana@example.ph", name: "Ana Admin", password: "correct horse battery" });
-    expect(ports.db.insertAdmin).toHaveBeenCalledWith({ name: "Ana Admin", externalId: "user_new" });
+    expect(ports.db.insertAdmin).toHaveBeenCalledWith({ name: "Ana Admin", externalId: "user_new", role: "admin" });
+  });
+
+  it("creates a helpdesk member when asked (slice P.2.0), and no other role", async () => {
+    const ports = fakes();
+    await createAdmin({ ...input, role: "helpdesk" }, ports);
+    expect(ports.db.insertAdmin).toHaveBeenCalledWith({ name: "Ana Admin", externalId: "user_new", role: "helpdesk" });
+    // @ts-expect-error: only staff roles are accepted
+    await expect(createAdmin({ ...input, role: "worker" }, fakes())).rejects.toBeInstanceOf(BootstrapError);
   });
 
   it("refuses an email that already has a Clerk user and changes nothing", async () => {

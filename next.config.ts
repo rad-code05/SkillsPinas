@@ -25,10 +25,13 @@ const supabaseProblem = vercelBuild
   : null;
 if (supabaseProblem) throw new Error(supabaseProblem);
 const signInCsp = contentSecurityPolicy({ dev, clerkFrontendApi });
-// Pages that load Clerk: the admin area (the only one since slice P.1.0; src/proxy.ts
+// Pages that load Clerk: the staff areas, admin and helpdesk (slice P.2.0; src/proxy.ts
 // has the same list).
 const area = (name: string) => `/:locale(${routing.locales.join("|")})/${name}/:path*`;
-const signInAreas = [{ source: area("admin"), csp: signInCsp }];
+const signInAreas = [
+  { source: area("admin"), csp: signInCsp },
+  { source: area("helpdesk"), csp: signInCsp },
+];
 
 const nextConfig: NextConfig = {
   cacheComponents: true,

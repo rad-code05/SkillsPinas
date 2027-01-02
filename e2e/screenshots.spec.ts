@@ -1,6 +1,6 @@
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { createTestAdmin, deleteTestAccount, type TestAccount } from "./helpers/accounts";
+import { createTestAdmin, createTestHelpdesk, deleteTestAccount, type TestAccount } from "./helpers/accounts";
 import { completeFirstSignIn } from "./helpers/admin-sign-in";
 
 // Layout regressions fail CI (CLAUDE.md, Dusk theme): screenshots of the admin
@@ -48,4 +48,18 @@ test.describe("signed in", () => {
     // No status since slice P.1.0: nothing on page 1 changes between runs, so no mask.
     await shot(page, "admin-barangays");
   });
+});
+
+// Slice P.2.0: Helpdesk home under the helpdesk bar (empty queue until P.4).
+test("helpdesk home", async ({ page }) => {
+  let helpdesk: TestAccount | undefined;
+  try {
+    helpdesk = await createTestHelpdesk();
+    await setupClerkTestingToken({ page });
+    await completeFirstSignIn(page, helpdesk, /\/en\/helpdesk$/);
+    await expect(page.getByRole("heading", { name: "No workers to check" })).toBeVisible();
+    await shot(page, "helpdesk-home");
+  } finally {
+    await deleteTestAccount(helpdesk);
+  }
 });

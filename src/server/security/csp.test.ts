@@ -84,9 +84,11 @@ describe("the admin pages' policy (slice 2.3.1)", () => {
     expect(csp).toContain("object-src 'none'");
   });
 
-  it("is the only sign-in area (slice P.1.0: the captain join, the general sign-in and the captain's pages archived)", async () => {
+  it("covers the only sign-in areas, admin and helpdesk (slice P.2.0), with the same policy", async () => {
     const { default: config } = await import("../../../next.config");
     const rules = await config.headers!();
-    expect(rules.map((r) => r.source)).toEqual(["/:path*", "/:locale(en|tl|ceb)/admin/:path*"]);
+    expect(rules.map((r) => r.source)).toEqual(["/:path*", "/:locale(en|tl|ceb)/admin/:path*", "/:locale(en|tl|ceb)/helpdesk/:path*"]);
+    const csp = (source: string) => rules.find((r) => r.source === source)?.headers.find((h) => h.key === "Content-Security-Policy")?.value;
+    expect(csp("/:locale(en|tl|ceb)/helpdesk/:path*")).toBe(csp("/:locale(en|tl|ceb)/admin/:path*"));
   });
 });

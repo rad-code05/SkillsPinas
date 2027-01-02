@@ -39,7 +39,8 @@ export const backupCodeItems = (page: Page) =>
   page.getByRole("list", { name: "Your backup codes" }).getByRole("listitem");
 
 /** The shortest first sign-in (story 1.3), for tests about what comes after it. */
-export async function completeFirstSignIn(page: Page, account: TestAccount) {
+/** The staff first sign-in; ends on the person's home (the console, or Helpdesk home: slice P.2.0). */
+export async function completeFirstSignIn(page: Page, account: TestAccount, home: RegExp = /\/en\/admin$/) {
   await page.goto("/en/admin/login");
   await page.getByLabel("Work email").fill(account.email);
   await page.getByLabel("Password").fill(account.password);
@@ -54,7 +55,7 @@ export async function completeFirstSignIn(page: Page, account: TestAccount) {
   const backupCodes = await backupCodeItems(page).allTextContents();
   await page.getByLabel("I've saved these backup codes").check();
   await page.getByRole("button", { name: "Continue" }).click();
-  await expectUrlAfterClerk(page, /\/en\/admin$/);
+  await expectUrlAfterClerk(page, home);
   return { secret, used, backupCodes };
 }
 

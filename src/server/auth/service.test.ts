@@ -27,6 +27,9 @@ function fakeDeps(overrides: Partial<AuthDeps> & { user?: DirectoryUser | null }
     redirectToLogin: async (role, reason) => {
       throw new Redirected(`${role}:${reason ?? "signed-out"}`);
     },
+    redirectToHome: async (home) => {
+      throw new Redirected(`home:${home}`);
+    },
     logDenied: vi.fn(),
     ...rest,
   };
@@ -81,6 +84,39 @@ describe("requireRole", () => {
     expect(deps.logDenied).toHaveBeenCalledWith({ userId: "u-1", role: "admin", reason: "no-authenticator" });
   });
 
+  // Slice P.2.0: a staff member signed in properly is sent to their own home, not
+  // signed out, when they open another role's page (a typed or old link).
+  it("sends a helpdesk member who opens an admin page to Helpdesk home, keeping the session", async () => {
+    const deps = fakeDeps({ user: { ...adminUser, roles: ["helpdesk"] } });
+    await expect(createAuth(deps).requireRole("admin")).rejects.toThrow("home:/helpdesk");
+    expect(deps.endSession).not.toHaveBeenCalled();
+    expect(deps.logDenied).toHaveBeenCalledWith({ userId: "u-1", role: "admin", reason: "missing-role" });
+  });
+
+  it("still signs out a disabled helpdesk member who opens an admin page", async () => {
+    const deps = fakeDeps({ user: { ...adminUser, roles: ["helpdesk"], status: "disabled" } });
+    await expect(createAuth(deps).requireRole("admin")).rejects.toThrow("admin:not-allowed");
+    expect(deps.endSession).toHaveBeenCalledWith("sess_1");
+  });
+
+  it("lets in any of several roles: the helpdesk pages open for a helpdesk member and for an admin", async () => {
+    const helpdesk = fakeDeps({ user: { ...adminUser, roles: ["helpdesk"] } });
+    await expect(createAuth(helpdesk).requireRole(["helpdesk", "admin"])).resolves.toMatchObject({ roles: ["helpdesk"] });
+    await expect(createAuth(fakeDeps()).requireRole(["helpdesk", "admin"])).resolves.toMatchObject({ roles: ["admin"] });
+    const user = fakeDeps({ user: { ...adminUser, roles: ["user"] } });
+    await expect(createAuth(user).requireRole(["helpdesk", "admin"])).rejects.toThrow("helpdesk:not-allowed");
+    expect(user.endSession).toHaveBeenCalledWith("sess_1");
+  });
+
+  it("holds a helpdesk member to the authenticator-only rules, like an admin", async () => {
+    const deps = fakeDeps({
+      user: { ...adminUser, roles: ["helpdesk"] },
+      readAccount: async () => ({ authenticatorOn: true, hasPhoneNumber: true }),
+    });
+    await expect(createAuth(deps).requireRole(["helpdesk", "admin"])).rejects.toThrow("helpdesk:not-allowed");
+    expect(deps.logDenied).toHaveBeenCalledWith({ userId: "u-1", role: "helpdesk", reason: "sms-not-allowed" });
+  });
+
   it("never logs names, emails or provider ids", async () => {
     const deps = fakeDeps({ user: { ...adminUser, roles: [] } });
     await expect(createAuth(deps).requireRole("admin")).rejects.toThrow();
@@ -122,6 +158,12 @@ describe("mayHaveRole", () => {
     const deps = fakeDeps({ user: { ...adminUser, status: "disabled" } });
     await expect(createAuth(deps).mayHaveRole("admin")).resolves.toBe(false);
     expect(deps.endSession).toHaveBeenCalled();
+  });
+
+  it("says yes for a helpdesk member when the staff sign-in asks for either staff role (slice P.2.0)", async () => {
+    const deps = fakeDeps({ user: { ...adminUser, roles: ["helpdesk"] } });
+    await expect(createAuth(deps).mayHaveRole(["admin", "helpdesk"])).resolves.toBe(true);
+    await expect(createAuth(fakeDeps({ user: { ...adminUser, roles: ["worker"] } })).mayHaveRole(["admin", "helpdesk"])).resolves.toBe(false);
   });
 
   it("refuses an account we don't know", async () => {

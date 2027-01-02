@@ -240,7 +240,19 @@
     "label": "Admin",
     "nav": "Admin",
     "barangays": "Mga barangay",
-    "loading": "Naglo-load..."
+    "loading": "Naglo-load...",
+    "helpdeskHome": "Home ng helpdesk",
+    "helpdeskLabel": "Helpdesk"
+  },
+  "HelpdeskHome": {
+    "metaTitle": "Helpdesk",
+    "kicker": "SkillsPinas helpdesk",
+    "title": "Helpdesk",
+    "signedInAs": "Naka-sign in bilang {name}.",
+    "chip": "Helpdesk · beripikado ang 2-step",
+    "chipAdmin": "Admin · beripikado ang 2-step",
+    "emptyTitle": "Walang manggagawang susuriin",
+    "emptyText": "Lalabas dito ang mga manggagawang nagpadala ng barangay clearance at valid ID, ang pinakaluma muna."
   },
   "AdminBarangays": {
     "metaTitle": "Mga barangay",
