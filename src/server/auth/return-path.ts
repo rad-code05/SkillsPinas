@@ -1,7 +1,8 @@
-// Where the admin goes after signing in, and what the proxy does with a request in
-// the admin area. Pure (no Clerk, no Next): the proxy and the login page call these.
+// Where staff (admin, helpdesk) go after signing in, and what the proxy does with a
+// request in a staff area. Pure (no Clerk, no Next): the proxy and the login page call these.
 
 import { routing, type Locale } from "@/i18n/routing";
+import type { AppRole } from "./types";
 
 /** Query parameter on the login page holding the admin page that was asked for. */
 export const RETURN_PARAM = "next";
@@ -19,7 +20,10 @@ export const ADMIN_MARKER = "sp_admin";
 export const ADMIN_MARKER_CLEAR = { path: "/", maxAge: 0 } as const;
 
 const BASE = "https://return-path.invalid";
-const ADMIN_AREA = new RegExp(`^/(${routing.locales.join("|")})/admin(?=/|$)`);
+// The staff areas (slice P.2.0): /admin, and /helpdesk, whose members sign in at the
+// admin login too. Both get the same proxy rules.
+const STAFF_AREA = new RegExp(`^/(${routing.locales.join("|")})/(admin|helpdesk)(?=/|$)`);
+type StaffArea = "admin" | "helpdesk";
 const LOGIN = /^\/login\/?$/;
 // The admin password reset: open to signed-out visitors, like the login.
 const RECOVER = /^\/recover\/?$/;
@@ -27,9 +31,9 @@ const RECOVER = /^\/recover\/?$/;
 const UNSAFE = /[\\\u0000-\u001f\u007f]/;
 
 /**
- * The admin page to return to after signing in, in the current language, or null
- * (then the console). Only a same-site path under /{locale}/admin, never the login
- * page or the password reset: anything else (other sites, "//host", "\", schemes, odd encodings
+ * The staff page to return to after signing in, in the current language, or null
+ * (then the person's home). Only a same-site path under /{locale}/admin or
+ * /{locale}/helpdesk, never the login page or the password reset: anything else (other sites, "//host", "\", schemes, odd encodings
  * that normalise outside the admin area) is refused. No open redirect.
  */
 export function safeReturnPath(raw: unknown, locale: Locale): string | null {
@@ -42,11 +46,37 @@ export function safeReturnPath(raw: unknown, locale: Locale): string | null {
     return null;
   }
   if (url.origin !== BASE) return null;
-  const match = ADMIN_AREA.exec(url.pathname);
+  const match = STAFF_AREA.exec(url.pathname);
   if (!match) return null;
+  const area = match[2] as StaffArea;
   const rest = url.pathname.slice(match[0].length);
-  if (LOGIN.test(rest) || RECOVER.test(rest)) return null;
-  return `/${locale}/admin${rest}${url.search}`;
+  if (area === "admin" && (LOGIN.test(rest) || RECOVER.test(rest))) return null;
+  return `/${locale}/${area}${rest}${url.search}`;
+}
+
+/**
+ * A staff member's home, without the language: the console for an admin (who may
+ * also open the helpdesk's pages), Helpdesk home for a helpdesk member; null for
+ * anyone else.
+ */
+export function staffHome(roles: readonly AppRole[]): "/admin" | "/helpdesk" | null {
+  if (roles.includes("admin")) return "/admin";
+  if (roles.includes("helpdesk")) return "/helpdesk";
+  return null;
+}
+
+/**
+ * Where the staff sign-in goes once signed in: the page asked for (already checked
+ * with safeReturnPath) if this person's roles open it, else their home. A helpdesk
+ * member asked back to an admin page goes to Helpdesk home instead.
+ */
+export function signInDestination(roles: readonly AppRole[], back: string | null, locale: Locale): string {
+  const home = staffHome(roles);
+  // Roles unknown (e.g. not readable yet): the page asked for, whose own check decides.
+  if (!home) return back ?? `/${locale}/admin`;
+  const area = back ? (STAFF_AREA.exec(back.split("?")[0])?.[2] as StaffArea | undefined) : undefined;
+  if (back && (home === "/admin" || area === "helpdesk")) return back;
+  return `/${locale}${home}`;
 }
 
 export type AdminRequest = {
@@ -74,7 +104,7 @@ export type AdminRequestDecision = {
 };
 
 /**
- * Proxy rules for /{locale}/admin/*. A navigation convenience, not the gate:
+ * Proxy rules for /{locale}/admin/* and /{locale}/helpdesk/*. A navigation convenience, not the gate:
  * requireRole() and row-level security decide access.
  * - Signed in: nothing to do. (The proxy never sets the marker: Clerk refreshes
  *   the page while signing out, and that request still carries the session.)
@@ -90,13 +120,14 @@ export type AdminRequestDecision = {
  *   signed-in one on to the console itself).
  */
 export function decideAdminRequest(req: AdminRequest): AdminRequestDecision {
-  const match = ADMIN_AREA.exec(req.pathname);
+  const match = STAFF_AREA.exec(req.pathname);
   if (!match) return {};
   const locale = match[1] as Locale;
+  const inAdmin = match[2] === "admin";
   const rest = req.pathname.slice(match[0].length);
-  const onLogin = LOGIN.test(rest);
+  const onLogin = inAdmin && LOGIN.test(rest);
 
-  if (req.session === "active" || RECOVER.test(rest)) return {};
+  if (req.session === "active" || (inAdmin && RECOVER.test(rest))) return {};
   if (onLogin) return req.session === "none" && req.hasMarker ? { marker: "clear" } : {};
   // Server Actions and other non-page requests: the page's own checks answer them.
   if (req.method !== "GET" && req.method !== "HEAD") return {};

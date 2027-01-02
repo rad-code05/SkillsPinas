@@ -97,6 +97,15 @@ for (const locale of locales) {
   });
 }
 
+// Helpdesk home (slice P.2.0) is a sign-in area too: signed out, the proxy sends the
+// visit to the admin login, and that answer already carries the sign-in policy.
+test("/en/helpdesk carries the sign-in policy and sends a signed-out visit to the admin login", async ({ request }) => {
+  const response = await request.get("/en/helpdesk", { maxRedirects: 0 });
+  expect(response.status()).toBe(307);
+  expect(response.headers()["location"]).toMatch(/\/en\/admin\/login\?next=%2Fen%2Fhelpdesk$/);
+  expect(response.headers()["content-security-policy"]).toBe(signInPolicy);
+});
+
 // The archived captain pages (slice P.1.0) are gone: not found, with the public policy (no Clerk).
 for (const path of ["/en/join", "/en/sign-in", "/en/sign-in/recover", "/en/captain/application"]) {
   test(`${path} is not found and carries the public policy`, async ({ request }) => {

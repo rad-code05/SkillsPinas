@@ -10,6 +10,13 @@ describe("decideAccess", () => {
     expect(decideAccess("admin", admin, verified, authenticatorOnly)).toEqual({ allowed: true });
   });
 
+  it("holds the helpdesk to the authenticator-only rules (slice P.2.0)", () => {
+    const helpdesk = { status: "active" as const, roles: ["helpdesk" as const] };
+    expect(decideAccess("helpdesk", helpdesk, verified, authenticatorOnly)).toEqual({ allowed: true });
+    expect(decideAccess("helpdesk", helpdesk, verified, { authenticatorOn: true, hasPhoneNumber: true })).toMatchObject({ reason: "sms-not-allowed" });
+    expect(decideAccess("helpdesk", helpdesk, verified, { authenticatorOn: false, hasPhoneNumber: false })).toMatchObject({ reason: "no-authenticator" });
+  });
+
   it("refuses a user without the role", () => {
     expect(decideAccess("admin", { status: "active", roles: ["user"] }, verified, authenticatorOnly)).toEqual({
       allowed: false,

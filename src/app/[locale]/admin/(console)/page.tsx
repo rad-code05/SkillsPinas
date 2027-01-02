@@ -29,7 +29,7 @@ export default async function AdminConsolePage() {
             {t("title")}
             <span className="text-coral">.</span>
           </h1>
-          <p className="text-muted">{t("signedInAs", { name: admin.displayName })}</p>
+          <p className="text-muted [overflow-wrap:anywhere]">{t("signedInAs", { name: admin.displayName })}</p>
           <span className="inline-flex h-7 items-center rounded-full bg-night px-3 font-heading text-[11px] font-semibold tracking-[.08em] text-white">
             {t("chip")}
           </span>

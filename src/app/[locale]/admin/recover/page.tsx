@@ -43,7 +43,7 @@ export default async function AdminRecoverPage({ searchParams }: PageProps<"/[lo
           texts="AdminRecover"
           loginHref={loginHref}
           doneHref={returnPath}
-          afterSignIn={afterAdminSignIn}
+          afterSignIn={afterAdminSignIn.bind(null, locale, back)}
           tabs={tabs}
         />
       )}

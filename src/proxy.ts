@@ -9,7 +9,7 @@ const intlMiddleware = createMiddleware(routing);
 // Clerk reads the session only where someone signs in (pages still decide access
 // with requireRole()). Public pages skip it: no sign-in cookies or handshake
 // redirects for visitors, which also keeps them fast on slow mobile data.
-// In the admin area it also sends signed-out visits to the login with the page
+// In the staff areas it also sends signed-out visits to the login with the page
 // to return to, and tells an ended session apart (decideAdminRequest).
 // Pending (2-step not set up yet) counts as signed in here only to tell it apart.
 const withClerk = clerkMiddleware(async (auth, request) => {
@@ -52,9 +52,9 @@ function signInRedirect(url: URL) {
   return response;
 }
 
-// The admin area (the only sign-in area since slice P.1.0; the general sign-in comes
-// back in P.3).
-const SIGN_IN_AREA = new RegExp(`^/(${routing.locales.join("|")})/admin(/|$)`);
+// The staff areas, admin and helpdesk (slice P.2.0; next.config.ts has the same list).
+// The general sign-in comes back in P.3.
+const SIGN_IN_AREA = new RegExp(`^/(${routing.locales.join("|")})/(admin|helpdesk)(/|$)`);
 
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
   return SIGN_IN_AREA.test(request.nextUrl.pathname) ? withClerk(request, event) : intlMiddleware(request);

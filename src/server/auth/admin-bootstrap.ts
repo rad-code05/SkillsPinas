@@ -1,4 +1,4 @@
-// Creates an admin account: a Clerk user (email + password, no phone number, so
+// Creates a staff account (admin, or helpdesk since slice P.2.0): a Clerk user (email + password, no phone number, so
 // SMS 2-step can never be added) plus our users, user_identities and user_roles
 // rows. Used by `npm run admin:create` (by hand, story 1.3) and the e2e tests.
 // Runs outside Next (plain Node with type stripping): relative imports only,
@@ -10,7 +10,12 @@ import { z } from "zod";
 import type { Database } from "../db/database.types";
 import { PASSWORD_MAX_BYTES, PASSWORD_MIN_LENGTH, passwordTooLong } from "../../lib/password-policy.ts";
 
+/** Staff roles this script may create: both sign in with an authenticator app only. */
+export const STAFF_ROLES = ["admin", "helpdesk"] as const;
+export type StaffRole = (typeof STAFF_ROLES)[number];
+
 export const adminInput = z.object({
+  role: z.enum(STAFF_ROLES).default("admin"),
   email: z.string().trim().toLowerCase().pipe(z.email()),
   name: z.string().trim().min(1).max(80),
   // Same rule as Clerk's dashboard setting (password-policy.ts): checked here first
@@ -29,8 +34,8 @@ export interface ClerkAdminPort {
 }
 
 export interface DbAdminPort {
-  /** Inserts users + user_identities + user_roles(admin); returns our user id. */
-  insertAdmin(admin: { name: string; externalId: string }): Promise<string>;
+  /** Inserts users + user_identities + user_roles(role); returns our user id. */
+  insertAdmin(admin: { name: string; externalId: string; role: StaffRole }): Promise<string>;
   deleteUser(userId: string): Promise<void>;
 }
 
@@ -65,9 +70,9 @@ export async function createAdmin(
   if (await ports.clerk.findUserIdByEmail(admin.email)) {
     throw new BootstrapError("A Clerk user with this email already exists. Nothing was changed.");
   }
-  const externalId = await ports.clerk.createUser(admin);
+  const externalId = await ports.clerk.createUser({ email: admin.email, name: admin.name, password: admin.password });
   try {
-    const userId = await ports.db.insertAdmin({ name: admin.name, externalId });
+    const userId = await ports.db.insertAdmin({ name: admin.name, externalId, role: admin.role });
     return { userId, externalId };
   } catch (error) {
     // Don't leave a Clerk account that has no role behind.
@@ -119,13 +124,13 @@ export function clerkErrorCodes(error: unknown): string {
 export function dbAdminPort(url: string, secretKey: string): DbAdminPort {
   const db = createClient<Database>(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
   return {
-    async insertAdmin({ name, externalId }) {
+    async insertAdmin({ name, externalId, role }) {
       const user = await db.from("users").insert({ display_name: name }).select("id").single();
       if (user.error) throw new BootstrapError("Could not add the user row.", { cause: user.error });
       const userId = user.data.id;
       const rest = await Promise.all([
         db.from("user_identities").insert({ provider: "clerk", external_id: externalId, user_id: userId }),
-        db.from("user_roles").insert({ user_id: userId, role: "admin" }),
+        db.from("user_roles").insert({ user_id: userId, role }),
       ]);
       const failed = rest.find((r) => r.error);
       if (failed) {

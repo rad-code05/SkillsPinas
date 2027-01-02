@@ -16,7 +16,7 @@ flowchart LR
   dns["skillspinas.com<br/>GoDaddy DNS<br/>(not connected yet)"]
 
   subgraph vercel["Vercel · project skills-pinas · functions in sin1"]
-    proxy["proxy.ts<br/>language routing;<br/>Clerk on /{locale}/admin/* only"]
+    proxy["proxy.ts<br/>language routing;<br/>Clerk on the staff areas only<br/>(/{locale}/admin/*, /{locale}/helpdesk/*)"]
     app["Next.js app<br/>pages, Server Actions,<br/>src/server services;<br/>CSP and security headers<br/>from next.config.ts"]
   end
 
@@ -52,9 +52,9 @@ flowchart LR
   app -.-> sentry
 ```
 
-- **Sign-in:** our sign-in screens use Clerk's browser SDK; Clerk issues a session token. The server reads it only in `src/server/auth/` and in the proxy (`src/proxy.ts`, which runs `clerkMiddleware` on admin paths); see the rule "Sign-in is swappable" in CLAUDE.md.
+- **Sign-in:** our sign-in screens use Clerk's browser SDK; Clerk issues a session token. The server reads it only in `src/server/auth/` and in the proxy (`src/proxy.ts`, which runs `clerkMiddleware` on the staff areas, `/admin` and `/helpdesk`); see the rule "Sign-in is swappable" in CLAUDE.md.
 - **Data:** the server talks to Supabase with the signed-in person's own token (a per-user client, `src/server/db/supabase.ts`), so row-level security decides what each role sees. The app never holds a Supabase secret key.
-- **Clerk runs only on admin pages:** public pages load no Clerk script (decision 2026-12-11).
+- **Clerk runs only on the staff pages (`/admin`, `/helpdesk`):** public pages load no Clerk script (decision 2026-12-11).
 - **Dashed lines are not built yet:** the domain (DNS still points at GoDaddy parking), Resend (from 4 January 2027, with the domain) and Sentry (before the public launch).
 
 ## Environments

@@ -240,7 +240,22 @@
     "label": "Admin",
     "nav": "Admin",
     "barangays": "Mga barangay",
-    "loading": "Nagkarga..."
+    "loading": "Nagkarga...",
+    "helpdeskHome": "Home sa helpdesk",
+    "helpdeskLabel": "Helpdesk"
+  },
+  "HelpdeskHome": {
+    "metaTitle": "Helpdesk",
+    "kicker": "SkillsPinas helpdesk",
+    "title": "Helpdesk",
+    "signedInAs": "Naka-sign in isip {name}.",
+    "chip": "Helpdesk · beripikado ang 2-step",
+    "chipAdmin": "Admin · beripikado ang 2-step",
+    "emptyTitle": "Walay trabahante nga susihon",
+    "emptyText": "Makita dinhi ang mga trabahante nga nagpadala og barangay clearance ug valid ID, ang pinakauna una.",
+    "errorTitle": "Dili namo maablihan ang helpdesk",
+    "errorText": "Sulayi pag-usab unya. Kung magbalik-balik kini, sultihi ang usa ka admin.",
+    "tryAgain": "Sulayi pag-usab"
   },
   "AdminBarangays": {
     "metaTitle": "Mga barangay",

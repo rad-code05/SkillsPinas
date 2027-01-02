@@ -16,7 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AdminLoginPage({ searchParams }: PageProps<"/[locale]/admin/login">) {
   const { reason, [RETURN_PARAM]: next } = await searchParams;
   const locale = (await getLocale()) as Locale;
-  // The page the admin asked for, checked here (no open redirect); else the console.
+  // The staff page asked for, checked here (no open redirect); else the console. The
+  // sign-in's server action picks the person's home from their roles (slice P.2.0).
   const back = safeReturnPath(next, locale);
   const returnPath = back ?? getPathname({ href: "/admin", locale });
   // Messages that survive a language switch: "Please sign in again" and "Your
@@ -34,7 +35,7 @@ export default async function AdminLoginPage({ searchParams }: PageProps<"/[loca
         recoverHref={{ pathname: "/admin/recover", query: languageQuery(back, null) }}
         returnPath={returnPath}
         checkAdminAccount={checkAdminAccount}
-        afterSignIn={afterAdminSignIn}
+        afterSignIn={afterAdminSignIn.bind(null, locale, back)}
       />
     </SkyShell>
   );

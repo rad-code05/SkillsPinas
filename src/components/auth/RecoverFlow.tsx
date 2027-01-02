@@ -41,7 +41,9 @@ export type RecoverFlowProps = {
   /** Where the done step's button leads (localised): the page asked for, or the console. */
   doneHref: string;
   /** Server action once signed in: remember this browser had a session (admin: "Please sign in again"). */
-  afterSignIn?: () => Promise<void>;
+  // Its answer (the staff sign-in's destination) isn't used: the reset ends on doneHref,
+  // whose own check sends a helpdesk member to Helpdesk home (slice P.2.0).
+  afterSignIn?: () => Promise<unknown>;
   /** The page's two tabs ("Forgot password" is this one). */
   tabs: React.ReactNode;
 };

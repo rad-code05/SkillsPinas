@@ -23,8 +23,9 @@ export const SECTIONS: Section[] = [
   { title: "4. Lost authenticator", prefixes: ["AdminRecover.tabs", "AdminRecover.lost"] },
   { title: "5. Console home and the admin bar", prefixes: ["AdminConsole", "AdminBar", "AdminError"] },
   { title: "6. Barangays", prefixes: ["AdminBarangays", "Pager"] },
-  { title: "7. Admin email: new application to check (kept for P.3, which rewrites it)", prefixes: ["AdminApplicationEmail"] },
-  { title: "8. Shared: page titles, header, home, footer, page not found", prefixes: ["Metadata", "Header", "Home", "Footer", "NotFound"] },
+  { title: "7. Helpdesk home", prefixes: ["HelpdeskHome"] },
+  { title: "8. Admin email: new application to check (kept for P.3, which rewrites it)", prefixes: ["AdminApplicationEmail"] },
+  { title: "9. Shared: page titles, header, home, footer, page not found", prefixes: ["Metadata", "Header", "Home", "Footer", "NotFound"] },
 ];
 
 export type Row = { key: string; en: string; tl: string; ceb: string };

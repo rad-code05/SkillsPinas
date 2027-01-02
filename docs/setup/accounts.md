@@ -77,6 +77,7 @@ Two admins from day one (decision 2026-12-09); both exist since 2026-12-13. Each
    ```powershell
    npm run admin:create -- --email someone@example.com --name "First Last"
    ```
+   For a **helpdesk member** (slice P.2.0, until the admin's invite in P.2.1), add `--role helpdesk`: the same account, with the `helpdesk` role instead of `admin`. They sign in at the same admin login and land on Helpdesk home.
    It prints the Clerk instance and database host it used; check both. The Clerk keys come from `.env.local` (development instance; `--production` is needed for a live key).
 4. Close the PowerShell window (the secret key goes with it).
 5. Give the admin the email and password in person or by phone, never in the same message (then they can choose their own with "Forgot?" on the admin login, slice 1.5.0). At first sign-in (`/en/admin/login`) they enter an emailed code, set up an authenticator app and save their backup codes.
