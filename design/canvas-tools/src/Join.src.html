@@ -78,6 +78,16 @@
 <p style="margin: 0; display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #4F5D63; background: #F6F8F7; border-radius: 12px; padding: 10px 12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B2B36" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.5M12 7.5v.01"></path></svg>There is no sign-up for staff. The admin invites helpdesk members by email.</p>
 </sc-if>
 
+<sc-if value="{{isPassword}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: #4F5D63">Invited as<strong style="font-size: 15px; color: #0E1A1F; overflow-wrap: anywhere">liza.ramos@gmail.com</strong></p>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">New password<input type="password" value="{{pw}}" onChange="{{onPw}}" autoComplete="new-password" style="height: 48px; border: {{bdPw}}; border-radius: 12px; padding: 0 14px; font-size: 16px; color: #0E1A1F; background: #F6F8F7"><span style="font-weight: 400; color: #4F5D63">At least 15 characters. A few words together are easy to remember.</span></label>
+</sc-if>
+
+<sc-if value="{{isConfirm}}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">6-digit code from the app<input value="{{code}}" onChange="{{onCode}}" inputMode="numeric" autoComplete="one-time-code" maxLength="6" placeholder="••••••" style="height: 58px; border: {{bdCode}}; border-radius: 12px; padding: 0 14px; font: 600 26px Poppins, sans-serif; letter-spacing: .4em; color: #0E1A1F; background: #F6F8F7"></label>
+<p style="margin: 0; display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #4F5D63; background: #F6F8F7; border-radius: 12px; padding: 10px 12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B2B36" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.5M12 7.5v.01"></path></svg>Just used a code? Wait up to 30 seconds for the next one. Each code works once. Demo code: 123456.</p>
+</sc-if>
+
 <sc-if value="{{isTotpApp}}" hint-placeholder-val="{{ false }}">
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Code from your authenticator app<input value="{{code}}" onChange="{{onCode}}" inputMode="numeric" autoComplete="one-time-code" maxLength="6" placeholder="••••••" style="height: 58px; border: {{bdCode}}; border-radius: 12px; padding: 0 14px; font: 600 26px Poppins, sans-serif; letter-spacing: .4em; color: #0E1A1F; background: #F6F8F7"></label>
 <button type="button" onClick="{{toBackup}}" style="border: 0; background: none; padding: 0; min-height: 44px; align-self: flex-start; font: 600 13px Inter, sans-serif; color: #0B2B36; text-decoration: underline; cursor: pointer">Use a backup code instead</button>
@@ -98,12 +108,12 @@
 <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
 <span style="align-self: flex-start; display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; background: {{doneBg}}; color: {{doneFg}}; border: 1px solid {{doneBd}}; font: 600 11px Poppins, sans-serif; letter-spacing: .08em">{{doneChip}}</span>
 <div style="display: flex; flex-direction: column; border-top: 1px solid #D7E0E2"><sc-for list="{{doneList}}" as="x" hint-placeholder-count="3"><p style="margin: 0; padding: 10px 0; border-bottom: 1px solid #D7E0E2; font-size: 14px; display: flex; gap: 12px; align-items: baseline"><span style="font: 600 13px Poppins, sans-serif; color: #C4492B">{{x.n}}</span>{{x.t}}</p></sc-for></div>
-<div style="display: flex; gap: 10px; flex-wrap: wrap"><a href="{{goHref}}" style="height: 52px; padding: 0 24px; border-radius: 999px; background: #0B2B36; color: #fff; font: 600 15px Poppins, sans-serif; text-decoration: none; display: inline-flex; align-items: center; justify-content: center">{{goT}}</a><a href="{{go2Href}}" style="height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid #0B2B36; background: #fff; color: #0B2B36; font: 600 14px Poppins, sans-serif; text-decoration: none; display: inline-flex; align-items: center; justify-content: center">{{go2T}}</a></div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><a href="{{goHref}}" style="height: 52px; padding: 0 24px; border-radius: 999px; background: #0B2B36; color: #fff; font: 600 15px Poppins, sans-serif; text-decoration: none; display: inline-flex; align-items: center; justify-content: center">{{goT}}</a><sc-if value="{{hasGo2}}" hint-placeholder-val="{{ true }}"><a href="{{go2Href}}" style="height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid #0B2B36; background: #fff; color: #0B2B36; font: 600 14px Poppins, sans-serif; text-decoration: none; display: inline-flex; align-items: center; justify-content: center">{{go2T}}</a></sc-if></div>
 </sc-if>
 </section>
 
 @@FOOT@@
-<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":"enum","options":["user","worker","admin"],"default":"user"},"first":{"editor":"boolean","default":false},"setUp":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":960}}'>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":"enum","options":["user","worker","admin"],"default":"user"},"first":{"editor":"boolean","default":false},"invite":{"editor":"boolean","default":false},"setUp":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":960}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { i: 0, name: p.role === 'worker' ? 'Ramon Dela Cruz' : 'Maricel Tan', mobile: '0917 555 0142', email: 'admin@skillspinas.ph', mail: p.role === 'worker' ? 'ramon.delacruz@gmail.com' : 'maricel.tan@gmail.com', channel: 'email', mfa: 'app', pw: '', code: '', place: '', err: '', bad: '', resent: false, saved: false, copied: '', lang: 'EN', useBackup: false, bcode: '', used: [] }; }
   renderVals() {
@@ -115,6 +125,8 @@ class Component extends DCLogic {
     }[role];
     const first = role === 'admin' && !!this.props.first;
     if (first) { R.kicker = 'SkillsPinas staff · first sign-in'; R.intro = 'Your first sign-in sets up 2-step login: confirm your email, add your authenticator app, then save your backup codes.'; R.steps = [['signin', 'Email and password'], ['mail', 'Code from your email'], ['setup', 'Authenticator app'], ['backup', 'Backup codes'], ['done', 'Staff pages']]; }
+    const invite = role === 'admin' && !!this.props.invite;
+    if (invite) { R.kicker = 'SkillsPinas helpdesk · invite'; R.h1a = 'Join the '; R.h1b = 'helpdesk'; R.intro = 'You’ll check workers’ documents, so your account needs a strong password and an authenticator app. It takes about 5 minutes.'; R.steps = [['password', 'Your password'], ['setup', 'Authenticator app'], ['backup', 'Backup codes'], ['confirm', 'Check your app'], ['done', 'Helpdesk']]; R.foot = ['Already set up?', 'Log in', 'AdminLogin.dc.html']; }
     const byEmail = S.channel === 'email';
     R.steps = R.steps.map((s) => s[0] === 'code' ? ['code', byEmail ? 'Confirm your email' : 'Confirm your mobile'] : s);
     const ids = R.steps.map((s) => s[0]); const id = ids[S.i];
@@ -127,9 +139,10 @@ class Component extends DCLogic {
     const next = () => {
       if (id === 'twostep') { if (S.code !== '123456') return fail('That code is wrong or expired. Try again (demo: 123456).', 'code'); return this.setState({ i: S.i + 1, err: '', bad: '', code: '' }); }
       if (id === 'details') { if (!S.name.trim()) return fail('Enter your full name.', 'name'); if (byEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.mail.trim())) return fail('Enter a valid email, like juan@gmail.com.', 'mail'); if (!byEmail && S.mobile.replace(/\D/g, '').length < 11) return fail('Enter an 11-digit mobile number, like 0917 555 0142.', 'mobile'); if (S.pw.length < 8) return fail('Use a password with at least 8 characters.', 'pw'); return this.setState({ i: S.i + 1, err: '', bad: '', code: '' }); }
+      if (id === 'password') { if (S.pw.length < 15) return fail('Use at least 15 characters.', 'pw'); return this.setState({ i: S.i + 1, err: '', bad: '', code: '' }); }
       if (id === 'backup') { if (!S.saved) return fail('Tick the box to confirm you’ve saved your backup codes.', 'saved'); return this.setState({ i: S.i + 1, err: '', bad: '' }); }
       if (id === 'totp' && S.useBackup) { const c = S.bcode.trim().toLowerCase(); if (!c) return fail('Enter one of your backup codes.', 'bcode'); if (c !== '4821-0937' || S.used.includes(c)) return fail('That code didn’t work. Check it, or try another backup code.', 'bcode'); return this.setState({ i: S.i + 1, err: '', bad: '', bcode: '', useBackup: false, used: S.used.concat(c) }); }
-      if (id === 'code' || id === 'totp' || id === 'mail' || id === 'setup') { if (S.code !== '123456') return fail('That code is wrong or expired. Try again (demo: 123456).', 'code'); return this.setState({ i: S.i + 1, err: '', bad: '', code: '' }); }
+      if (id === 'code' || id === 'totp' || id === 'mail' || id === 'setup' || id === 'confirm') { if (S.code !== '123456') return fail('That code is wrong or expired. Try again (demo: 123456).', 'code'); return this.setState({ i: S.i + 1, err: '', bad: '', code: '' }); }
       if (id === 'place') { if (!S.place) return fail(role === 'worker' ? 'Pick your home barangay.' : 'Pick the barangay where you live.'); return go(); }
       if (id === 'signin') { if (!/@/.test(S.email)) return fail('Enter your work email.', 'email'); if (S.pw.length < 8) return fail('Wrong email or password.', 'pw'); return this.setState({ i: S.i + 1, err: '', bad: '', code: '' }); }
     };
@@ -143,6 +156,8 @@ class Component extends DCLogic {
       mail: ['Check your email', 'This is a new device, so we emailed you a 6-digit code to confirm it’s you.', 'Confirm'],
       setup: ['Set up your authenticator app', 'You’ll enter a code from this app every time you sign in.', 'Turn on 2-step login'],
       backup: ['Save your backup codes', 'If you lose your phone, a backup code lets you sign in. The admin can also reset your 2-step login.', 'Continue'],
+      password: ['Create your password', 'You’ll use it with your email to sign in.', 'Continue'],
+      confirm: ['Check your authenticator app', 'One last check that your app works. Enter the code it shows now.', 'Finish setting up'],
       done: ['', '', '']
     }[id];
     if (id === 'totp' && S.useBackup) T = ['Enter a backup code', 'Use one of the codes you saved when you set up 2-step login.', 'Sign in'];
@@ -151,6 +166,7 @@ class Component extends DCLogic {
       worker: { title: 'Account ready. Now register your skills.', lead: 'Users will see you only after the SkillsPinas helpdesk verifies your application.', chip: 'Next: registration', look: ['#FFF1D6', '#0E1A1F', '#E8A21A'], list: [['1', 'Add your skills and photos of past work'], ['2', 'Upload your barangay clearance (issued in the last 6 months) and a valid ID'], ['3', 'The helpdesk verifies you, or returns it with what to fix']], go: ['Register my skills', 'Register.dc.html'], go2: ['Go to worker home', 'WorkerHome.dc.html'] },
       admin: { title: 'Signed in', lead: 'Every staff action is written to the audit log.', chip: 'Staff · 2-step verified', look: ['#0B2B36', '#fff', '#0B2B36'], list: [['1', 'Check the workers waiting in the queue'], ['2', 'Hide or restore reviews, always with a reason'], ['3', 'The admin also edits pages and reads Reports']], go: ['Open the helpdesk queue', 'Helpdesk.dc.html'], go2: ['Admin console', 'Admin.dc.html'] }
     }[role];
+    if (invite) { DONE.title = 'You’re on the helpdesk'; DONE.chip = 'Helpdesk · 2-step verified'; DONE.list = DONE.list.slice(0, 2); DONE.go = ['Open Helpdesk home', 'Helpdesk.dc.html']; DONE.one = true; }
     const done = id === 'done';
     const ttl = done ? DONE.title : T[0], hasEnd = /[.!?]$/.test(ttl);
     return {
@@ -167,9 +183,9 @@ class Component extends DCLogic {
       isTwoStep: id === 'twostep',
       mfaApp: true,
       mfaCodeLabel: 'Code from the app',
-      isDetails: id === 'details', isCode: id === 'code' || id === 'mail', isSetup: id === 'setup', isBackup: id === 'backup', isPlace: id === 'place', showSetUp: (this.props.setUp ?? false) && id === 'signin', isSignin: id === 'signin', isTotpApp: id === 'totp' && !S.useBackup, isTotpBackup: id === 'totp' && S.useBackup, bcode: S.bcode,
+      isDetails: id === 'details', isCode: id === 'code' || id === 'mail', isSetup: id === 'setup', isBackup: id === 'backup', isPassword: id === 'password', isConfirm: id === 'confirm', hasGo2: !DONE.one, isPlace: id === 'place', showSetUp: (this.props.setUp ?? false) && id === 'signin', isSignin: id === 'signin', isTotpApp: id === 'totp' && !S.useBackup, isTotpBackup: id === 'totp' && S.useBackup, bcode: S.bcode,
       onBcode: (e) => this.setState({ bcode: e.target.value.slice(0, 20), err: '', bad: '' }), bdBcode: bd('bcode'),
-      toBackup: () => this.setState({ useBackup: true, code: '', err: '', bad: '' }), toApp: () => this.setState({ useBackup: false, bcode: '', err: '', bad: '' }), isDone: done, notDone: !done, canBack: S.i > 0 && id !== 'setup' && id !== 'backup',
+      toBackup: () => this.setState({ useBackup: true, code: '', err: '', bad: '' }), toApp: () => this.setState({ useBackup: false, bcode: '', err: '', bad: '' }), isDone: done, notDone: !done, canBack: S.i > 0 && id !== 'setup' && id !== 'backup' && id !== 'confirm',
       name: S.name, mobile: S.mobile, pw: S.pw, code: S.code, email: S.email,
       onName: (e) => this.setState({ name: e.target.value, err: '', bad: '' }), onMobile: (e) => this.setState({ mobile: e.target.value, err: '', bad: '' }), onPw: (e) => this.setState({ pw: e.target.value, err: '', bad: '' }),
       onCode: (e) => this.setState({ code: e.target.value.replace(/\D/g, '').slice(0, 6), err: '', bad: '' }), onEmail: (e) => this.setState({ email: e.target.value, err: '', bad: '' }),

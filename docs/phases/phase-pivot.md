@@ -398,7 +398,7 @@ Each story is sliced at its start (rule 6); the estimates below are for the time
 
 **Screens placed after the review** (the reviewer found screens with no story; the user approved Claude's placement, 2026-12-31): WorkerHome and Main into P.5 (now 3 slices), UserProfile and Settings into P.6, About/Privacy/Terms drafts into P.10. **After** the soft launch: the `Notifications` screen and the Header bell (at launch the notices are emails: message, verified, returned, rejected, suspended) and public-page content editing (`AdminBarangayPageEdit`, `AdminPages`, `MayorPageEdit`, officials and projects; at launch the places pages show the place and its verified workers only).
 
-**After the soft launch** (stories written at their own kickoff): P.11 admin AI, reports and exports; P.12 user AI; P.13 subscriptions and payments; P.14 SMS and mobile sign-up; P.15 Android and iOS; job posts, offers and bookings.
+**After the soft launch** (stories written at their own kickoff): P.11 admin AI, reports and exports; P.12 user AI; P.13 subscriptions and payments; P.14 SMS and mobile sign-up; P.15 Android and iOS; P.16 (built first, [phase-jobs.md](phase-jobs.md)) job posts, quotes and bookings.
 
 ### P.1 slices (proposed)
 
@@ -426,6 +426,8 @@ Pace measured 17–30 December: about 1.1 slices a working day. Days off: none u
 | 29 Jan | The presentation (still on, user 2026-12-31): the soft-launch product plus what lands after the 19th |
 
 Count: 3 + 2 + 3 + 3 + 3 + 2 + 2 + 2 + 3 + 1 = **24 slices** against about **18** slices of room (17 working days, 2–18 January, at about 1.1 a day). **Short by about 6.** The user chose the full scope (2026-12-31), and added WorkerHome, Main, UserProfile, Settings and the About/Privacy/Terms drafts after the review (+1 slice).
+
+Updated 2 January 2027, after P.2.0: P.2 has 3 slices, so **21 are left** against about 17.6 of room from 3 to 18 January: short by 3 to 4. P.16 (job posts) comes after the soft launch, so it changes neither this count nor the order below; the slices cut here compete with it for 20–28 January ([phase-jobs.md](phase-jobs.md) section 10).
 
 **Cut order** (decided on 12 January; each step saves about a slice):
 1. Reports: the audit log list with filters only; counts and charts after the launch.

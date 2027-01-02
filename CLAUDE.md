@@ -1,7 +1,7 @@
 # SkillsPinas — CLAUDE.md
 
 A web app that helps people in the Philippines find nearby skilled workers, message them and review them. Workers are verified by the SkillsPinas helpdesk from a barangay clearance and a valid ID (the pivot of 2026-12-31; the old captain-and-mayor product is kept in the `archive/barangay-v1` tag).
-Plan, roles, data model and workflows: [docs/phases/phase-pivot.md](docs/phases/phase-pivot.md). Design: [SKILLSPINAS_NOTES.md](SKILLSPINAS_NOTES.md) (108-artboard design canvas, link inside).
+Plan, roles, data model and workflows: [docs/phases/phase-pivot.md](docs/phases/phase-pivot.md). Design: [SKILLSPINAS_NOTES.md](SKILLSPINAS_NOTES.md) (110-artboard design canvas, link inside).
 
 Keep this file current: update it in the same change whenever a command, folder or rule changes. It is loaded in full every session, so keep it to rules and facts used in most sessions; the rest is read when needed:
 
@@ -108,7 +108,7 @@ Reference artboards on the canvas: `ThemeDusk` (sign-in sample, desktop), `m-The
 
 ## Roadmap (pivot approved 2026-12-31)
 
-Before any code in a story, its acceptance criteria are in a GitHub issue the user approved; each story is sliced at its start (rule 6). **Soft launch on 19 January 2027** (closed, test data, SAMPLE documents only); the presentation on 29 January; the public launch after the lawyer's answers. Dates, capacity (24 slices against about 18 of room) and the cut order (decided on 12 January): [docs/roadmap.md](docs/roadmap.md); the detail: [docs/phases/phase-pivot.md](docs/phases/phase-pivot.md).
+Before any code in a story, its acceptance criteria are in a GitHub issue the user approved; each story is sliced at its start (rule 6). **Soft launch on 19 January 2027** (closed, test data, SAMPLE documents only); the presentation on 29 January; the public launch after the lawyer's answers. Dates, capacity (21 slices left on 2 January against about 17.6 of room) and the cut order (decided on 12 January): [docs/roadmap.md](docs/roadmap.md); the detail: [docs/phases/phase-pivot.md](docs/phases/phase-pivot.md).
 
 | Story | Serves | Contents | Issue |
 |---|---|---|---|
@@ -123,7 +123,7 @@ Before any code in a story, its acceptance criteria are in a GitHub issue the us
 | P.9 Admin editing and Reports | Admin | Edit any record through logged services; Reports (audit log, event counts) | #84 |
 | P.10 Soft-launch readiness | Everyone | Test data, testers' accounts, About/Privacy/Terms drafts, production run-through | #85 |
 
-After the soft launch: P.11 admin AI, reports and exports; P.12 user AI; P.13 subscriptions and payments; P.14 SMS and mobile sign-up; P.15 Android and iOS; job posts, offers and bookings.
+After the soft launch, first **P.16 job posts, quotes and bookings** (#91; 6 slices, from about 20 January; [docs/phases/phase-jobs.md](docs/phases/phase-jobs.md)); then P.11 admin AI, reports and exports; P.12 user AI; P.13 subscriptions and payments; P.14 SMS and mobile sign-up; P.15 Android and iOS.
 
 ## Connectors (MCP)
 

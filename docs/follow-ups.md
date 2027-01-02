@@ -10,7 +10,8 @@ All 70 criteria of #7–#15 and #22 were met (52 as written, 18 with a recorded 
 Items of the old captain flow that the new product inherits, grouped by the story that plans them (plan section 15). The captain-flow names are kept only where they say which archived code to look at (`archive/barangay-v1` tag).
 
 ### P.2 Helpdesk accounts
-- The account steps (archived captain join, slice 2.2.1, reused for helpdesk members and the canvas JoinWorker): draw the "Check your authenticator app" screen after the backup codes (step 4 of 6, one 6-digit code box, "Finish setting up"; decided 2026-12-18), and on it decide whether the step list renames step 4 or ticks "Backup codes" (the archived screen marked "Backup codes" current while it was about the app). Planned: P.2 and the canvas JoinWorker.
+- The canvas JoinWorker still has one "2-step login" step: give workers the separate authenticator, backup codes and "Check your app" steps drawn for the helpdesk invite (`JoinHelpdesk`, 2 January 2027; its own step in the list, so "Backup codes" is ticked). Users need the same in JoinUser. Planned: P.3 (JoinWorker) and P.6 (JoinUser), before their sign-up slices.
+- AdminHelpdeskTeam on the canvas doesn't link to the new `JoinHelpdesk` screen, and the invite link's error states (expired, already used, revoked) aren't drawn. Planned: P.2.1 (draw the states with its design points, before the code).
 
 ### P.3 Worker sign-up and documents
 - The barangay picker sends the chosen province's barangays to the browser (checked in slice 2.2.7: Surigao del Norte 335 rows, about 30 KB; Bukidnon 1). A province with more than 1000 barangays (Pangasinan, Leyte, Iloilo) would be cut short by PostgREST's `max_rows` (1000). Before loading such a province: search on the server (or page the RPC). Planned: P.3 (the worker's barangay picker), before a second real province.
@@ -92,6 +93,10 @@ All items below: planned in the next canvas pass (user's OK before publishing).
 - Header shows a bell badge of 4 on every screen; Notifications now lists 3 unread. Planned: P.7 (messages and notices), or the next canvas pass.
 - Stray control bytes used as a text colour in CaptainJobs, CaptainProfile (both deleted), ResidentProfile (now UserProfile) and m-Devices: check UserProfile and m-Devices render the intended colour. Planned: P.6 (UserProfile) and the next canvas pass.
 - "Workers" in the AdminBar opens the helpdesk queue: there is no separate admin workers list on the canvas. Draw AdminWorkers (edit any worker, phone visible to the admin) when P.9 is sliced. Planned: P.9.
+
+## Job posts, quotes and bookings (P.16 kickoff, 2027-01-02)
+- P.7 plans a block as `blocked_by` on `conversations`, but P.16 needs a block before any conversation exists. Decide at P.7's slicing: a separate `user_blocks` table from the start saves a migration later. Planned: P.7.
+- The four job screens (PostIssue, MyPosts, JobsNear, JobDetail) are drawn for the old product ("cleared by Brgy.", map, AI suggestions, drafts, the address shared by itself). Update them as [phases/phase-jobs.md](phases/phase-jobs.md) section 2 says, draw the helpdesk's "Reported posts", the booking card in Messages and the WorkerHome card. Planned: before P.16.0, in one canvas pass.
 
 ## Canvas check (session 42, 2026-12-31, live version `1798738455-894f`)
 - GetHelp draws a map (barangay centre, radius circle, worker pins), but the soft launch builds a **list** only: the map tile provider is undecided (open question) and maps cost data on cheap phones. Mark the map panel "Later" on GetHelp and m-GetHelp, and in the plan (section 11, done in this PR). Planned: the next canvas pass, at the latest P.6.
