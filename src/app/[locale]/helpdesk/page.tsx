@@ -30,7 +30,7 @@ export default async function HelpdeskHomePage() {
             {t("title")}
             <span className="text-coral">.</span>
           </h1>
-          <p className="text-muted">{t("signedInAs", { name: member.displayName })}</p>
+          <p className="text-muted [overflow-wrap:anywhere]">{t("signedInAs", { name: member.displayName })}</p>
           <span className="inline-flex h-7 items-center rounded-full bg-night px-3 font-heading text-[11px] font-semibold tracking-[.08em] text-white">
             {isAdmin ? t("chipAdmin") : t("chip")}
           </span>

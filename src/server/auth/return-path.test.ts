@@ -103,8 +103,10 @@ describe("signInDestination", () => {
     expect(signInDestination(["helpdesk"], null, "tl")).toBe("/tl/helpdesk");
   });
 
-  it("anyone else gets the console, whose own check refuses them", () => {
-    expect(signInDestination(["user"], "/en/helpdesk", "en")).toBe("/en/admin");
+  it("with no staff role known, the page asked for (or the console): that page's own check decides", () => {
+    expect(signInDestination(["user"], "/en/helpdesk", "en")).toBe("/en/helpdesk");
+    expect(signInDestination([], "/en/admin/barangays?page=2", "en")).toBe("/en/admin/barangays?page=2");
+    expect(signInDestination([], null, "tl")).toBe("/tl/admin");
   });
 });
 

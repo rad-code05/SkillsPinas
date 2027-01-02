@@ -40,13 +40,13 @@ Vercel → https://vercel.com/rad-3547/skills-pinas/settings/environment-variabl
 - `APP_URL=https://skillspinas.com` (Production), so links in emails use the real domain.
 - `ADMIN_NOTIFY_EMAIL` (Production): the admins' shared inbox for "New worker to verify" (P.3 rewrites the notice; no caller until then). Not a secret. Unset, the notice is skipped and the log says `admin_notify_email_missing`.
 
-Then redeploy production. Nothing in the app sends email between P.1.0 and P.2.0's helpdesk invite, so test the domain with a one-off send from Resend itself (its API with the key, from the user's own terminal; never through the chat) to an address the user reads; check it arrives, not in spam. P.2.0's invite is the first send from the app. Until this step, previews and production fail every send on purpose (`src/server/email/config.ts`).
+Then redeploy production. Nothing in the app sends email between P.1.0 and P.2.1's helpdesk invite, so test the domain with a one-off send from Resend itself (its API with the key, from the user's own terminal; never through the chat) to an address the user reads; check it arrives, not in spam. P.2.1's invite is the first send from the app. Until this step, previews and production fail every send on purpose (`src/server/email/config.ts`).
 
 ## 5. Test delivery to the big free mailboxes
 
 Workers, users and helpdesk members use Gmail, Yahoo Mail and Outlook / Hotmail as often as any office address, and these three filter mail from new domains hardest (they require SPF, DKIM and DMARC from senders, which sections 2 and 3 set up). After real email is on:
 
-1. Send one test email each to a Gmail, a Yahoo and an Outlook address you control (the Resend test of section 4 until P.2.0; then a helpdesk invite, removed after).
+1. Send one test email each to a Gmail, a Yahoo and an Outlook address you control (the Resend test of section 4 until P.2.1; then a helpdesk invite, removed after).
 2. Check each arrives in the **inbox**, not spam or "Other", within a few minutes; in Gmail, "Show original" should say `SPF: PASS`, `DKIM: PASS`, `DMARC: PASS`.
 3. If one lands in spam: mark it "Not spam", check the DNS records in Resend's domain page, and wait a day (a new domain builds reputation slowly).
 

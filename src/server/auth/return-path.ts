@@ -72,11 +72,11 @@ export function staffHome(roles: readonly AppRole[]): "/admin" | "/helpdesk" | n
  */
 export function signInDestination(roles: readonly AppRole[], back: string | null, locale: Locale): string {
   const home = staffHome(roles);
-  if (back && home) {
-    const area = STAFF_AREA.exec(back.split("?")[0])?.[2] as StaffArea | undefined;
-    if (home === "/admin" || area === "helpdesk") return back;
-  }
-  return `/${locale}${home ?? "/admin"}`;
+  // Roles unknown (e.g. not readable yet): the page asked for, whose own check decides.
+  if (!home) return back ?? `/${locale}/admin`;
+  const area = back ? (STAFF_AREA.exec(back.split("?")[0])?.[2] as StaffArea | undefined) : undefined;
+  if (back && (home === "/admin" || area === "helpdesk")) return back;
+  return `/${locale}${home}`;
 }
 
 export type AdminRequest = {

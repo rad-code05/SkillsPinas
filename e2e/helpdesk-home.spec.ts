@@ -34,6 +34,8 @@ async function expectHelpdeskBarRows(page: Page) {
     expect(page.viewportSize()!.width - (signOut.x + signOut.width), "Sign out at the right edge").toBeLessThanOrEqual(24);
   } else {
     expect(Math.abs(middle(logo) - middle(langs)), "one row on wide screens").toBeLessThan(4);
+    // With no sections the languages + Sign out still sit at the right edge (design check).
+    expect(page.viewportSize()!.width - (signOut.x + signOut.width), "Sign out at the right edge").toBeLessThanOrEqual(32);
   }
 }
 

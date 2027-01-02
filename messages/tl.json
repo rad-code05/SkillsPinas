@@ -252,7 +252,10 @@
     "chip": "Helpdesk · beripikado ang 2-step",
     "chipAdmin": "Admin · beripikado ang 2-step",
     "emptyTitle": "Walang manggagawang susuriin",
-    "emptyText": "Lalabas dito ang mga manggagawang nagpadala ng barangay clearance at valid ID, ang pinakaluma muna."
+    "emptyText": "Lalabas dito ang mga manggagawang nagpadala ng barangay clearance at valid ID, ang pinakaluma muna.",
+    "errorTitle": "Hindi namin mabuksan ang helpdesk",
+    "errorText": "Subukan ulit mamaya. Kung paulit-ulit itong nangyayari, sabihan ang isang admin.",
+    "tryAgain": "Subukan ulit"
   },
   "AdminBarangays": {
     "metaTitle": "Mga barangay",

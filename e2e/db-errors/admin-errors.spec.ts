@@ -69,3 +69,23 @@ test("the console can't look the admin up: console error page, then Try again wo
   await card.getByRole("button", { name: "Subukan ulit" }).click();
   await expect(page.getByRole("heading", { name: "Mga barangay.", level: 1 })).toBeVisible();
 });
+
+// Slice P.2.0: Helpdesk home has the same error card, with its own texts.
+// `exact`: the card's own heading ends in "helpdesk." too, and names match by substring.
+test("Helpdesk home can't look the member up: helpdesk error page, then Try again works", async ({ page }) => {
+  await setupClerkTestingToken({ page });
+  await completeFirstSignIn(page, admin!);
+
+  const card = page.getByRole("alert");
+  await breakGrant("userLookup");
+  try {
+    await page.goto("/tl/helpdesk");
+    await expect(card.getByRole("heading", { name: "Hindi namin mabuksan ang helpdesk.", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Helpdesk.", level: 1, exact: true })).toHaveCount(0);
+  } finally {
+    await repairGrant("userLookup");
+  }
+
+  await card.getByRole("button", { name: "Subukan ulit" }).click();
+  await expect(page.getByRole("heading", { name: "Helpdesk.", level: 1, exact: true })).toBeVisible();
+});
