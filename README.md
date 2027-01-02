@@ -1,6 +1,6 @@
 # SkillsPinas
 
-A web app that helps residents in the Philippines find skilled workers cleared by their barangay. Pilot: Surigao City.
+A web app that helps people in the Philippines find nearby skilled workers, message them and review them. Workers are verified by the SkillsPinas helpdesk from a barangay clearance and a valid ID. Soft launch (closed, test data): 19 January 2027.
 
 Works in English, Tagalog and Bisaya, on phones first. Built with Next.js, TypeScript, Tailwind CSS and next-intl.
 
@@ -63,7 +63,7 @@ Account setup: [docs/setup/accounts.md](docs/setup/accounts.md). How the service
   - **A red "error" status never blocks a merge.** It means the scan didn't run: secret missing or wrong, the commit isn't a branch head in this repo (a fork, or a newer push), or ZAP failed. The description says which.
   - It needs the GitHub secret `VERCEL_AUTOMATION_BYPASS_SECRET` (Vercel → project → **Security** (sidebar) → Access → **Deployment Protection** → Protection Bypass for Automation) to get past the preview login. The workflow and rules always come from `main`, so a PR can't change its own scan. The secret goes only to previews of this repo's own branches; if you ever authorize a fork's deployment, rotate the secret afterwards anyway.
   - **Update ZAP:** `docker buildx imagetools inspect ghcr.io/zaproxy/zaproxy:stable`, then copy the digest into `ZAP_IMAGE` in the workflow (Dependabot can't see it). Check monthly or when ZAP releases.
-  - It becomes a required check once tuned (target: end of Phase 2).
+  - It becomes a required check once tuned (target: before the public launch).
 
 ## How we work
 

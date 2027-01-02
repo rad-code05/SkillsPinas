@@ -8,7 +8,7 @@ When to do each step: Vercel before story 0.1, Supabase before story 1.1, Clerk 
 
 | Setting | Value |
 |---|---|
-| Repo | `rad-code05/SkillsPinas` (public until just before the pilot, Phase 8, then private: decided 2026-12-17) |
+| Repo | `rad-code05/SkillsPinas` (public until just before the public launch, then private: decided 2026-12-17) |
 | Merge | squash only, merged branches deleted, `main` protected (see [docs/decisions.md](../decisions.md)) |
 | Commit email | GitHub noreply address |
 
@@ -16,7 +16,7 @@ When to do each step: Vercel before story 0.1, Supabase before story 1.1, Clerk 
 
 | Setting | Value |
 |---|---|
-| Account | personal Hobby account of `rad-code05` (Pro before the pilot) |
+| Account | personal Hobby account of `rad-code05` (Pro before the public launch) |
 | GitHub app access | **Only select repositories**: SkillsPinas plus the user's other Vercel repos (GitHub allows one Vercel installation per account, shared by all its projects) |
 | Git → `repository_dispatch` Events | **on** (turned on 2026-12-10; the ZAP scan needs it). `deployment_status` Events: off |
 | Project name | `skills-pinas` (team slug `rad-3547`), created 2026-12-09 |
@@ -34,7 +34,7 @@ When to do each step: Vercel before story 0.1, Supabase before story 1.1, Clerk 
 
 | Setting | Value |
 |---|---|
-| Organisation | **new** `Skills Pinas`, Free plan (Pro at pilot readiness); created 2026-12-10 |
+| Organisation | **new** `Skills Pinas`, Free plan (Pro before the public launch); created 2026-12-10 |
 | Project | `skillspinas-dev`, region **Southeast Asia (Singapore)**; Data API on, "Grant API access to new tables automatically" **off**, "Enable RLS on new tables automatically" **on**; not connected to GitHub (production project `skillspinas-prod` at pilot readiness) |
 | DB password | generated; password manager. Put it in `.env.local` only to run `bash scripts/push-ci-secrets.sh`, then remove it there. Stored as `SUPABASE_DB_PASSWORD` in the GitHub Environment `dev-database` |
 | Project ref | `bdeqobedyycimdyakvor` (not secret); `.env.local` + `SUPABASE_PROJECT_ID` in the GitHub Environment `dev-database` |
@@ -50,9 +50,9 @@ When to do each step: Vercel before story 0.1, Supabase before story 1.1, Clerk 
 | Setting | Value |
 |---|---|
 | Workspace | existing workspace is fine; a separate `SkillsPinas` workspace if a co-founder/investor will need dashboard access to SkillsPinas only |
-| Application | **new** `SkillsPinas`, **development instance only** (production + Pro at pilot readiness) |
-| Sign-in identifiers | email + password (phone added in Phase 2) |
-| Multi-factor | Authenticator application **on**, Backup codes **on**, SMS **off** (Phase 2), **Require multi-factor authentication on** |
+| Application | **new** `SkillsPinas`, **development instance only** (production instance after the 4 January domain setup; Pro before the public launch) |
+| Sign-in identifiers | email + password (phone with P.14, after the soft launch) |
+| Multi-factor | Authenticator application **on**, Backup codes **on**, SMS **off** (until P.14), **Require multi-factor authentication on** |
 | Access mode | **Invite-only** (was "Restricted"; API value `restricted`): admins come from the bootstrap script. **Block email subaddresses** stays off (`+clerk_test` e2e emails) |
 | Device Trust | **on** (default; Protect → Sign-in security). Asks for an emailed code at a password sign-in on a new device while 2-step isn't set up yet, i.e. an admin's first sign-in (decision 2026-12-11) |
 | Test mode | **on** (instance **Settings** page, dashboard.clerk.com/~/instance-settings): `+clerk_test` emails get no real email and accept code `424242`; used by e2e tests (locally and in CI, keys as repository secrets `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`) |
@@ -83,7 +83,7 @@ Two admins from day one (decision 2026-12-09); both exist since 2026-12-13. Each
 
 ## Not needed yet
 
-Resend (Phase 2), Anthropic (Phase 6), Sentry (before the pilot), map tiles (Phase 4/5a): set up from playbook section 5 when their phase starts.
+Resend (4 January), Anthropic (P.11), Sentry (before the public launch), map tiles (when a map is added, after the soft launch): set up from playbook section 5 when their phase starts.
 
 ## Checklist to hand back to Claude
 
