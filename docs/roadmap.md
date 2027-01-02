@@ -19,14 +19,14 @@ The short version of [phases/phase-pivot.md](phases/phase-pivot.md) (sections 3,
 | 31 Dec – 1 Jan | Plan, canvas update, plan PR (#75); P.1.0 (#86) and P.1.1 (#87) merged 1 January | 3 |
 | 1–2 Jan | P.1.2 docs for the new product (closes #76) | 1 |
 | **4 Jan** | Domain and Resend for production ([setup/domain-and-email.md](setup/domain-and-email.md)); Clerk production instance after the domain (at the latest in P.10) | — |
-| 5–7 Jan | P.2 helpdesk accounts (#77) | 2 |
+| 2–7 Jan | P.2 helpdesk accounts (#77); P.2.0 merged 2 January (#89) | 3 |
 | 7–10 Jan | P.3 worker sign-up and documents (#78) | 3 |
 | 10–13 Jan | P.4 helpdesk verification (#79); **12 Jan: cut decision** | 3 |
 | 13–15 Jan | P.5 centre points, public profiles, home and worker home (#80); P.6 user sign-up and search (#81) | 3 + 2 |
 | 15–17 Jan | P.7 messages (#82); P.8 reviews and moderation (#83) | 2 + 2 |
 | 17–18 Jan | P.9 admin editing and Reports (#84, if not cut); P.10 soft-launch readiness (#85) | 3 + 1 |
 
-**Capacity:** 24 slices planned against about 18 of room (2–18 January at 1.1 a day): short by about 6. The user chose the full scope; the cut decision is on 12 January.
+**Capacity:** on 2 January, after P.2.0, **21 slices are left** against about 17.6 of room (3–18 January at 1.1 a day): short by 3 to 4. (The plan started at 24; P.2 became 3 slices.) The user chose the full scope; the cut decision is on 12 January.
 
 ## Cut order (decided on 12 January; each step saves about a slice)
 
@@ -41,7 +41,9 @@ Copied from [phase-pivot.md](phases/phase-pivot.md) section 13; change both toge
 
 ## After the soft launch
 
-P.11 admin AI, reports and exports; P.12 user AI; P.13 subscriptions and payments; P.14 SMS and mobile sign-up; P.15 Android and iOS; job posts, offers and bookings. Also after: the Notifications screen (emails at launch) and public-page content editing (barangay and mayor pages, officials, projects).
+**First: P.16 job posts, quotes and bookings** ([phases/phase-jobs.md](phases/phase-jobs.md); user, 2027-01-02). 6 slices from about 20 January; the first four (post, jobs nearby, quotes, accept and book) show the whole flow on the 29th. 20–28 January has room for about 10 slices if no days are taken off, shared with the slices cut on 12 January and fixes from testers. If the soft launch slips, the presentation shows part of it from the canvas.
+
+Then P.11 admin AI, reports and exports; P.12 user AI; P.13 subscriptions and payments; P.14 SMS and mobile sign-up; P.15 Android and iOS. Also after: the Notifications screen (emails at launch) and public-page content editing (barangay and mayor pages, officials, projects).
 
 ## What a demo shows
 

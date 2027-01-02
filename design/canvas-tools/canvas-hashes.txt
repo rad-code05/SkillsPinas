@@ -2,7 +2,7 @@
 # Compare a new version's list_files with this to see which artboards changed; then
 # replace this file. Compute the hashes from the files sent and check them against list_files;
 # don't copy them by hand (four were mistyped that way on 2026-12-16).
-version 1798738455-894f (2026-12-31, checked in session 42: not ours, the Design tool updating its own files; every project file below unchanged since ours, 1798737668-85fa: the pivot, 18 artboards deleted, 9 renamed, 3 new, 108 artboards; hashes from list_files)
+version 1798905736-88a7 (2027-01-02, ours: the helpdesk invite flow for P.2.1, JoinHelpdesk and m-JoinHelpdesk added, Join changed, 110 artboards; every other project file unchanged since 1798737668-85fa, checked with list_files before publishing)
 About eedaa6e7
 Admin 2051452c
 AdminAI c3e509f9
@@ -29,7 +29,8 @@ HelpdeskReviews 6acbf04d
 HelpdeskWorker 9cab6a55
 JobDetail 48613adb
 JobsNear bdbb80b7
-Join 8d52e164
+Join dc2c5059
+JoinHelpdesk f7e1b7c3
 JoinUser a6997b77
 JoinWorker 8e171907
 Logo 29335c93
@@ -61,7 +62,7 @@ UserProfile caf6937a
 Verify 021a5385
 WorkerHome 2805254c
 WorkerStatus 5c96b2c3
-canvas.json 56fa0231
+canvas.json e79b8d45
 m-About d79b7170
 m-Admin 06b066fe
 m-AdminAI c2d136f2
@@ -85,6 +86,7 @@ m-HelpdeskReviews df3a2b80
 m-HelpdeskWorker 4c5f0050
 m-JobDetail 410275ef
 m-JobsNear 1c27fe56
+m-JoinHelpdesk 64c9a0c4
 m-JoinUser 234c93a8
 m-JoinWorker e7984692
 m-Main fc610152

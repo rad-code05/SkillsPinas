@@ -8,7 +8,7 @@ This is the product after the pivot of 31 December 2026: no captain, mayor or ap
 
 - Design canvas: **SkillsPinas prototype**, https://claude.ai/artifact/3PjVBhkeM4azvC14mV38gW
 - Artifact slug: `135ed2ba-0420-4d67-89bf-d5e8177b3a3f`. Last known version and file hashes: [design/canvas-tools/canvas-hashes.txt](design/canvas-tools/canvas-hashes.txt).
-- **108 artboards: 58 desktop (1440 px wide) and 50 phone frames (`m-*`, 360–440 px).** The desktop files include the shared parts and the `Mobile` phone overview.
+- **110 artboards: 59 desktop (1440 px wide) and 51 phone frames (`m-*`, 360–440 px).** The desktop files include the shared parts and the `Mobile` phone overview.
 - Each screen is a file `project/<Name>.dc.html`; its phone frame is `project/m-<Name>.dc.html`. A phone frame only imports its desktop screen and adds a label strip, so you change the screen, never the frame.
 - The layout, rows and screen titles are in `project/canvas.json`.
 - How to read, preview and publish the canvas: [docs/design-canvas.md](docs/design-canvas.md).
@@ -28,7 +28,7 @@ The "Dusk" theme (approved 2026-12-08) covers every artboard. Reference artboard
 | 2 · Everyone: public pages | `Main`, `Skills`, `Places`, `Province`, `City`, `MayorPage`, `Barangay`, `Profile` |
 | 3 · User | `JoinUser`, `GetHelp`, `Messages`, `Notifications`, `UserProfile`, `Settings`, `Assistant` (later), `ReviewForm` |
 | 4 · Skilled worker | `JoinWorker`, `Register`, `WorkerStatus`, `WorkerHome` |
-| 5 · Helpdesk | `Helpdesk`, `HelpdeskWorker`, `HelpdeskReviews` |
+| 5 · Helpdesk | `Helpdesk`, `HelpdeskWorker`, `HelpdeskReviews`, `JoinHelpdesk` (join from an invite) |
 | Later (after the soft launch) | `PostIssue`, `MyPosts`, `JobsNear`, `JobDetail`, `Mobile` (phone overview with jobs and offers) |
 | 6 · Admin | `AdminLogin`, `AdminFirstLogin`, `AdminRecover`, `Admin`, `AdminHome`, `AdminBarangayList`, `AdminBarangayPageEdit`, `AdminHelpdeskTeam`, `AdminReports`, `AdminProfile`, `AdminAI` (later) |
 | Shared parts | `Header`, `AdminBar`, `Join`, `HelpdeskBar` |
@@ -93,10 +93,10 @@ A worker signs up and sends a clearance and an ID → the helpdesk checks them, 
 - `Header`: top bar on public, user and worker screens (Find workers, Messages, Worker home, Places).
 - `AdminBar`: bar on admin screens (Barangays, Workers, Helpdesk team, Reviews, Reports, People & roles, AI later; "View as" user, worker or helpdesk).
 - `HelpdeskBar`: bar on helpdesk screens (Queue, Workers, Reviews, Sign out).
-- `Join`: the role sign-up and staff login part behind `JoinUser`, `JoinWorker`, `AdminLogin` and `AdminFirstLogin`.
+- `Join`: the role sign-up and staff login part behind `JoinUser`, `JoinWorker`, `JoinHelpdesk`, `AdminLogin` and `AdminFirstLogin`.
 - `Auth` (in row 1, also a component): the log-in screen, and behind `SignUp`, `Verify` and `TwoFactor`. `Recover` is likewise behind `AdminRecover`.
 - `Assistant`: the AI helper panel (hidden at the soft launch).
 - `PublicBar` and `PublicFooter`: bar and footer on the public pages.
 
 ## Later (after the soft launch)
-Job posts, offers and bookings (`PostIssue`, `MyPosts`, `JobsNear`, `JobDetail`, the `Mobile` overview) are parked, not deleted. Also later: the admin AI, the user AI (photo of the problem → skill needed → well-rated workers nearby), subscriptions and payments (Stripe, GCash), SMS and mobile sign-up, Android and iOS apps.
+Job posts, quotes and bookings (`PostIssue`, `MyPosts`, `JobsNear`, `JobDetail`, the `Mobile` overview) come first, as story P.16: [docs/phases/phase-jobs.md](docs/phases/phase-jobs.md). The drawings are from before the pivot and are updated before each slice. Also later: the admin AI, the user AI (photo of the problem → skill needed → well-rated workers nearby), subscriptions and payments (Stripe, GCash), SMS and mobile sign-up, Android and iOS apps.
